@@ -1,0 +1,7 @@
+# Cloud execution 2.4 — read-only owner activity
+
+The device hub accepts one text JSON request on /v1/activity per WebSocket. Use a new connection when Watch moves to another owner event. The main timeline has an empty threadId. The server verifies the device using Matrix whoami, the owner and agent principals, exact two-member owner DM, owner-authored event, current placement and gateway. The guest binds the exact sender, room and thread to the compression root and the owner's native admission. No Screen, ticket, viewer attachment or display lease is needed.
+
+Clear on disconnect, turn, unavailable, scope change or loss of authority. Accept terminal data only after a turn control matching the selected ownerEventId. Match the entire stamp and require strictly increasing positive sequence numbers within that binding. The instance is an opaque launch fingerprint, authorityEpoch a decimal string and executionGeneration a positive safe integer. A replay gap clears the stage and resumes at the latest watermark. A pending request can remain unavailable until the event is admitted.
+
+One latest command is shown. Running carries the command; completed includes the command, output, nullable numeric exitCode and boolean truncated flag. Text is redacted inside the sandbox. Limits are 8192 bytes per command and 65536 UTF-8 bytes per output. Never record these frames, mirror them into chat or snapshots, or feed them into agent terminal input. Existing /v1/display behavior is defined in the frozen 2.3 pack.

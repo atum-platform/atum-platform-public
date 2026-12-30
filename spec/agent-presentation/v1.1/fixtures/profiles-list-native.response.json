@@ -1,0 +1,54 @@
+{
+  "originPrincipal": "a1000000-0000-4000-8000-000000000001",
+  "originIsMain": true,
+  "agents": [
+    {
+      "principal": "a1000000-0000-4000-8000-000000000001",
+      "displayName": "Moon",
+      "title": null,
+      "isMain": true,
+      "definitionRevision": 0,
+      "identityRevision": 1,
+      "avatarUrl": null,
+      "placement": {
+        "failoverOrder": [
+          {
+            "kind": "cloud",
+            "online": true,
+            "leaseHolder": false
+          },
+          {
+            "kind": "mac",
+            "name": "Studio Mac",
+            "online": true,
+            "leaseHolder": true
+          }
+        ]
+      }
+    },
+    {
+      "principal": "a1000000-0000-4000-8000-000000000002",
+      "displayName": "Sol",
+      "title": "Research guide",
+      "isMain": false,
+      "definitionRevision": 7,
+      "identityRevision": 3,
+      "avatarUrl": "https://cdn.example.test/sol.png",
+      "placement": {
+        "failoverOrder": [
+          {
+            "kind": "cloud",
+            "online": false,
+            "leaseHolder": false
+          },
+          {
+            "kind": "mac",
+            "name": "Studio Mac",
+            "online": false,
+            "leaseHolder": false
+          }
+        ]
+      }
+    }
+  ]
+}

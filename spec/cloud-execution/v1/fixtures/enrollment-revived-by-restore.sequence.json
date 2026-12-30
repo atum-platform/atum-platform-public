@@ -1,0 +1,29 @@
+{
+  "steps": [
+    {
+      "from": "provisioning",
+      "to": "awaiting_trust",
+      "event": "session_created"
+    },
+    {
+      "from": "awaiting_trust",
+      "to": "active",
+      "event": "trust_reported"
+    },
+    {
+      "from": "active",
+      "to": "revoking",
+      "event": "owner_suspended"
+    },
+    {
+      "from": "revoking",
+      "to": "revoked",
+      "event": "session_revoked"
+    },
+    {
+      "from": "revoked",
+      "to": "active",
+      "event": "owner_restored"
+    }
+  ]
+}

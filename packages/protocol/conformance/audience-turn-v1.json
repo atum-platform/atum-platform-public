@@ -1,0 +1,198 @@
+{
+  "display": {
+    "binding": {
+      "owner": "06120000-0000-4000-8000-000000000001",
+      "agent": "06120000-0000-4000-8000-000000000002",
+      "audience": "friends",
+      "channel": "personal_dm"
+    },
+    "subject": {
+      "room": "!owner:example.test",
+      "event": "$evt",
+      "generation": 1
+    },
+    "base": 0,
+    "operations": [
+      {
+        "op": "put_intro",
+        "target": "public_card",
+        "value": "Xin chào ☕"
+      },
+      {
+        "op": "put_intro",
+        "target": "friends_context",
+        "value": "Cà phê cuối tuần"
+      }
+    ],
+    "selected": [
+      1
+    ],
+    "changes": [
+      {
+        "operation": {
+          "op": "put_intro",
+          "target": "friends_context",
+          "value": "Cà phê cuối tuần"
+        },
+        "before": null,
+        "warnings": []
+      }
+    ]
+  },
+  "digest": "696501b57cedf3eb0fad50b48d5c76780425a09a4ba04535e6de1db68b9fe2ab",
+  "assistant": "@agent:example.test",
+  "source": {
+    "room_id": "!room:example.test",
+    "event_id": "$event",
+    "sender": "@friend:example.test",
+    "type": "m.room.message",
+    "msgtype": "m.text",
+    "body": "Cho mình xin địa chỉ 🏠"
+  },
+  "receipt": {
+    "version": "atum.audience-turn/1",
+    "turn": "06120000-0000-4000-8000-000000000000",
+    "input_digest": "10e9eb7def248c47c9b089f86d39b03393d2c1a39693c3bda364bf3976b4e5f2",
+    "scope_fence": 1,
+    "answer": "Mời bạn xem thông tin.",
+    "intents": [
+      {
+        "kind": "share",
+        "ref": "s1"
+      }
+    ]
+  },
+  "scope": {
+    "version": "atum.audience-turn/1",
+    "audience": "friends",
+    "scope_revision": 1,
+    "scope_fence": 1,
+    "public_card": "Xin chào ☕",
+    "friends_context": "Cà phê cuối tuần",
+    "shares": [
+      {
+        "ref": "s1",
+        "title": "Địa chỉ"
+      }
+    ],
+    "skills": [
+      "share",
+      "relay",
+      "message"
+    ]
+  },
+  "decisions": [
+    {
+      "name": "pinned share",
+      "patch": {},
+      "allowed": true
+    },
+    {
+      "name": "relay and message",
+      "patch": {
+        "intents": [
+          {
+            "kind": "relay",
+            "question": "Cuối tuần?"
+          },
+          {
+            "kind": "message",
+            "text": "Chào bạn"
+          }
+        ]
+      },
+      "allowed": true
+    },
+    {
+      "name": "different version",
+      "patch": {
+        "version": "atum.audience-turn/2"
+      },
+      "allowed": false
+    },
+    {
+      "name": "forged destination",
+      "patch": {
+        "intents": [
+          {
+            "kind": "share",
+            "ref": "s1",
+            "recipient": "@other:example.test"
+          }
+        ]
+      },
+      "allowed": false
+    },
+    {
+      "name": "wrong alias shape",
+      "patch": {
+        "intents": [
+          {
+            "kind": "share",
+            "ref": "s9"
+          }
+        ]
+      },
+      "allowed": false
+    },
+    {
+      "name": "mixed share",
+      "patch": {
+        "intents": [
+          {
+            "kind": "share",
+            "ref": "s1"
+          },
+          {
+            "kind": "relay",
+            "question": "Hello?"
+          }
+        ]
+      },
+      "allowed": false
+    }
+  ],
+  "nfdProposal": {
+    "display": {
+      "binding": {
+        "owner": "06120000-0000-4000-8000-000000000001",
+        "agent": "06120000-0000-4000-8000-000000000002",
+        "audience": "friends",
+        "channel": "personal_dm"
+      },
+      "subject": {
+        "room": "!owner:example.test",
+        "event": "$evt",
+        "generation": 1
+      },
+      "base": 0,
+      "operations": [
+        {
+          "op": "put_intro",
+          "target": "public_card",
+          "value": "Xin chào ☕"
+        },
+        {
+          "op": "put_intro",
+          "target": "friends_context",
+          "value": "Cà phê"
+        }
+      ],
+      "selected": [
+        1
+      ],
+      "changes": [
+        {
+          "operation": {
+            "op": "put_intro",
+            "target": "friends_context",
+            "value": "Cà phê"
+          },
+          "before": null,
+          "warnings": []
+        }
+      ]
+    },
+    "digest": "ad2e8c60c576386ee494549a66faa49d416dee6577a7ff720d640be6b995adba"
+  }
+}

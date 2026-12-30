@@ -1,0 +1,62 @@
+{
+  "asOf": 1791537600000,
+  "access": {
+    "effective": "paid",
+    "paidThrough": 1793697600000
+  },
+  "trial": {
+    "offerVersion": 1,
+    "status": "expired",
+    "startableNow": true,
+    "terms": {
+      "durationMs": 604800000,
+      "cardRequired": false,
+      "autoRenew": false,
+      "disclosureVersion": 1,
+      "modelAliases": [
+        "default"
+      ],
+      "includedMicroProtons": 20000000000,
+      "includedComputeSeconds": 36000,
+      "includedStorageBytes": 1073741824,
+      "concurrentTasks": 1
+    },
+    "acceptedAt": 1790672400000,
+    "startsAt": 1790673600000,
+    "endsAt": 1791278400000,
+    "extendedByMs": 0,
+    "reminders": []
+  },
+  "funding": {
+    "trialModel": null,
+    "compute": {
+      "state": "available",
+      "includedSeconds": 72000,
+      "remainingSeconds": 70000
+    },
+    "storage": {
+      "state": "available",
+      "includedBytes": 5368709120,
+      "usedBytes": 9437184
+    },
+    "wallet": {
+      "availableMicroProtons": 42000000000,
+      "usableForCloud": true
+    }
+  },
+  "agents": [
+    {
+      "agentPrincipal": "7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e42",
+      "readiness": "ready",
+      "executor": "cloud",
+      "enrollment": {
+        "enrollmentId": "3a5c7e9f-1b2d-4f6a-8c0e-2d4f6a8b0c25",
+        "state": "active",
+        "trust": "trusted"
+      }
+    }
+  ],
+  "scheduling": {
+    "available": true
+  }
+}

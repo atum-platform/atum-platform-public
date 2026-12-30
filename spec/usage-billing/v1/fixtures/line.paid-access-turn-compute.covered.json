@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "lineId": "39300000-0000-4000-8000-000000000208",
+  "idempotencyKey": "usage:cloud_compute:39300000-0000-4000-8000-000000000304",
+  "payerKind": "personal",
+  "payer": "39300000-0000-4000-8000-000000000001",
+  "category": "cloud_compute",
+  "unit": "slot_second",
+  "quantity": 46,
+  "usageStart": "2026-11-02T03:00:00Z",
+  "usageEnd": "2026-11-02T03:00:46Z",
+  "sourceReference": "cloud_turn:39300000-0000-4000-8000-000000000304",
+  "rateRevision": "cloud_compute@20261102.1",
+  "funding": "included",
+  "state": "covered",
+  "costMicroProtons": 44436000,
+  "chargedMicroProtons": 0,
+  "coveredMicroProtons": 44436000,
+  "shortfallMicroProtons": 0,
+  "split": {
+    "promo": 0,
+    "earned": 0,
+    "paid": 0
+  },
+  "operation": null,
+  "reversal": null,
+  "recordedAt": "2026-11-02T17:05:00.000000Z"
+}

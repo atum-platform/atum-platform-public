@@ -1,0 +1,44 @@
+{
+  "chat_only": {
+    "appId": "6f1d2c3b-4a5e-4f60-8a7b-9c0d1e2f3a4b",
+    "specialist": {
+      "id": "lotus",
+      "status": "live",
+      "verified": false,
+      "rosterOrder": 60,
+      "avatar": null,
+      "protocolCapabilities": [
+        "response.streaming"
+      ],
+      "sharedMemoryCategories": []
+    },
+    "presentation": {
+      "affiliation": "partner",
+      "roster_default": false
+    },
+    "iconAssetSha256": "7e3a0dfc6c23a65030ad876f7313472dc126e164438fc500be39665a18730705",
+    "artifactAccess": "linked_subject"
+  },
+  "account_linking": {
+    "appId": "a2b3c4d5-e6f7-4a8b-9c0d-1e2f3a4b5c6d",
+    "specialist": {
+      "id": "harborapp",
+      "status": "live",
+      "verified": true,
+      "rosterOrder": 61,
+      "avatar": "H",
+      "protocolCapabilities": [
+        "response.streaming"
+      ],
+      "sharedMemoryCategories": [
+        "preference"
+      ]
+    },
+    "presentation": {
+      "affiliation": null,
+      "roster_default": true
+    },
+    "iconAssetSha256": "81728496f04140d781df32637544304350cd896838dcafa764b8056bb6862b3d",
+    "artifactAccess": "linked_subject"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "profile": "atum.agent-sweep/2",
+  "decision": "retired",
+  "occurrenceId": "32800000-0000-4000-8000-000000000004",
+  "occurrenceKind": "warmup_nudge",
+  "warmupNudgeIndex": 2,
+  "releaseCount": 2,
+  "outcome": "uncertain",
+  "disposition": "none",
+  "receiptId": "32800000-0000-4000-8000-000000000018",
+  "settingsRevision": 1,
+  "nextDueAt": 1793019600000,
+  "publication": {
+    "state": "none"
+  }
+}

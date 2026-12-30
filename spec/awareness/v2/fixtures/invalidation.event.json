@@ -1,0 +1,21 @@
+{
+  "profile": "atum.awareness-invalidation/2",
+  "eventId": "81000000-0000-4000-8000-000000000006",
+  "owner": {
+    "kind": "personal",
+    "ownerPrincipal": "81000000-0000-4000-8000-000000000001"
+  },
+  "cause": "fact_forget",
+  "target": {
+    "kind": "evidence",
+    "evidenceId": "b53e905d-c8a1-8f46-8b40-f5dbf8fef02e"
+  },
+  "control": {
+    "state": "on",
+    "revision": 4,
+    "policyGeneration": 5,
+    "keyGeneration": 5,
+    "serviceGeneration": 6
+  },
+  "occurredAt": 1793356800000
+}

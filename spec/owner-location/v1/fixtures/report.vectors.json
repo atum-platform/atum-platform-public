@@ -1,0 +1,64 @@
+{
+  "vectors": [
+    {
+      "city": "Ho Chi Minh City",
+      "region": "Ho Chi Minh",
+      "country": "VN",
+      "source": "edge",
+      "stored": false,
+      "result": true,
+      "write": true,
+      "changeIdDelta": 1
+    },
+    {
+      "city": "Ho Chi Minh City",
+      "region": "Ho Chi Minh",
+      "country": "VN",
+      "source": "edge",
+      "stored": true,
+      "result": true,
+      "write": false,
+      "changeIdDelta": 0
+    },
+    {
+      "city": "Hanoi",
+      "region": "Hanoi",
+      "country": "VN",
+      "source": "edge",
+      "stored": true,
+      "result": true,
+      "write": true,
+      "changeIdDelta": 1
+    },
+    {
+      "city": null,
+      "region": null,
+      "country": "VN",
+      "source": "edge",
+      "stored": true,
+      "result": true,
+      "write": true,
+      "changeIdDelta": 1
+    },
+    {
+      "city": "Ho Chi Minh",
+      "region": null,
+      "country": null,
+      "source": "zone",
+      "stored": true,
+      "result": true,
+      "write": true,
+      "changeIdDelta": 1
+    },
+    {
+      "city": null,
+      "region": null,
+      "country": null,
+      "source": "edge",
+      "stored": true,
+      "result": false,
+      "write": false,
+      "changeIdDelta": 0
+    }
+  ]
+}

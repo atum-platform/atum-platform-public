@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "from": "consented",
+      "to": "sealed",
+      "event": "hpke_sealed"
+    },
+    {
+      "from": "sealed",
+      "to": "delivered",
+      "event": "recipient_authenticated"
+    },
+    {
+      "from": "delivered",
+      "to": "revoked",
+      "event": "consent_or_removal_revoked"
+    }
+  ]
+}

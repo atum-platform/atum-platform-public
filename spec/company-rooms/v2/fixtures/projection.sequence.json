@@ -1,0 +1,24 @@
+{
+  "steps": [
+    {
+      "from": "not_provisioned",
+      "to": "provisioning",
+      "event": "start_same_attempt"
+    },
+    {
+      "from": "provisioning",
+      "to": "reconciling",
+      "event": "room_bound"
+    },
+    {
+      "from": "reconciling",
+      "to": "ready",
+      "event": "witness_current"
+    },
+    {
+      "from": "ready",
+      "to": "reconciling",
+      "event": "authority_changed"
+    }
+  ]
+}

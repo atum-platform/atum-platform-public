@@ -1,0 +1,36 @@
+{
+  "contract_id": "atum.app-panel",
+  "version": 1,
+  "status": "frozen",
+  "protocol_release": "0.8.0",
+  "migration": "0415_app_panel.sql",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "glyphs.json",
+    "fixtures/bad-glyph.json",
+    "fixtures/composer-only-route.json",
+    "fixtures/default-not-in-pages.json",
+    "fixtures/duplicate.json",
+    "fixtures/unknown-route.json",
+    "fixtures/valid.json"
+  ],
+  "profile": "atum.app-panel/1",
+  "negotiation": {
+    "header": "Atum-App-Panel-Profile",
+    "value": "atum.app-panel/1",
+    "response_sibling": "app_panel",
+    "absent": "omit"
+  },
+  "producer": "packages/protocol/src/app-panel.ts#appPanelSchemaForRoutes",
+  "invariants": [
+    "1–12 pages in array order",
+    "unique route_id, manifest menu placement required",
+    "default_page belongs to pages and is not open_route_id",
+    "glyph exists in glyphs.json in Light and Fill",
+    "localized tag vi/en, 1–10 scalars, no emoji",
+    "immutable approved version registration before first activation",
+    "no header preserves legacy response body",
+    "active version pin checked before emission"
+  ]
+}

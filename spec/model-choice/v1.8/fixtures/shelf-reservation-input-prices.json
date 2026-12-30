@@ -1,0 +1,14 @@
+{
+  "nguyet-thuc": "0.2",
+  "nhat-thuc": "1",
+  "gemini": "0.825",
+  "glm": "0.0335",
+  "sonnet": "4",
+  "opus": "8",
+  "gemini-pro": "2",
+  "grok": "2",
+  "deepseek": "0.006",
+  "kimi": "2",
+  "qwen": "2",
+  "glm-plus": "0.37"
+}

@@ -1,0 +1,1763 @@
+{
+  "contract_id": "atum.company-services",
+  "version": 2,
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/assignments-active-without-custody.response.json",
+    "fixtures/assignments-bad-capability.response.json",
+    "fixtures/assignments-bad-device.response.json",
+    "fixtures/assignments-bad-model.response.json",
+    "fixtures/assignments-cos.response.json",
+    "fixtures/assignments.response.json",
+    "fixtures/controller-conflict.response.json",
+    "fixtures/controller-denied.response.json",
+    "fixtures/controller-limit.response.json",
+    "fixtures/controller-unavailable.response.json",
+    "fixtures/custody-empty.response.json",
+    "fixtures/custody-get.request.json",
+    "fixtures/custody-null-generation.response.json",
+    "fixtures/custody-provider-state.response.json",
+    "fixtures/custody-put-short.request.json",
+    "fixtures/custody-put.request.json",
+    "fixtures/custody-sealed-zero.response.json",
+    "fixtures/custody.response.json",
+    "fixtures/custody.sequence.json",
+    "fixtures/lease-acquire.request.json",
+    "fixtures/lease-free.response.json",
+    "fixtures/lease-held.response.json",
+    "fixtures/lease-invalid-term.response.json",
+    "fixtures/lease-provider-state.response.json",
+    "fixtures/lease-renew.request.json",
+    "fixtures/lease.sequence.json",
+    "fixtures/manager-assignment.sequence.json",
+    "fixtures/projects-duplicate.response.json",
+    "fixtures/projects-empty.response.json",
+    "fixtures/projects-epoch-skew.response.json",
+    "fixtures/projects-overflow.response.json",
+    "fixtures/projects.response.json",
+    "fixtures/session-create.request.json",
+    "fixtures/session-expired.response.json",
+    "fixtures/session-manager-override.request.json",
+    "fixtures/session-provider-state.response.json",
+    "fixtures/session.response.json",
+    "fixtures/session.sequence.json",
+    "fixtures/trust-active-zero-custody.request.json",
+    "fixtures/trust-active.request.json",
+    "fixtures/trust-recovery.request.json",
+    "fixtures/trust.response.json",
+    "fixtures/trust.sequence.json"
+  ],
+  "row": "D-TS TS-1 controller contract prerequisite",
+  "base": {
+    "contract": "atum.company-services/1",
+    "path": "spec/company-services/v1/README.md",
+    "sha256": "aab1fb2b9fc88c6db426b98afaed99e602936edec860531538a206baeadbbfeb"
+  },
+  "providers": [
+    "Atum platform company-service authority and custody adapter"
+  ],
+  "consumers": [
+    "Atum operated shared SDK room manager"
+  ],
+  "routes": [
+    "GET /api/matrix/v1/cloud/controller/company-services/assignments",
+    "GET /api/matrix/v1/cloud/controller/company-services/projects",
+    "POST /api/matrix/v1/cloud/controller/company-services/{executorId}/lease",
+    "POST /api/matrix/v1/cloud/controller/company-services/{executorId}/session",
+    "POST /api/matrix/v1/cloud/controller/company-services/{executorId}/custody",
+    "POST /api/matrix/v1/cloud/controller/company-services/{executorId}/trust"
+  ],
+  "manager": {
+    "decision": "M2",
+    "assignment_shape": "one global manager binding plus a separate bounded project queue",
+    "singleton": true,
+    "model": "shared_sdk_manager",
+    "capability_profile": "team_space_rooms_only",
+    "cos_runtime": false,
+    "company_ai": false
+  },
+  "capacity": {
+    "project_work_items": 100,
+    "overflow": "503 refuse_never_truncate",
+    "quota": "429 with Retry-After",
+    "lease_term_ms": 90000,
+    "session_expiry_max_ms": 3605000
+  },
+  "error_statuses": {
+    "400": "invalid",
+    "403": "denied_or_stale",
+    "404": "not_found",
+    "409": "conflict",
+    "429": "limit",
+    "503": "unavailable"
+  },
+  "migrations": {
+    "0174": "re-authored room audience authority",
+    "0195": "guarded service-authority convergence with no 0173 dependency",
+    "0196": "workspace removal and readmission",
+    "0197": "provisioning, projection, and manager assignment",
+    "0175": "deferred",
+    "0176": "retired"
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "min": 36,
+      "max": 36,
+      "pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+    },
+    "user_id": {
+      "type": "string",
+      "min": 4,
+      "max": 512,
+      "pattern": "@[!-9;-~]{1,255}:[!-~]{1,255}"
+    },
+    "device_id": {
+      "type": "string",
+      "min": 54,
+      "max": 54,
+      "pattern": "ATUM_TEAM_MANAGER_[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+    },
+    "generation": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "counter": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "timestamp_ms": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "lease_token": {
+      "type": "string",
+      "min": 32,
+      "max": 512,
+      "pattern": "[A-Za-z0-9_-]{32,512}"
+    },
+    "access_token": {
+      "type": "string",
+      "min": 1,
+      "max": 8192,
+      "pattern": "[!-~]{1,8192}"
+    },
+    "sealed_ciphertext": {
+      "type": "string",
+      "min": 64,
+      "max": 8192,
+      "pattern": "[A-Za-z0-9_-]{64,8192}"
+    },
+    "error_headers": {
+      "type": "object",
+      "required": {
+        "cacheControl": {
+          "const": "no-store"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "limit_headers": {
+      "type": "object",
+      "required": {
+        "cacheControl": {
+          "const": "no-store"
+        },
+        "retryAfterSeconds": {
+          "type": "integer",
+          "min": 1,
+          "max": 86400
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_body_400": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "error": {
+          "const": "matrix_invalid"
+        },
+        "details": {
+          "type": "object",
+          "required": {
+            "reason": {
+              "enum": [
+                "invalid_request"
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_body_403": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "error": {
+          "const": "matrix_denied"
+        },
+        "details": {
+          "type": "object",
+          "required": {
+            "reason": {
+              "enum": [
+                "stale_fence",
+                "not_lease_holder",
+                "authority_changed"
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_body_404": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "error": {
+          "const": "matrix_not_found"
+        },
+        "details": {
+          "type": "object",
+          "required": {
+            "reason": {
+              "enum": [
+                "not_found"
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_body_409": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "error": {
+          "const": "matrix_conflict"
+        },
+        "details": {
+          "type": "object",
+          "required": {
+            "reason": {
+              "enum": [
+                "changed_replay",
+                "custody_conflict",
+                "session_conflict"
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_body_429": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "error": {
+          "const": "matrix_limit"
+        },
+        "details": {
+          "type": "object",
+          "required": {
+            "reason": {
+              "enum": [
+                "quota_exceeded"
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_body_503": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "error": {
+          "const": "matrix_unavailable"
+        },
+        "details": {
+          "type": "object",
+          "required": {
+            "reason": {
+              "enum": [
+                "capacity_exceeded",
+                "provider_unavailable"
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_response_400": {
+      "type": "object",
+      "required": {
+        "status": {
+          "const": 400
+        },
+        "headers": {
+          "ref": "error_headers"
+        },
+        "body": {
+          "ref": "error_body_400"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_response_403": {
+      "type": "object",
+      "required": {
+        "status": {
+          "const": 403
+        },
+        "headers": {
+          "ref": "error_headers"
+        },
+        "body": {
+          "ref": "error_body_403"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_response_404": {
+      "type": "object",
+      "required": {
+        "status": {
+          "const": 404
+        },
+        "headers": {
+          "ref": "error_headers"
+        },
+        "body": {
+          "ref": "error_body_404"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_response_409": {
+      "type": "object",
+      "required": {
+        "status": {
+          "const": 409
+        },
+        "headers": {
+          "ref": "error_headers"
+        },
+        "body": {
+          "ref": "error_body_409"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_response_429": {
+      "type": "object",
+      "required": {
+        "status": {
+          "const": 429
+        },
+        "headers": {
+          "ref": "limit_headers"
+        },
+        "body": {
+          "ref": "error_body_429"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_response_503": {
+      "type": "object",
+      "required": {
+        "status": {
+          "const": 503
+        },
+        "headers": {
+          "ref": "error_headers"
+        },
+        "body": {
+          "ref": "error_body_503"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "controller_error": {
+      "anyOf": [
+        {
+          "ref": "error_response_400"
+        },
+        {
+          "ref": "error_response_403"
+        },
+        {
+          "ref": "error_response_404"
+        },
+        {
+          "ref": "error_response_409"
+        },
+        {
+          "ref": "error_response_429"
+        },
+        {
+          "ref": "error_response_503"
+        }
+      ]
+    },
+    "manager_assignment_untrusted": {
+      "type": "object",
+      "required": {
+        "executorId": {
+          "ref": "uuid"
+        },
+        "managerPrincipal": {
+          "ref": "uuid"
+        },
+        "role": {
+          "const": "manager"
+        },
+        "managerModel": {
+          "const": "shared_sdk_manager"
+        },
+        "capabilityProfile": {
+          "const": "team_space_rooms_only"
+        },
+        "userId": {
+          "ref": "user_id"
+        },
+        "deviceId": {
+          "ref": "device_id"
+        },
+        "assignmentEpoch": {
+          "ref": "generation"
+        },
+        "assignmentState": {
+          "enum": [
+            "active",
+            "draining"
+          ]
+        },
+        "sessionState": {
+          "enum": [
+            "creating",
+            "rotating",
+            "active",
+            "revoking",
+            "revoked"
+          ]
+        },
+        "storeGeneration": {
+          "ref": "generation"
+        },
+        "trust": {
+          "enum": [
+            "pending",
+            "recovery_needed"
+          ]
+        },
+        "custodyGeneration": {
+          "ref": "counter"
+        },
+        "providerState": {
+          "enum": [
+            "active",
+            "unavailable",
+            "withdrawn"
+          ]
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "manager_assignment_trusted": {
+      "type": "object",
+      "required": {
+        "executorId": {
+          "ref": "uuid"
+        },
+        "managerPrincipal": {
+          "ref": "uuid"
+        },
+        "role": {
+          "const": "manager"
+        },
+        "managerModel": {
+          "const": "shared_sdk_manager"
+        },
+        "capabilityProfile": {
+          "const": "team_space_rooms_only"
+        },
+        "userId": {
+          "ref": "user_id"
+        },
+        "deviceId": {
+          "ref": "device_id"
+        },
+        "assignmentEpoch": {
+          "ref": "generation"
+        },
+        "assignmentState": {
+          "enum": [
+            "active",
+            "draining"
+          ]
+        },
+        "sessionState": {
+          "const": "active"
+        },
+        "storeGeneration": {
+          "ref": "generation"
+        },
+        "trust": {
+          "const": "active"
+        },
+        "custodyGeneration": {
+          "ref": "generation"
+        },
+        "providerState": {
+          "enum": [
+            "active",
+            "unavailable",
+            "withdrawn"
+          ]
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "manager_assignment": {
+      "anyOf": [
+        {
+          "ref": "manager_assignment_untrusted"
+        },
+        {
+          "ref": "manager_assignment_trusted"
+        }
+      ]
+    },
+    "assignments_response": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "manager": {
+          "ref": "manager_assignment"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "project_work": {
+      "type": "object",
+      "required": {
+        "companyId": {
+          "ref": "uuid"
+        },
+        "projectId": {
+          "ref": "uuid"
+        },
+        "attemptId": {
+          "ref": "uuid"
+        },
+        "provisioningGeneration": {
+          "ref": "generation"
+        },
+        "authorityGeneration": {
+          "ref": "generation"
+        },
+        "audienceEpoch": {
+          "ref": "generation"
+        },
+        "managerAssignmentEpoch": {
+          "ref": "generation"
+        },
+        "state": {
+          "enum": [
+            "not_provisioned",
+            "provisioning",
+            "reconciling",
+            "failed"
+          ]
+        },
+        "action": {
+          "enum": [
+            "plan",
+            "create",
+            "reconcile",
+            "resume"
+          ]
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "projects_response": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "managerAssignmentEpoch": {
+          "ref": "generation"
+        },
+        "projects": {
+          "type": "array",
+          "items": {
+            "ref": "project_work"
+          },
+          "min": 0,
+          "max": 100,
+          "unique": true
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "lease_acquire_request": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "operation": {
+          "const": "acquire"
+        },
+        "holderId": {
+          "ref": "uuid"
+        },
+        "assignmentEpoch": {
+          "ref": "generation"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "lease_held_request": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "operation": {
+          "enum": [
+            "renew",
+            "release"
+          ]
+        },
+        "holderId": {
+          "ref": "uuid"
+        },
+        "leaseToken": {
+          "ref": "lease_token"
+        },
+        "assignmentEpoch": {
+          "ref": "generation"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "lease_request": {
+      "anyOf": [
+        {
+          "ref": "lease_acquire_request"
+        },
+        {
+          "ref": "lease_held_request"
+        }
+      ]
+    },
+    "lease_held_response": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "held": {
+          "const": true
+        },
+        "executorId": {
+          "ref": "uuid"
+        },
+        "holderId": {
+          "ref": "uuid"
+        },
+        "leaseToken": {
+          "ref": "lease_token"
+        },
+        "leaseGeneration": {
+          "ref": "generation"
+        },
+        "assignmentEpoch": {
+          "ref": "generation"
+        },
+        "acquiredAt": {
+          "ref": "timestamp_ms"
+        },
+        "expiresAt": {
+          "ref": "timestamp_ms"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "lease_free_response": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "held": {
+          "const": false
+        },
+        "assignmentEpoch": {
+          "ref": "generation"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "lease_response": {
+      "anyOf": [
+        {
+          "ref": "lease_held_response"
+        },
+        {
+          "ref": "lease_free_response"
+        }
+      ]
+    },
+    "session_request": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "operation": {
+          "enum": [
+            "create",
+            "rotate"
+          ]
+        },
+        "holderId": {
+          "ref": "uuid"
+        },
+        "leaseToken": {
+          "ref": "lease_token"
+        },
+        "assignmentEpoch": {
+          "ref": "generation"
+        },
+        "storeGeneration": {
+          "ref": "generation"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "session_response": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "executorId": {
+          "ref": "uuid"
+        },
+        "userId": {
+          "ref": "user_id"
+        },
+        "deviceId": {
+          "ref": "device_id"
+        },
+        "assignmentEpoch": {
+          "ref": "generation"
+        },
+        "storeGeneration": {
+          "ref": "generation"
+        },
+        "accessToken": {
+          "ref": "access_token"
+        },
+        "issuedAt": {
+          "ref": "timestamp_ms"
+        },
+        "expiresAt": {
+          "ref": "timestamp_ms"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "custody_get_request": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "operation": {
+          "const": "get"
+        },
+        "holderId": {
+          "ref": "uuid"
+        },
+        "leaseToken": {
+          "ref": "lease_token"
+        },
+        "assignmentEpoch": {
+          "ref": "generation"
+        },
+        "storeGeneration": {
+          "ref": "generation"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "custody_put_request": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "operation": {
+          "const": "put"
+        },
+        "holderId": {
+          "ref": "uuid"
+        },
+        "leaseToken": {
+          "ref": "lease_token"
+        },
+        "assignmentEpoch": {
+          "ref": "generation"
+        },
+        "storeGeneration": {
+          "ref": "generation"
+        },
+        "expectedGeneration": {
+          "ref": "counter"
+        },
+        "sealed": {
+          "ref": "sealed_ciphertext"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "custody_empty_response": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "executorId": {
+          "ref": "uuid"
+        },
+        "assignmentEpoch": {
+          "ref": "generation"
+        },
+        "storeGeneration": {
+          "ref": "generation"
+        },
+        "generation": {
+          "const": 0
+        },
+        "sealed": {
+          "const": null
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "custody_published_response": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "executorId": {
+          "ref": "uuid"
+        },
+        "assignmentEpoch": {
+          "ref": "generation"
+        },
+        "storeGeneration": {
+          "ref": "generation"
+        },
+        "generation": {
+          "ref": "generation"
+        },
+        "sealed": {
+          "ref": "sealed_ciphertext"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "custody_response": {
+      "anyOf": [
+        {
+          "ref": "custody_empty_response"
+        },
+        {
+          "ref": "custody_published_response"
+        }
+      ]
+    },
+    "trust_active_request": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "operation": {
+          "const": "active"
+        },
+        "holderId": {
+          "ref": "uuid"
+        },
+        "leaseToken": {
+          "ref": "lease_token"
+        },
+        "assignmentEpoch": {
+          "ref": "generation"
+        },
+        "storeGeneration": {
+          "ref": "generation"
+        },
+        "custodyGeneration": {
+          "ref": "generation"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "trust_recovery_request": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "operation": {
+          "const": "recovery_needed"
+        },
+        "holderId": {
+          "ref": "uuid"
+        },
+        "leaseToken": {
+          "ref": "lease_token"
+        },
+        "assignmentEpoch": {
+          "ref": "generation"
+        },
+        "storeGeneration": {
+          "ref": "generation"
+        },
+        "custodyGeneration": {
+          "ref": "counter"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "trust_active_response": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "executorId": {
+          "ref": "uuid"
+        },
+        "assignmentEpoch": {
+          "ref": "generation"
+        },
+        "sessionState": {
+          "const": "active"
+        },
+        "storeGeneration": {
+          "ref": "generation"
+        },
+        "trust": {
+          "const": "active"
+        },
+        "custodyGeneration": {
+          "ref": "generation"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "trust_recovery_response": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "executorId": {
+          "ref": "uuid"
+        },
+        "assignmentEpoch": {
+          "ref": "generation"
+        },
+        "sessionState": {
+          "enum": [
+            "creating",
+            "rotating",
+            "active",
+            "revoking",
+            "revoked"
+          ]
+        },
+        "storeGeneration": {
+          "ref": "generation"
+        },
+        "trust": {
+          "const": "recovery_needed"
+        },
+        "custodyGeneration": {
+          "ref": "counter"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "trust_response": {
+      "anyOf": [
+        {
+          "ref": "trust_active_response"
+        },
+        {
+          "ref": "trust_recovery_response"
+        }
+      ]
+    }
+  },
+  "directions": {
+    "controller_to_platform_control": {
+      "description": "Lifecycle request carrying only server-issued fences and an opaque held term.",
+      "forbidden_fields": [
+        "actor",
+        "owner",
+        "payer",
+        "managerPrincipal",
+        "userId",
+        "deviceId",
+        "role",
+        "managerModel",
+        "capabilityProfile",
+        "providerState",
+        "masSubject",
+        "sessionId",
+        "accessToken",
+        "refreshToken",
+        "sealed",
+        "recoveryKey",
+        "*credential*",
+        "*private*key*"
+      ]
+    },
+    "controller_to_platform_custody": {
+      "description": "Custody request; sealed ciphertext is the only recovery material allowed.",
+      "forbidden_fields": [
+        "actor",
+        "owner",
+        "payer",
+        "managerPrincipal",
+        "userId",
+        "deviceId",
+        "role",
+        "managerModel",
+        "capabilityProfile",
+        "providerState",
+        "masSubject",
+        "sessionId",
+        "accessToken",
+        "refreshToken",
+        "recoveryKey",
+        "*credential*",
+        "*private*key*"
+      ]
+    },
+    "platform_to_controller_projection": {
+      "description": "Ordinary assignment or project projection with no secret material.",
+      "forbidden_fields": [
+        "masSubject",
+        "sessionId",
+        "*token*",
+        "sealed",
+        "recoveryKey",
+        "*credential*",
+        "*private*key*"
+      ]
+    },
+    "platform_to_controller_lease": {
+      "description": "Lease result; leaseToken is the only token allowed.",
+      "forbidden_fields": [
+        "providerState",
+        "masSubject",
+        "sessionId",
+        "accessToken",
+        "refreshToken",
+        "sealed",
+        "recoveryKey",
+        "*credential*",
+        "*private*key*"
+      ]
+    },
+    "platform_to_controller_session_secret": {
+      "description": "One-time no-store session result; accessToken is allowed only here.",
+      "forbidden_fields": [
+        "providerState",
+        "masSubject",
+        "sessionId",
+        "leaseToken",
+        "refreshToken",
+        "sealed",
+        "recoveryKey",
+        "*credential*",
+        "*private*key*"
+      ]
+    },
+    "platform_to_controller_custody": {
+      "description": "Sealed ciphertext result under a held term; no session credential is allowed.",
+      "forbidden_fields": [
+        "providerState",
+        "masSubject",
+        "sessionId",
+        "*token*",
+        "recoveryKey",
+        "*credential*",
+        "*private*key*"
+      ]
+    },
+    "platform_to_controller_control": {
+      "description": "Trust or normalized error result without provider observation or secret material.",
+      "forbidden_fields": [
+        "providerState",
+        "masSubject",
+        "sessionId",
+        "*token*",
+        "sealed",
+        "recoveryKey",
+        "*credential*",
+        "*private*key*"
+      ]
+    }
+  },
+  "messages": {
+    "assignments.response": {
+      "direction": "platform_to_controller_projection",
+      "schema": {
+        "ref": "assignments_response"
+      }
+    },
+    "projects.response": {
+      "direction": "platform_to_controller_projection",
+      "schema": {
+        "ref": "projects_response"
+      }
+    },
+    "lease.request": {
+      "direction": "controller_to_platform_control",
+      "schema": {
+        "ref": "lease_request"
+      }
+    },
+    "lease.response": {
+      "direction": "platform_to_controller_lease",
+      "schema": {
+        "ref": "lease_response"
+      }
+    },
+    "session.request": {
+      "direction": "controller_to_platform_control",
+      "schema": {
+        "ref": "session_request"
+      }
+    },
+    "session.response": {
+      "direction": "platform_to_controller_session_secret",
+      "schema": {
+        "ref": "session_response"
+      }
+    },
+    "custody-get.request": {
+      "direction": "controller_to_platform_control",
+      "schema": {
+        "ref": "custody_get_request"
+      }
+    },
+    "custody-put.request": {
+      "direction": "controller_to_platform_custody",
+      "schema": {
+        "ref": "custody_put_request"
+      }
+    },
+    "custody.response": {
+      "direction": "platform_to_controller_custody",
+      "schema": {
+        "ref": "custody_response"
+      }
+    },
+    "trust-active.request": {
+      "direction": "controller_to_platform_control",
+      "schema": {
+        "ref": "trust_active_request"
+      }
+    },
+    "trust-recovery.request": {
+      "direction": "controller_to_platform_control",
+      "schema": {
+        "ref": "trust_recovery_request"
+      }
+    },
+    "trust.response": {
+      "direction": "platform_to_controller_control",
+      "schema": {
+        "ref": "trust_response"
+      }
+    },
+    "error.response": {
+      "direction": "platform_to_controller_control",
+      "schema": {
+        "ref": "controller_error"
+      }
+    }
+  },
+  "invariants": [
+    {
+      "id": "projects.current_assignment_epoch",
+      "message": "projects.response",
+      "op": "all_same",
+      "left": "projects",
+      "element": "managerAssignmentEpoch",
+      "right": "managerAssignmentEpoch"
+    },
+    {
+      "id": "lease.expires_after_acquisition",
+      "message": "lease.response",
+      "op": "le",
+      "left": "acquiredAt",
+      "right": [
+        "expiresAt"
+      ],
+      "offset": -1
+    },
+    {
+      "id": "lease.term_at_most_90_seconds",
+      "message": "lease.response",
+      "op": "le",
+      "left": "expiresAt",
+      "right": [
+        "acquiredAt"
+      ],
+      "offset": 90000
+    },
+    {
+      "id": "session.expires_after_issue",
+      "message": "session.response",
+      "op": "le",
+      "left": "issuedAt",
+      "right": [
+        "expiresAt"
+      ],
+      "offset": -1,
+      "required": true
+    },
+    {
+      "id": "session.expires_within_one_hour_plus_five_seconds",
+      "message": "session.response",
+      "op": "le",
+      "left": "expiresAt",
+      "right": [
+        "issuedAt"
+      ],
+      "offset": 3605000,
+      "required": true
+    }
+  ],
+  "state_machines": {
+    "manager_assignment": {
+      "states": [
+        "active",
+        "draining",
+        "released"
+      ],
+      "initial": [
+        "active"
+      ],
+      "terminal": [
+        "released"
+      ],
+      "transitions": [
+        [
+          "active",
+          "draining",
+          "reassign"
+        ],
+        [
+          "draining",
+          "released",
+          "old_epoch_fenced"
+        ]
+      ]
+    },
+    "lease": {
+      "states": [
+        "free",
+        "held"
+      ],
+      "initial": [
+        "free"
+      ],
+      "terminal": [],
+      "transitions": [
+        [
+          "free",
+          "held",
+          "acquire"
+        ],
+        [
+          "held",
+          "held",
+          "acquire_replay"
+        ],
+        [
+          "held",
+          "held",
+          "renew"
+        ],
+        [
+          "held",
+          "free",
+          "release"
+        ],
+        [
+          "held",
+          "free",
+          "expire"
+        ]
+      ]
+    },
+    "session": {
+      "states": [
+        "creating",
+        "rotating",
+        "active",
+        "revoking",
+        "revoked"
+      ],
+      "initial": [
+        "creating"
+      ],
+      "terminal": [],
+      "transitions": [
+        [
+          "creating",
+          "creating",
+          "create_replay"
+        ],
+        [
+          "creating",
+          "active",
+          "finish_create"
+        ],
+        [
+          "active",
+          "rotating",
+          "begin_rotate"
+        ],
+        [
+          "rotating",
+          "rotating",
+          "rotate_replay"
+        ],
+        [
+          "rotating",
+          "active",
+          "finish_rotate"
+        ],
+        [
+          "creating",
+          "revoking",
+          "abandon"
+        ],
+        [
+          "rotating",
+          "revoking",
+          "abandon"
+        ],
+        [
+          "active",
+          "revoking",
+          "revoke"
+        ],
+        [
+          "revoking",
+          "revoked",
+          "confirmed"
+        ],
+        [
+          "revoked",
+          "creating",
+          "replace"
+        ]
+      ]
+    },
+    "trust": {
+      "states": [
+        "pending",
+        "active",
+        "recovery_needed"
+      ],
+      "initial": [
+        "pending"
+      ],
+      "terminal": [],
+      "transitions": [
+        [
+          "pending",
+          "pending",
+          "pending_replay"
+        ],
+        [
+          "pending",
+          "active",
+          "attested"
+        ],
+        [
+          "active",
+          "active",
+          "active_replay"
+        ],
+        [
+          "pending",
+          "recovery_needed",
+          "fault"
+        ],
+        [
+          "active",
+          "recovery_needed",
+          "fault"
+        ],
+        [
+          "recovery_needed",
+          "recovery_needed",
+          "recovery_replay"
+        ],
+        [
+          "recovery_needed",
+          "pending",
+          "replace"
+        ]
+      ]
+    },
+    "custody": {
+      "states": [
+        "empty",
+        "published"
+      ],
+      "initial": [
+        "empty"
+      ],
+      "terminal": [],
+      "transitions": [
+        [
+          "empty",
+          "published",
+          "initial_put"
+        ],
+        [
+          "published",
+          "published",
+          "exact_replay"
+        ]
+      ]
+    }
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/assignments.response.json",
+      "message": "assignments.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/assignments-bad-capability.response.json",
+      "message": "assignments.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/assignments-bad-device.response.json",
+      "message": "assignments.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/assignments-bad-model.response.json",
+      "message": "assignments.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/assignments-cos.response.json",
+      "message": "assignments.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/assignments-active-without-custody.response.json",
+      "message": "assignments.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/projects.response.json",
+      "message": "projects.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/projects-empty.response.json",
+      "message": "projects.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/projects-epoch-skew.response.json",
+      "message": "projects.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/projects-duplicate.response.json",
+      "message": "projects.response",
+      "expect": "reject",
+      "violation": "unique"
+    },
+    {
+      "file": "fixtures/projects-overflow.response.json",
+      "message": "projects.response",
+      "expect": "reject",
+      "violation": "bound"
+    },
+    {
+      "file": "fixtures/lease-acquire.request.json",
+      "message": "lease.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/lease-renew.request.json",
+      "message": "lease.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/lease-held.response.json",
+      "message": "lease.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/lease-free.response.json",
+      "message": "lease.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/lease-invalid-term.response.json",
+      "message": "lease.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/lease-provider-state.response.json",
+      "message": "lease.response",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/session-create.request.json",
+      "message": "session.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/session.response.json",
+      "message": "session.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/session-expired.response.json",
+      "message": "session.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/session-manager-override.request.json",
+      "message": "session.request",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/session-provider-state.response.json",
+      "message": "session.response",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/custody-get.request.json",
+      "message": "custody-get.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/custody-put.request.json",
+      "message": "custody-put.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/custody-put-short.request.json",
+      "message": "custody-put.request",
+      "expect": "reject",
+      "violation": "bound"
+    },
+    {
+      "file": "fixtures/custody.response.json",
+      "message": "custody.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/custody-empty.response.json",
+      "message": "custody.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/custody-null-generation.response.json",
+      "message": "custody.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/custody-sealed-zero.response.json",
+      "message": "custody.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/custody-provider-state.response.json",
+      "message": "custody.response",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/trust-active.request.json",
+      "message": "trust-active.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trust-active-zero-custody.request.json",
+      "message": "trust-active.request",
+      "expect": "reject",
+      "violation": "bound"
+    },
+    {
+      "file": "fixtures/trust-recovery.request.json",
+      "message": "trust-recovery.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trust.response.json",
+      "message": "trust.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/controller-denied.response.json",
+      "message": "error.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/controller-conflict.response.json",
+      "message": "error.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/controller-limit.response.json",
+      "message": "error.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/controller-unavailable.response.json",
+      "message": "error.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/manager-assignment.sequence.json",
+      "machine": "manager_assignment",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/lease.sequence.json",
+      "machine": "lease",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/session.sequence.json",
+      "machine": "session",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trust.sequence.json",
+      "machine": "trust",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/custody.sequence.json",
+      "machine": "custody",
+      "expect": "accept"
+    }
+  ]
+}

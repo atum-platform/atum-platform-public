@@ -1,0 +1,114 @@
+{
+  "profile": "atum.openrouter-catalog-evidence/1",
+  "capturedAt": "2026-10-13",
+  "source": "openrouter-models-api",
+  "fullCatalogSha256": "b7b4ef75bd5635d17e9caeae8f34a7cb747dca72a4c9fb4868cd7a7d3ddb4ab7",
+  "models": [
+    {
+      "id": "google/gemini-3.8-flash",
+      "canonical": "google/gemini-3.8-flash-20260902",
+      "providerContextBudget": 1048576,
+      "providerOutputLimit": 65536,
+      "inputUsdPerMtok": "0.75",
+      "outputUsdPerMtok": "3.75",
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "supportsTools": true,
+      "inputModalities": [
+        "text",
+        "image",
+        "video",
+        "file",
+        "audio"
+      ]
+    },
+    {
+      "id": "z-ai/glm-5.3-flash",
+      "canonical": "z-ai/glm-5.3-flash-20260826",
+      "providerContextBudget": 1048576,
+      "providerOutputLimit": 943718,
+      "inputUsdPerMtok": "0.0261",
+      "outputUsdPerMtok": "0.90",
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "supportsTools": true,
+      "inputModalities": [
+        "text",
+        "image",
+        "video"
+      ]
+    },
+    {
+      "id": "meta/muse-spark-1.3",
+      "canonical": "meta/muse-spark-1.3-20260902",
+      "providerContextBudget": 1048576,
+      "providerOutputLimit": 943718,
+      "inputUsdPerMtok": "1.25",
+      "outputUsdPerMtok": "4.25",
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+        "minimal"
+      ],
+      "supportsTools": true,
+      "inputModalities": [
+        "text",
+        "image",
+        "video",
+        "file"
+      ]
+    },
+    {
+      "id": "openai/gpt-6-luna",
+      "canonical": "openai/gpt-6-luna-20260922",
+      "providerContextBudget": 1050000,
+      "providerOutputLimit": 128000,
+      "inputUsdPerMtok": "0.20",
+      "outputUsdPerMtok": "0.75",
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+        "none"
+      ],
+      "supportsTools": true,
+      "inputModalities": [
+        "file",
+        "image",
+        "text"
+      ]
+    },
+    {
+      "id": "anthropic/claude-sonnet-5.5",
+      "canonical": "anthropic/claude-sonnet-5.5-20260928",
+      "providerContextBudget": 1000000,
+      "providerOutputLimit": 128000,
+      "inputUsdPerMtok": "2.00",
+      "outputUsdPerMtok": "10.00",
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "supportsTools": true,
+      "inputModalities": [
+        "text",
+        "image",
+        "file"
+      ]
+    }
+  ]
+}

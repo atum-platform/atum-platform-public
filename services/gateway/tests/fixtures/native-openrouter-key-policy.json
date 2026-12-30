@@ -1,0 +1,60 @@
+{
+  "policy": {
+    "enforce_zdr": false,
+    "enforce_zdr_anthropic": false,
+    "enforce_zdr_openai": false,
+    "enforce_zdr_google": false,
+    "enforce_zdr_xai": false,
+    "enforce_zdr_other": false,
+    "allow_safety_retention_google": false,
+    "allow_safety_retention_other": false,
+    "enable_paid_model_training": false,
+    "enable_free_model_training": false,
+    "enable_free_model_publication": false,
+    "assignment": "sole_dedicated_no_members"
+  },
+  "attestation": {
+    "key_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "digest": "fd1f1c0d41cf6af885eb1e08962f15c0816402f9e3482211e1520c7bd49c9bed",
+    "attested_at": "2026-11-17T00:00:00Z",
+    "status": "ok"
+  },
+  "host_google_route": true,
+  "appVisibleRow": false,
+  "certifiedModels": [
+    "anthropic/claude-opus-5.5",
+    "anthropic/claude-sonnet-5.5",
+    "deepseek/deepseek-v4.1-flash-1017",
+    "google/gemini-3.1-flash-image",
+    "google/gemini-3.1-pro-preview",
+    "google/gemini-3.8-flash",
+    "meta/muse-spark-1.3",
+    "moonshotai/kimi-k3",
+    "moonshotai/kimi-k3.1-pro",
+    "openai/gpt-6-luna",
+    "openai/gpt-6.1-terra",
+    "qwen/qwen3.8-2.4t-a95b",
+    "x-ai/grok-4.7",
+    "z-ai/glm-5.3-flash",
+    "z-ai/glm-5.3-flashx"
+  ],
+  "nativeSelection": {
+    "provider": "openrouter",
+    "model": "sonnet",
+    "native_protected": true,
+    "google_latched": true,
+    "providerRouting": {
+      "zdr": true,
+      "data_collection": "deny"
+    }
+  },
+  "releaseContract": {
+    "migration": "0607",
+    "nativeRequiresMcpEnabled": true,
+    "eligibilityCheckLatches": false,
+    "publishLatches": true,
+    "latchedUnattestedMcpOffError": "google_route_unavailable",
+    "attestedCodexMediaNative": true,
+    "latchedVideoGenerateError": "media_protected_refused"
+  }
+}

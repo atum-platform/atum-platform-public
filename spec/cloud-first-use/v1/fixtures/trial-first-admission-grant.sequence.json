@@ -1,0 +1,35 @@
+{
+  "owner": "11111111-1111-4111-8111-111111111111",
+  "offerVersion": 1,
+  "before": {
+    "status": "preparing",
+    "effective": "trial",
+    "clockStarted": false,
+    "grantCount": 0
+  },
+  "admission": {
+    "committed": true,
+    "reservationId": "33333333-3333-4333-8333-333333333333",
+    "at": 1790672400000,
+    "ceilingMicroProtons": 1000,
+    "computeSeconds": 300
+  },
+  "after": {
+    "status": "active",
+    "effective": "trial",
+    "clockStarted": true,
+    "grantCount": 1,
+    "grantId": "55555555-5555-4555-8555-555555555555",
+    "grantOwner": "11111111-1111-4111-8111-111111111111",
+    "grantOfferVersion": 1,
+    "provenance": "cloud_trial",
+    "startsAt": 1790672400000,
+    "endsAt": 1791277200000,
+    "heldModelMicroProtons": 1000,
+    "heldComputeSeconds": 300
+  },
+  "replayedGrantCount": 1,
+  "replayedGrantId": "55555555-5555-4555-8555-555555555555",
+  "generalPromoBefore": 10000,
+  "generalPromoAfter": 10000
+}

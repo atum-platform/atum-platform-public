@@ -1,0 +1,223 @@
+# Catalog candidates: spec/model-choice/v1.8; live compatibility ceilings follow migration 0436.
+# Pinned list prices in USD per million tokens and the output cap per call, per
+# Atum model alias in config.yaml. Holds use these caps; settlement prefers the
+# provider-reported cost. The caps leave room for the models' reasoning tokens, which
+# count as output.
+# `efforts`: the reasoning efforts a client may ask for on the alias (`reasoning_effort`),
+# only where the upstream model takes them; the gateway sends OpenRouter's
+# `reasoning.effort` itself and refuses any unsupported value before billing. The
+# effort_caps bound each advertised level; absent effort uses max_output_tokens.
+# Ordinary caps retain the existing ceiling pending measured provider budgets.
+# Only low, medium and high exist
+# (atum_gateway/settings.py REASONING_EFFORTS): no xhigh or max until an alias has an
+# output cap and hold sized for them.
+nguyet-thuc:
+  input_usd_per_mtok: '0.20'
+  output_usd_per_mtok: '0.75'
+  context_tokens: 1000000
+  max_output_tokens: 65536
+  efforts:
+  - low
+  - medium
+  - high
+  default_effort: medium
+  effort_caps:
+    low: 65536
+    medium: 65536
+    high: 65536
+default:
+  input_usd_per_mtok: '0.20'
+  output_usd_per_mtok: '0.75'
+  context_tokens: 1000000
+  max_output_tokens: 65536
+  efforts:
+  - low
+  - medium
+  - high
+  default_effort: medium
+  effort_caps:
+    low: 65536
+    medium: 65536
+    high: 65536
+hatch:
+  input_usd_per_mtok: "2.70"
+  output_usd_per_mtok: "13.50"
+  context_tokens: 12000
+  max_output_tokens: 8192
+nhat-thuc:
+  input_usd_per_mtok: '1.00'
+  output_usd_per_mtok: '5.00'
+  context_tokens: 120000
+  max_output_tokens: 65536
+  efforts:
+  - low
+  - medium
+  - high
+  default_effort: medium
+  effort_caps:
+    low: 65536
+    medium: 65536
+    high: 65536
+binh-minh:
+  input_usd_per_mtok: '0.20'
+  output_usd_per_mtok: '0.75'
+  context_tokens: 1000000
+  max_output_tokens: 65536
+  efforts:
+  - low
+  - medium
+  - high
+  default_effort: medium
+  effort_caps:
+    low: 65536
+    medium: 65536
+    high: 65536
+google-protected:
+  input_usd_per_mtok: "0.30"
+  output_usd_per_mtok: "2.50"
+  context_tokens: 1032192
+  max_output_tokens: 16384
+
+# New shelf rows are inactive in 0431 and outside the live dispatch allowlist.
+# The live 0436 ceiling is 21,757,248,000 micro-Protons. Candidate cache-write
+# holds can exceed it; S2/S3 and a separately reviewed activation must ship first.
+gemini:
+  input_usd_per_mtok: '0.825'
+  output_usd_per_mtok: '4.125'
+  context_tokens: 450000
+  max_output_tokens: 16384
+  efforts:
+  - low
+  - medium
+  - high
+  default_effort: medium
+  effort_caps:
+    low: 16384
+    medium: 16384
+    high: 16384
+glm:
+  input_usd_per_mtok: '0.0335'
+  output_usd_per_mtok: '0.083'
+  context_tokens: 1000000
+  max_output_tokens: 16384
+  efforts:
+  - low
+  - high
+  default_effort: high
+  effort_caps:
+    low: 16384
+    high: 16384
+muse:
+  input_usd_per_mtok: "1.25"
+  output_usd_per_mtok: "4.25"
+  context_tokens: 256000
+  max_output_tokens: 16384
+  efforts: [low, medium, high]
+  default_effort: medium
+  effort_caps: {low: 16384, medium: 16384, high: 16384}
+sonnet:
+  input_usd_per_mtok: '2'
+  output_usd_per_mtok: '10'
+  context_tokens: 128000
+  max_output_tokens: 16384
+  efforts:
+  - low
+  - medium
+  - high
+  default_effort: high
+  effort_caps:
+    low: 16384
+    medium: 16384
+    high: 16384
+  reservation_input_usd_per_mtok: '4.000000'
+opus:
+  input_usd_per_mtok: '4'
+  output_usd_per_mtok: '20'
+  context_tokens: 128000
+  max_output_tokens: 16384
+  efforts:
+  - low
+  - medium
+  - high
+  default_effort: high
+  effort_caps:
+    low: 16384
+    medium: 16384
+    high: 16384
+  reservation_input_usd_per_mtok: '8.000000'
+gemini-pro:
+  input_usd_per_mtok: '2'
+  output_usd_per_mtok: '12'
+  context_tokens: 128000
+  max_output_tokens: 16384
+  efforts:
+  - low
+  - medium
+  - high
+  default_effort: medium
+  effort_caps:
+    low: 16384
+    medium: 16384
+    high: 16384
+grok:
+  input_usd_per_mtok: '2'
+  output_usd_per_mtok: '6'
+  context_tokens: 128000
+  max_output_tokens: 16384
+  efforts:
+  - low
+  - medium
+  - high
+  default_effort: high
+  effort_caps:
+    low: 16384
+    medium: 16384
+    high: 16384
+deepseek:
+  input_usd_per_mtok: '0.006'
+  output_usd_per_mtok: '0.5'
+  context_tokens: 128000
+  max_output_tokens: 16384
+  efforts:
+  - low
+  - high
+  default_effort: high
+  effort_caps:
+    low: 16384
+    high: 16384
+kimi:
+  input_usd_per_mtok: '2'
+  output_usd_per_mtok: '10'
+  context_tokens: 128000
+  max_output_tokens: 16384
+  efforts:
+  - low
+  - high
+  default_effort: high
+  effort_caps:
+    low: 16384
+    high: 16384
+qwen:
+  input_usd_per_mtok: '2'
+  output_usd_per_mtok: '6'
+  context_tokens: 128000
+  max_output_tokens: 16384
+  efforts:
+  - low
+  - medium
+  default_effort: medium
+  effort_caps:
+    low: 16384
+    medium: 16384
+glm-plus:
+  input_usd_per_mtok: '0.37'
+  output_usd_per_mtok: '1.25'
+  context_tokens: 128000
+  max_output_tokens: 16384
+  efforts:
+  - low
+  - high
+  default_effort: high
+  effort_caps:
+    low: 16384
+    high: 16384

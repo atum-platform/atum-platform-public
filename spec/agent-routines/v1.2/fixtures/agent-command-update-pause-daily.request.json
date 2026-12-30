@@ -1,0 +1,17 @@
+{
+  "profile": "atum.agent-routine-command/1",
+  "operation": "update",
+  "requestId": "22800000-0000-4000-8000-000000000042",
+  "routineId": "22800000-0000-4000-8000-000000000003",
+  "expectedRevision": 1,
+  "title": "Morning brief",
+  "instruction": "Summarize my priorities.",
+  "schedule": {
+    "kind": "daily",
+    "hour": 8,
+    "minute": 0
+  },
+  "timezone": "Asia/Ho_Chi_Minh",
+  "enabled": false,
+  "notifications": true
+}

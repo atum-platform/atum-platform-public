@@ -1,0 +1,18 @@
+{
+  "folders": [
+    {
+      "id": "NOTE-FOLDER-DEFAULT-01",
+      "name": "Notes",
+      "account": "On My Mac",
+      "is_default": true,
+      "note_count": 14
+    },
+    {
+      "id": "NOTE-FOLDER-WORK-02",
+      "name": "Design Reviews",
+      "account": "iCloud",
+      "is_default": false,
+      "note_count": 6
+    }
+  ]
+}

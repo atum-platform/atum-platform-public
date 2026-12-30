@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 11,
+  "company": {
+    "id": "11000000-0000-4000-8000-000000000002",
+    "displayName": "SKINEXA",
+    "role": "owner",
+    "ownerMemberRef": "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+    "authorityGeneration": 3,
+    "policy": {
+      "channelCreation": "members"
+    }
+  },
+  "members": [
+    {
+      "memberRef": "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+      "role": "owner",
+      "state": "active",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+      "role": "member",
+      "state": "active",
+      "admissionEpoch": 1
+    }
+  ],
+  "invitations": [
+    {
+      "id": "11000000-0000-4000-8000-000000000003",
+      "companyId": "11000000-0000-4000-8000-000000000002",
+      "targetHandle": null,
+      "role": "member",
+      "state": "pending",
+      "createdAt": 1800000000,
+      "expiresAt": 1800604800,
+      "inviter": {
+        "handle": "owner_person",
+        "displayName": null
+      }
+    },
+    {
+      "id": "11000000-0000-4000-8000-000000000005",
+      "companyId": "11000000-0000-4000-8000-000000000002",
+      "targetHandle": "lan_nguyen",
+      "role": "member",
+      "state": "pending",
+      "createdAt": 1800000000,
+      "expiresAt": 1800604800,
+      "inviter": {
+        "handle": "owner_person",
+        "displayName": null
+      }
+    }
+  ]
+}

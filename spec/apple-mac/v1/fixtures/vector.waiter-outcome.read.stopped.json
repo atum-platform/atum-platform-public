@@ -1,0 +1,9 @@
+{
+  "facts": {
+    "kind": "read",
+    "dispatched": true,
+    "stopped": true,
+    "mac_status": null
+  },
+  "status": "cancelled"
+}

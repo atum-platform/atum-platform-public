@@ -1,0 +1,15 @@
+{
+  "profile": "atum.look-pack/1",
+  "name": { "en": "Low contrast" },
+  "accent": null,
+  "chat": {
+    "background": {
+      "light": { "tone": "dark", "base": "#303030", "layers": [] },
+      "dark": null
+    },
+    "tokens": null
+  },
+  "start_card": null,
+  "regions": {}
+}
+

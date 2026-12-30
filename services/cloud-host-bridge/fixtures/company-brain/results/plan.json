@@ -1,0 +1,20 @@
+{
+  "bindingGeneration": 1,
+  "restrictionEpoch": 0,
+  "manifestRevision": 1,
+  "indexRevision": 1,
+  "files": [
+    {
+      "fileId": "00000000-0000-4000-8000-000000000006",
+      "state": "current",
+      "revision": 1,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "indexedRevision": 1,
+      "indexRevision": 1,
+      "size": 10,
+      "path": "doc.md",
+      "indexedSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "next": null
+}

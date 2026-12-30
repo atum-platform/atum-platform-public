@@ -1,0 +1,202 @@
+{
+  "asOf": "2026-09-29",
+  "checkedWith": "gh release list, the GitHub commits and contents APIs at each tag, npm view, and deploy/chat/compose.yaml at atum-platform main@b74a1216",
+  "pins": [
+    {
+      "id": "opencloud-server",
+      "component": "OpenCloud server",
+      "upstream": "https://github.com/opencloud-eu/opencloud",
+      "licence": "Apache-2.0",
+      "pin": "v7.2.4",
+      "commit": "v7.2.4",
+      "digest": null,
+      "status": "chosen",
+      "decidedIn": [
+        "G8-01",
+        "G8-03"
+      ],
+      "latestUpstream": "v8.0.1 (2026-09-16), a rolling release",
+      "note": "The current production release (stable-7.2, 2026-08-21). The audited settings exist at this tag. HO records the image digest at the first pull."
+    },
+    {
+      "id": "opencloud-desktop",
+      "component": "OpenCloud desktop (the companion's base)",
+      "upstream": "https://github.com/opencloud-eu/desktop",
+      "licence": "GPL-2.0-or-later",
+      "pin": "v4.0.0",
+      "commit": "9f701e6db2e101cb3247d3331647a60266e83b0f",
+      "digest": null,
+      "status": "chosen",
+      "decidedIn": [
+        "G8-01",
+        "G8-32"
+      ],
+      "latestUpstream": "v4.0.0 (2026-09-03)",
+      "note": "Default scopes are openid offline_access email profile; WebFinger overrides the client ID and scopes."
+    },
+    {
+      "id": "mas",
+      "component": "Matrix Authentication Service",
+      "upstream": "https://github.com/element-hq/matrix-authentication-service",
+      "licence": "AGPL-3.0-only",
+      "pin": "1.24.0",
+      "commit": "c7c13a2137f03abcff2e7619f4a10611c0cd5f9a",
+      "digest": "sha256:52c18ffcc940220a3b6aa5985b7e09d24ac27f5ed10a4d660c312e48f73ff105",
+      "status": "deployed",
+      "decidedIn": [
+        "G8-01"
+      ],
+      "latestUpstream": "v1.25.1 (2026-09-21); v1.26.0-rc.0",
+      "note": "G8 proves against the deployed version. Upgrading MAS is ID's and HO's decision, and reruns S2."
+    },
+    {
+      "id": "synapse",
+      "component": "Synapse",
+      "upstream": "https://github.com/element-hq/synapse",
+      "licence": "AGPL-3.0-only",
+      "pin": "v1.161.0",
+      "commit": null,
+      "digest": "sha256:6b95dd129e35e97e8032cb759e5db4a516a5f7ef6c98d34d716fea1ae239b62a",
+      "status": "deployed",
+      "decidedIn": [
+        "G8-01"
+      ],
+      "latestUpstream": "v1.161.0 (2026-09-15); v1.162.0rc1"
+    },
+    {
+      "id": "gvisor",
+      "component": "gVisor runsc (systrap platform)",
+      "upstream": "https://github.com/google/gvisor",
+      "licence": "Apache-2.0",
+      "pin": "release-20260921.0",
+      "commit": "26f3455a4cb9a377354c33aeac049080a077c79c",
+      "digest": null,
+      "status": "candidate",
+      "decidedIn": [
+        "G8-02"
+      ],
+      "latestUpstream": "release-20260921.0 (2026-09-23)",
+      "note": "Chosen only when S1 passes the network, resource and Chromium proofs on the exact host."
+    },
+    {
+      "id": "docker-engine",
+      "component": "Docker Engine",
+      "upstream": "https://github.com/moby/moby",
+      "licence": "Apache-2.0",
+      "pin": "29.8.1",
+      "commit": "464cd50c3d9e92877d56940ea160de6fca7bea23",
+      "digest": null,
+      "status": "candidate",
+      "decidedIn": [
+        "G8-01·HO",
+        "G8-02"
+      ],
+      "latestUpstream": "docker-v29.8.1 (2026-09-15)"
+    },
+    {
+      "id": "gbrain",
+      "component": "GBrain",
+      "upstream": "https://github.com/garrytan/gbrain",
+      "licence": "MIT",
+      "pin": "v0.59.20.0",
+      "commit": "a9c46ffbf68447cf0b157cac6843e994e61fc4b8",
+      "digest": null,
+      "status": "candidate",
+      "decidedIn": [
+        "G8-40",
+        "G8-37·KS"
+      ],
+      "latestUpstream": "v0.59.20.0 (2026-09-29)",
+      "note": "Four tags were released on 2026-09-29 alone. S3 freezes one exact tag and commit; nothing floats."
+    },
+    {
+      "id": "pglite",
+      "component": "PGLite",
+      "upstream": "https://github.com/electric-sql/pglite",
+      "licence": "Apache-2.0",
+      "pin": "0.4.3",
+      "commit": null,
+      "digest": null,
+      "status": "follows",
+      "decidedIn": [
+        "G8-37·KS"
+      ],
+      "latestUpstream": "0.5.8 (2026-08-26)",
+      "note": "The version GBrain v0.59.20.0 pins; it moves only with GBrain."
+    },
+    {
+      "id": "matrix-js-sdk",
+      "component": "matrix-js-sdk",
+      "upstream": "https://github.com/matrix-org/matrix-js-sdk",
+      "licence": "Apache-2.0",
+      "pin": "42.4.0",
+      "commit": null,
+      "digest": null,
+      "status": "reused",
+      "decidedIn": [
+        "G8-21",
+        "G8-22"
+      ],
+      "latestUpstream": "v43.0.0 (2026-09-29), a major release not adopted by G8",
+      "note": "The desktop's pin (apps/desktop/package.json). One version across the app, the controller and the browser client."
+    },
+    {
+      "id": "matrix-sdk-crypto-wasm",
+      "component": "matrix-sdk-crypto-wasm",
+      "upstream": "https://github.com/matrix-org/matrix-rust-sdk-crypto-wasm",
+      "licence": "Apache-2.0",
+      "pin": "18.8.0",
+      "commit": null,
+      "digest": null,
+      "status": "reused",
+      "decidedIn": [
+        "G8-21",
+        "G8-22"
+      ],
+      "latestUpstream": "v18.9.0 (2026-09-21)"
+    },
+    {
+      "id": "openid-client",
+      "component": "openid-client",
+      "upstream": "https://github.com/panva/openid-client",
+      "licence": "MIT",
+      "pin": "6.8.8",
+      "commit": null,
+      "digest": null,
+      "status": "reused",
+      "decidedIn": [
+        "G8-22"
+      ],
+      "latestUpstream": "not checked: G8 reuses the existing pin"
+    },
+    {
+      "id": "agent-browser",
+      "component": "agent-browser (Hermes's browser tool)",
+      "upstream": "https://github.com/vercel-labs/agent-browser",
+      "licence": "Apache-2.0",
+      "pin": "0.26.0",
+      "commit": null,
+      "digest": null,
+      "status": "reused",
+      "decidedIn": [
+        "G8-02"
+      ],
+      "latestUpstream": "0.38.1, not adopted"
+    },
+    {
+      "id": "opensandbox",
+      "component": "OpenSandbox",
+      "upstream": "https://github.com/opensandbox-group/OpenSandbox",
+      "licence": "Apache-2.0",
+      "pin": "2bb5dde3 (audited revision)",
+      "commit": null,
+      "digest": null,
+      "status": "evaluated_not_adopted",
+      "decidedIn": [
+        "G8-01"
+      ],
+      "latestUpstream": "not checked",
+      "note": "Deferred by the cloud plan §3: its egress sidecar is incompatible with gVisor."
+    }
+  ]
+}

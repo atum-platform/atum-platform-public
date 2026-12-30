@@ -1,0 +1,109 @@
+{
+  "policyVersion": "2026-11-10.1",
+  "defaultModel": "nguyet-thuc",
+  "models": [
+    {
+      "alias": "nguyet-thuc",
+      "id": "openai/gpt-6-luna",
+      "contextBudget": 140000,
+      "outputBudget": 65536,
+      "retention": "provider_policy",
+      "displayName": "Nguyệt Thực 1.3",
+      "inputModalities": [
+        "file",
+        "image",
+        "text"
+      ],
+      "liveCompatibilityPin": true,
+      "inputUsdPerMtok": "0.20",
+      "outputUsdPerMtok": "0.75"
+    },
+    {
+      "alias": "nhat-thuc",
+      "id": "openai/gpt-6.1-terra",
+      "contextBudget": 120000,
+      "outputBudget": 65536,
+      "retention": "provider_policy",
+      "displayName": "Nhật Thực 1.2",
+      "inputModalities": [
+        "file",
+        "image",
+        "text"
+      ],
+      "liveCompatibilityPin": true,
+      "inputUsdPerMtok": "1.00",
+      "outputUsdPerMtok": "5.00"
+    },
+    {
+      "alias": "gemini",
+      "id": "google/gemini-3.8-flash",
+      "contextBudget": 450000,
+      "outputBudget": 16384,
+      "retention": "safety_retention"
+    },
+    {
+      "alias": "glm",
+      "id": "z-ai/glm-5.3-flash",
+      "contextBudget": 1000000,
+      "outputBudget": 16384,
+      "retention": "zero_data_retention"
+    },
+    {
+      "alias": "sonnet",
+      "id": "anthropic/claude-sonnet-5.5",
+      "contextBudget": 128000,
+      "outputBudget": 16384,
+      "retention": "zero_data_retention"
+    },
+    {
+      "alias": "opus",
+      "id": "anthropic/claude-opus-5.5",
+      "contextBudget": 128000,
+      "outputBudget": 16384,
+      "retention": "zero_data_retention"
+    },
+    {
+      "alias": "gemini-pro",
+      "id": "google/gemini-3.1-pro-preview",
+      "contextBudget": 128000,
+      "outputBudget": 16384,
+      "retention": "safety_retention",
+      "allowPreview": true
+    },
+    {
+      "alias": "grok",
+      "id": "x-ai/grok-4.7",
+      "contextBudget": 128000,
+      "outputBudget": 16384,
+      "retention": "zero_data_retention"
+    },
+    {
+      "alias": "deepseek",
+      "id": "deepseek/deepseek-v4.1-flash-1017",
+      "contextBudget": 128000,
+      "outputBudget": 16384,
+      "retention": "zero_data_retention"
+    },
+    {
+      "alias": "kimi",
+      "id": "moonshotai/kimi-k3.1-pro",
+      "contextBudget": 128000,
+      "outputBudget": 16384,
+      "retention": "zero_data_retention"
+    },
+    {
+      "alias": "qwen",
+      "id": "qwen/qwen3.8-2.4t-a95b",
+      "contextBudget": 128000,
+      "outputBudget": 16384,
+      "retention": "zero_data_retention"
+    },
+    {
+      "alias": "glm-plus",
+      "id": "z-ai/glm-5.3-flashx",
+      "contextBudget": 128000,
+      "outputBudget": 16384,
+      "retention": "zero_data_retention"
+    }
+  ]
+}

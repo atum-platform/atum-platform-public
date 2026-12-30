@@ -1,0 +1,7 @@
+{
+  "requestId": "13000000-0000-4000-8000-000000000014",
+  "policy": {
+    "channelCreation": "admins_only"
+  },
+  "expectedAuthorityGeneration": 9
+}

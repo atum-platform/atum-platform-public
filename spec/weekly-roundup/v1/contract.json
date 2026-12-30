@@ -1,0 +1,127 @@
+{
+  "contract_id": "atum.weekly-roundup",
+  "version": 1,
+  "status": "frozen",
+  "row": "R0/R1 default weekly Main-agent roundup; additive response fields, no request authority",
+  "providers": [
+    "Atum platform"
+  ],
+  "consumers": [
+    "Atum cloud controller",
+    "Atum Mac native executor"
+  ],
+  "types": {
+    "seed": {
+      "enum": [
+        "hoi_tham",
+        "weekly_roundup"
+      ]
+    },
+    "coverage": {
+      "type": "object",
+      "required": {
+        "profile": {
+          "const": "atum.routine-coverage/1"
+        },
+        "sinceMs": {
+          "type": "integer",
+          "min": 0,
+          "max": 9007199254740991
+        },
+        "throughMs": {
+          "type": "integer",
+          "min": 0,
+          "max": 9007199254740991
+        },
+        "firstRoundup": {
+          "type": "boolean"
+        },
+        "includesMorningBrief": {
+          "type": "boolean"
+        },
+        "timezone": {
+          "type": "string",
+          "min": 1,
+          "max": 128
+        },
+        "header": {
+          "type": "string",
+          "min": 1,
+          "max": 2048
+        }
+      }
+    },
+    "superseded": {
+      "type": "object",
+      "required": {
+        "state": {
+          "const": "skipped"
+        },
+        "skipReason": {
+          "const": "superseded"
+        }
+      }
+    }
+  },
+  "messages": {
+    "coverage": {
+      "direction": "shell_to_client",
+      "schema": {
+        "ref": "coverage"
+      }
+    },
+    "seed": {
+      "direction": "shell_to_client",
+      "schema": {
+        "ref": "seed"
+      }
+    },
+    "superseded": {
+      "direction": "shell_to_client",
+      "schema": {
+        "ref": "superseded"
+      }
+    }
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/coverage.json",
+      "message": "coverage",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/seed.json",
+      "message": "seed",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/superseded.json",
+      "message": "superseded",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/coverage-client-fields.json",
+      "message": "coverage",
+      "expect": "reject",
+      "violation": "unknown_field"
+    }
+  ],
+  "semantics": {
+    "seed": "Main only; default on; Monday 08:00 owner zone; deleted receipt never reseeded; under 3 days defer",
+    "coverage": "Optional on claim, run and native fire responses; required for weekly roundup; last answered AND published scheduled instant, first 7 days, max 28 days. R2 must prepend header to inventory prompt.",
+    "superseded": "Only answered AND published matching seeded roundup within 90 minutes on same local morning; pending busy; failure/missed/paused normal brief."
+  },
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/coverage-client-fields.json",
+    "fixtures/coverage.json",
+    "fixtures/seed.json",
+    "fixtures/superseded.json"
+  ],
+  "directions": {
+    "shell_to_client": {
+      "forbidden_fields": []
+    }
+  }
+}

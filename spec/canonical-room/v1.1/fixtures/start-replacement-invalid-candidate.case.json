@@ -1,0 +1,9 @@
+{
+  "caseId": "invalid_candidate_refused",
+  "existingRoomId": "!acmeCanonicalRoom:atum.example",
+  "candidateRoomId": "!candidate:atum.example",
+  "existingProof": "invalid",
+  "candidateProof": "invalid",
+  "outcome": "refuse",
+  "winnerRoomId": "!acmeCanonicalRoom:atum.example"
+}

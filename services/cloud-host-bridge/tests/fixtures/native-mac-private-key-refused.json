@@ -1,0 +1,11 @@
+{
+  "path": "/v1/native-mac/publish-key",
+  "body": {
+    "owner": "00000000-0000-0000-0000-000000000001",
+    "agent": "00000000-0000-0000-0000-000000000003",
+    "generation": 1,
+    "publicKey": "-----BEGIN OPENSSH PRIVATE KEY-----"
+  },
+  "status": 400,
+  "result": null
+}

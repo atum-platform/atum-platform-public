@@ -1,0 +1,8 @@
+{
+  "deviceServiceId": "c5555555-5555-4555-8555-555555555551",
+  "routeEpoch": 7,
+  "minimumAcceptanceEpoch": 8,
+  "acceptance": "none",
+  "cutoffPending": true,
+  "companyHost": false
+}

@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "companyId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "agent": {
+      "type": "object",
+      "properties": {
+        "principal": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 512,
+          "pattern": "^@[!-9;-~]{1,255}:[!-~]{1,255}$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[^\\p{Cc}]+$"
+        }
+      },
+      "required": [
+        "principal",
+        "userId",
+        "displayName"
+      ],
+      "additionalProperties": false
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "preparing",
+        "ready",
+        "paused",
+        "attention"
+      ]
+    },
+    "canManage": {
+      "type": "boolean"
+    },
+    "canEditProfile": {
+      "type": "boolean"
+    },
+    "displayName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[^\\p{Cc}]+$"
+    },
+    "role": {
+      "type": "string",
+      "const": "chief_of_staff"
+    },
+    "handle": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "profileRevision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "avatarMxc": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^mxc:\\/\\/[^/\\s]+\\/[^/\\s]+$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 16000
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "companyId",
+    "agent",
+    "enabled",
+    "revision",
+    "state",
+    "canManage",
+    "canEditProfile",
+    "displayName",
+    "role",
+    "handle",
+    "profileRevision",
+    "avatarMxc",
+    "notes"
+  ],
+  "additionalProperties": false
+}

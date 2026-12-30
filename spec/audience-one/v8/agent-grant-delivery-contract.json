@@ -1,0 +1,71 @@
+{
+  "profile": "atum.audience-one.agent-grant-delivery/1",
+  "protocol_release": "0.7.8",
+  "stage": "S1e",
+  "encoding": "UTF-8",
+  "predecessor": {
+    "profile": "atum.audience-one.agent-session-attach/1",
+    "sha256": "a62273c65c66c5dd85df2a6167490eba7239fb4b00c9309d052c79e303a53819"
+  },
+  "reuses": {
+    "profile": "atum.audience-one.agent-session/1",
+    "sha256": "be0f01f5eaf74e2f0093d59f043ca20a594f1f79b3a1afcfd6e7058e4c835ca2",
+    "schemas": ["GrantRequestSchema", "AgentGrantStateSchema"],
+    "signing_domain": "atum.agent-grant.v1\\0"
+  },
+  "wire": {
+    "profile": "atum.agent-grant-delivery/1",
+    "transport": "strict canonical outer JSON carrying unpadded base64url of exact PostgreSQL-authored UTF-8",
+    "verification_order": ["decode canonical base64url", "verify Ed25519 over domain plus exact decoded bytes", "strictly scan UTF-8 JSON", "validate GrantRequestSchema", "bind envelope grant_id"]
+  },
+  "bounds": {
+    "decoded_grant_request_utf8_bytes": [1, 131072],
+    "key_id_visible_ascii_bytes": [1, 128],
+    "signature_base64url_chars": 86
+  },
+  "invariants": {
+    "GD-1": "PostgreSQL-authored signed bytes are the authority; consumers never normalize or reserialize them",
+    "GD-2": "signature verification precedes JSON scan, parse, projection, or display",
+    "GD-3": "strict post-verification parsing rejects invalid UTF-8, BOM, duplicate keys, non-integer numerics, and trailing data",
+    "GD-4": "the parsed grant_id equals the independently carried envelope grant_id",
+    "GD-5": "ordinary v4 and v7 acknowledgements are lifecycle metadata only; executable authority uses this profile",
+    "GD-6": "an idempotent proposal replay reports any durable AgentGrantStateSchema state"
+  },
+  "public_key_base64url": "Vz9W_EserqghR92HmoYIkG58E8CJzLnDJKoTA_x1jUw",
+  "positive_vectors": [
+    {
+      "name": "delivery_nfd_postgresql_bytes",
+      "schema": "delivery",
+      "value": {
+        "profile": "atum.agent-grant-delivery/1",
+        "grant_id": "6de16989-10d8-4d16-94bf-421f2e640553",
+        "grant_request_canonical_base64url": "eyJwcm90b2NvbCI6MCwiZ3JhbnRfaWQiOiI2ZGUxNjk4OS0xMGQ4LTRkMTYtOTRiZi00MjFmMmU2NDA1NTMiLCJzZXNzaW9uX2lkIjoiMjNlY2VmMDAtM2QzYi00MWVmLTllNDQtODAyZGNhNDFkYzE0IiwicmVxdWVzdF9pZCI6IjM0MTI1ODQ3LTdmNWUtNDA1Mi1hODQ4LWNlNDBjYzQzYWJkZCIsInNlc3Npb25fbGVhc2VfZmVuY2UiOjEsInN1YmplY3QiOnsiaW5zdGFsbGF0aW9uX2lkIjoiZjk4ZTA1YzUtZDBmMS00NzZiLTgyYzItOTkxOTljYWZiYjQ1In0sImNvbW1hbmQiOiJwcmludGYgJ0NhZmXMgSciLCJjb21tYW5kX21lZGl1bSI6InNoZWxsIiwiZWZmZWN0Ijp7Iml0ZW1zIjpbXSwicGF0aHMiOlsiL3RtcC9DYWZlzIEiXX0sImVmZmVjdF9tZWFzdXJlZCI6dHJ1ZSwicmV2ZXJzaWJsZSI6dHJ1ZSwiY2FuY2VsbGFibGUiOnRydWUsImFwcHJvdmVkX2F0IjoiMjAyNi0wOC0xMFQwMTowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0wOC0xMFQwMToxMDowMFoiLCJyZXF1ZXN0X2ZpbmdlcnByaW50IjoiYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYSJ9",
+        "grant_request_key_id": "fixture-key-nfd-1",
+        "grant_request_signature": "KqX_irXyFpZvCOv5QMhkGEboUmQXwL2ySALwM5nRRbH0B7bWgk4x6XzphO3yoo8elO5gXVfJcVfRRHCZVT82BA"
+      }
+    },
+    {
+      "name": "proposal_replay_approved",
+      "schema": "propose_response",
+      "value": {"profile":"atum.agent-session/1","grant_id":"6de16989-10d8-4d16-94bf-421f2e640553","state":"approved","expires_at":"2026-08-10T01:10:00Z","replayed":true}
+    },
+    {
+      "name": "proposal_replay_consumed",
+      "schema": "propose_response",
+      "value": {"profile":"atum.agent-session/1","grant_id":"6de16989-10d8-4d16-94bf-421f2e640553","state":"consumed","expires_at":"2026-08-10T01:10:00Z","replayed":true}
+    }
+  ],
+  "negative_vectors": [
+    {"name":"delivery_wrong_profile","schema":"delivery","mutation":"set","field":"profile","value":"atum.agent-session/1"},
+    {"name":"delivery_padded_base64url","schema":"delivery","mutation":"append","field":"grant_request_canonical_base64url","value":"="},
+    {"name":"delivery_invalid_base64url","schema":"delivery","mutation":"set","field":"grant_request_canonical_base64url","value":"***"},
+    {"name":"delivery_signature_wrong_length","schema":"delivery","mutation":"set","field":"grant_request_signature","value":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},
+    {"name":"delivery_key_id_control","schema":"delivery","mutation":"set","field":"grant_request_key_id","value":"bad\nkey"},
+    {"name":"delivery_grant_id_mismatch","schema":"delivery","mutation":"set","field":"grant_id","value":"23ecef00-3d3b-41ef-9e44-802dca41dc14"},
+    {"name":"delivery_signature_tamper","schema":"delivery","mutation":"set","field":"grant_request_signature","value":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},
+    {"name":"delivery_nfc_bytes_with_nfd_signature","schema":"delivery","mutation":"set","field":"grant_request_canonical_base64url","value":"eyJwcm90b2NvbCI6MCwiZ3JhbnRfaWQiOiI2ZGUxNjk4OS0xMGQ4LTRkMTYtOTRiZi00MjFmMmU2NDA1NTMiLCJzZXNzaW9uX2lkIjoiMjNlY2VmMDAtM2QzYi00MWVmLTllNDQtODAyZGNhNDFkYzE0IiwicmVxdWVzdF9pZCI6IjM0MTI1ODQ3LTdmNWUtNDA1Mi1hODQ4LWNlNDBjYzQzYWJkZCIsInNlc3Npb25fbGVhc2VfZmVuY2UiOjEsInN1YmplY3QiOnsiaW5zdGFsbGF0aW9uX2lkIjoiZjk4ZTA1YzUtZDBmMS00NzZiLTgyYzItOTkxOTljYWZiYjQ1In0sImNvbW1hbmQiOiJwcmludGYgJ0NhZsOpJyIsImNvbW1hbmRfbWVkaXVtIjoic2hlbGwiLCJlZmZlY3QiOnsiaXRlbXMiOltdLCJwYXRocyI6WyIvdG1wL0NhZsOpIl19LCJlZmZlY3RfbWVhc3VyZWQiOnRydWUsInJldmVyc2libGUiOnRydWUsImNhbmNlbGxhYmxlIjp0cnVlLCJhcHByb3ZlZF9hdCI6IjIwMjYtMDgtMTBUMDE6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMDgtMTBUMDE6MTA6MDBaIiwicmVxdWVzdF9maW5nZXJwcmludCI6ImFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEifQ"},
+    {"name":"delivery_signed_duplicate_key","schema":"delivery","mutation":"signed_bytes","grant_request_canonical_base64url":"eyJwcm90b2NvbCI6MCwicHJvdG9jb2wiOjAsImdyYW50X2lkIjoiNmRlMTY5ODktMTBkOC00ZDE2LTk0YmYtNDIxZjJlNjQwNTUzIiwic2Vzc2lvbl9pZCI6IjIzZWNlZjAwLTNkM2ItNDFlZi05ZTQ0LTgwMmRjYTQxZGMxNCIsInJlcXVlc3RfaWQiOiIzNDEyNTg0Ny03ZjVlLTQwNTItYTg0OC1jZTQwY2M0M2FiZGQiLCJzZXNzaW9uX2xlYXNlX2ZlbmNlIjoxLCJzdWJqZWN0Ijp7Imluc3RhbGxhdGlvbl9pZCI6ImY5OGUwNWM1LWQwZjEtNDc2Yi04MmMyLTk5MTk5Y2FmYmI0NSJ9LCJjb21tYW5kIjoicHJpbnRmICdDYWZlzIEnIiwiY29tbWFuZF9tZWRpdW0iOiJzaGVsbCIsImVmZmVjdCI6eyJpdGVtcyI6W10sInBhdGhzIjpbIi90bXAvQ2FmZcyBIl19LCJlZmZlY3RfbWVhc3VyZWQiOnRydWUsInJldmVyc2libGUiOnRydWUsImNhbmNlbGxhYmxlIjp0cnVlLCJhcHByb3ZlZF9hdCI6IjIwMjYtMDgtMTBUMDE6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMDgtMTBUMDE6MTA6MDBaIiwicmVxdWVzdF9maW5nZXJwcmludCI6ImFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEifQ","grant_request_signature":"7lGyzrq1JmXdxb5tN6xmSeyKUXi0JodPv0APu7dHSJ72gVCgYCFMYLf2dON0CJs1A4-wl-1bFKPuaxCEe7v5Cg"},
+    {"name":"delivery_signed_invalid_utf8","schema":"delivery","mutation":"signed_bytes","grant_request_canonical_base64url":"__79","grant_request_signature":"qrXS_XBsyLxGpKNWfbNaZD-nChxCJz44JuBgIsWFYpn7nsNql0UV_4wy28F8lANWx_RatgHV08VfcSOGfNhYAQ"},
+    {"name":"proposal_replay_unknown_state","schema":"propose_response","mutation":"set","field":"state","value":"executing"}
+  ]
+}

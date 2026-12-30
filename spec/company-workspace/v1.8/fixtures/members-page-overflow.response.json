@@ -1,0 +1,613 @@
+{
+  "schemaVersion": 9,
+  "collection": "members",
+  "items": [
+    {
+      "memberRef": "000000000000000000000000000000000000000000A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000001A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000002A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000003A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000004A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000005A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000006A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000007A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000008A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000009A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000010A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000011A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000012A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000013A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000014A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000015A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000016A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000017A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000018A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000019A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000020A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000021A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000022A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000023A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000024A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000025A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000026A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000027A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000028A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000029A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000030A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000031A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000032A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000033A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000034A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000035A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000036A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000037A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000038A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000039A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000040A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000041A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000042A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000043A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000044A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000045A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000046A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000047A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000048A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000049A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000050A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000051A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000052A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000053A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000054A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000055A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000056A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000057A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000058A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000059A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000060A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000061A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000062A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000063A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000064A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000065A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000066A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000067A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000068A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000069A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000070A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000071A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000072A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000073A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000074A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000075A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000076A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000077A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000078A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000079A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000080A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000081A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000082A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000083A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000084A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000085A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000086A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000087A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000088A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000089A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000090A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000091A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000092A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000093A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000094A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000095A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000096A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000097A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000098A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000099A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "000000000000000000000000000000000000000100A",
+      "role": "member",
+      "state": "removed",
+      "admissionEpoch": 1
+    }
+  ],
+  "nextCursor": null
+}

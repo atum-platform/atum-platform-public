@@ -1,0 +1,859 @@
+{
+  "contract_id": "atum.bot-api-panel-context",
+  "version": "1.7",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/bound.matrix.json",
+    "fixtures/clear.guest.json",
+    "fixtures/guest.context.json",
+    "fixtures/host.admit.json",
+    "fixtures/matrix.event.json",
+    "fixtures/reject-guest-missing-path.json",
+    "fixtures/reject-guest-oversize.json",
+    "fixtures/reject-guest-type.json",
+    "fixtures/reject-guest-unknown-key.json",
+    "fixtures/reject-host-app-id.json",
+    "fixtures/reject-host-entity-without-path.json",
+    "fixtures/reject-host-start.json",
+    "fixtures/reject-label-bidi.json",
+    "fixtures/reject-label-length.json",
+    "fixtures/reject-label-markup.json",
+    "fixtures/reject-label-nfd.json",
+    "fixtures/reject-label-token.json",
+    "fixtures/reject-label-url.json",
+    "fixtures/reject-matrix-route.json",
+    "fixtures/reject-matrix-unknown-key.json",
+    "fixtures/reject-matrix-version.json",
+    "fixtures/reject-matrix-wrong-app.json",
+    "fixtures/reject-path-dot-segment.json",
+    "fixtures/reject-path-encoded.json",
+    "fixtures/reject-path-query.json",
+    "fixtures/reject-webhook-bot.json",
+    "fixtures/reject-webhook-identity.json",
+    "fixtures/reject-webhook-reply.json",
+    "fixtures/route-only.host.json",
+    "fixtures/route-only.matrix.json",
+    "fixtures/route-only.webhook.json",
+    "fixtures/sql.draft.json",
+    "fixtures/webhook.update.json"
+  ],
+  "base": {
+    "contract": "atum.bot-api-chip-refresh/1.6",
+    "path": "spec/bot-api/v1.6",
+    "sha256": "3821b313da99eb349de9c9f9ff12a40b24047300d425a7b3338eab003206e8b3"
+  },
+  "profiles": {
+    "negotiation": "atum.panel-context/1",
+    "header": "Atum-Panel-Context-Profile",
+    "capability": "panel_context",
+    "guest": "atum.panel/1"
+  },
+  "types": {
+    "personId": {
+      "type": "integer",
+      "min": 1,
+      "max": 4503599627370495
+    },
+    "name": {
+      "type": "string",
+      "min": 1,
+      "max": 128
+    },
+    "text": {
+      "type": "string",
+      "min": 1,
+      "max": 4096
+    },
+    "ref": {
+      "type": "string",
+      "min": 1,
+      "max": 255
+    },
+    "uuid": {
+      "type": "string",
+      "pattern": "[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}"
+    },
+    "routeId": {
+      "type": "string",
+      "pattern": "[a-z][a-z0-9_-]{0,63}"
+    },
+    "path": {
+      "type": "string",
+      "max": 160,
+      "pattern": "(?!.*/\\.\\.?(?:/|$))/(?:[A-Za-z0-9._~-]{1,64}(?:/[A-Za-z0-9._~-]{1,64}){0,7})?"
+    },
+    "entity": {
+      "type": "object",
+      "required": {
+        "kind": {
+          "type": "string",
+          "pattern": "[a-z][a-z0-9_]{0,31}"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "[A-Za-z0-9][A-Za-z0-9._:-]{0,63}"
+        }
+      },
+      "optional": {
+        "label": {
+          "type": "string",
+          "min": 1,
+          "max": 48,
+          "normalization": "NFC",
+          "pattern": "(?!.*://)(?!.*[A-Za-z0-9_-]{32})[^\u0000-\u001f\u007f-\u009f<>\u00ad\u0600-\u0605\u061c\u06dd\u070f\u0890\u0891\u08e2\u180e\u200b-\u200f\u2028-\u202e\u2060-\u2064\u2066-\u206f\ufeff\ufff9-\ufffb\ud804\udcbd\ud804\udccd\ud80d\udc30-\ud80d\udc3f\ud82f\udca0-\ud82f\udca3\ud834\udd73-\ud834\udd7a\udb40\udc01\udb40\udc20-\udb40\udc7f\\ud800-\\udfff]*"
+        }
+      }
+    },
+    "panelContext": {
+      "type": "object",
+      "required": {
+        "surface": {
+          "const": "panel"
+        },
+        "route_id": {
+          "ref": "routeId"
+        }
+      },
+      "optional": {
+        "path": {
+          "ref": "path"
+        },
+        "entity": {
+          "ref": "entity"
+        }
+      },
+      "maxEncodedBytes": 512
+    },
+    "matrixPanelContext": {
+      "type": "object",
+      "required": {
+        "v": {
+          "const": 1
+        },
+        "app_id": {
+          "ref": "uuid"
+        },
+        "surface": {
+          "const": "panel"
+        },
+        "route_id": {
+          "ref": "routeId"
+        }
+      },
+      "optional": {
+        "path": {
+          "ref": "path"
+        },
+        "entity": {
+          "ref": "entity"
+        }
+      },
+      "maxEncodedBytes": 512
+    },
+    "matrixContent": {
+      "type": "object",
+      "required": {
+        "msgtype": {
+          "const": "m.text"
+        },
+        "body": {
+          "ref": "text"
+        },
+        "io.atum.app_bot.panel_context": {
+          "ref": "matrixPanelContext"
+        }
+      },
+      "additional": true
+    },
+    "draft": {
+      "type": "object",
+      "required": {
+        "sender_principal_ref": {
+          "type": "string",
+          "min": 1,
+          "max": 1024
+        },
+        "timestamp": {
+          "type": "integer",
+          "min": 0,
+          "max": 9007199254740991
+        },
+        "kind": {
+          "enum": [
+            "text",
+            "photo"
+          ]
+        }
+      },
+      "optional": {
+        "display_name": {
+          "type": "string",
+          "max": 64
+        },
+        "text": {
+          "ref": "text"
+        },
+        "caption": {
+          "type": "string",
+          "min": 1,
+          "max": 1024
+        },
+        "reply_source_event_ref": {
+          "ref": "ref"
+        },
+        "panel_context": {
+          "ref": "panelContext"
+        }
+      }
+    },
+    "startDraft": {
+      "type": "object",
+      "required": {
+        "sender_principal_ref": {
+          "type": "string",
+          "min": 1,
+          "max": 1024
+        },
+        "timestamp": {
+          "type": "integer",
+          "min": 0,
+          "max": 9007199254740991
+        },
+        "kind": {
+          "const": "start"
+        }
+      },
+      "optional": {
+        "display_name": {
+          "type": "string",
+          "max": 64
+        }
+      }
+    },
+    "photoRef": {
+      "type": "object",
+      "required": {
+        "object_ref": {
+          "type": "string",
+          "min": 1,
+          "max": 1024
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "[a-f0-9]{64}"
+        },
+        "mime": {
+          "enum": [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+          ]
+        },
+        "width": {
+          "type": "integer",
+          "min": 1,
+          "max": 65535
+        },
+        "height": {
+          "type": "integer",
+          "min": 1,
+          "max": 65535
+        },
+        "size": {
+          "type": "integer",
+          "min": 1,
+          "max": 10485760
+        }
+      }
+    },
+    "photoSize": {
+      "type": "object",
+      "required": {
+        "file_id": {
+          "type": "string",
+          "pattern": "file_[A-Za-z0-9_-]{16,192}"
+        },
+        "file_unique_id": {
+          "type": "string",
+          "pattern": "fu_[A-Za-z0-9_-]{16,192}"
+        },
+        "width": {
+          "type": "integer",
+          "min": 1,
+          "max": 65535
+        },
+        "height": {
+          "type": "integer",
+          "min": 1,
+          "max": 65535
+        }
+      },
+      "optional": {
+        "file_size": {
+          "type": "integer",
+          "min": 1,
+          "max": 10485760
+        }
+      }
+    },
+    "chat": {
+      "type": "object",
+      "required": {
+        "id": {
+          "ref": "personId"
+        },
+        "type": {
+          "const": "private"
+        },
+        "first_name": {
+          "ref": "name"
+        }
+      }
+    },
+    "person": {
+      "type": "object",
+      "required": {
+        "id": {
+          "ref": "personId"
+        },
+        "is_bot": {
+          "const": false
+        },
+        "first_name": {
+          "ref": "name"
+        }
+      }
+    },
+    "sender": {
+      "type": "object",
+      "required": {
+        "id": {
+          "ref": "personId"
+        },
+        "is_bot": {
+          "type": "boolean"
+        },
+        "first_name": {
+          "ref": "name"
+        }
+      }
+    },
+    "replyMessage": {
+      "type": "object",
+      "required": {
+        "message_id": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        },
+        "date": {
+          "type": "integer",
+          "min": 0,
+          "max": 9007199254740991
+        },
+        "chat": {
+          "ref": "chat"
+        },
+        "from": {
+          "ref": "sender"
+        }
+      },
+      "optional": {
+        "text": {
+          "ref": "text"
+        },
+        "photo": {
+          "type": "array",
+          "min": 1,
+          "max": 4,
+          "items": {
+            "ref": "photoSize"
+          }
+        },
+        "caption": {
+          "type": "string",
+          "min": 1,
+          "max": 1024
+        }
+      }
+    },
+    "message": {
+      "type": "object",
+      "required": {
+        "message_id": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        },
+        "date": {
+          "type": "integer",
+          "min": 0,
+          "max": 9007199254740991
+        },
+        "chat": {
+          "ref": "chat"
+        },
+        "from": {
+          "ref": "person"
+        }
+      },
+      "optional": {
+        "text": {
+          "ref": "text"
+        },
+        "photo": {
+          "type": "array",
+          "min": 1,
+          "max": 4,
+          "items": {
+            "ref": "photoSize"
+          }
+        },
+        "caption": {
+          "type": "string",
+          "min": 1,
+          "max": 1024
+        },
+        "reply_to_message": {
+          "ref": "replyMessage"
+        },
+        "atum_panel_context": {
+          "ref": "panelContext"
+        }
+      }
+    }
+  },
+  "directions": {
+    "guest": {
+      "forbidden_fields": [
+        "app_id",
+        "surface",
+        "route_id",
+        "room_id"
+      ]
+    },
+    "matrix": {
+      "forbidden_fields": [
+        "principal",
+        "view_id",
+        "nonce"
+      ]
+    },
+    "host": {
+      "forbidden_fields": [
+        "app_id",
+        "principal",
+        "nonce"
+      ]
+    },
+    "webhook": {
+      "forbidden_fields": [
+        "app_id",
+        "room_id",
+        "event_id",
+        "principal",
+        "nonce"
+      ]
+    }
+  },
+  "messages": {
+    "guest_context": {
+      "direction": "guest",
+      "schema": {
+        "type": "object",
+        "required": {
+          "profile": {
+            "const": "atum.panel/1"
+          },
+          "type": {
+            "const": "context"
+          },
+          "nonce": {
+            "type": "string",
+            "pattern": "[A-Za-z0-9_-]{16,128}"
+          },
+          "context": {
+            "type": "object",
+            "required": {
+              "path": {
+                "ref": "path"
+              }
+            },
+            "optional": {
+              "entity": {
+                "ref": "entity"
+              }
+            }
+          }
+        },
+        "maxEncodedBytes": 512
+      }
+    },
+    "matrix_event": {
+      "direction": "matrix",
+      "schema": {
+        "ref": "matrixContent"
+      }
+    },
+    "matrix_binding": {
+      "direction": "matrix",
+      "schema": {
+        "type": "object",
+        "required": {
+          "bot_app_id": {
+            "ref": "uuid"
+          },
+          "content": {
+            "ref": "matrixContent"
+          }
+        }
+      }
+    },
+    "host_admit": {
+      "direction": "host",
+      "schema": {
+        "type": "object",
+        "required": {
+          "room_ref": {
+            "ref": "ref"
+          },
+          "event_ref": {
+            "ref": "ref"
+          },
+          "source_kind": {
+            "enum": [
+              "message",
+              "start"
+            ]
+          },
+          "admitted_room_ref": {
+            "ref": "ref"
+          },
+          "draft": {
+            "anyOf": [
+              {
+                "ref": "draft"
+              },
+              {
+                "ref": "startDraft"
+              }
+            ]
+          }
+        },
+        "optional": {
+          "photo": {
+            "type": "array",
+            "min": 1,
+            "max": 4,
+            "items": {
+              "ref": "photoRef"
+            }
+          }
+        }
+      }
+    },
+    "sql_draft": {
+      "direction": "host",
+      "schema": {
+        "ref": "draft"
+      }
+    },
+    "webhook_update": {
+      "direction": "webhook",
+      "schema": {
+        "type": "object",
+        "required": {
+          "update_id": {
+            "type": "integer",
+            "min": 1,
+            "max": 9007199254740991
+          },
+          "message": {
+            "ref": "message"
+          }
+        }
+      }
+    }
+  },
+  "invariants": [
+    {
+      "id": "pairwise",
+      "message": "webhook_update",
+      "op": "eq",
+      "left": "message.chat.id",
+      "right": [
+        "message.from.id"
+      ],
+      "required": true
+    },
+    {
+      "id": "own-app",
+      "message": "matrix_binding",
+      "op": "same",
+      "left": "bot_app_id",
+      "right": [
+        "content",
+        "io.atum.app_bot.panel_context",
+        "app_id"
+      ],
+      "required": true
+    },
+    {
+      "id": "same-room",
+      "message": "host_admit",
+      "op": "same",
+      "left": "room_ref",
+      "right": "admitted_room_ref",
+      "required": true
+    },
+    {
+      "id": "matrix-entity-path",
+      "message": "matrix_event",
+      "op": "requires",
+      "left": [
+        "io.atum.app_bot.panel_context",
+        "entity"
+      ],
+      "right": [
+        "io.atum.app_bot.panel_context",
+        "path"
+      ]
+    },
+    {
+      "id": "host-entity-path",
+      "message": "host_admit",
+      "op": "requires",
+      "left": [
+        "draft",
+        "panel_context",
+        "entity"
+      ],
+      "right": [
+        "draft",
+        "panel_context",
+        "path"
+      ]
+    },
+    {
+      "id": "sql-entity-path",
+      "message": "sql_draft",
+      "op": "requires",
+      "left": [
+        "panel_context",
+        "entity"
+      ],
+      "right": [
+        "panel_context",
+        "path"
+      ]
+    },
+    {
+      "id": "webhook-entity-path",
+      "message": "webhook_update",
+      "op": "requires",
+      "left": [
+        "message",
+        "atum_panel_context",
+        "entity"
+      ],
+      "right": [
+        "message",
+        "atum_panel_context",
+        "path"
+      ]
+    }
+  ],
+  "state_machines": {},
+  "fixtures": [
+    {
+      "file": "fixtures/guest.context.json",
+      "message": "guest_context",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/matrix.event.json",
+      "message": "matrix_event",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/host.admit.json",
+      "message": "host_admit",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/sql.draft.json",
+      "message": "sql_draft",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/webhook.update.json",
+      "message": "webhook_update",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/route-only.matrix.json",
+      "message": "matrix_event",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/route-only.host.json",
+      "message": "host_admit",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/route-only.webhook.json",
+      "message": "webhook_update",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/clear.guest.json",
+      "message": "guest_context",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/bound.matrix.json",
+      "message": "matrix_binding",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/reject-guest-unknown-key.json",
+      "message": "guest_context",
+      "expect": "reject",
+      "violation": "unknown_field"
+    },
+    {
+      "file": "fixtures/reject-guest-oversize.json",
+      "message": "guest_context",
+      "expect": "reject",
+      "violation": "bound"
+    },
+    {
+      "file": "fixtures/reject-guest-missing-path.json",
+      "message": "guest_context",
+      "expect": "reject",
+      "violation": "missing"
+    },
+    {
+      "file": "fixtures/reject-guest-type.json",
+      "message": "guest_context",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/reject-path-query.json",
+      "message": "guest_context",
+      "expect": "reject",
+      "violation": "pattern"
+    },
+    {
+      "file": "fixtures/reject-path-dot-segment.json",
+      "message": "guest_context",
+      "expect": "reject",
+      "violation": "pattern"
+    },
+    {
+      "file": "fixtures/reject-path-encoded.json",
+      "message": "guest_context",
+      "expect": "reject",
+      "violation": "pattern"
+    },
+    {
+      "file": "fixtures/reject-label-bidi.json",
+      "message": "guest_context",
+      "expect": "reject",
+      "violation": "pattern"
+    },
+    {
+      "file": "fixtures/reject-label-markup.json",
+      "message": "guest_context",
+      "expect": "reject",
+      "violation": "pattern"
+    },
+    {
+      "file": "fixtures/reject-label-url.json",
+      "message": "guest_context",
+      "expect": "reject",
+      "violation": "pattern"
+    },
+    {
+      "file": "fixtures/reject-label-token.json",
+      "message": "guest_context",
+      "expect": "reject",
+      "violation": "pattern"
+    },
+    {
+      "file": "fixtures/reject-label-length.json",
+      "message": "guest_context",
+      "expect": "reject",
+      "violation": "bound"
+    },
+    {
+      "file": "fixtures/reject-label-nfd.json",
+      "message": "guest_context",
+      "expect": "reject",
+      "violation": "normalization"
+    },
+    {
+      "file": "fixtures/reject-matrix-route.json",
+      "message": "matrix_event",
+      "expect": "reject",
+      "violation": "pattern"
+    },
+    {
+      "file": "fixtures/reject-matrix-version.json",
+      "message": "matrix_event",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/reject-matrix-unknown-key.json",
+      "message": "matrix_event",
+      "expect": "reject",
+      "violation": "unknown_field"
+    },
+    {
+      "file": "fixtures/reject-matrix-wrong-app.json",
+      "message": "matrix_binding",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-host-entity-without-path.json",
+      "message": "sql_draft",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-host-start.json",
+      "message": "host_admit",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/reject-host-app-id.json",
+      "message": "sql_draft",
+      "expect": "reject",
+      "violation": "unknown_field"
+    },
+    {
+      "file": "fixtures/reject-webhook-reply.json",
+      "message": "webhook_update",
+      "expect": "reject",
+      "violation": "unknown_field"
+    },
+    {
+      "file": "fixtures/reject-webhook-bot.json",
+      "message": "webhook_update",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/reject-webhook-identity.json",
+      "message": "webhook_update",
+      "expect": "reject",
+      "violation": "invariant"
+    }
+  ]
+}

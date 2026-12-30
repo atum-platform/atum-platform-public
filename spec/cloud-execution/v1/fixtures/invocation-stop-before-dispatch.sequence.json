@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "from": "none",
+      "to": "claimed",
+      "event": "claim"
+    },
+    {
+      "from": "claimed",
+      "to": "stopped",
+      "event": "owner_stop"
+    }
+  ]
+}

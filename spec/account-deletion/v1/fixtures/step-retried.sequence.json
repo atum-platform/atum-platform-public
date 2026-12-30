@@ -1,0 +1,24 @@
+{
+  "steps": [
+    {
+      "from": "pending",
+      "to": "running",
+      "event": "start"
+    },
+    {
+      "from": "running",
+      "to": "failed",
+      "event": "error"
+    },
+    {
+      "from": "failed",
+      "to": "running",
+      "event": "retry_with_backoff"
+    },
+    {
+      "from": "running",
+      "to": "done",
+      "event": "verified"
+    }
+  ]
+}

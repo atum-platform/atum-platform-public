@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 9,
+  "collection": "public_channels",
+  "items": [
+    {
+      "id": "18000000-0000-4000-8000-000000000002",
+      "companyId": "18000000-0000-4000-8000-000000000001",
+      "displayName": "ops",
+      "visibility": "public",
+      "topic": "Operations",
+      "purpose": "Ship safely",
+      "state": "active",
+      "memberCount": 1,
+      "joined": true,
+      "channelGeneration": 2
+    }
+  ],
+  "nextCursor": null
+}

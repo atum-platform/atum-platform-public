@@ -1,0 +1,12 @@
+{
+  "outcome": "redeemed",
+  "ticketId": "cb111111-1111-4111-8111-111111111111",
+  "actionId": "ca111111-1111-4111-8111-111111111111",
+  "kind": "Reply",
+  "actor": {
+    "ref": "mref_alice_company_work_test_00000000000001",
+    "role": "member",
+    "authority": "reply"
+  },
+  "redeemedAt": "2026-12-14T01:00:01Z"
+}

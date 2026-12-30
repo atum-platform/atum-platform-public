@@ -1,0 +1,19 @@
+{
+  "profile": "atum.skinexa-lane-p-fixture/1",
+  "consume": [
+    "authority-vectors.json",
+    "derivation-vectors.json",
+    "phase0-contract.json#native_authority",
+    "phase0-contract.json#browser_authority",
+    "../lane-p-reference.sql"
+  ],
+  "migration": "one allocated forward migration owned by Lane P",
+  "apply": false,
+  "provision": false,
+  "guest_consent_at_columns": ["atum_private.app_bot_turns", "atum.app_launch_codes"],
+  "revalidation": ["app_bot_turn_attempt_begin:execution", "app_bot_turn_attempt_begin:retrieval", "redeem_app_launch_code", "app_launch_session_authorized"],
+  "validation_is_read_only": true,
+  "new_guest_table": false,
+  "new_lifecycle_event_type": false,
+  "candidate_state": "paused_unpromoted"
+}

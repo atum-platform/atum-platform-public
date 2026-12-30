@@ -1,0 +1,26 @@
+{
+  "delivery_id": "13600000-0000-4000-8000-00000000000b",
+  "lease_token": "13600000-0000-4000-8000-00000000000c",
+  "app_slug": "moon",
+  "room_id": "!moon:atumplatform.com",
+  "bot_user_id": "@app-moon:atumplatform.com",
+  "person_user_id": "@person:atumplatform.com",
+  "content": {
+    "msgtype": "m.text",
+    "body": "Chào mừng bạn quay lại",
+    "com.atum.app_onboarding": {
+      "profile": "atum.app-onboarding-first-value/1",
+      "delivery_id": "13600000-0000-4000-8000-00000000000b",
+      "app_slug": "moon",
+      "marker": "returning",
+      "actions": [
+        {
+          "route_id": "readings",
+          "label": "Xem lá số"
+        }
+      ]
+    }
+  },
+  "content_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "created_at": 1792440000000
+}

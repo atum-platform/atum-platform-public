@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "responses": [
+    {
+      "name": "matrix-binding-verified",
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer"
+      },
+      "body": "{\"issuer\":\"https://mas.example/\",\"subject\":\"fixture-person-one\",\"clientId\":\"fixture-ios-matrix\",\"deviceId\":\"FIXTUREDEVICE\",\"expiresAt\":1900000120,\"notBefore\":1899999990,\"scopeFamily\":\"matrix\"}"
+    },
+    {
+      "name": "matrix-binding-bad-request",
+      "status": 400,
+      "headers": {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer"
+      },
+      "body": "{\"error\":\"matrix_400\"}"
+    },
+    {
+      "name": "matrix-binding-unauthenticated",
+      "status": 401,
+      "headers": {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer"
+      },
+      "body": "{\"error\":\"matrix_401\"}"
+    },
+    {
+      "name": "matrix-binding-forbidden",
+      "status": 403,
+      "headers": {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer"
+      },
+      "body": "{\"error\":\"matrix_403\"}"
+    },
+    {
+      "name": "matrix-binding-disabled",
+      "status": 404,
+      "headers": {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer"
+      },
+      "body": "{\"error\":\"matrix_404\"}"
+    },
+    {
+      "name": "matrix-binding-unavailable",
+      "status": 503,
+      "headers": {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer"
+      },
+      "body": "{\"error\":\"matrix_503\"}"
+    }
+  ]
+}

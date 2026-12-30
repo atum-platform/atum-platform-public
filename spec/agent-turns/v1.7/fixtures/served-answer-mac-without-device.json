@@ -1,0 +1,13 @@
+{
+  "msgtype": "m.text",
+  "body": "The report is ready.",
+  "m.relates_to": {
+    "m.in_reply_to": {
+      "event_id": "$owner-question"
+    }
+  },
+  "io.atum.served": {
+    "version": 1,
+    "place": "mac"
+  }
+}

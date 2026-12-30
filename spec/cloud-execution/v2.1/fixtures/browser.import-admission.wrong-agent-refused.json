@@ -1,0 +1,100 @@
+{
+  "envelope": {
+    "authenticatedData": {
+      "ownerUserId": "@owner:atum.example",
+      "selectedAgents": [
+        {
+          "agentPrincipal": "11111111-1111-4111-8111-111111111111",
+          "profileIsolation": "separate"
+        }
+      ],
+      "recipientBasis": "primary_default",
+      "computerId": "22222222-2222-4222-8222-222222222222",
+      "attachmentEpoch": 7,
+      "sitesDigest": "HSj1ZVCownrlVgkuBR5Ui-G8gNWhhzKuJ6h4Q0i98gw",
+      "siteCount": 4,
+      "importId": "12121212-1212-4212-8212-121212121212",
+      "expiresAt": 1800000900000,
+      "createdAt": 1800000000000,
+      "hpkeKeyId": "ofHARleIvKeI4HbYMZy9XdYmQ1zr-ztBq_aRcohRL2g",
+      "contentType": "playwright_storage_state_cookies_only",
+      "plaintextEncoding": "RFC8785_JCS_UTF8"
+    },
+    "admissionDigest": "13f6411f285b54394200a86a5b1cbc258fa39441133b37e90bd042bde8961a32",
+    "ciphertextDigest": "a23d3d436812334ed917193c51a3797b877772ef31d6c93575024b457a246b17",
+    "recipient": {
+      "computerId": "22222222-2222-4222-8222-222222222222",
+      "attachmentEpoch": 7
+    },
+    "signer": {
+      "deviceServiceId": "15151515-1515-4515-8515-151515151515",
+      "approvalKeyId": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "signatureAlgorithm": "ECDSA_P256_SHA256_P1363",
+    "signature": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "hpke": {
+      "mode": "base",
+      "info": "atum.browser-import/v1",
+      "aadEncoding": "RFC8785_JCS_UTF8",
+      "kem": "DHKEM_X25519_HKDF_SHA256",
+      "kdf": "HKDF_SHA256",
+      "aead": "AES_256_GCM",
+      "encapsulatedKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "ciphertext": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+    },
+    "relayAccess": "ciphertext_only"
+  },
+  "admission": {
+    "importId": "12121212-1212-4212-8212-121212121212",
+    "ownerUserId": "@owner:atum.example",
+    "approvedBy": "@owner:atum.example",
+    "approvedAt": 1799999999000,
+    "source": {
+      "browser": "chrome",
+      "profileOrdinal": 1
+    },
+    "sitesDigest": "HSj1ZVCownrlVgkuBR5Ui-G8gNWhhzKuJ6h4Q0i98gw",
+    "siteCount": 4,
+    "skippedSiteCount": 1,
+    "selectedAgents": [
+      {
+        "agentPrincipal": "11111111-1111-4111-8111-111111111111",
+        "profileIsolation": "separate"
+      }
+    ],
+    "recipientBasis": "primary_default",
+    "recipient": {
+      "computerId": "22222222-2222-4222-8222-222222222222",
+      "attachmentEpoch": 7
+    },
+    "expiresAt": 1800000900000,
+    "consent": "explicit_owner_approval"
+  },
+  "trusted": {
+    "ownerUserId": "@owner:atum.example",
+    "allowedAgents": [
+      "15151515-1515-4515-8515-151515151515"
+    ],
+    "primaryAgentPrincipal": "15151515-1515-4515-8515-151515151515",
+    "computerId": "22222222-2222-4222-8222-222222222222",
+    "authenticatedAttachmentEpoch": 7,
+    "currentAttachmentEpoch": 7,
+    "now": 1800000000000,
+    "admittedAt": 1800000000000,
+    "importIdSeen": false,
+    "eraseState": "none",
+    "removedAfter": null,
+    "consentRevoked": false,
+    "verifiedSignature": {
+      "valid": true,
+      "signerState": "active",
+      "ownerUserId": "@owner:atum.example",
+      "deviceServiceId": "15151515-1515-4515-8515-151515151515",
+      "approvalKeyId": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+  },
+  "expect": {
+    "outcome": "refused",
+    "reason": "wrong_agent"
+  }
+}

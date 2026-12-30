@@ -1,0 +1,31 @@
+{
+  "fixture_id": "sync-response",
+  "operation_id": "backfillSync",
+  "direction": "response",
+  "status": 200,
+  "body": {
+    "changes": [
+      {
+        "change_id": "9001",
+        "entity": "message",
+        "operation": "upsert",
+        "entity_id": "22222222-2222-4222-8222-222222222222",
+        "conversation_id": "33333333-3333-4333-8333-333333333333",
+        "value": {"version": 1},
+        "occurred_at": "2026-08-12T03:00:00.000Z"
+      },
+      {
+        "change_id": "9002",
+        "entity": "reaction",
+        "operation": "delete",
+        "entity_id": "55555555-5555-4555-8555-555555555555",
+        "conversation_id": "33333333-3333-4333-8333-333333333333",
+        "value": null,
+        "occurred_at": "2026-08-12T03:00:01.000Z"
+      }
+    ],
+    "next_cursor": "djE6dXNlcjo5MDAy",
+    "has_more": false,
+    "server_time": "2026-08-12T03:00:02.000Z"
+  }
+}

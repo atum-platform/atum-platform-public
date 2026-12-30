@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 9,
+  "collection": "invitations",
+  "items": [
+    {
+      "id": "18000000-0000-4000-8000-000000000003",
+      "companyId": "18000000-0000-4000-8000-000000000001",
+      "targetHandle": "new_person",
+      "role": "member",
+      "state": "pending",
+      "createdAt": 1793000000,
+      "expiresAt": 1793600000,
+      "inviter": {
+        "handle": "owner_person",
+        "displayName": null
+      }
+    }
+  ],
+  "nextCursor": null
+}

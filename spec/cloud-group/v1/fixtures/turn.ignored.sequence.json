@@ -1,0 +1,9 @@
+{
+  "steps": [
+    {
+      "from": "offered",
+      "to": "ignored",
+      "event": "gate_refused"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "op": "turn",
+  "stamp": {
+    "ownerEventId": "$watched",
+    "instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "authorityEpoch": "7",
+    "admissionId": "sample",
+    "executionGeneration": 2
+  }
+}

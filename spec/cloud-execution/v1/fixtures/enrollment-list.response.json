@@ -1,0 +1,29 @@
+{
+  "enrollments": [
+    {
+      "enrollmentId": "3a5c7e9f-1b2d-4f6a-8c0e-2d4f6a8b0c25",
+      "kind": "cloud",
+      "agentPrincipal": "7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e42",
+      "executorId": "2f4e6d8c-0b1a-4c3e-9d5f-7a6b8c9d0e14",
+      "deviceId": "ATUM_AGENT_8d6c4b2a-0f1e-4d3c-9b5a-7e6f8d9c0b36",
+      "state": "awaiting_trust",
+      "trust": "pending",
+      "disclosureVersion": 1,
+      "ownerDevice": "OWNERPHONE7Q",
+      "handoffUntil": 1790673000000,
+      "createdAt": 1790672400000,
+      "updatedAt": 1790672420000
+    },
+    {
+      "enrollmentId": "4c6e8a0b-2d4f-4b6d-9f1b-3e5a7c9e1d68",
+      "kind": "owner_reader",
+      "executorId": "6b8d0f2a-4c6e-4a8c-8e0a-2c4e6a8c0e57",
+      "deviceId": "ATUM_COMPANION_5e7a9c1e-3b5d-4f7b-9d1f-5b7d9f1b3e4f",
+      "state": "active",
+      "trust": "trusted",
+      "disclosureVersion": 1,
+      "createdAt": 1790586000000,
+      "updatedAt": 1790586400000
+    }
+  ]
+}

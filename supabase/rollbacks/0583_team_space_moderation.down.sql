@@ -1,0 +1,11 @@
+begin;
+drop function atum.company_room_target_reconciled_v15(uuid,text,uuid,jsonb,jsonb);
+drop function atum.company_room_target_plan_v15(uuid,text,uuid,jsonb,bigint);
+drop function atum.team_space_moderation_ready();
+alter table atum_private.company_channel_manager drop column moderation_witness_epoch;
+drop function atum.team_space_channel_moderation(uuid,uuid,uuid,jsonb);
+drop function atum_private.team_space_can_post(uuid,uuid,uuid);
+delete from atum_private.company_channel_v14_requests where operation='moderation';
+drop table atum_private.team_space_post_grants;
+alter table atum_private.company_channels drop column announcement;
+commit;

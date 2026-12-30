@@ -1,0 +1,9 @@
+{
+  "unit": "micro_proton",
+  "balances": {
+    "available": -40,
+    "held": 7
+  },
+  "allowance": null,
+  "checkoutOpen": false
+}

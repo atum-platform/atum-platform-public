@@ -1,0 +1,51 @@
+{
+  "contract_id": "atum.claims",
+  "version": "2.1",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json"
+  ],
+  "base": {
+    "contract": "atum.claims/2",
+    "path": "spec/claims/v2",
+    "sha256": "b32a3bc0c0eaa4ff949be40b98c76b8667884c15c7c336d9c09bbdcb5be559e8",
+    "digest_rule": "raw SHA-256 of the README-only base",
+    "rule": "text amendment: every claims/2 provider and desktop rule remains; add the iOS return and guarded-auto confirmation"
+  },
+  "dependencies": [
+    {
+      "contract": "atum.app-bots/1.1",
+      "path": "spec/app-bots/v1.1"
+    },
+    {
+      "contract": "atum.mobile-native-api/1.3",
+      "path": "spec/mobile-native-api/v1.3"
+    }
+  ],
+  "row": "D13/M06b: guarded native app-link completion inside Atum",
+  "amendments": [
+    {
+      "id": "https-associated-domain-return",
+      "change": "Add the exact api.atumplatform.com /atum/app-link/<43-base64url> redirect and canonical return; desktop loopback remains valid"
+    },
+    {
+      "id": "guarded-auto-confirm",
+      "change": "Add confirm consent_provenance for current chat disclosure and provider exact-pair page; server re-reads both and never infers either from callback or polling"
+    },
+    {
+      "id": "cancellation-and-switch",
+      "change": "Close/cancel is no grant, a fresh Start supersedes the attempt, and account/profile switches require a new principal-bound attempt"
+    },
+    {
+      "id": "receipt-replay",
+      "change": "Exact confirm replay returns the existing receipt only; readiness and canonical room remain separate current reads"
+    }
+  ],
+  "types": {},
+  "directions": {},
+  "messages": {},
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": []
+}

@@ -1,0 +1,239 @@
+{
+  "contract_id": "atum.owner-time-zone",
+  "version": 1,
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/assignment-invalid.json",
+    "fixtures/assignment-reported.json",
+    "fixtures/assignment-unreported.json",
+    "fixtures/report.vectors.json",
+    "fixtures/request-header-alias.response.json",
+    "fixtures/request-header-empty.response.json",
+    "fixtures/request-header-extra.response.json",
+    "fixtures/request-header-lowercase.response.json",
+    "fixtures/request-header-offset.response.json",
+    "fixtures/request-header-too-long.response.json",
+    "fixtures/request-header-utc.response.json",
+    "fixtures/request-header.response.json",
+    "fixtures/response-ack-offset.response.json",
+    "fixtures/response-ack.response.json",
+    "fixtures/response-no-ack.response.json"
+  ],
+  "row": "A38 per-owner time zone for cloud routines (owner, 2026-10-19)",
+  "providers": [
+    "Shell GET /api/matrix/v1/agents (native)",
+    "atum.owner_time_zone_report (migration 0247, service_role only)"
+  ],
+  "consumers": [
+    "desktop",
+    "mobile"
+  ],
+  "parameters": {
+    "report_timeout_ms": 1000,
+    "zone_max_length": 64
+  },
+  "types": {
+    "iana_time_zone": {
+      "type": "string",
+      "min": 1,
+      "max": 64,
+      "pattern": "^[A-Z][A-Za-z0-9_+-]{0,63}(/[A-Z][A-Za-z0-9_+-]{0,63}){0,2}$"
+    },
+    "time_zone_report_vector": {
+      "type": "object",
+      "required": {
+        "sent": {
+          "ref": "iana_time_zone"
+        },
+        "stored": {
+          "anyOf": [
+            {
+              "ref": "iana_time_zone"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "result": {
+          "type": "boolean"
+        },
+        "ack": {
+          "ref": "iana_time_zone"
+        },
+        "write": {
+          "type": "boolean"
+        },
+        "changeIdDelta": {
+          "type": "integer",
+          "min": 0,
+          "max": 1
+        }
+      }
+    }
+  },
+  "directions": {
+    "owner_to_platform": {
+      "description": "The authenticated native client's roster read; the owner is introspected, never named.",
+      "forbidden_fields": [
+        "owner",
+        "principal",
+        "subject"
+      ]
+    },
+    "platform_to_owner": {
+      "description": "Response headers only; the ack echoes the caller's own stored value and nothing else.",
+      "forbidden_fields": [
+        "owner",
+        "principal",
+        "subject"
+      ]
+    },
+    "conformance": {
+      "description": "Synthetic report vectors and assignment fragments; never wire or storage.",
+      "forbidden_fields": []
+    }
+  },
+  "messages": {
+    "time-zone.request.headers": {
+      "direction": "owner_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "Atum-Time-Zone": {
+            "ref": "iana_time_zone"
+          }
+        }
+      }
+    },
+    "time-zone.response.headers": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {},
+        "optional": {
+          "Atum-Time-Zone-Ack": {
+            "ref": "iana_time_zone"
+          }
+        }
+      }
+    },
+    "time-zone.report.vectors": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "vectors": {
+            "type": "array",
+            "items": {
+              "ref": "time_zone_report_vector"
+            },
+            "min": 5,
+            "max": 12
+          }
+        }
+      }
+    },
+    "time-zone.assignment": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {},
+        "optional": {
+          "ownerTimeZone": {
+            "ref": "iana_time_zone"
+          }
+        },
+        "additional": true
+      }
+    }
+  },
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": [
+    {
+      "file": "fixtures/request-header.response.json",
+      "message": "time-zone.request.headers",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-header-utc.response.json",
+      "message": "time-zone.request.headers",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-header-alias.response.json",
+      "message": "time-zone.request.headers",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-header-offset.response.json",
+      "message": "time-zone.request.headers",
+      "expect": "reject",
+      "violation": "pattern"
+    },
+    {
+      "file": "fixtures/request-header-lowercase.response.json",
+      "message": "time-zone.request.headers",
+      "expect": "reject",
+      "violation": "pattern"
+    },
+    {
+      "file": "fixtures/request-header-empty.response.json",
+      "message": "time-zone.request.headers",
+      "expect": "reject",
+      "violation": "pattern"
+    },
+    {
+      "file": "fixtures/request-header-too-long.response.json",
+      "message": "time-zone.request.headers",
+      "expect": "reject",
+      "violation": "bound"
+    },
+    {
+      "file": "fixtures/request-header-extra.response.json",
+      "message": "time-zone.request.headers",
+      "expect": "reject",
+      "violation": "unknown_field"
+    },
+    {
+      "file": "fixtures/response-ack.response.json",
+      "message": "time-zone.response.headers",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/response-no-ack.response.json",
+      "message": "time-zone.response.headers",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/response-ack-offset.response.json",
+      "message": "time-zone.response.headers",
+      "expect": "reject",
+      "violation": "pattern"
+    },
+    {
+      "file": "fixtures/report.vectors.json",
+      "message": "time-zone.report.vectors",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/assignment-unreported.json",
+      "message": "time-zone.assignment",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/assignment-reported.json",
+      "message": "time-zone.assignment",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/assignment-invalid.json",
+      "message": "time-zone.assignment",
+      "expect": "reject",
+      "violation": "pattern"
+    }
+  ]
+}

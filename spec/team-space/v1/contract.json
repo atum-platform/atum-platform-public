@@ -1,0 +1,777 @@
+{
+  "contract_id": "atum.team-space",
+  "version": 1,
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/client-manager-override.request.json",
+    "fixtures/manager-reassignment.sequence.json",
+    "fixtures/membership-removal-readmission.sequence.json",
+    "fixtures/project-room-failed-with-room.response.json",
+    "fixtures/project-room-failed.response.json",
+    "fixtures/project-room-not-provisioned.response.json",
+    "fixtures/project-room-provisioning-with-room.response.json",
+    "fixtures/project-room-provisioning.response.json",
+    "fixtures/project-room-ready-null.response.json",
+    "fixtures/project-room-ready.response.json",
+    "fixtures/project-room-reconciling.response.json",
+    "fixtures/project-room.request.json",
+    "fixtures/provisioning-provisioning.status.json",
+    "fixtures/provisioning-ready.status.json",
+    "fixtures/provisioning.sequence.json",
+    "fixtures/provisioning.status.json",
+    "fixtures/readmission-restores-grants.response.json",
+    "fixtures/readmission-stale-generation.response.json",
+    "fixtures/readmission.accepted.json",
+    "fixtures/removal-not-cleared.response.json",
+    "fixtures/removal-rooms-unreconciled.response.json",
+    "fixtures/removal.completed.json",
+    "fixtures/removal.revoking.json",
+    "fixtures/room-create-human-power.json",
+    "fixtures/room-create.json"
+  ],
+  "row": "D-TS TS-0 (humans-only team space)",
+  "providers": [
+    "Atum platform company authority and operated Matrix room manager"
+  ],
+  "consumers": [
+    "Atum cloud services controller",
+    "Atum desktop company workspace"
+  ],
+  "base_contracts": {
+    "company_workspace": {
+      "path": "spec/company-workspace/v1/README.md",
+      "sha256": "74aa75d45541f24a9f587e32fb582e476677e53738f1499791411334d146e4e3",
+      "successor": "company-workspace/1.1"
+    },
+    "company_rooms": {
+      "path": "spec/company-rooms/v1/README.md",
+      "sha256": "f4fec39f0e6d2128ce73db8561ad5c7b8a5e3517efeae8c3fac0f7f4f42f656d",
+      "successor": "company-rooms/2"
+    },
+    "company_services": {
+      "path": "spec/company-services/v1/README.md",
+      "sha256": "aab1fb2b9fc88c6db426b98afaed99e602936edec860531538a206baeadbbfeb",
+      "successor": "company-services/2"
+    },
+    "company_funding": {
+      "path": "spec/company-funding/v1/README.md",
+      "sha256": "7f7ce0327b823eab0839a36883b0a6d4b1927ea106e0e6c1167a1c6fb31e75fa",
+      "disposition": "unchanged and outside humans-only team space"
+    }
+  },
+  "manager": {
+    "decision": "M2",
+    "form": "shared_sdk_manager",
+    "placement": "always_on_cloud_services_host",
+    "spike": "SP-2",
+    "spike_receipt": "atum-platform/atum-platform#527@495decddd4d2fb54d897d0465807e3252ec9830c",
+    "spike_outcome": "M3 rejected: Synapse 1.162 with MAS 1.26 returned HTTP 500 M_UNKNOWN for application-service-authenticated /sync, so matrix-js-sdk could not reach PREPARED",
+    "identity": "one stable dedicated Matrix service user with server-custodied device, rotating MAS session and durable crypto store",
+    "rate_limited": true,
+    "exclusive_namespace": false,
+    "single_active_process": true,
+    "fenced_placement": true,
+    "cross_company_trust_boundary": true,
+    "content_interface": false,
+    "redacted_logs": true,
+    "per_company_failure_isolation": true,
+    "human_impersonation": false,
+    "model_runtime": false
+  },
+  "profiles": {
+    "company-workspace/1.1": [
+      "removal completes only after every registered room proves exclusion",
+      "removed membership has no project grants",
+      "readmission requires a fresh invitation and restores no project grant",
+      "the last active admin cannot be removed"
+    ],
+    "company-rooms/2": [
+      "io.atum.company_project.v2 is immutable room-create metadata",
+      "0174 audience epoch and reconciled user map are D-TS authority",
+      "manager alone has power 100; humans and reserved CoS have power 0",
+      "lost create remains recovery-only until audited absence proof"
+    ],
+    "company-services/2": [
+      "one resumable provisioning attempt with visible state",
+      "role/capacity placement and reassignment fence old authority",
+      "no CoS engine before company AI is enabled"
+    ]
+  },
+  "state_views": {
+    "durable_job": "queued|provisioning|failed|ready",
+    "member_provisioning_status": "queued renders as provisioning; provisioning|failed|ready retain their names",
+    "project_room_projection": "not_provisioned before work, provisioning before create/bind settles, reconciling after room creation until the audience witness is current, failed only on explicit failure, ready only with roomId",
+    "generation_fences": "provisioning generation fences the attempt; authorityGeneration fences company/project membership; audienceEpoch fences the encrypted room audience"
+  },
+  "routes": {
+    "native": {
+      "base": "/api/matrix/v1",
+      "operations": {
+        "GET /companies/{companyId}/projects/{projectId}/room": [
+          "project-room.request",
+          "project-room.response"
+        ]
+      }
+    },
+    "controller": {
+      "base": "/api/matrix/v1/cloud/controller",
+      "status": "inventory_only_deferred_to_TS-1_contract",
+      "frozen_by_this_pack": false,
+      "required_before_implementation": "company-rooms/2 must freeze plan|begin-create|bind|reconciled and company-services/2 must freeze lease|session|custody|trust",
+      "operations": {
+        "POST /company-rooms": [
+          "company-rooms/2 controller operations"
+        ],
+        "GET /company-services/projects": [
+          "company-services/2 project assignments"
+        ],
+        "GET /company-services/assignments": [
+          "company-services/2 service assignments"
+        ],
+        "POST /company-services/{executorId}/{lease,session,custody,trust}": [
+          "company-services/2 lifecycle operations"
+        ]
+      }
+    }
+  },
+  "migrations": {
+    "adopted": {
+      "0174": "D-TS allocation for a re-authored room audience epoch, reconciled Matrix-user map and room controller v2 migration"
+    },
+    "superseded_unapplied": {
+      "0173": "per-company manager and eager CoS custody; converged by 0195"
+    },
+    "allocated": {
+      "0195": "company-services/2 lineage convergence and manager/service authority",
+      "0196": "company-workspace/1.1 removal and readmission",
+      "0197": "team-space provisioning, projection and manager assignment"
+    },
+    "deferred": {
+      "0175": "Phase E company funding attachment"
+    },
+    "retired": {
+      "0176": "second company invocation engine; Phase E reuses the S1 cloud brain"
+    }
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "min": 36,
+      "max": 36,
+      "pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+    },
+    "room_id": {
+      "type": "string",
+      "min": 4,
+      "max": 512,
+      "pattern": "![!-9;-~]{1,255}:[!-~]{1,255}"
+    },
+    "user_id": {
+      "type": "string",
+      "min": 4,
+      "max": 512,
+      "pattern": "@[!-9;-~]{1,255}:[!-~]{1,255}"
+    },
+    "generation": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "project_room_request": {
+      "type": "object",
+      "required": {
+        "companyId": {
+          "ref": "uuid"
+        },
+        "projectId": {
+          "ref": "uuid"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "project_room_pending": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "companyId": {
+          "ref": "uuid"
+        },
+        "projectId": {
+          "ref": "uuid"
+        },
+        "state": {
+          "enum": [
+            "not_provisioned",
+            "provisioning",
+            "reconciling",
+            "failed"
+          ]
+        },
+        "roomId": {
+          "const": null
+        },
+        "authorityGeneration": {
+          "ref": "generation"
+        },
+        "audienceEpoch": {
+          "ref": "generation"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "project_room_ready": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "companyId": {
+          "ref": "uuid"
+        },
+        "projectId": {
+          "ref": "uuid"
+        },
+        "state": {
+          "const": "ready"
+        },
+        "roomId": {
+          "ref": "room_id"
+        },
+        "authorityGeneration": {
+          "ref": "generation"
+        },
+        "audienceEpoch": {
+          "ref": "generation"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "provisioning_status": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "companyId": {
+          "ref": "uuid"
+        },
+        "attemptId": {
+          "ref": "uuid"
+        },
+        "generation": {
+          "ref": "generation"
+        },
+        "state": {
+          "enum": [
+            "provisioning",
+            "ready",
+            "failed"
+          ]
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "room_create": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "eventType": {
+          "const": "io.atum.company_project.v2"
+        },
+        "roomVersion": {
+          "const": 11
+        },
+        "companyId": {
+          "ref": "uuid"
+        },
+        "projectId": {
+          "ref": "uuid"
+        },
+        "managerUserId": {
+          "ref": "user_id"
+        },
+        "reservedCosPrincipal": {
+          "ref": "uuid"
+        },
+        "reservedCosUserId": {
+          "ref": "user_id"
+        },
+        "managerModel": {
+          "const": "shared_sdk_manager"
+        },
+        "encryption": {
+          "const": "m.megolm.v1.aes-sha2"
+        },
+        "historyVisibility": {
+          "const": "joined"
+        },
+        "joinRule": {
+          "const": "invite"
+        },
+        "guestsAllowed": {
+          "const": false
+        },
+        "cosJoined": {
+          "const": false
+        },
+        "powerLevels": {
+          "type": "object",
+          "required": {
+            "manager": {
+              "const": 100
+            },
+            "human": {
+              "const": 0
+            },
+            "cos": {
+              "const": 0
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "removal_pending": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "companyId": {
+          "ref": "uuid"
+        },
+        "memberPrincipal": {
+          "ref": "uuid"
+        },
+        "state": {
+          "const": "revoking"
+        },
+        "authorityGeneration": {
+          "ref": "generation"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "removal_completed": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "companyId": {
+          "ref": "uuid"
+        },
+        "memberPrincipal": {
+          "ref": "uuid"
+        },
+        "state": {
+          "const": "removed"
+        },
+        "authorityGeneration": {
+          "ref": "generation"
+        },
+        "roomsReconciled": {
+          "const": true
+        },
+        "projectGrantsCleared": {
+          "const": true
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "readmission_accepted": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "companyId": {
+          "ref": "uuid"
+        },
+        "memberPrincipal": {
+          "ref": "uuid"
+        },
+        "invitationId": {
+          "ref": "uuid"
+        },
+        "priorRemovedGeneration": {
+          "ref": "generation"
+        },
+        "authorityGeneration": {
+          "ref": "generation"
+        },
+        "state": {
+          "const": "active"
+        },
+        "restoredProjectGrants": {
+          "const": false
+        },
+        "projectIds": {
+          "const": []
+        }
+      },
+      "optional": {},
+      "additional": false
+    }
+  },
+  "directions": {
+    "native_to_platform": {
+      "description": "MAS-native member to platform; actor and authority are introspected.",
+      "forbidden_fields": [
+        "actor",
+        "owner",
+        "payer",
+        "managerUserId",
+        "reservedCosPrincipal",
+        "reservedCosUserId",
+        "controllerId",
+        "authorityGeneration",
+        "audienceEpoch",
+        "*token*",
+        "*credential*",
+        "*private*key*"
+      ]
+    },
+    "platform_to_native": {
+      "description": "Bounded member-visible status; never service custody or credentials.",
+      "forbidden_fields": [
+        "masSubject",
+        "sessionId",
+        "controllerId",
+        "*token*",
+        "*credential*",
+        "*private*key*",
+        "recoveryKey",
+        "sealed"
+      ]
+    },
+    "platform_to_matrix": {
+      "description": "Permanent room-create metadata and policy emitted by the trusted manager.",
+      "forbidden_fields": [
+        "masSubject",
+        "sessionId",
+        "controllerId",
+        "*token*",
+        "*credential*",
+        "*private*key*",
+        "recoveryKey",
+        "sealed"
+      ]
+    }
+  },
+  "messages": {
+    "project-room.request": {
+      "direction": "native_to_platform",
+      "schema": {
+        "ref": "project_room_request"
+      }
+    },
+    "project-room.response": {
+      "direction": "platform_to_native",
+      "schema": {
+        "anyOf": [
+          {
+            "ref": "project_room_pending"
+          },
+          {
+            "ref": "project_room_ready"
+          }
+        ]
+      }
+    },
+    "provisioning.status": {
+      "direction": "platform_to_native",
+      "schema": {
+        "ref": "provisioning_status"
+      }
+    },
+    "room.create": {
+      "direction": "platform_to_matrix",
+      "schema": {
+        "ref": "room_create"
+      }
+    },
+    "removal.completed": {
+      "direction": "platform_to_native",
+      "schema": {
+        "ref": "removal_completed"
+      }
+    },
+    "removal.pending": {
+      "direction": "platform_to_native",
+      "schema": {
+        "ref": "removal_pending"
+      }
+    },
+    "readmission.accepted": {
+      "direction": "platform_to_native",
+      "schema": {
+        "ref": "readmission_accepted"
+      }
+    }
+  },
+  "invariants": [
+    {
+      "id": "readmission.generation_advanced",
+      "message": "readmission.accepted",
+      "op": "le",
+      "left": "priorRemovedGeneration",
+      "right": [
+        "authorityGeneration"
+      ],
+      "offset": -1,
+      "required": true
+    }
+  ],
+  "state_machines": {
+    "provisioning": {
+      "states": [
+        "queued",
+        "provisioning",
+        "ready",
+        "failed"
+      ],
+      "initial": [
+        "queued"
+      ],
+      "terminal": [
+        "ready"
+      ],
+      "transitions": [
+        [
+          "queued",
+          "provisioning",
+          "start"
+        ],
+        [
+          "provisioning",
+          "ready",
+          "complete"
+        ],
+        [
+          "provisioning",
+          "failed",
+          "fail"
+        ],
+        [
+          "failed",
+          "provisioning",
+          "resume_same_attempt"
+        ]
+      ]
+    },
+    "membership": {
+      "states": [
+        "active",
+        "revoking",
+        "removed",
+        "invited"
+      ],
+      "initial": [
+        "active"
+      ],
+      "terminal": [],
+      "transitions": [
+        [
+          "active",
+          "revoking",
+          "remove"
+        ],
+        [
+          "revoking",
+          "removed",
+          "rooms_excluded_and_grants_cleared"
+        ],
+        [
+          "removed",
+          "invited",
+          "fresh_invitation"
+        ],
+        [
+          "invited",
+          "active",
+          "accept"
+        ]
+      ]
+    },
+    "manager_assignment": {
+      "states": [
+        "active",
+        "draining",
+        "released"
+      ],
+      "initial": [
+        "active"
+      ],
+      "terminal": [
+        "released"
+      ],
+      "transitions": [
+        [
+          "active",
+          "draining",
+          "reassign"
+        ],
+        [
+          "draining",
+          "released",
+          "old_epoch_fenced"
+        ]
+      ]
+    }
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/project-room.request.json",
+      "message": "project-room.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/client-manager-override.request.json",
+      "message": "project-room.request",
+      "expect": "reject",
+      "violation": "unknown_field"
+    },
+    {
+      "file": "fixtures/project-room-provisioning.response.json",
+      "message": "project-room.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/project-room-not-provisioned.response.json",
+      "message": "project-room.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/project-room-reconciling.response.json",
+      "message": "project-room.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/project-room-failed.response.json",
+      "message": "project-room.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/project-room-ready.response.json",
+      "message": "project-room.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/project-room-ready-null.response.json",
+      "message": "project-room.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/project-room-provisioning-with-room.response.json",
+      "message": "project-room.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/project-room-failed-with-room.response.json",
+      "message": "project-room.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/provisioning.status.json",
+      "message": "provisioning.status",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/provisioning-provisioning.status.json",
+      "message": "provisioning.status",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/provisioning-ready.status.json",
+      "message": "provisioning.status",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/room-create.json",
+      "message": "room.create",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/room-create-human-power.json",
+      "message": "room.create",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/removal.completed.json",
+      "message": "removal.completed",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/removal-not-cleared.response.json",
+      "message": "removal.completed",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/removal-rooms-unreconciled.response.json",
+      "message": "removal.completed",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/removal.revoking.json",
+      "message": "removal.pending",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/readmission.accepted.json",
+      "message": "readmission.accepted",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/readmission-restores-grants.response.json",
+      "message": "readmission.accepted",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/readmission-stale-generation.response.json",
+      "message": "readmission.accepted",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/provisioning.sequence.json",
+      "machine": "provisioning",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/membership-removal-readmission.sequence.json",
+      "machine": "membership",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/manager-reassignment.sequence.json",
+      "machine": "manager_assignment",
+      "expect": "accept"
+    }
+  ]
+}

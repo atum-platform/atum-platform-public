@@ -1,0 +1,9 @@
+{
+  "caseId": "dead_canonical_replaced",
+  "existingRoomId": "!acmeCanonicalRoom:atum.example",
+  "candidateRoomId": "!candidate:atum.example",
+  "existingProof": "invalid",
+  "candidateProof": "verified",
+  "outcome": "replace",
+  "winnerRoomId": "!candidate:atum.example"
+}

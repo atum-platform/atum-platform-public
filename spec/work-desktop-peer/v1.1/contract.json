@@ -1,0 +1,908 @@
+{
+  "contract_id": "atum.work-desktop-peer",
+  "version": "1.1",
+  "status": "frozen",
+  "row": "REQ-MULTIMAC-T3-FAILOVER-01 slice P2: possession proof for host control and minting, the signed caller kind, and the online check a target Mac makes before it serves a peer",
+  "base": {
+    "contract": "atum.work-desktop-peer/1",
+    "path": "packages/protocol/src/work-desktop-peer.ts",
+    "rule": "version 1 has no pack. Its request, reply and claim shapes stay as they are in that module; 1.1 requests are chosen by contract \"1.1\""
+  },
+  "routes": {
+    "POST /api/matrix/v1/device-services": {
+      "auth": "owner bearer, then the enrolled Mac's identity key",
+      "cache_control": "no-store"
+    }
+  },
+  "parameters": {
+    "proof_domain": "atum.work-desktop-peer.v1.1\u0000PossessionProof\u0000",
+    "proof_max_ttl_seconds": 120,
+    "assertion_typ": "atum-work-desktop-peer+jwt",
+    "assertion_ttl_seconds": 90
+  },
+  "refusals": {
+    "invalid": 400,
+    "target_same_device": 400,
+    "proof_required": 403,
+    "bad_proof": 403,
+    "caller_denied": 403,
+    "company_host_restricted": 403,
+    "capability_off": 403,
+    "binding_revoked": 403,
+    "target_unknown": 404,
+    "proof_replayed": 409,
+    "target_offline": 409,
+    "target_unavailable": 409,
+    "desktop_peer_policy_unavailable": 503,
+    "desktop_peer_signer_unavailable": 503
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "min": 36,
+      "max": 36,
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    },
+    "epoch": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "route_epoch": {
+      "type": "integer",
+      "min": 1,
+      "max": 999999999
+    },
+    "endpoint": {
+      "type": "string",
+      "min": 1,
+      "max": 253,
+      "pattern": "https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?[.])+(?:atumplatform|trycloudflare)[.]com"
+    },
+    "proof": {
+      "type": "object",
+      "required": {
+        "payload": {
+          "type": "object",
+          "required": {
+            "operation": {
+              "enum": [
+                "work_desktop_peer_host_set",
+                "work_desktop_peer_host_clear",
+                "work_desktop_peer_assertion_mint",
+                "work_desktop_peer_check"
+              ]
+            },
+            "owner": {
+              "ref": "uuid"
+            },
+            "deviceServiceId": {
+              "ref": "uuid"
+            },
+            "enrollmentEpoch": {
+              "ref": "epoch"
+            },
+            "bodyDigest": {
+              "type": "string",
+              "min": 64,
+              "max": 64,
+              "pattern": "[0-9a-f]{64}"
+            },
+            "nonce": {
+              "type": "string",
+              "min": 22,
+              "max": 128,
+              "pattern": "[A-Za-z0-9_-]+"
+            },
+            "expiresAt": {
+              "type": "integer",
+              "min": 1,
+              "max": 9007199254740991
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        "signature": {
+          "type": "string",
+          "min": 86,
+          "max": 86,
+          "pattern": "[A-Za-z0-9_-]{85}[AQgw]"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "host_set_request": {
+      "type": "object",
+      "required": {
+        "operation": {
+          "const": "work_desktop_peer_host_set"
+        },
+        "contract": {
+          "const": "1.1"
+        },
+        "deviceServiceId": {
+          "ref": "uuid"
+        },
+        "endpoint": {
+          "ref": "endpoint"
+        },
+        "environmentId": {
+          "ref": "uuid"
+        },
+        "routeEpoch": {
+          "ref": "route_epoch"
+        },
+        "expiresAtMs": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        },
+        "proof": {
+          "ref": "proof"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "host_clear_request": {
+      "type": "object",
+      "required": {
+        "operation": {
+          "const": "work_desktop_peer_host_clear"
+        },
+        "contract": {
+          "const": "1.1"
+        },
+        "deviceServiceId": {
+          "ref": "uuid"
+        },
+        "proof": {
+          "ref": "proof"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "assertion_mint_request": {
+      "type": "object",
+      "required": {
+        "operation": {
+          "const": "work_desktop_peer_assertion_mint"
+        },
+        "contract": {
+          "const": "1.1"
+        },
+        "deviceServiceId": {
+          "ref": "uuid"
+        },
+        "targetDeviceServiceId": {
+          "ref": "uuid"
+        },
+        "proof": {
+          "ref": "proof"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "binding": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "assertionId": {
+              "ref": "uuid"
+            },
+            "callerKind": {
+              "const": "desktop"
+            },
+            "callerId": {
+              "ref": "uuid"
+            },
+            "callerEpoch": {
+              "ref": "epoch"
+            },
+            "targetEnrollmentEpoch": {
+              "ref": "epoch"
+            },
+            "routeEpoch": {
+              "ref": "route_epoch"
+            },
+            "environmentId": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "assertionId": {
+              "ref": "uuid"
+            },
+            "callerKind": {
+              "const": "mobile"
+            },
+            "callerId": {
+              "ref": "uuid"
+            },
+            "callerEpoch": {
+              "const": 0
+            },
+            "targetEnrollmentEpoch": {
+              "ref": "epoch"
+            },
+            "routeEpoch": {
+              "ref": "route_epoch"
+            },
+            "environmentId": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "check_request": {
+      "type": "object",
+      "required": {
+        "operation": {
+          "const": "work_desktop_peer_check"
+        },
+        "contract": {
+          "const": "1.1"
+        },
+        "deviceServiceId": {
+          "ref": "uuid"
+        },
+        "binding": {
+          "ref": "binding"
+        },
+        "proof": {
+          "ref": "proof"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "check_response": {
+      "type": "object",
+      "required": {
+        "ok": {
+          "const": true
+        },
+        "assertionId": {
+          "ref": "uuid"
+        },
+        "checkedAtMs": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "assertion_claims": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "iss": {
+              "type": "string",
+              "min": 1,
+              "max": 253,
+              "pattern": "https://[a-z0-9.-]+"
+            },
+            "aud": {
+              "type": "string",
+              "min": 59,
+              "max": 59,
+              "pattern": "atum-work-desktop-peer:[0-9a-f-]{36}"
+            },
+            "sub": {
+              "ref": "uuid"
+            },
+            "iat": {
+              "type": "integer",
+              "min": 1,
+              "max": 9007199254740991
+            },
+            "exp": {
+              "type": "integer",
+              "min": 1,
+              "max": 9007199254740991
+            },
+            "jti": {
+              "ref": "uuid"
+            },
+            "caller": {
+              "type": "object",
+              "required": {
+                "id": {
+                  "ref": "uuid"
+                },
+                "epoch": {
+                  "ref": "epoch"
+                },
+                "kind": {
+                  "const": "desktop"
+                }
+              },
+              "optional": {},
+              "additional": false
+            },
+            "target": {
+              "type": "object",
+              "required": {
+                "id": {
+                  "ref": "uuid"
+                },
+                "epoch": {
+                  "ref": "epoch"
+                },
+                "route": {
+                  "ref": "route_epoch"
+                }
+              },
+              "optional": {},
+              "additional": false
+            },
+            "env": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "iss": {
+              "type": "string",
+              "min": 1,
+              "max": 253,
+              "pattern": "https://[a-z0-9.-]+"
+            },
+            "aud": {
+              "type": "string",
+              "min": 59,
+              "max": 59,
+              "pattern": "atum-work-desktop-peer:[0-9a-f-]{36}"
+            },
+            "sub": {
+              "ref": "uuid"
+            },
+            "iat": {
+              "type": "integer",
+              "min": 1,
+              "max": 9007199254740991
+            },
+            "exp": {
+              "type": "integer",
+              "min": 1,
+              "max": 9007199254740991
+            },
+            "jti": {
+              "ref": "uuid"
+            },
+            "caller": {
+              "type": "object",
+              "required": {
+                "id": {
+                  "ref": "uuid"
+                },
+                "epoch": {
+                  "const": 0
+                },
+                "kind": {
+                  "const": "mobile"
+                }
+              },
+              "optional": {},
+              "additional": false
+            },
+            "target": {
+              "type": "object",
+              "required": {
+                "id": {
+                  "ref": "uuid"
+                },
+                "epoch": {
+                  "ref": "epoch"
+                },
+                "route": {
+                  "ref": "route_epoch"
+                }
+              },
+              "optional": {},
+              "additional": false
+            },
+            "env": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "refusal": {
+      "type": "object",
+      "required": {
+        "error": {
+          "enum": [
+            "invalid",
+            "target_same_device",
+            "proof_required",
+            "bad_proof",
+            "caller_denied",
+            "company_host_restricted",
+            "capability_off",
+            "binding_revoked",
+            "target_unknown",
+            "proof_replayed",
+            "target_offline",
+            "target_unavailable",
+            "desktop_peer_policy_unavailable",
+            "desktop_peer_signer_unavailable"
+          ]
+        }
+      },
+      "optional": {},
+      "additional": false
+    }
+  },
+  "directions": {
+    "mac_to_platform": {
+      "forbidden_fields": [
+        "session",
+        "masUser",
+        "sessionIds",
+        "clientId",
+        "identityKey",
+        "privateKey",
+        "*secret*",
+        "*token*",
+        "*authorization*",
+        "*cookie*",
+        "ownerPrincipal",
+        "companyRestricted"
+      ]
+    },
+    "platform_to_mac": {
+      "forbidden_fields": [
+        "session",
+        "masUser",
+        "sessionIds",
+        "clientId",
+        "identityKey",
+        "privateKey",
+        "*secret*",
+        "*token*",
+        "*authorization*",
+        "*cookie*",
+        "companyRestricted",
+        "reason",
+        "displayName"
+      ]
+    },
+    "platform_to_peer": {
+      "forbidden_fields": [
+        "session",
+        "masUser",
+        "sessionIds",
+        "clientId",
+        "identityKey",
+        "privateKey",
+        "*secret*",
+        "*token*",
+        "*authorization*",
+        "*cookie*"
+      ]
+    }
+  },
+  "messages": {
+    "peer.1.1.host_set.request": {
+      "direction": "mac_to_platform",
+      "schema": {
+        "ref": "host_set_request"
+      }
+    },
+    "peer.1.1.host_clear.request": {
+      "direction": "mac_to_platform",
+      "schema": {
+        "ref": "host_clear_request"
+      }
+    },
+    "peer.1.1.assertion_mint.request": {
+      "direction": "mac_to_platform",
+      "schema": {
+        "ref": "assertion_mint_request"
+      }
+    },
+    "peer.1.1.check.request": {
+      "direction": "mac_to_platform",
+      "schema": {
+        "ref": "check_request"
+      }
+    },
+    "peer.1.1.check.response": {
+      "direction": "platform_to_mac",
+      "schema": {
+        "ref": "check_response"
+      }
+    },
+    "peer.1.1.assertion.claims": {
+      "direction": "platform_to_peer",
+      "schema": {
+        "ref": "assertion_claims"
+      }
+    },
+    "peer.1.1.refusal": {
+      "direction": "platform_to_mac",
+      "schema": {
+        "ref": "refusal"
+      }
+    }
+  },
+  "invariants": [
+    {
+      "id": "host_set_proof_operation",
+      "message": "peer.1.1.host_set.request",
+      "op": "same",
+      "left": "proof.payload.operation",
+      "right": "operation",
+      "required": true
+    },
+    {
+      "id": "host_set_proof_device",
+      "message": "peer.1.1.host_set.request",
+      "op": "same",
+      "left": "proof.payload.deviceServiceId",
+      "right": "deviceServiceId",
+      "required": true
+    },
+    {
+      "id": "host_clear_proof_operation",
+      "message": "peer.1.1.host_clear.request",
+      "op": "same",
+      "left": "proof.payload.operation",
+      "right": "operation",
+      "required": true
+    },
+    {
+      "id": "host_clear_proof_device",
+      "message": "peer.1.1.host_clear.request",
+      "op": "same",
+      "left": "proof.payload.deviceServiceId",
+      "right": "deviceServiceId",
+      "required": true
+    },
+    {
+      "id": "assertion_mint_proof_operation",
+      "message": "peer.1.1.assertion_mint.request",
+      "op": "same",
+      "left": "proof.payload.operation",
+      "right": "operation",
+      "required": true
+    },
+    {
+      "id": "assertion_mint_proof_device",
+      "message": "peer.1.1.assertion_mint.request",
+      "op": "same",
+      "left": "proof.payload.deviceServiceId",
+      "right": "deviceServiceId",
+      "required": true
+    },
+    {
+      "id": "check_proof_operation",
+      "message": "peer.1.1.check.request",
+      "op": "same",
+      "left": "proof.payload.operation",
+      "right": "operation",
+      "required": true
+    },
+    {
+      "id": "check_proof_device",
+      "message": "peer.1.1.check.request",
+      "op": "same",
+      "left": "proof.payload.deviceServiceId",
+      "right": "deviceServiceId",
+      "required": true
+    },
+    {
+      "id": "mint_other_device",
+      "message": "peer.1.1.assertion_mint.request",
+      "op": "not_same",
+      "left": "targetDeviceServiceId",
+      "right": "deviceServiceId",
+      "required": true
+    },
+    {
+      "id": "claims_ttl",
+      "message": "peer.1.1.assertion.claims",
+      "op": "eq",
+      "left": "exp",
+      "right": [
+        "iat"
+      ],
+      "offset": 90,
+      "required": true
+    },
+    {
+      "id": "claims_audience",
+      "message": "peer.1.1.assertion.claims",
+      "op": "prefixed_same",
+      "prefix": "atum-work-desktop-peer:",
+      "left": "aud",
+      "right": "target.id",
+      "required": true
+    }
+  ],
+  "require_reject_per_invariant": true,
+  "semantic_rules": [
+    {
+      "id": "proof_bytes",
+      "rule": "The enrolled identity key signs proof_domain then the sorted-key compact JSON of payload, ES256 over SHA-256, P1363 r||s, unpadded base64url. bodyDigest is lowercase hex SHA-256 of the same JSON form of the whole request without proof."
+    },
+    {
+      "id": "proof_binding",
+      "rule": "The proof must name the signed-in owner, this Mac at its current enrollment epoch, this operation and this body, and expire within proof_max_ttl_seconds. Anything else is bad_proof."
+    },
+    {
+      "id": "proof_once",
+      "rule": "For host_set, host_clear and assertion_mint the nonce is spent in the transaction that applies the request. A second use is proof_replayed. work_desktop_peer_check changes nothing and spends no nonce."
+    },
+    {
+      "id": "unsigned_retired",
+      "rule": "A version 1 host_set, host_clear or assertion_mint is refused proof_required. Only the operator's temporary cutover switch accepts one, and an assertion minted that way records no binding, so the check refuses it."
+    },
+    {
+      "id": "caller_kind",
+      "rule": "Only the platform writes caller.kind. A phone is mobile at epoch 0, minted only by the mobile route. The desktop route always signs desktop and has no field to ask for anything else. A phone is never looked up as a Mac."
+    },
+    {
+      "id": "check_per_action",
+      "rule": "The target asks before each exchange, redemption, renewal, protected request, socket upgrade and stream emission, over its own connector. An answer covers that one action and is never cached."
+    },
+    {
+      "id": "check_removal",
+      "rule": "binding_revoked, company_host_restricted, caller_denied and capability_off are confirmed: refuse, close the peer's streams and revoke its grants and sessions."
+    },
+    {
+      "id": "check_outage",
+      "rule": "target_unavailable, desktop_peer_policy_unavailable, bad_proof and any transport failure refuse the action too, but are not a removal. Keep the pairing and ask again later."
+    },
+    {
+      "id": "session_reference_private",
+      "rule": "A mobile binding stores which account session the phone used. It stays on the platform and never appears in a message."
+    }
+  ],
+  "fixtures": [
+    {
+      "file": "fixtures/assertion-mint-asks-to-be-mobile.reject.json",
+      "message": "peer.1.1.assertion_mint.request",
+      "expect": "reject",
+      "violation": "unknown_field"
+    },
+    {
+      "file": "fixtures/assertion-mint-epoch-zero.reject.json",
+      "message": "peer.1.1.assertion_mint.request",
+      "expect": "reject",
+      "violation": "bound"
+    },
+    {
+      "file": "fixtures/assertion-mint-itself.reject.json",
+      "message": "peer.1.1.assertion_mint.request",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/assertion-mint-old-version.reject.json",
+      "message": "peer.1.1.assertion_mint.request",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/assertion-mint-proof-of-another-mac.reject.json",
+      "message": "peer.1.1.assertion_mint.request",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/assertion-mint-proof-of-another-operation.reject.json",
+      "message": "peer.1.1.assertion_mint.request",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/assertion-mint-short-nonce.reject.json",
+      "message": "peer.1.1.assertion_mint.request",
+      "expect": "reject",
+      "violation": "bound"
+    },
+    {
+      "file": "fixtures/assertion-mint.accept.json",
+      "message": "peer.1.1.assertion_mint.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/check-desktop-epoch-zero.reject.json",
+      "message": "peer.1.1.check.request",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/check-desktop.accept.json",
+      "message": "peer.1.1.check.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/check-mobile-with-epoch.reject.json",
+      "message": "peer.1.1.check.request",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/check-mobile.accept.json",
+      "message": "peer.1.1.check.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/check-proof-of-another-mac.reject.json",
+      "message": "peer.1.1.check.request",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/check-proof-of-another-operation.reject.json",
+      "message": "peer.1.1.check.request",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/check-response-leaks-session.reject.json",
+      "message": "peer.1.1.check.response",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/check-response.accept.json",
+      "message": "peer.1.1.check.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/check-with-session-reference.reject.json",
+      "message": "peer.1.1.check.request",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/claims-desktop.accept.json",
+      "message": "peer.1.1.assertion.claims",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/claims-long-lived.reject.json",
+      "message": "peer.1.1.assertion.claims",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/claims-mobile.accept.json",
+      "message": "peer.1.1.assertion.claims",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/claims-other-audience.reject.json",
+      "message": "peer.1.1.assertion.claims",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/claims-without-kind.reject.json",
+      "message": "peer.1.1.assertion.claims",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/host-clear-proof-of-another-mac.reject.json",
+      "message": "peer.1.1.host_clear.request",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/host-clear-proof-of-another-operation.reject.json",
+      "message": "peer.1.1.host_clear.request",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/host-clear.accept.json",
+      "message": "peer.1.1.host_clear.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/host-set-foreign-endpoint.reject.json",
+      "message": "peer.1.1.host_set.request",
+      "expect": "reject",
+      "violation": "pattern"
+    },
+    {
+      "file": "fixtures/host-set-proof-of-another-mac.reject.json",
+      "message": "peer.1.1.host_set.request",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/host-set-proof-of-another-operation.reject.json",
+      "message": "peer.1.1.host_set.request",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/host-set-unsigned.reject.json",
+      "message": "peer.1.1.host_set.request",
+      "expect": "reject",
+      "violation": "missing"
+    },
+    {
+      "file": "fixtures/host-set.accept.json",
+      "message": "peer.1.1.host_set.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/refusal-revoked.accept.json",
+      "message": "peer.1.1.refusal",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/refusal-unknown.reject.json",
+      "message": "peer.1.1.refusal",
+      "expect": "reject",
+      "violation": "enum"
+    }
+  ],
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/assertion-mint-asks-to-be-mobile.reject.json",
+    "fixtures/assertion-mint-epoch-zero.reject.json",
+    "fixtures/assertion-mint-itself.reject.json",
+    "fixtures/assertion-mint-old-version.reject.json",
+    "fixtures/assertion-mint-proof-of-another-mac.reject.json",
+    "fixtures/assertion-mint-proof-of-another-operation.reject.json",
+    "fixtures/assertion-mint-short-nonce.reject.json",
+    "fixtures/assertion-mint.accept.json",
+    "fixtures/check-desktop-epoch-zero.reject.json",
+    "fixtures/check-desktop.accept.json",
+    "fixtures/check-mobile-with-epoch.reject.json",
+    "fixtures/check-mobile.accept.json",
+    "fixtures/check-proof-of-another-mac.reject.json",
+    "fixtures/check-proof-of-another-operation.reject.json",
+    "fixtures/check-response-leaks-session.reject.json",
+    "fixtures/check-response.accept.json",
+    "fixtures/check-with-session-reference.reject.json",
+    "fixtures/claims-desktop.accept.json",
+    "fixtures/claims-long-lived.reject.json",
+    "fixtures/claims-mobile.accept.json",
+    "fixtures/claims-other-audience.reject.json",
+    "fixtures/claims-without-kind.reject.json",
+    "fixtures/host-clear-proof-of-another-mac.reject.json",
+    "fixtures/host-clear-proof-of-another-operation.reject.json",
+    "fixtures/host-clear.accept.json",
+    "fixtures/host-set-foreign-endpoint.reject.json",
+    "fixtures/host-set-proof-of-another-mac.reject.json",
+    "fixtures/host-set-proof-of-another-operation.reject.json",
+    "fixtures/host-set-unsigned.reject.json",
+    "fixtures/host-set.accept.json",
+    "fixtures/refusal-revoked.accept.json",
+    "fixtures/refusal-unknown.reject.json",
+    "proof-vectors.json"
+  ]
+}

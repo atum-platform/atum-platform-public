@@ -1,0 +1,10 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "types": ["node"],
+    "typeRoots": ["../../../packages/tool-adapter/node_modules/@types"]
+  },
+  "include": ["validate.ts", "seam.ts"]
+}

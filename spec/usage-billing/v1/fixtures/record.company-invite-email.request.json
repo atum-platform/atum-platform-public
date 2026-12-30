@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "idempotencyKey": "usage:invite_email:39300000-0000-4000-8000-000000000002:2026-11-02",
+  "payerKind": "company",
+  "payer": "39300000-0000-4000-8000-000000000002",
+  "category": "invite_email",
+  "unit": "message",
+  "quantity": 3,
+  "usageStart": "2026-11-01T17:00:00Z",
+  "usageEnd": "2026-11-02T17:00:00Z",
+  "sourceReference": "company_invite:2026-11-02"
+}

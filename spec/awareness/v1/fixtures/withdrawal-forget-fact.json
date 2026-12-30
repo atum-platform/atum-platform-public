@@ -1,0 +1,10 @@
+{
+  "operationId": "0f1e2d3c-4b5a-4968-8776-000000000014",
+  "withdrawalId": "0a9b8c7d-6e5f-4a3b-9c2d-1e0f9a8b7c6d",
+  "scope": {
+    "kind": "fact",
+    "evidenceId": "b53e905d-c8a1-8f46-8b40-f5dbf8fef02e"
+  },
+  "reason": "forget",
+  "requestedAt": 1790672400000
+}

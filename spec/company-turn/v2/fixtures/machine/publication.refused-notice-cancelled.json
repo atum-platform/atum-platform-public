@@ -1,0 +1,9 @@
+{
+  "steps": [
+    {
+      "from": "notice",
+      "to": "cancelled",
+      "event": "publication_authority_lost"
+    }
+  ]
+}

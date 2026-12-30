@@ -1,0 +1,24 @@
+{
+  "profile": "atum.awareness-purge/2",
+  "purgeId": "81000000-0000-4000-8000-000000000007",
+  "owner": {
+    "kind": "personal",
+    "ownerPrincipal": "81000000-0000-4000-8000-000000000001"
+  },
+  "operation": {
+    "operationKind": "fact_forget",
+    "target": {
+      "kind": "fact",
+      "evidenceId": "b53e905d-c8a1-8f46-8b40-f5dbf8fef02e"
+    }
+  },
+  "suppressionRecordedAt": 1793356800000,
+  "purgeBy": 1793443200001,
+  "updatedAt": 1793356800100,
+  "recallBlocked": true,
+  "state": "recorded",
+  "activeStorage": "pending",
+  "recoverableCopies": "not_proven",
+  "physicalPurge": "not_proven",
+  "complete": false
+}

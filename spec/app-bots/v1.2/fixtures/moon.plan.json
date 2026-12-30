@@ -1,0 +1,8 @@
+{
+  "marker": "returning",
+  "text": "Chào mừng bạn quay lại",
+  "action": {
+    "routeId": "readings",
+    "label": "Xem lá số"
+  }
+}

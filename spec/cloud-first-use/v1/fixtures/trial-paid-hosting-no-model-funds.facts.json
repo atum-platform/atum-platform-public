@@ -1,0 +1,11 @@
+{
+  "effective": "paid",
+  "walletForCloud": false,
+  "trialRemainingMicroProtons": 0,
+  "admissionResult": {
+    "state": "denied",
+    "reason": "budget_exhausted"
+  },
+  "financialHoldsCreated": 0,
+  "upstreamCalls": 0
+}

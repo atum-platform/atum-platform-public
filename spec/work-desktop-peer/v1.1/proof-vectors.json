@@ -1,0 +1,185 @@
+{
+  "identityKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEsYMXrhy5ZTtHy5veb78Hu4L97-xWRazhDxNrPQxFo1ZSRyfI7WN2Wkt1nNVmrpV5JXFPq5Q9ZPOkn3XxPmjNWQ",
+  "now": 1800000000,
+  "vectors": [
+    {
+      "name": "host-set",
+      "valid": true,
+      "request": {
+        "operation": "work_desktop_peer_host_set",
+        "contract": "1.1",
+        "deviceServiceId": "06740000-0000-4000-8000-000000000002",
+        "endpoint": "https://my-mac.atumplatform.com",
+        "environmentId": "06740000-0000-4000-8000-000000000004",
+        "routeEpoch": 9,
+        "expiresAtMs": 1800003600000,
+        "proof": {
+          "payload": {
+            "operation": "work_desktop_peer_host_set",
+            "owner": "06740000-0000-4000-8000-000000000001",
+            "deviceServiceId": "06740000-0000-4000-8000-000000000002",
+            "enrollmentEpoch": 4,
+            "bodyDigest": "72d8e8cd156384cdaee09f52af6e3d4d7f7a8a5c544b14061127dbcbd4bb1f64",
+            "nonce": "vector-nonce-000000000000",
+            "expiresAt": 1800000060
+          },
+          "signature": "OeQ77X1ovjcR4R_e4Q3aeKDlKnUpYoRndPFAjv85vZvrKfPtGVRjyhlzdpFRZtwviEAhwIqvGnM1Og7E3bXfxA"
+        }
+      },
+      "signedBytesHex": "6174756d2e776f726b2d6465736b746f702d706565722e76312e3100506f7373657373696f6e50726f6f66007b22626f6479446967657374223a2237326438653863643135363338346364616565303966353261663665336434643766376138613563353434623134303631313237646263626434626231663634222c22646576696365536572766963654964223a2230363734303030302d303030302d343030302d383030302d303030303030303030303032222c22656e726f6c6c6d656e7445706f6368223a342c22657870697265734174223a313830303030303036302c226e6f6e6365223a22766563746f722d6e6f6e63652d303030303030303030303030222c226f7065726174696f6e223a22776f726b5f6465736b746f705f706565725f686f73745f736574222c226f776e6572223a2230363734303030302d303030302d343030302d383030302d303030303030303030303031227d"
+    },
+    {
+      "name": "host-clear",
+      "valid": true,
+      "request": {
+        "operation": "work_desktop_peer_host_clear",
+        "contract": "1.1",
+        "deviceServiceId": "06740000-0000-4000-8000-000000000002",
+        "proof": {
+          "payload": {
+            "operation": "work_desktop_peer_host_clear",
+            "owner": "06740000-0000-4000-8000-000000000001",
+            "deviceServiceId": "06740000-0000-4000-8000-000000000002",
+            "enrollmentEpoch": 4,
+            "bodyDigest": "c68b584cf231f5dcc1a45bf3c36037cc283aa7a6845e3693708f9376cdda716e",
+            "nonce": "vector-nonce-000000000001",
+            "expiresAt": 1800000060
+          },
+          "signature": "osMwmFPwSOx4aQqzx58ITchxJQ4oLI0r5BFWD7opAJkdpxGYZzGxWYKtlwLmb4P_h5VLxoeDPrpkDlGtQEqbmg"
+        }
+      },
+      "signedBytesHex": "6174756d2e776f726b2d6465736b746f702d706565722e76312e3100506f7373657373696f6e50726f6f66007b22626f6479446967657374223a2263363862353834636632333166356463633161343562663363333630333763633238336161376136383435653336393337303866393337366364646137313665222c22646576696365536572766963654964223a2230363734303030302d303030302d343030302d383030302d303030303030303030303032222c22656e726f6c6c6d656e7445706f6368223a342c22657870697265734174223a313830303030303036302c226e6f6e6365223a22766563746f722d6e6f6e63652d303030303030303030303031222c226f7065726174696f6e223a22776f726b5f6465736b746f705f706565725f686f73745f636c656172222c226f776e6572223a2230363734303030302d303030302d343030302d383030302d303030303030303030303031227d"
+    },
+    {
+      "name": "assertion-mint",
+      "valid": true,
+      "request": {
+        "operation": "work_desktop_peer_assertion_mint",
+        "contract": "1.1",
+        "deviceServiceId": "06740000-0000-4000-8000-000000000002",
+        "targetDeviceServiceId": "06740000-0000-4000-8000-000000000003",
+        "proof": {
+          "payload": {
+            "operation": "work_desktop_peer_assertion_mint",
+            "owner": "06740000-0000-4000-8000-000000000001",
+            "deviceServiceId": "06740000-0000-4000-8000-000000000002",
+            "enrollmentEpoch": 4,
+            "bodyDigest": "089c35a03bdae40fe43ff4733f8b397122fbcefebbf9df2b18cb8d54a002a34a",
+            "nonce": "vector-nonce-000000000002",
+            "expiresAt": 1800000060
+          },
+          "signature": "25C0JVyRyGH0Y4u4G03hNzd_h6sJMQfkSmTD5ZYapeK3Oz1Ouny0I5g18kP9k2aPAR98tgfOmH87fyHUL2QYkg"
+        }
+      },
+      "signedBytesHex": "6174756d2e776f726b2d6465736b746f702d706565722e76312e3100506f7373657373696f6e50726f6f66007b22626f6479446967657374223a2230383963333561303362646165343066653433666634373333663862333937313232666263656665626266396466326231386362386435346130303261333461222c22646576696365536572766963654964223a2230363734303030302d303030302d343030302d383030302d303030303030303030303032222c22656e726f6c6c6d656e7445706f6368223a342c22657870697265734174223a313830303030303036302c226e6f6e6365223a22766563746f722d6e6f6e63652d303030303030303030303032222c226f7065726174696f6e223a22776f726b5f6465736b746f705f706565725f617373657274696f6e5f6d696e74222c226f776e6572223a2230363734303030302d303030302d343030302d383030302d303030303030303030303031227d"
+    },
+    {
+      "name": "check-desktop",
+      "valid": true,
+      "request": {
+        "operation": "work_desktop_peer_check",
+        "contract": "1.1",
+        "deviceServiceId": "06740000-0000-4000-8000-000000000002",
+        "binding": {
+          "assertionId": "06740000-0000-4000-8000-000000000005",
+          "callerKind": "desktop",
+          "callerId": "06740000-0000-4000-8000-000000000003",
+          "callerEpoch": 7,
+          "targetEnrollmentEpoch": 4,
+          "routeEpoch": 9,
+          "environmentId": "06740000-0000-4000-8000-000000000004"
+        },
+        "proof": {
+          "payload": {
+            "operation": "work_desktop_peer_check",
+            "owner": "06740000-0000-4000-8000-000000000001",
+            "deviceServiceId": "06740000-0000-4000-8000-000000000002",
+            "enrollmentEpoch": 4,
+            "bodyDigest": "d0d9ea289a3c28cce1c877f3b40c3a2052ac88dada9a4c8b3ce5ccf0f20faf1d",
+            "nonce": "vector-nonce-000000000003",
+            "expiresAt": 1800000060
+          },
+          "signature": "eIr-YOFvGy4wAx8fwtf3ybLvnLEEP1XC-fzSBWHzFrPaghvjoM4TYWJzWV5UjSapGGogpWYtD6CYj0IvT-AZWw"
+        }
+      },
+      "signedBytesHex": "6174756d2e776f726b2d6465736b746f702d706565722e76312e3100506f7373657373696f6e50726f6f66007b22626f6479446967657374223a2264306439656132383961336332386363653163383737663362343063336132303532616338386461646139613463386233636535636366306632306661663164222c22646576696365536572766963654964223a2230363734303030302d303030302d343030302d383030302d303030303030303030303032222c22656e726f6c6c6d656e7445706f6368223a342c22657870697265734174223a313830303030303036302c226e6f6e6365223a22766563746f722d6e6f6e63652d303030303030303030303033222c226f7065726174696f6e223a22776f726b5f6465736b746f705f706565725f636865636b222c226f776e6572223a2230363734303030302d303030302d343030302d383030302d303030303030303030303031227d"
+    },
+    {
+      "name": "check-mobile",
+      "valid": true,
+      "request": {
+        "operation": "work_desktop_peer_check",
+        "contract": "1.1",
+        "deviceServiceId": "06740000-0000-4000-8000-000000000002",
+        "binding": {
+          "assertionId": "06740000-0000-4000-8000-000000000005",
+          "callerKind": "mobile",
+          "callerId": "06740000-0000-4000-8000-000000000006",
+          "callerEpoch": 0,
+          "targetEnrollmentEpoch": 4,
+          "routeEpoch": 9,
+          "environmentId": "06740000-0000-4000-8000-000000000004"
+        },
+        "proof": {
+          "payload": {
+            "operation": "work_desktop_peer_check",
+            "owner": "06740000-0000-4000-8000-000000000001",
+            "deviceServiceId": "06740000-0000-4000-8000-000000000002",
+            "enrollmentEpoch": 4,
+            "bodyDigest": "11ece5429eaf46f83949c4fed64f0529468c8d619c4cfa607a3c65294c688dba",
+            "nonce": "vector-nonce-000000000004",
+            "expiresAt": 1800000060
+          },
+          "signature": "qRan4lNzpsk90NiHE2r4rfVyQHcqeFbozxJQ6oHpm6HSQ94dkAaxa2lgLqFpMrjctrwqlDYRE5lDVxNWlE4a5A"
+        }
+      },
+      "signedBytesHex": "6174756d2e776f726b2d6465736b746f702d706565722e76312e3100506f7373657373696f6e50726f6f66007b22626f6479446967657374223a2231316563653534323965616634366638333934396334666564363466303532393436386338643631396334636661363037613363363532393463363838646261222c22646576696365536572766963654964223a2230363734303030302d303030302d343030302d383030302d303030303030303030303032222c22656e726f6c6c6d656e7445706f6368223a342c22657870697265734174223a313830303030303036302c226e6f6e6365223a22766563746f722d6e6f6e63652d303030303030303030303034222c226f7065726174696f6e223a22776f726b5f6465736b746f705f706565725f636865636b222c226f776e6572223a2230363734303030302d303030302d343030302d383030302d303030303030303030303031227d"
+    },
+    {
+      "name": "payload-changed-after-signing",
+      "valid": false,
+      "reason": "signature",
+      "request": {
+        "operation": "work_desktop_peer_assertion_mint",
+        "contract": "1.1",
+        "deviceServiceId": "06740000-0000-4000-8000-000000000002",
+        "targetDeviceServiceId": "06740000-0000-4000-8000-000000000003",
+        "proof": {
+          "payload": {
+            "operation": "work_desktop_peer_assertion_mint",
+            "owner": "06740000-0000-4000-8000-000000000001",
+            "deviceServiceId": "06740000-0000-4000-8000-000000000002",
+            "enrollmentEpoch": 4,
+            "bodyDigest": "089c35a03bdae40fe43ff4733f8b397122fbcefebbf9df2b18cb8d54a002a34a",
+            "nonce": "vector-nonce-000000000002",
+            "expiresAt": 1800000061
+          },
+          "signature": "25C0JVyRyGH0Y4u4G03hNzd_h6sJMQfkSmTD5ZYapeK3Oz1Ouny0I5g18kP9k2aPAR98tgfOmH87fyHUL2QYkg"
+        }
+      }
+    },
+    {
+      "name": "body-changed-after-signing",
+      "valid": false,
+      "reason": "bodyDigest",
+      "request": {
+        "operation": "work_desktop_peer_assertion_mint",
+        "contract": "1.1",
+        "deviceServiceId": "06740000-0000-4000-8000-000000000002",
+        "targetDeviceServiceId": "06740000-0000-4000-8000-000000000006",
+        "proof": {
+          "payload": {
+            "operation": "work_desktop_peer_assertion_mint",
+            "owner": "06740000-0000-4000-8000-000000000001",
+            "deviceServiceId": "06740000-0000-4000-8000-000000000002",
+            "enrollmentEpoch": 4,
+            "bodyDigest": "089c35a03bdae40fe43ff4733f8b397122fbcefebbf9df2b18cb8d54a002a34a",
+            "nonce": "vector-nonce-000000000002",
+            "expiresAt": 1800000060
+          },
+          "signature": "25C0JVyRyGH0Y4u4G03hNzd_h6sJMQfkSmTD5ZYapeK3Oz1Ouny0I5g18kP9k2aPAR98tgfOmH87fyHUL2QYkg"
+        }
+      }
+    }
+  ]
+}

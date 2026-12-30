@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "from": "active",
+      "to": "invalidated",
+      "event": "authority_event"
+    },
+    {
+      "from": "invalidated",
+      "to": "active",
+      "event": "authority_restored"
+    }
+  ]
+}

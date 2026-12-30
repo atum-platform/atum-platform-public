@@ -1,0 +1,31 @@
+{
+  "contract": "atum.awareness/1",
+  "operationId": "0f1e2d3c-4b5a-4968-8776-000000000001",
+  "source": {
+    "kind": "assistant_chat",
+    "id": "!AssistantRmGm8Vd2Kf:atumplatform.com",
+    "agentPrincipal": "7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e42"
+  },
+  "object": {
+    "kind": "message",
+    "id": "$LnchDecisionEvt1aB2cD3eF4gH5iJ6kL7mN8oP9q",
+    "revision": 1
+  },
+  "author": {
+    "kind": "agent",
+    "id": "@agent-4f9c2a7e1b3d5f6a8c0e:atumplatform.com"
+  },
+  "eventTime": 1790578800000,
+  "observedTime": 1790578801500,
+  "policy": {
+    "epoch": 1,
+    "visibility": "shared",
+    "googleDerived": true,
+    "accountFence": true
+  },
+  "content": {
+    "text": "Your inbox has 3 invoices due this week.",
+    "attachments": []
+  },
+  "digest": "dfad0c93a64f7d87b4cf1a0652dcdc14053a8f6d11c64c399f3e52cba6526032"
+}

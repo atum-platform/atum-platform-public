@@ -1,0 +1,103 @@
+{
+  "profile": "atum.controller-jobs/2",
+  "agentPrincipal": "22800000-0000-4000-8000-000000000004",
+  "legacyState": "clear",
+  "jobs": [
+    {
+      "jobId": "as_22800000000040008000000000000004",
+      "definitionRevision": 3,
+      "definitionDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "nativeDefinition": {
+        "id": "as_22800000000040008000000000000004",
+        "name": "Morning brief",
+        "prompt": "Summarize my priorities.",
+        "skills": [],
+        "skill": null,
+        "model": null,
+        "provider": null,
+        "base_url": null,
+        "script": null,
+        "no_agent": false,
+        "monitor_script": null,
+        "monitor_url": null,
+        "context_from": null,
+        "schedule": {
+          "kind": "interval",
+          "minutes": 120,
+          "display": "Managed sweep"
+        },
+        "schedule_display": "daily at 09:30",
+        "repeat": {
+          "times": null,
+          "completed": 0
+        },
+        "deliver": "origin",
+        "origin": {
+          "platform": "atum",
+          "kind": "managed_job",
+          "job_id": "as_22800000000040008000000000000004"
+        },
+        "enabled_toolsets": null,
+        "workdir": null,
+        "attach_to_session": false,
+        "reasoning_effort": null,
+        "failure_deliver": null,
+        "interpreter": null
+      },
+      "atumExtension": {
+        "profile": "atum.managed-sweep-extension/1",
+        "source": {
+          "kind": "sweep",
+          "agentPrincipal": "22800000-0000-4000-8000-000000000004",
+          "occurrenceScheduleId": "sys_followup_sweep_v1"
+        },
+        "sweep": {
+          "settingsRevision": 1,
+          "policyVersion": 2,
+          "policyDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "occurrenceDefinitionDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "intervalMs": 7200000,
+          "quietMs": 600000,
+          "normalStartHour": 8,
+          "normalEndHour": 21,
+          "warmupOffsetsMs": [
+            300000,
+            900000,
+            2100000,
+            3600000
+          ],
+          "warmupAnchorAt": 1799998000000,
+          "warmupNextIndex": 2,
+          "nextDueAt": 1800000000000,
+          "warmupNextDueAt": 1799999000000
+        },
+        "execution": {
+          "class": "sweep",
+          "budgetClass": "sweep",
+          "admission": "agent-sweep",
+          "requestId": "armId",
+          "executionProfile": "atum.native-sweep/1"
+        }
+      },
+      "executionGeneration": 1,
+      "clockState": "external",
+      "runtime": {
+        "enabled": true,
+        "state": "scheduled",
+        "scheduledNextRunAt": 1799999000000,
+        "manualRunAt": null,
+        "nextOccurrenceAt": 1799999000000,
+        "nextTrigger": "scheduled"
+      },
+      "arm": {
+        "armId": "22800000-0000-4000-8000-000000000007",
+        "executionGeneration": 1,
+        "occurrenceAt": 1799999000000,
+        "nextTrigger": "scheduled",
+        "catchupWindowMs": 120000,
+        "state": "armed",
+        "claimExpiresAt": null
+      }
+    }
+  ]
+}

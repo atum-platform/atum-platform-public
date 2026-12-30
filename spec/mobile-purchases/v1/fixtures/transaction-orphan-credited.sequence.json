@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "from": "received",
+      "to": "orphaned",
+      "event": "token_tombstoned"
+    },
+    {
+      "from": "orphaned",
+      "to": "credited",
+      "event": "support_credited_to_token_owner"
+    }
+  ]
+}

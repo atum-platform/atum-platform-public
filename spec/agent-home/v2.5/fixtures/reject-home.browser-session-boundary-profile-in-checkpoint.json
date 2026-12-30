@@ -1,0 +1,9 @@
+{
+  "homeId": "16161616-1616-4616-8616-161616161616",
+  "browserProfilesInPortableCheckpoints": true,
+  "retainedSessionStore": "separate_encrypted_store",
+  "retainedSessionRestoreContract": "atum.cloud-execution/2.1",
+  "retainedSessionRestoreOutcome": "restored_when_current",
+  "accountRestoreBrowserMessage": "browser.restore.record",
+  "cloudRestoreRecordBrowserState": "forbidden"
+}

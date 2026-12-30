@@ -1,0 +1,12 @@
+{
+  "query": "Cuộc họp tháng Mười diễn ra khi nào?",
+  "limit": 5,
+  "owner": {
+    "kind": "personal",
+    "ownerPrincipal": "81000000-0000-4000-8000-000000000001"
+  },
+  "audience": {
+    "class": "private_owner",
+    "ownerPrincipal": "81000000-0000-4000-8000-000000000001"
+  }
+}

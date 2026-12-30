@@ -1,0 +1,20 @@
+{
+  "profile": "atum.google-connection/1",
+  "revision": 1,
+  "state": "ready",
+  "scopes": [
+    "openid",
+    "https://www.googleapis.com/auth/userinfo.email",
+    "https://www.googleapis.com/auth/gmail.readonly",
+    "https://www.googleapis.com/auth/gmail.send",
+    "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+    "https://www.googleapis.com/auth/calendar.events",
+    "https://www.googleapis.com/auth/drive.readonly"
+  ],
+  "approvedAgents": [
+    "main"
+  ],
+  "latchState": "latched",
+  "modelPolicy": "google_protected_only",
+  "connectedAt": 1791100800000
+}

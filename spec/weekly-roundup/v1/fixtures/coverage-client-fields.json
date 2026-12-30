@@ -1,0 +1,12 @@
+{
+  "profile": "atum.routine-coverage/1",
+  "sinceMs": 1792976400000,
+  "throughMs": 1793581200000,
+  "firstRoundup": true,
+  "includesMorningBrief": true,
+  "timezone": "Asia/Ho_Chi_Minh",
+  "header": "[Weekly roundup window] mail/calendar/drive/chats/files since 2026-10-26T01:00:00Z",
+  "sourceOutcomes": {
+    "mail": "ok"
+  }
+}

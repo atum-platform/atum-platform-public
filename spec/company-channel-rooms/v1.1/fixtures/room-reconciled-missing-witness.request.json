@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "companyId": "14100000-0000-4000-8000-000000000001",
+  "channelId": "14100000-0000-4000-8000-000000000002",
+  "planGeneration": 11,
+  "invitedMemberRefs": [
+    "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE"
+  ],
+  "bannedMemberRefs": [
+    "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI"
+  ],
+  "witnessedPossibleGrantUserIds": [],
+  "metadataRevision": 3,
+  "policyWitness": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 4,
+  "invitation": {
+    "id": "13000000-0000-4000-8000-00000000000b",
+    "companyId": "13000000-0000-4000-8000-000000000001",
+    "targetHandle": "lan_nguyen",
+    "role": "member",
+    "state": "declined",
+    "createdAt": 1800000000,
+    "expiresAt": 1800604800,
+    "inviter": {
+      "handle": "minh",
+      "displayName": "Minh"
+    }
+  },
+  "replayed": false
+}

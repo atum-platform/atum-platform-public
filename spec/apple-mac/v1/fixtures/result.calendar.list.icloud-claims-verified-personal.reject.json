@@ -1,0 +1,13 @@
+{
+  "calendars": [
+    {
+      "id": "CAL-ICLOUD-4D82F0C1",
+      "name": "Home (iCloud)",
+      "type": "caldav",
+      "subscribed": false,
+      "writable": true,
+      "is_default": false,
+      "verified_personal": true
+    }
+  ]
+}

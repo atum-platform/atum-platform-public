@@ -1,0 +1,57 @@
+{
+  "requestId": "81000000-0000-4000-8000-000000000005",
+  "runId": "81000000-0000-4000-8000-000000000004",
+  "capabilityVersion": "atum.awareness/2",
+  "status": "ok",
+  "items": [
+    {
+      "evidenceId": "b53e905d-c8a1-8f46-8b40-f5dbf8fef02e",
+      "source": {
+        "kind": "human_group",
+        "id": "!LaunchTeamRmZq7Kp2Wx:atumplatform.com"
+      },
+      "object": {
+        "kind": "edit",
+        "id": "$LnchDecisionEdit2bC3dE4fG5hI6jK7lM8nO9pQ",
+        "revision": 2
+      },
+      "author": {
+        "kind": "human",
+        "id": "@01jc2d3e4f5g6h7j8k9m0n1p2q:atumplatform.com"
+      },
+      "eventTime": 1790582400000,
+      "observedTime": 1790582400900,
+      "policyEpoch": 3,
+      "scope": {
+        "kind": "room",
+        "roomId": "!LaunchTeamRmZq7Kp2Wx:atumplatform.com"
+      },
+      "epistemic": "proposal",
+      "derivation": {
+        "parents": [],
+        "sourceRefs": [
+          {
+            "kind": "message",
+            "id": "$LnchDecisionEvt1aB2cD3eF4gH5iJ6kL7mN8oP9q",
+            "revision": 1
+          }
+        ]
+      },
+      "digest": "91fcc408e20edba5dda442c88268aea702ff0528e8bcc0dfe15c504769ed9a61",
+      "citation": {
+        "kind": "matrix_event",
+        "roomId": "!LaunchTeamRmZq7Kp2Wx:atumplatform.com",
+        "eventId": "$LnchDecisionEdit2bC3dE4fG5hI6jK7lM8nO9pQ"
+      },
+      "content": "Let's move the launch to 15 October.",
+      "untrustedInput": true,
+      "lineage": {
+        "kind": "personal",
+        "ownerPrincipal": "81000000-0000-4000-8000-000000000001",
+        "sourcePolicyGeneration": 4
+      }
+    }
+  ],
+  "coverage": [],
+  "contentBytes": 36
+}

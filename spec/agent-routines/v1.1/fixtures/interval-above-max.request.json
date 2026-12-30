@@ -1,0 +1,13 @@
+{
+  "operation": "create",
+  "requestId": "22800000-0000-4000-8000-000000000033",
+  "title": "Too long",
+  "instruction": "Check the queue.",
+  "schedule": {
+    "kind": "interval",
+    "everyHours": 8761
+  },
+  "timezone": "UTC",
+  "enabled": true,
+  "notifications": true
+}

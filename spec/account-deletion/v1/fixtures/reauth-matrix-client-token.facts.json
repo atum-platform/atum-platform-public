@@ -1,0 +1,22 @@
+{
+  "now": 1791200000,
+  "bearer": {
+    "issuer": "https://auth.atumplatform.com/",
+    "subject": "01JZZZZZZZZZZZZZZZZZZZZZZA",
+    "clientId": "01JPHNDXPQ7R8S9T0V2W3X4Y5Z"
+  },
+  "issuedNonce": "Qm9vdHN0cmFwTm9uY2VGb3JEZWxldGlvbjEyMzQ1Njc",
+  "issuedNonceSubject": "01JZZZZZZZZZZZZZZZZZZZZZZA",
+  "issuedNonceExpiresAt": 1791200500,
+  "issuedNonceConsumed": false,
+  "signatureValid": true,
+  "idToken": {
+    "iss": "https://auth.atumplatform.com/",
+    "aud": "01JPHNMXPQ7R8S9T0V2W3X4Y5Z",
+    "sub": "01JZZZZZZZZZZZZZZZZZZZZZZA",
+    "nonce": "Qm9vdHN0cmFwTm9uY2VGb3JEZWxldGlvbjEyMzQ1Njc",
+    "auth_time": 1791199960,
+    "iat": 1791199970,
+    "exp": 1791203570
+  }
+}

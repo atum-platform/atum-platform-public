@@ -1,0 +1,25 @@
+begin;
+select plan(13);
+select ok(not has_table_privilege('anon','atum_private.hermes_gateway_refills','SELECT,INSERT,UPDATE,DELETE'), 'anonymous cannot access refill money records');
+select ok(not has_table_privilege('authenticated','atum_private.hermes_gateway_refills','SELECT,INSERT,UPDATE,DELETE'), 'owner clients cannot write allocation');
+select ok(has_table_privilege('service_role','atum_private.hermes_gateway_refills','SELECT,INSERT'), 'trusted billing can record refill');
+select ok(not has_table_privilege('service_role','atum_private.hermes_gateway_refills','DELETE'), 'billing cannot discard replay receipts');
+select ok(not has_column_privilege('service_role','atum_private.hermes_gateway_refills','amount','UPDATE'), 'refill amount is immutable to billing');
+select ok(has_column_privilege('service_role','atum_private.hermes_gateway_refills','outcome','UPDATE'), 'billing may finish a receipt');
+select ok(not has_function_privilege('service_role','atum_private.hermes_gateway_refill_binding()','EXECUTE'), 'binding trigger is not a callable money API');
+select set_config('refill.owner',atum.matrix_resolve_principal('https://refill-sql.invalid','payer')->>'principal',true);
+select set_config('refill.other',atum.matrix_resolve_principal('https://refill-sql.invalid','other')->>'principal',true);
+insert into atum_private.hermes_usage_keys(key_hash,payer,agent,audience_type,audience_scope_id,state)
+values(repeat('f',64),current_setting('refill.owner')::uuid,current_setting('refill.owner')::uuid,'owner',current_setting('refill.owner')::uuid,'{"desired_rev":0,"final":false}');
+select ledger.topup(current_setting('refill.owner')::uuid,10000,'refill SQL','refill-sql-fund');
+select ledger.topup(current_setting('refill.other')::uuid,10000,'other SQL','refill-sql-other-fund');
+select set_config('refill.hold',ledger.hold(current_setting('refill.owner')::uuid,1000,'usage','hermes-refill:sql')->>'hold',true);
+select set_config('refill.foreign',ledger.hold(current_setting('refill.other')::uuid,1000,'usage','hermes-refill:foreign')->>'hold',true);
+select lives_ok($$insert into atum_private.hermes_gateway_refills values(repeat('f',64),'first',current_setting('refill.hold')::uuid,1000,current_setting('refill.owner')::uuid,'owner',current_setting('refill.owner')::uuid,null,clock_timestamp())$$, 'receipt matches native payer, audience, hold and amount');
+select throws_ok($$insert into atum_private.hermes_gateway_refills values(repeat('f',64),'foreign',current_setting('refill.foreign')::uuid,1000,current_setting('refill.owner')::uuid,'owner',current_setting('refill.owner')::uuid,null,clock_timestamp())$$, 'P0001','hermes_refill_hold_mismatch', 'another payer hold cannot fund this key');
+select throws_ok($$insert into atum_private.hermes_gateway_refills values(repeat('f',64),'wrong-amount',current_setting('refill.hold')::uuid,999,current_setting('refill.owner')::uuid,'owner',current_setting('refill.owner')::uuid,null,clock_timestamp())$$, 'P0001','hermes_refill_hold_mismatch', 'receipt cannot inflate or shrink the held amount');
+select throws_ok($$insert into atum_private.hermes_gateway_refills values(repeat('e',64),'wrong-key',current_setting('refill.foreign')::uuid,1000,current_setting('refill.other')::uuid,'owner',current_setting('refill.other')::uuid,null,clock_timestamp())$$, '23503',null, 'unbound key cannot receive another payer allocation');
+select throws_ok($$insert into atum_private.hermes_gateway_refills values(repeat('f',64),'scope',current_setting('refill.foreign')::uuid,1000,current_setting('refill.other')::uuid,'owner',current_setting('refill.other')::uuid,null,clock_timestamp())$$, '23503',null, 'existing key cannot change payer or audience');
+select is((select count(*) from atum_private.hermes_gateway_refills),1::bigint,'only the correctly scoped receipt exists');
+select * from finish();
+rollback;

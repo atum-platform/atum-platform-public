@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 2,
+  "operation": "put",
+  "holderId": "99999999-9999-4999-8999-999999999999",
+  "leaseToken": "lease_token_0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+  "assignmentEpoch": 7,
+  "storeGeneration": 2,
+  "expectedGeneration": 0,
+  "sealed": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+}

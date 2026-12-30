@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "from": "pending",
+      "to": "notice",
+      "event": "eligible_interruption"
+    },
+    {
+      "from": "notice",
+      "to": "complete",
+      "event": "window_ended"
+    }
+  ]
+}

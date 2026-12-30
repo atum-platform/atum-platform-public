@@ -1,0 +1,5 @@
+{
+  "source": "calendar",
+  "settings_url": "https://example.com/settings",
+  "allowed": true
+}

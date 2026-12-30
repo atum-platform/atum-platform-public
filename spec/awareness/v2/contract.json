@@ -1,0 +1,4156 @@
+{
+  "contract_id": "atum.awareness",
+  "version": 2,
+  "status": "frozen",
+  "base": {
+    "contract": "atum.awareness/1",
+    "path": "spec/awareness/v1",
+    "sha256": "a692ba44c8362c3e9d5227f37d60eb67595f070d6b4e0d84cd8a5d1f10e48c2b"
+  },
+  "protocol_release": "0.7.58",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/control-forgotten-restart.sequence.json",
+    "fixtures/control.advance-policy-regression.json",
+    "fixtures/control.advance-revision-regression.json",
+    "fixtures/control.advance.json",
+    "fixtures/control.command-off.json",
+    "fixtures/control.sequence.json",
+    "fixtures/control.snapshot.on.json",
+    "fixtures/embedding-policy.keyword.json",
+    "fixtures/embedding-policy.metered.json",
+    "fixtures/forget.command-fact.json",
+    "fixtures/invalidation.event.json",
+    "fixtures/legacy-envelope.managed.json",
+    "fixtures/legacy-retrieval.response.json",
+    "fixtures/purge-regression.sequence.json",
+    "fixtures/purge.receipt-complete.json",
+    "fixtures/purge.receipt-false-complete.json",
+    "fixtures/purge.receipt-late.json",
+    "fixtures/purge.receipt-recorded.json",
+    "fixtures/purge.sequence.json",
+    "fixtures/recall-tool-args-forged-binding.json",
+    "fixtures/recall-tool-args.json",
+    "fixtures/retrieval.request-v2.json",
+    "fixtures/retrieval.response-v2.json",
+    "fixtures/run-binding-forged-account.json",
+    "fixtures/run-binding-forged-audience.json",
+    "fixtures/run-binding.company.json",
+    "fixtures/run-binding.personal.json",
+    "fixtures/run-invalidation-restart.sequence.json",
+    "fixtures/run-invalidation.sequence.json",
+    "fixtures/terminal-erase.command.json"
+  ],
+  "compatibility": {
+    "unchanged_v1_messages": [
+      "envelope.managed",
+      "envelope.local",
+      "retrieval.response"
+    ],
+    "unchanged_v1_type": "citation",
+    "rule": "v1 envelopes and citations remain byte-identical; v2 authority is capability-negotiated beside them"
+  },
+  "limits": {
+    "envelope_text_chars": 65536,
+    "envelope_attachments": 16,
+    "query_chars": 2048,
+    "recall_items": 20,
+    "recall_content_bytes": 32768,
+    "item_content_chars": 8192,
+    "coverage_entries": 200,
+    "suppression_ids_per_receipt": 1000,
+    "purge_within_ms": 86400000,
+    "backfill_priority_days": 30,
+    "managed_recall_items": 5,
+    "managed_recall_content_bytes": 1536,
+    "managed_recall_total_budget_ms": 800
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    },
+    "timestamp_ms": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "[0-9a-f]{64}"
+    },
+    "room_id": {
+      "type": "string",
+      "min": 2,
+      "max": 1024,
+      "pattern": "![!-~]+"
+    },
+    "event_id": {
+      "type": "string",
+      "min": 2,
+      "max": 1024,
+      "pattern": "[$][!-~]+"
+    },
+    "source_ref": {
+      "type": "object",
+      "required": {
+        "kind": {
+          "enum": [
+            "assistant_chat",
+            "human_dm",
+            "human_group",
+            "app_exchange",
+            "drive_file",
+            "native_memory",
+            "owner_statement"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "min": 1,
+          "max": 1024,
+          "pattern": "[!-~]+"
+        }
+      },
+      "optional": {
+        "agentPrincipal": {
+          "ref": "uuid"
+        }
+      }
+    },
+    "object_ref": {
+      "type": "object",
+      "required": {
+        "kind": {
+          "enum": [
+            "message",
+            "edit",
+            "redaction",
+            "file_version",
+            "memory_revision"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "min": 1,
+          "max": 1024,
+          "pattern": "[!-~]+"
+        },
+        "revision": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        }
+      }
+    },
+    "author": {
+      "type": "object",
+      "required": {
+        "kind": {
+          "enum": [
+            "owner",
+            "human",
+            "agent",
+            "app"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "min": 1,
+          "max": 1024,
+          "pattern": "[!-~]+"
+        }
+      }
+    },
+    "attachment": {
+      "type": "object",
+      "required": {
+        "kind": {
+          "enum": [
+            "file",
+            "image",
+            "audio"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "min": 1,
+          "max": 1024,
+          "pattern": "[!-~]+"
+        },
+        "mime": {
+          "type": "string",
+          "min": 1,
+          "max": 255,
+          "pattern": "[!-~]+"
+        },
+        "bytes": {
+          "type": "integer",
+          "min": 0,
+          "max": 9007199254740991
+        },
+        "parse": {
+          "enum": [
+            "parsed",
+            "pending",
+            "unsupported"
+          ]
+        }
+      }
+    },
+    "filters": {
+      "type": "object",
+      "required": {},
+      "optional": {
+        "sourceKinds": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "assistant_chat",
+              "human_dm",
+              "human_group",
+              "app_exchange",
+              "drive_file",
+              "native_memory",
+              "owner_statement"
+            ]
+          },
+          "min": 1,
+          "max": 7,
+          "unique": true
+        },
+        "since": {
+          "ref": "timestamp_ms"
+        },
+        "until": {
+          "ref": "timestamp_ms"
+        }
+      }
+    },
+    "audience": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "class": {
+              "const": "private_owner"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "class": {
+              "const": "background_private"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "class": {
+              "const": "shared_room"
+            },
+            "roomId": {
+              "ref": "room_id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "class": {
+              "const": "partner"
+            },
+            "roomId": {
+              "ref": "room_id"
+            },
+            "appId": {
+              "ref": "uuid"
+            }
+          }
+        }
+      ]
+    },
+    "audience_private": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "class": {
+              "const": "private_owner"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "class": {
+              "const": "background_private"
+            }
+          }
+        }
+      ]
+    },
+    "audience_shared": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "class": {
+              "const": "shared_room"
+            },
+            "roomId": {
+              "ref": "room_id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "class": {
+              "const": "partner"
+            },
+            "roomId": {
+              "ref": "room_id"
+            },
+            "appId": {
+              "ref": "uuid"
+            }
+          }
+        }
+      ]
+    },
+    "scope": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "private"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "room"
+            },
+            "roomId": {
+              "ref": "room_id"
+            }
+          }
+        }
+      ]
+    },
+    "citation": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "matrix_event"
+            },
+            "roomId": {
+              "ref": "room_id"
+            },
+            "eventId": {
+              "ref": "event_id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "drive_file"
+            },
+            "fileId": {
+              "type": "string",
+              "min": 1,
+              "max": 1024,
+              "pattern": "[!-~]+"
+            },
+            "version": {
+              "type": "string",
+              "min": 1,
+              "max": 1024,
+              "pattern": "[!-~]+"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "memory"
+            },
+            "agentPrincipal": {
+              "ref": "uuid"
+            },
+            "revision": {
+              "type": "integer",
+              "min": 1,
+              "max": 9007199254740991
+            }
+          }
+        }
+      ]
+    },
+    "evidence_item": {
+      "type": "object",
+      "required": {
+        "evidenceId": {
+          "ref": "uuid"
+        },
+        "source": {
+          "ref": "source_ref"
+        },
+        "object": {
+          "ref": "object_ref"
+        },
+        "author": {
+          "ref": "author"
+        },
+        "eventTime": {
+          "ref": "timestamp_ms"
+        },
+        "observedTime": {
+          "ref": "timestamp_ms"
+        },
+        "policyEpoch": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        },
+        "scope": {
+          "ref": "scope"
+        },
+        "epistemic": {
+          "enum": [
+            "statement",
+            "question",
+            "quotation",
+            "proposal",
+            "decision",
+            "commitment",
+            "correction",
+            "unknown"
+          ]
+        },
+        "derivation": {
+          "type": "object",
+          "required": {
+            "parents": {
+              "type": "array",
+              "items": {
+                "ref": "uuid"
+              },
+              "min": 0,
+              "max": 32,
+              "unique": true
+            },
+            "sourceRefs": {
+              "type": "array",
+              "items": {
+                "ref": "object_ref"
+              },
+              "min": 0,
+              "max": 32
+            }
+          }
+        },
+        "digest": {
+          "ref": "sha256"
+        },
+        "citation": {
+          "ref": "citation"
+        },
+        "content": {
+          "type": "string",
+          "min": 0,
+          "max": 8192
+        },
+        "untrustedInput": {
+          "const": true
+        }
+      },
+      "optional": {
+        "expiresAt": {
+          "ref": "timestamp_ms"
+        }
+      }
+    },
+    "evidence_item_private": {
+      "type": "object",
+      "required": {
+        "evidenceId": {
+          "ref": "uuid"
+        },
+        "source": {
+          "ref": "source_ref"
+        },
+        "object": {
+          "ref": "object_ref"
+        },
+        "author": {
+          "ref": "author"
+        },
+        "eventTime": {
+          "ref": "timestamp_ms"
+        },
+        "observedTime": {
+          "ref": "timestamp_ms"
+        },
+        "policyEpoch": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        },
+        "scope": {
+          "ref": "scope"
+        },
+        "epistemic": {
+          "enum": [
+            "statement",
+            "question",
+            "quotation",
+            "proposal",
+            "decision",
+            "commitment",
+            "correction",
+            "unknown"
+          ]
+        },
+        "derivation": {
+          "type": "object",
+          "required": {
+            "parents": {
+              "type": "array",
+              "items": {
+                "ref": "uuid"
+              },
+              "min": 0,
+              "max": 32,
+              "unique": true
+            },
+            "sourceRefs": {
+              "type": "array",
+              "items": {
+                "ref": "object_ref"
+              },
+              "min": 0,
+              "max": 32
+            }
+          }
+        },
+        "digest": {
+          "ref": "sha256"
+        },
+        "citation": {
+          "ref": "citation"
+        },
+        "content": {
+          "type": "string",
+          "min": 0,
+          "max": 8192
+        },
+        "untrustedInput": {
+          "const": true
+        }
+      },
+      "optional": {
+        "expiresAt": {
+          "ref": "timestamp_ms"
+        },
+        "provenance": {
+          "type": "object",
+          "required": {
+            "google": {
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    "coverage_entry": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "source": {
+              "ref": "source_ref"
+            },
+            "state": {
+              "const": "ready"
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "google_fence",
+                  "cloud_access_ended",
+                  "owner_paused",
+                  "keys_missing",
+                  "backfill_pending",
+                  "unsupported_media",
+                  "service_unavailable",
+                  "device_offline",
+                  "excluded_by_owner",
+                  "temporary_conversation"
+                ]
+              },
+              "min": 0,
+              "max": 0
+            },
+            "asOf": {
+              "ref": "timestamp_ms"
+            }
+          },
+          "optional": {
+            "processedThrough": {
+              "ref": "timestamp_ms"
+            },
+            "backfill": {
+              "type": "object",
+              "required": {
+                "priorityWindowDays": {
+                  "const": 30
+                },
+                "complete": {
+                  "type": "boolean"
+                }
+              },
+              "optional": {
+                "oldestIndexedAt": {
+                  "ref": "timestamp_ms"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "source": {
+              "ref": "source_ref"
+            },
+            "state": {
+              "enum": [
+                "catching_up",
+                "partial",
+                "offline",
+                "excluded",
+                "needs_keys",
+                "paused",
+                "error"
+              ]
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "google_fence",
+                  "cloud_access_ended",
+                  "owner_paused",
+                  "keys_missing",
+                  "backfill_pending",
+                  "unsupported_media",
+                  "service_unavailable",
+                  "device_offline",
+                  "excluded_by_owner",
+                  "temporary_conversation"
+                ]
+              },
+              "min": 1,
+              "max": 10,
+              "unique": true
+            },
+            "asOf": {
+              "ref": "timestamp_ms"
+            }
+          },
+          "optional": {
+            "processedThrough": {
+              "ref": "timestamp_ms"
+            },
+            "backfill": {
+              "type": "object",
+              "required": {
+                "priorityWindowDays": {
+                  "const": 30
+                },
+                "complete": {
+                  "type": "boolean"
+                }
+              },
+              "optional": {
+                "oldestIndexedAt": {
+                  "ref": "timestamp_ms"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "withdrawal_scope": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "fact"
+            },
+            "evidenceId": {
+              "ref": "uuid"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "object"
+            },
+            "source": {
+              "ref": "source_ref"
+            },
+            "objectId": {
+              "type": "string",
+              "min": 1,
+              "max": 1024,
+              "pattern": "[!-~]+"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "source"
+            },
+            "source": {
+              "ref": "source_ref"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "account"
+            }
+          }
+        }
+      ]
+    },
+    "generation": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "control_snapshot": {
+      "type": "object",
+      "required": {
+        "state": {
+          "enum": [
+            "on",
+            "off",
+            "forgotten"
+          ]
+        },
+        "revision": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        },
+        "policyGeneration": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        },
+        "keyGeneration": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        },
+        "serviceGeneration": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "admitted_control_snapshot": {
+      "type": "object",
+      "required": {
+        "state": {
+          "const": "on"
+        },
+        "revision": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        },
+        "policyGeneration": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        },
+        "keyGeneration": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        },
+        "serviceGeneration": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "owner": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "personal"
+            },
+            "ownerPrincipal": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "company"
+            },
+            "companyId": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "personal_audience_v2": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "class": {
+              "const": "private_owner"
+            },
+            "ownerPrincipal": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "class": {
+              "const": "background_private"
+            },
+            "ownerPrincipal": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "company_audience_v2": {
+      "type": "object",
+      "required": {
+        "class": {
+          "const": "company_channel"
+        },
+        "companyId": {
+          "ref": "uuid"
+        },
+        "channelId": {
+          "ref": "uuid"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "embedding_policy": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "mode": {
+              "const": "keyword"
+            },
+            "billable": {
+              "const": false
+            },
+            "fallback": {
+              "const": "keyword"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "mode": {
+              "const": "metered"
+            },
+            "billable": {
+              "const": true
+            },
+            "meterContract": {
+              "const": "atum.brain-embedding-meter/2"
+            },
+            "providerRoute": {
+              "const": "openrouter:baai/bge-m3"
+            },
+            "dimensions": {
+              "const": 1024
+            },
+            "payerClass": {
+              "const": "account"
+            },
+            "approvedCeilingMicroProtons": {
+              "type": "integer",
+              "min": 1,
+              "max": 500000000
+            },
+            "noticeRevision": {
+              "type": "integer",
+              "min": 1,
+              "max": 9007199254740991
+            },
+            "fallback": {
+              "const": "keyword"
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "evidence_lineage": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "personal"
+            },
+            "ownerPrincipal": {
+              "ref": "uuid"
+            },
+            "sourcePolicyGeneration": {
+              "type": "integer",
+              "min": 1,
+              "max": 9007199254740991
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "company"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "sourcePolicyGeneration": {
+              "type": "integer",
+              "min": 1,
+              "max": 9007199254740991
+            },
+            "membershipGeneration": {
+              "type": "integer",
+              "min": 1,
+              "max": 9007199254740991
+            },
+            "sourceAudience": {
+              "type": "object",
+              "required": {
+                "kind": {
+                  "const": "company_channel"
+                },
+                "channelId": {
+                  "ref": "uuid"
+                }
+              },
+              "optional": {},
+              "additional": false
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "evidence_item_v2": {
+      "type": "object",
+      "required": {
+        "evidenceId": {
+          "ref": "uuid"
+        },
+        "source": {
+          "ref": "source_ref"
+        },
+        "object": {
+          "ref": "object_ref"
+        },
+        "author": {
+          "ref": "author"
+        },
+        "eventTime": {
+          "ref": "timestamp_ms"
+        },
+        "observedTime": {
+          "ref": "timestamp_ms"
+        },
+        "policyEpoch": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        },
+        "scope": {
+          "ref": "scope"
+        },
+        "epistemic": {
+          "enum": [
+            "statement",
+            "question",
+            "quotation",
+            "proposal",
+            "decision",
+            "commitment",
+            "correction",
+            "unknown"
+          ]
+        },
+        "derivation": {
+          "type": "object",
+          "required": {
+            "parents": {
+              "type": "array",
+              "items": {
+                "ref": "uuid"
+              },
+              "min": 0,
+              "max": 32,
+              "unique": true
+            },
+            "sourceRefs": {
+              "type": "array",
+              "items": {
+                "ref": "object_ref"
+              },
+              "min": 0,
+              "max": 32
+            }
+          }
+        },
+        "digest": {
+          "ref": "sha256"
+        },
+        "citation": {
+          "ref": "citation"
+        },
+        "content": {
+          "type": "string",
+          "min": 0,
+          "max": 8192
+        },
+        "untrustedInput": {
+          "const": true
+        },
+        "lineage": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": {
+                "kind": {
+                  "const": "personal"
+                },
+                "ownerPrincipal": {
+                  "ref": "uuid"
+                },
+                "sourcePolicyGeneration": {
+                  "type": "integer",
+                  "min": 1,
+                  "max": 9007199254740991
+                }
+              },
+              "optional": {},
+              "additional": false
+            },
+            {
+              "type": "object",
+              "required": {
+                "kind": {
+                  "const": "company"
+                },
+                "companyId": {
+                  "ref": "uuid"
+                },
+                "sourcePolicyGeneration": {
+                  "type": "integer",
+                  "min": 1,
+                  "max": 9007199254740991
+                },
+                "membershipGeneration": {
+                  "type": "integer",
+                  "min": 1,
+                  "max": 9007199254740991
+                },
+                "sourceAudience": {
+                  "type": "object",
+                  "required": {
+                    "kind": {
+                      "const": "company_channel"
+                    },
+                    "channelId": {
+                      "ref": "uuid"
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                }
+              },
+              "optional": {},
+              "additional": false
+            }
+          ]
+        }
+      },
+      "optional": {
+        "expiresAt": {
+          "ref": "timestamp_ms"
+        },
+        "provenance": {
+          "type": "object",
+          "required": {
+            "google": {
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    "run_binding_v2": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "profile": {
+              "const": "atum.awareness-run/2"
+            },
+            "runId": {
+              "ref": "uuid"
+            },
+            "owner": {
+              "type": "object",
+              "required": {
+                "kind": {
+                  "const": "personal"
+                },
+                "ownerPrincipal": {
+                  "ref": "uuid"
+                }
+              },
+              "optional": {},
+              "additional": false
+            },
+            "agentPrincipal": {
+              "ref": "uuid"
+            },
+            "audience": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": {
+                    "class": {
+                      "const": "private_owner"
+                    },
+                    "ownerPrincipal": {
+                      "ref": "uuid"
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                },
+                {
+                  "type": "object",
+                  "required": {
+                    "class": {
+                      "const": "background_private"
+                    },
+                    "ownerPrincipal": {
+                      "ref": "uuid"
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                }
+              ]
+            },
+            "sessionId": {
+              "ref": "uuid"
+            },
+            "capabilityVersion": {
+              "const": "atum.awareness/2"
+            },
+            "capabilityDigest": {
+              "ref": "sha256"
+            },
+            "control": {
+              "type": "object",
+              "required": {
+                "state": {
+                  "const": "on"
+                },
+                "revision": {
+                  "type": "integer",
+                  "min": 1,
+                  "max": 9007199254740991
+                },
+                "policyGeneration": {
+                  "type": "integer",
+                  "min": 1,
+                  "max": 9007199254740991
+                },
+                "keyGeneration": {
+                  "type": "integer",
+                  "min": 1,
+                  "max": 9007199254740991
+                },
+                "serviceGeneration": {
+                  "type": "integer",
+                  "min": 1,
+                  "max": 9007199254740991
+                }
+              },
+              "optional": {},
+              "additional": false
+            },
+            "embedding": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": {
+                    "mode": {
+                      "const": "keyword"
+                    },
+                    "billable": {
+                      "const": false
+                    },
+                    "fallback": {
+                      "const": "keyword"
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                },
+                {
+                  "type": "object",
+                  "required": {
+                    "mode": {
+                      "const": "metered"
+                    },
+                    "billable": {
+                      "const": true
+                    },
+                    "meterContract": {
+                      "const": "atum.brain-embedding-meter/2"
+                    },
+                    "providerRoute": {
+                      "const": "openrouter:baai/bge-m3"
+                    },
+                    "dimensions": {
+                      "const": 1024
+                    },
+                    "payerClass": {
+                      "const": "account"
+                    },
+                    "approvedCeilingMicroProtons": {
+                      "type": "integer",
+                      "min": 1,
+                      "max": 500000000
+                    },
+                    "noticeRevision": {
+                      "type": "integer",
+                      "min": 1,
+                      "max": 9007199254740991
+                    },
+                    "fallback": {
+                      "const": "keyword"
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                }
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "profile": {
+              "const": "atum.awareness-run/2"
+            },
+            "runId": {
+              "ref": "uuid"
+            },
+            "owner": {
+              "type": "object",
+              "required": {
+                "kind": {
+                  "const": "company"
+                },
+                "companyId": {
+                  "ref": "uuid"
+                }
+              },
+              "optional": {},
+              "additional": false
+            },
+            "agentPrincipal": {
+              "ref": "uuid"
+            },
+            "audience": {
+              "type": "object",
+              "required": {
+                "class": {
+                  "const": "company_channel"
+                },
+                "companyId": {
+                  "ref": "uuid"
+                },
+                "channelId": {
+                  "ref": "uuid"
+                }
+              },
+              "optional": {},
+              "additional": false
+            },
+            "sessionId": {
+              "ref": "uuid"
+            },
+            "capabilityVersion": {
+              "const": "atum.awareness/2"
+            },
+            "capabilityDigest": {
+              "ref": "sha256"
+            },
+            "control": {
+              "type": "object",
+              "required": {
+                "state": {
+                  "const": "on"
+                },
+                "revision": {
+                  "type": "integer",
+                  "min": 1,
+                  "max": 9007199254740991
+                },
+                "policyGeneration": {
+                  "type": "integer",
+                  "min": 1,
+                  "max": 9007199254740991
+                },
+                "keyGeneration": {
+                  "type": "integer",
+                  "min": 1,
+                  "max": 9007199254740991
+                },
+                "serviceGeneration": {
+                  "type": "integer",
+                  "min": 1,
+                  "max": 9007199254740991
+                }
+              },
+              "optional": {},
+              "additional": false
+            },
+            "embedding": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": {
+                    "mode": {
+                      "const": "keyword"
+                    },
+                    "billable": {
+                      "const": false
+                    },
+                    "fallback": {
+                      "const": "keyword"
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                },
+                {
+                  "type": "object",
+                  "required": {
+                    "mode": {
+                      "const": "metered"
+                    },
+                    "billable": {
+                      "const": true
+                    },
+                    "meterContract": {
+                      "const": "atum.brain-embedding-meter/2"
+                    },
+                    "providerRoute": {
+                      "const": "openrouter:baai/bge-m3"
+                    },
+                    "dimensions": {
+                      "const": 1024
+                    },
+                    "payerClass": {
+                      "const": "account"
+                    },
+                    "approvedCeilingMicroProtons": {
+                      "type": "integer",
+                      "min": 1,
+                      "max": 500000000
+                    },
+                    "noticeRevision": {
+                      "type": "integer",
+                      "min": 1,
+                      "max": 9007199254740991
+                    },
+                    "fallback": {
+                      "const": "keyword"
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                }
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "recall_tool_args_v2": {
+      "type": "object",
+      "required": {
+        "query": {
+          "type": "string",
+          "min": 1,
+          "max": 2048
+        },
+        "limit": {
+          "type": "integer",
+          "min": 1,
+          "max": 5
+        }
+      },
+      "optional": {
+        "filters": {
+          "ref": "filters"
+        }
+      },
+      "additional": false
+    },
+    "retrieval_request_v2": {
+      "type": "object",
+      "required": {
+        "requestId": {
+          "ref": "uuid"
+        },
+        "binding": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": {
+                "profile": {
+                  "const": "atum.awareness-run/2"
+                },
+                "runId": {
+                  "ref": "uuid"
+                },
+                "owner": {
+                  "type": "object",
+                  "required": {
+                    "kind": {
+                      "const": "personal"
+                    },
+                    "ownerPrincipal": {
+                      "ref": "uuid"
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                },
+                "agentPrincipal": {
+                  "ref": "uuid"
+                },
+                "audience": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": {
+                        "class": {
+                          "const": "private_owner"
+                        },
+                        "ownerPrincipal": {
+                          "ref": "uuid"
+                        }
+                      },
+                      "optional": {},
+                      "additional": false
+                    },
+                    {
+                      "type": "object",
+                      "required": {
+                        "class": {
+                          "const": "background_private"
+                        },
+                        "ownerPrincipal": {
+                          "ref": "uuid"
+                        }
+                      },
+                      "optional": {},
+                      "additional": false
+                    }
+                  ]
+                },
+                "sessionId": {
+                  "ref": "uuid"
+                },
+                "capabilityVersion": {
+                  "const": "atum.awareness/2"
+                },
+                "capabilityDigest": {
+                  "ref": "sha256"
+                },
+                "control": {
+                  "type": "object",
+                  "required": {
+                    "state": {
+                      "const": "on"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "min": 1,
+                      "max": 9007199254740991
+                    },
+                    "policyGeneration": {
+                      "type": "integer",
+                      "min": 1,
+                      "max": 9007199254740991
+                    },
+                    "keyGeneration": {
+                      "type": "integer",
+                      "min": 1,
+                      "max": 9007199254740991
+                    },
+                    "serviceGeneration": {
+                      "type": "integer",
+                      "min": 1,
+                      "max": 9007199254740991
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                },
+                "embedding": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": {
+                        "mode": {
+                          "const": "keyword"
+                        },
+                        "billable": {
+                          "const": false
+                        },
+                        "fallback": {
+                          "const": "keyword"
+                        }
+                      },
+                      "optional": {},
+                      "additional": false
+                    },
+                    {
+                      "type": "object",
+                      "required": {
+                        "mode": {
+                          "const": "metered"
+                        },
+                        "billable": {
+                          "const": true
+                        },
+                        "meterContract": {
+                          "const": "atum.brain-embedding-meter/2"
+                        },
+                        "providerRoute": {
+                          "const": "openrouter:baai/bge-m3"
+                        },
+                        "dimensions": {
+                          "const": 1024
+                        },
+                        "payerClass": {
+                          "const": "account"
+                        },
+                        "approvedCeilingMicroProtons": {
+                          "type": "integer",
+                          "min": 1,
+                          "max": 500000000
+                        },
+                        "noticeRevision": {
+                          "type": "integer",
+                          "min": 1,
+                          "max": 9007199254740991
+                        },
+                        "fallback": {
+                          "const": "keyword"
+                        }
+                      },
+                      "optional": {},
+                      "additional": false
+                    }
+                  ]
+                }
+              },
+              "optional": {},
+              "additional": false
+            },
+            {
+              "type": "object",
+              "required": {
+                "profile": {
+                  "const": "atum.awareness-run/2"
+                },
+                "runId": {
+                  "ref": "uuid"
+                },
+                "owner": {
+                  "type": "object",
+                  "required": {
+                    "kind": {
+                      "const": "company"
+                    },
+                    "companyId": {
+                      "ref": "uuid"
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                },
+                "agentPrincipal": {
+                  "ref": "uuid"
+                },
+                "audience": {
+                  "type": "object",
+                  "required": {
+                    "class": {
+                      "const": "company_channel"
+                    },
+                    "companyId": {
+                      "ref": "uuid"
+                    },
+                    "channelId": {
+                      "ref": "uuid"
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                },
+                "sessionId": {
+                  "ref": "uuid"
+                },
+                "capabilityVersion": {
+                  "const": "atum.awareness/2"
+                },
+                "capabilityDigest": {
+                  "ref": "sha256"
+                },
+                "control": {
+                  "type": "object",
+                  "required": {
+                    "state": {
+                      "const": "on"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "min": 1,
+                      "max": 9007199254740991
+                    },
+                    "policyGeneration": {
+                      "type": "integer",
+                      "min": 1,
+                      "max": 9007199254740991
+                    },
+                    "keyGeneration": {
+                      "type": "integer",
+                      "min": 1,
+                      "max": 9007199254740991
+                    },
+                    "serviceGeneration": {
+                      "type": "integer",
+                      "min": 1,
+                      "max": 9007199254740991
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                },
+                "embedding": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": {
+                        "mode": {
+                          "const": "keyword"
+                        },
+                        "billable": {
+                          "const": false
+                        },
+                        "fallback": {
+                          "const": "keyword"
+                        }
+                      },
+                      "optional": {},
+                      "additional": false
+                    },
+                    {
+                      "type": "object",
+                      "required": {
+                        "mode": {
+                          "const": "metered"
+                        },
+                        "billable": {
+                          "const": true
+                        },
+                        "meterContract": {
+                          "const": "atum.brain-embedding-meter/2"
+                        },
+                        "providerRoute": {
+                          "const": "openrouter:baai/bge-m3"
+                        },
+                        "dimensions": {
+                          "const": 1024
+                        },
+                        "payerClass": {
+                          "const": "account"
+                        },
+                        "approvedCeilingMicroProtons": {
+                          "type": "integer",
+                          "min": 1,
+                          "max": 500000000
+                        },
+                        "noticeRevision": {
+                          "type": "integer",
+                          "min": 1,
+                          "max": 9007199254740991
+                        },
+                        "fallback": {
+                          "const": "keyword"
+                        }
+                      },
+                      "optional": {},
+                      "additional": false
+                    }
+                  ]
+                }
+              },
+              "optional": {},
+              "additional": false
+            }
+          ]
+        },
+        "query": {
+          "type": "string",
+          "min": 1,
+          "max": 2048
+        },
+        "limits": {
+          "type": "object",
+          "required": {
+            "maxItems": {
+              "type": "integer",
+              "min": 1,
+              "max": 5
+            },
+            "maxContentBytes": {
+              "type": "integer",
+              "min": 1,
+              "max": 1536
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      },
+      "optional": {
+        "filters": {
+          "ref": "filters"
+        }
+      },
+      "additional": false
+    },
+    "retrieval_response_v2": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "requestId": {
+              "ref": "uuid"
+            },
+            "runId": {
+              "ref": "uuid"
+            },
+            "capabilityVersion": {
+              "const": "atum.awareness/2"
+            },
+            "status": {
+              "enum": [
+                "ok",
+                "degraded"
+              ]
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "ref": "evidence_item_v2"
+              },
+              "min": 0,
+              "max": 5
+            },
+            "coverage": {
+              "type": "array",
+              "items": {
+                "ref": "coverage_entry"
+              },
+              "min": 0,
+              "max": 200
+            },
+            "contentBytes": {
+              "type": "integer",
+              "min": 0,
+              "max": 1536
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "requestId": {
+              "ref": "uuid"
+            },
+            "runId": {
+              "ref": "uuid"
+            },
+            "capabilityVersion": {
+              "const": "atum.awareness/2"
+            },
+            "status": {
+              "const": "unavailable"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "ref": "evidence_item_v2"
+              },
+              "min": 0,
+              "max": 0
+            },
+            "coverage": {
+              "type": "array",
+              "items": {
+                "ref": "coverage_entry"
+              },
+              "min": 0,
+              "max": 200
+            },
+            "contentBytes": {
+              "const": 0
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "service_unavailable",
+                  "index_unavailable",
+                  "model_unavailable",
+                  "key_unavailable",
+                  "timeout"
+                ]
+              },
+              "min": 1,
+              "max": 5,
+              "unique": true
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "forget_target": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "fact"
+            },
+            "evidenceId": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "source"
+            },
+            "source": {
+              "ref": "source_ref"
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "purge_target": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "operationKind": {
+              "const": "fact_forget"
+            },
+            "target": {
+              "type": "object",
+              "required": {
+                "kind": {
+                  "const": "fact"
+                },
+                "evidenceId": {
+                  "ref": "uuid"
+                }
+              },
+              "optional": {},
+              "additional": false
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "operationKind": {
+              "const": "source_forget"
+            },
+            "target": {
+              "type": "object",
+              "required": {
+                "kind": {
+                  "const": "source"
+                },
+                "source": {
+                  "ref": "source_ref"
+                }
+              },
+              "optional": {},
+              "additional": false
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "operationKind": {
+              "const": "terminal_erase"
+            },
+            "target": {
+              "type": "object",
+              "required": {
+                "kind": {
+                  "const": "account"
+                },
+                "owner": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": {
+                        "kind": {
+                          "const": "personal"
+                        },
+                        "ownerPrincipal": {
+                          "ref": "uuid"
+                        }
+                      },
+                      "optional": {},
+                      "additional": false
+                    },
+                    {
+                      "type": "object",
+                      "required": {
+                        "kind": {
+                          "const": "company"
+                        },
+                        "companyId": {
+                          "ref": "uuid"
+                        }
+                      },
+                      "optional": {},
+                      "additional": false
+                    }
+                  ]
+                }
+              },
+              "optional": {},
+              "additional": false
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "purge_receipt": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "profile": {
+              "const": "atum.awareness-purge/2"
+            },
+            "purgeId": {
+              "ref": "uuid"
+            },
+            "owner": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": {
+                    "kind": {
+                      "const": "personal"
+                    },
+                    "ownerPrincipal": {
+                      "ref": "uuid"
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                },
+                {
+                  "type": "object",
+                  "required": {
+                    "kind": {
+                      "const": "company"
+                    },
+                    "companyId": {
+                      "ref": "uuid"
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                }
+              ]
+            },
+            "operation": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": {
+                    "operationKind": {
+                      "const": "fact_forget"
+                    },
+                    "target": {
+                      "type": "object",
+                      "required": {
+                        "kind": {
+                          "const": "fact"
+                        },
+                        "evidenceId": {
+                          "ref": "uuid"
+                        }
+                      },
+                      "optional": {},
+                      "additional": false
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                },
+                {
+                  "type": "object",
+                  "required": {
+                    "operationKind": {
+                      "const": "source_forget"
+                    },
+                    "target": {
+                      "type": "object",
+                      "required": {
+                        "kind": {
+                          "const": "source"
+                        },
+                        "source": {
+                          "ref": "source_ref"
+                        }
+                      },
+                      "optional": {},
+                      "additional": false
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                },
+                {
+                  "type": "object",
+                  "required": {
+                    "operationKind": {
+                      "const": "terminal_erase"
+                    },
+                    "target": {
+                      "type": "object",
+                      "required": {
+                        "kind": {
+                          "const": "account"
+                        },
+                        "owner": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "required": {
+                                "kind": {
+                                  "const": "personal"
+                                },
+                                "ownerPrincipal": {
+                                  "ref": "uuid"
+                                }
+                              },
+                              "optional": {},
+                              "additional": false
+                            },
+                            {
+                              "type": "object",
+                              "required": {
+                                "kind": {
+                                  "const": "company"
+                                },
+                                "companyId": {
+                                  "ref": "uuid"
+                                }
+                              },
+                              "optional": {},
+                              "additional": false
+                            }
+                          ]
+                        }
+                      },
+                      "optional": {},
+                      "additional": false
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                }
+              ]
+            },
+            "suppressionRecordedAt": {
+              "ref": "timestamp_ms"
+            },
+            "purgeBy": {
+              "ref": "timestamp_ms"
+            },
+            "updatedAt": {
+              "ref": "timestamp_ms"
+            },
+            "recallBlocked": {
+              "const": true
+            },
+            "state": {
+              "enum": [
+                "recorded",
+                "active_purge_pending"
+              ]
+            },
+            "activeStorage": {
+              "const": "pending"
+            },
+            "recoverableCopies": {
+              "const": "not_proven"
+            },
+            "physicalPurge": {
+              "const": "not_proven"
+            },
+            "complete": {
+              "const": false
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "profile": {
+              "const": "atum.awareness-purge/2"
+            },
+            "purgeId": {
+              "ref": "uuid"
+            },
+            "owner": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": {
+                    "kind": {
+                      "const": "personal"
+                    },
+                    "ownerPrincipal": {
+                      "ref": "uuid"
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                },
+                {
+                  "type": "object",
+                  "required": {
+                    "kind": {
+                      "const": "company"
+                    },
+                    "companyId": {
+                      "ref": "uuid"
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                }
+              ]
+            },
+            "operation": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": {
+                    "operationKind": {
+                      "const": "fact_forget"
+                    },
+                    "target": {
+                      "type": "object",
+                      "required": {
+                        "kind": {
+                          "const": "fact"
+                        },
+                        "evidenceId": {
+                          "ref": "uuid"
+                        }
+                      },
+                      "optional": {},
+                      "additional": false
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                },
+                {
+                  "type": "object",
+                  "required": {
+                    "operationKind": {
+                      "const": "source_forget"
+                    },
+                    "target": {
+                      "type": "object",
+                      "required": {
+                        "kind": {
+                          "const": "source"
+                        },
+                        "source": {
+                          "ref": "source_ref"
+                        }
+                      },
+                      "optional": {},
+                      "additional": false
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                },
+                {
+                  "type": "object",
+                  "required": {
+                    "operationKind": {
+                      "const": "terminal_erase"
+                    },
+                    "target": {
+                      "type": "object",
+                      "required": {
+                        "kind": {
+                          "const": "account"
+                        },
+                        "owner": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "required": {
+                                "kind": {
+                                  "const": "personal"
+                                },
+                                "ownerPrincipal": {
+                                  "ref": "uuid"
+                                }
+                              },
+                              "optional": {},
+                              "additional": false
+                            },
+                            {
+                              "type": "object",
+                              "required": {
+                                "kind": {
+                                  "const": "company"
+                                },
+                                "companyId": {
+                                  "ref": "uuid"
+                                }
+                              },
+                              "optional": {},
+                              "additional": false
+                            }
+                          ]
+                        }
+                      },
+                      "optional": {},
+                      "additional": false
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                }
+              ]
+            },
+            "suppressionRecordedAt": {
+              "ref": "timestamp_ms"
+            },
+            "purgeBy": {
+              "ref": "timestamp_ms"
+            },
+            "updatedAt": {
+              "ref": "timestamp_ms"
+            },
+            "recallBlocked": {
+              "const": true
+            },
+            "state": {
+              "const": "active_purged"
+            },
+            "activeStorage": {
+              "const": "purged"
+            },
+            "recoverableCopies": {
+              "const": "not_proven"
+            },
+            "physicalPurge": {
+              "const": "not_proven"
+            },
+            "complete": {
+              "const": false
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "profile": {
+              "const": "atum.awareness-purge/2"
+            },
+            "purgeId": {
+              "ref": "uuid"
+            },
+            "owner": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": {
+                    "kind": {
+                      "const": "personal"
+                    },
+                    "ownerPrincipal": {
+                      "ref": "uuid"
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                },
+                {
+                  "type": "object",
+                  "required": {
+                    "kind": {
+                      "const": "company"
+                    },
+                    "companyId": {
+                      "ref": "uuid"
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                }
+              ]
+            },
+            "operation": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": {
+                    "operationKind": {
+                      "const": "fact_forget"
+                    },
+                    "target": {
+                      "type": "object",
+                      "required": {
+                        "kind": {
+                          "const": "fact"
+                        },
+                        "evidenceId": {
+                          "ref": "uuid"
+                        }
+                      },
+                      "optional": {},
+                      "additional": false
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                },
+                {
+                  "type": "object",
+                  "required": {
+                    "operationKind": {
+                      "const": "source_forget"
+                    },
+                    "target": {
+                      "type": "object",
+                      "required": {
+                        "kind": {
+                          "const": "source"
+                        },
+                        "source": {
+                          "ref": "source_ref"
+                        }
+                      },
+                      "optional": {},
+                      "additional": false
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                },
+                {
+                  "type": "object",
+                  "required": {
+                    "operationKind": {
+                      "const": "terminal_erase"
+                    },
+                    "target": {
+                      "type": "object",
+                      "required": {
+                        "kind": {
+                          "const": "account"
+                        },
+                        "owner": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "required": {
+                                "kind": {
+                                  "const": "personal"
+                                },
+                                "ownerPrincipal": {
+                                  "ref": "uuid"
+                                }
+                              },
+                              "optional": {},
+                              "additional": false
+                            },
+                            {
+                              "type": "object",
+                              "required": {
+                                "kind": {
+                                  "const": "company"
+                                },
+                                "companyId": {
+                                  "ref": "uuid"
+                                }
+                              },
+                              "optional": {},
+                              "additional": false
+                            }
+                          ]
+                        }
+                      },
+                      "optional": {},
+                      "additional": false
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                }
+              ]
+            },
+            "suppressionRecordedAt": {
+              "ref": "timestamp_ms"
+            },
+            "purgeBy": {
+              "ref": "timestamp_ms"
+            },
+            "updatedAt": {
+              "ref": "timestamp_ms"
+            },
+            "recallBlocked": {
+              "const": true
+            },
+            "state": {
+              "const": "recoverable_copies_pending"
+            },
+            "activeStorage": {
+              "const": "purged"
+            },
+            "recoverableCopies": {
+              "const": "pending"
+            },
+            "physicalPurge": {
+              "const": "not_proven"
+            },
+            "complete": {
+              "const": false
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "profile": {
+              "const": "atum.awareness-purge/2"
+            },
+            "purgeId": {
+              "ref": "uuid"
+            },
+            "owner": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": {
+                    "kind": {
+                      "const": "personal"
+                    },
+                    "ownerPrincipal": {
+                      "ref": "uuid"
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                },
+                {
+                  "type": "object",
+                  "required": {
+                    "kind": {
+                      "const": "company"
+                    },
+                    "companyId": {
+                      "ref": "uuid"
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                }
+              ]
+            },
+            "operation": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": {
+                    "operationKind": {
+                      "const": "fact_forget"
+                    },
+                    "target": {
+                      "type": "object",
+                      "required": {
+                        "kind": {
+                          "const": "fact"
+                        },
+                        "evidenceId": {
+                          "ref": "uuid"
+                        }
+                      },
+                      "optional": {},
+                      "additional": false
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                },
+                {
+                  "type": "object",
+                  "required": {
+                    "operationKind": {
+                      "const": "source_forget"
+                    },
+                    "target": {
+                      "type": "object",
+                      "required": {
+                        "kind": {
+                          "const": "source"
+                        },
+                        "source": {
+                          "ref": "source_ref"
+                        }
+                      },
+                      "optional": {},
+                      "additional": false
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                },
+                {
+                  "type": "object",
+                  "required": {
+                    "operationKind": {
+                      "const": "terminal_erase"
+                    },
+                    "target": {
+                      "type": "object",
+                      "required": {
+                        "kind": {
+                          "const": "account"
+                        },
+                        "owner": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "required": {
+                                "kind": {
+                                  "const": "personal"
+                                },
+                                "ownerPrincipal": {
+                                  "ref": "uuid"
+                                }
+                              },
+                              "optional": {},
+                              "additional": false
+                            },
+                            {
+                              "type": "object",
+                              "required": {
+                                "kind": {
+                                  "const": "company"
+                                },
+                                "companyId": {
+                                  "ref": "uuid"
+                                }
+                              },
+                              "optional": {},
+                              "additional": false
+                            }
+                          ]
+                        }
+                      },
+                      "optional": {},
+                      "additional": false
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                }
+              ]
+            },
+            "suppressionRecordedAt": {
+              "ref": "timestamp_ms"
+            },
+            "purgeBy": {
+              "ref": "timestamp_ms"
+            },
+            "updatedAt": {
+              "ref": "timestamp_ms"
+            },
+            "recallBlocked": {
+              "const": true
+            },
+            "state": {
+              "const": "blocked"
+            },
+            "activeStorage": {
+              "enum": [
+                "pending",
+                "purged"
+              ]
+            },
+            "recoverableCopies": {
+              "enum": [
+                "not_proven",
+                "pending"
+              ]
+            },
+            "physicalPurge": {
+              "const": "not_proven"
+            },
+            "complete": {
+              "const": false
+            },
+            "blocker": {
+              "enum": [
+                "device_offline",
+                "backup_retention",
+                "wal_retention",
+                "replica_retention",
+                "archive_retention",
+                "inventory_unavailable",
+                "purge_failed"
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "profile": {
+              "const": "atum.awareness-purge/2"
+            },
+            "purgeId": {
+              "ref": "uuid"
+            },
+            "owner": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": {
+                    "kind": {
+                      "const": "personal"
+                    },
+                    "ownerPrincipal": {
+                      "ref": "uuid"
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                },
+                {
+                  "type": "object",
+                  "required": {
+                    "kind": {
+                      "const": "company"
+                    },
+                    "companyId": {
+                      "ref": "uuid"
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                }
+              ]
+            },
+            "operation": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": {
+                    "operationKind": {
+                      "const": "fact_forget"
+                    },
+                    "target": {
+                      "type": "object",
+                      "required": {
+                        "kind": {
+                          "const": "fact"
+                        },
+                        "evidenceId": {
+                          "ref": "uuid"
+                        }
+                      },
+                      "optional": {},
+                      "additional": false
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                },
+                {
+                  "type": "object",
+                  "required": {
+                    "operationKind": {
+                      "const": "source_forget"
+                    },
+                    "target": {
+                      "type": "object",
+                      "required": {
+                        "kind": {
+                          "const": "source"
+                        },
+                        "source": {
+                          "ref": "source_ref"
+                        }
+                      },
+                      "optional": {},
+                      "additional": false
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                },
+                {
+                  "type": "object",
+                  "required": {
+                    "operationKind": {
+                      "const": "terminal_erase"
+                    },
+                    "target": {
+                      "type": "object",
+                      "required": {
+                        "kind": {
+                          "const": "account"
+                        },
+                        "owner": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "required": {
+                                "kind": {
+                                  "const": "personal"
+                                },
+                                "ownerPrincipal": {
+                                  "ref": "uuid"
+                                }
+                              },
+                              "optional": {},
+                              "additional": false
+                            },
+                            {
+                              "type": "object",
+                              "required": {
+                                "kind": {
+                                  "const": "company"
+                                },
+                                "companyId": {
+                                  "ref": "uuid"
+                                }
+                              },
+                              "optional": {},
+                              "additional": false
+                            }
+                          ]
+                        }
+                      },
+                      "optional": {},
+                      "additional": false
+                    }
+                  },
+                  "optional": {},
+                  "additional": false
+                }
+              ]
+            },
+            "suppressionRecordedAt": {
+              "ref": "timestamp_ms"
+            },
+            "purgeBy": {
+              "ref": "timestamp_ms"
+            },
+            "updatedAt": {
+              "ref": "timestamp_ms"
+            },
+            "recallBlocked": {
+              "const": true
+            },
+            "state": {
+              "const": "complete"
+            },
+            "activeStorage": {
+              "const": "purged"
+            },
+            "recoverableCopies": {
+              "const": "purged"
+            },
+            "physicalPurge": {
+              "const": "verified"
+            },
+            "complete": {
+              "const": true
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    }
+  },
+  "directions": {
+    "reader_to_managed_brain_v1": {
+      "description": "AW's reader (local or the cloud companion) to the per-account managed knowledge service. The owner comes from the authenticated per-account channel.",
+      "forbidden_fields": [
+        "owner",
+        "ownerPrincipal",
+        "principal",
+        "account",
+        "audience",
+        "accessToken",
+        "token",
+        "credential",
+        "recoveryKey"
+      ]
+    },
+    "brain_to_controller_v1": {
+      "description": "The knowledge service's recall answer.",
+      "forbidden_fields": [
+        "owner",
+        "accessToken",
+        "token",
+        "credential",
+        "recoveryKey"
+      ]
+    },
+    "model_to_controller": {
+      "description": "Untrusted model arguments; the controller binds all authority.",
+      "forbidden_fields": [
+        "owner",
+        "ownerPrincipal",
+        "account",
+        "companyId",
+        "agentPrincipal",
+        "audience",
+        "sessionId",
+        "runId",
+        "capabilityVersion",
+        "capabilityDigest",
+        "control",
+        "embedding",
+        "credential",
+        "token"
+      ]
+    },
+    "authority_to_brain": {
+      "description": "Trusted controller to the selected brain after authentication and authority reads.",
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "credential",
+        "databaseUrl",
+        "providerKey",
+        "openrouterApiKey"
+      ]
+    },
+    "brain_to_controller_v2": {
+      "description": "Bound v2 recall result; evidence keeps required lineage but no top-level owner selector or credentials are reflected.",
+      "forbidden_fields": [
+        "owner",
+        "account",
+        "accessToken",
+        "refreshToken",
+        "credential",
+        "databaseUrl",
+        "providerKey",
+        "openrouterApiKey"
+      ]
+    },
+    "control_to_runtime": {
+      "description": "Private external authority snapshot or invalidation; contains no source text or credentials.",
+      "forbidden_fields": [
+        "content",
+        "text",
+        "accessToken",
+        "refreshToken",
+        "credential",
+        "databaseUrl",
+        "providerKey",
+        "openrouterApiKey"
+      ]
+    },
+    "trusted_client_to_control": {
+      "description": "Authenticated product control command; owner is derived outside the body.",
+      "forbidden_fields": [
+        "owner",
+        "ownerPrincipal",
+        "account",
+        "companyId",
+        "agentPrincipal",
+        "accessToken",
+        "refreshToken",
+        "credential"
+      ]
+    },
+    "control_to_client": {
+      "description": "Body-free purge progress for the already authenticated owner.",
+      "forbidden_fields": [
+        "content",
+        "text",
+        "accessToken",
+        "refreshToken",
+        "credential",
+        "databaseUrl",
+        "providerKey",
+        "openrouterApiKey"
+      ]
+    }
+  },
+  "messages": {
+    "envelope.managed.v1": {
+      "direction": "reader_to_managed_brain_v1",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "contract": {
+                "const": "atum.awareness/1"
+              },
+              "operationId": {
+                "ref": "uuid"
+              },
+              "source": {
+                "type": "object",
+                "required": {
+                  "kind": {
+                    "enum": [
+                      "assistant_chat",
+                      "human_dm",
+                      "human_group",
+                      "app_exchange",
+                      "native_memory",
+                      "owner_statement"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "min": 1,
+                    "max": 1024,
+                    "pattern": "[!-~]+"
+                  }
+                },
+                "optional": {
+                  "agentPrincipal": {
+                    "ref": "uuid"
+                  }
+                }
+              },
+              "author": {
+                "ref": "author"
+              },
+              "eventTime": {
+                "ref": "timestamp_ms"
+              },
+              "observedTime": {
+                "ref": "timestamp_ms"
+              },
+              "policy": {
+                "type": "object",
+                "required": {
+                  "epoch": {
+                    "type": "integer",
+                    "min": 1,
+                    "max": 9007199254740991
+                  },
+                  "visibility": {
+                    "enum": [
+                      "joined",
+                      "invited",
+                      "shared",
+                      "world_readable",
+                      "not_applicable"
+                    ]
+                  },
+                  "googleDerived": {
+                    "const": false
+                  },
+                  "accountFence": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "digest": {
+                "ref": "sha256"
+              },
+              "object": {
+                "type": "object",
+                "required": {
+                  "kind": {
+                    "enum": [
+                      "message",
+                      "edit",
+                      "file_version",
+                      "memory_revision"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "min": 1,
+                    "max": 1024,
+                    "pattern": "[!-~]+"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "min": 1,
+                    "max": 9007199254740991
+                  }
+                },
+                "optional": {
+                  "replaces": {
+                    "type": "string",
+                    "min": 1,
+                    "max": 1024,
+                    "pattern": "[!-~]+"
+                  }
+                }
+              },
+              "content": {
+                "type": "object",
+                "required": {
+                  "text": {
+                    "type": "string",
+                    "min": 0,
+                    "max": 65536
+                  },
+                  "attachments": {
+                    "type": "array",
+                    "items": {
+                      "ref": "attachment"
+                    },
+                    "min": 0,
+                    "max": 16
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "contract": {
+                "const": "atum.awareness/1"
+              },
+              "operationId": {
+                "ref": "uuid"
+              },
+              "source": {
+                "type": "object",
+                "required": {
+                  "kind": {
+                    "const": "drive_file"
+                  },
+                  "id": {
+                    "type": "string",
+                    "min": 1,
+                    "max": 1024,
+                    "pattern": "[!-~]+"
+                  }
+                }
+              },
+              "author": {
+                "ref": "author"
+              },
+              "eventTime": {
+                "ref": "timestamp_ms"
+              },
+              "observedTime": {
+                "ref": "timestamp_ms"
+              },
+              "policy": {
+                "type": "object",
+                "required": {
+                  "epoch": {
+                    "type": "integer",
+                    "min": 1,
+                    "max": 9007199254740991
+                  },
+                  "visibility": {
+                    "enum": [
+                      "joined",
+                      "invited",
+                      "shared",
+                      "world_readable",
+                      "not_applicable"
+                    ]
+                  },
+                  "googleDerived": {
+                    "const": false
+                  },
+                  "accountFence": {
+                    "const": false
+                  }
+                }
+              },
+              "digest": {
+                "ref": "sha256"
+              },
+              "object": {
+                "type": "object",
+                "required": {
+                  "kind": {
+                    "enum": [
+                      "message",
+                      "edit",
+                      "file_version",
+                      "memory_revision"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "min": 1,
+                    "max": 1024,
+                    "pattern": "[!-~]+"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "min": 1,
+                    "max": 9007199254740991
+                  }
+                },
+                "optional": {
+                  "replaces": {
+                    "type": "string",
+                    "min": 1,
+                    "max": 1024,
+                    "pattern": "[!-~]+"
+                  }
+                }
+              },
+              "content": {
+                "type": "object",
+                "required": {
+                  "text": {
+                    "type": "string",
+                    "min": 0,
+                    "max": 65536
+                  },
+                  "attachments": {
+                    "type": "array",
+                    "items": {
+                      "ref": "attachment"
+                    },
+                    "min": 0,
+                    "max": 16
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "contract": {
+                "const": "atum.awareness/1"
+              },
+              "operationId": {
+                "ref": "uuid"
+              },
+              "source": {
+                "ref": "source_ref"
+              },
+              "author": {
+                "ref": "author"
+              },
+              "eventTime": {
+                "ref": "timestamp_ms"
+              },
+              "observedTime": {
+                "ref": "timestamp_ms"
+              },
+              "policy": {
+                "type": "object",
+                "required": {
+                  "epoch": {
+                    "type": "integer",
+                    "min": 1,
+                    "max": 9007199254740991
+                  },
+                  "visibility": {
+                    "enum": [
+                      "joined",
+                      "invited",
+                      "shared",
+                      "world_readable",
+                      "not_applicable"
+                    ]
+                  },
+                  "googleDerived": {
+                    "const": false
+                  },
+                  "accountFence": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "digest": {
+                "ref": "sha256"
+              },
+              "object": {
+                "type": "object",
+                "required": {
+                  "kind": {
+                    "const": "redaction"
+                  },
+                  "id": {
+                    "type": "string",
+                    "min": 1,
+                    "max": 1024,
+                    "pattern": "[!-~]+"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "min": 1,
+                    "max": 9007199254740991
+                  },
+                  "replaces": {
+                    "type": "string",
+                    "min": 1,
+                    "max": 1024,
+                    "pattern": "[!-~]+"
+                  }
+                }
+              },
+              "content": {
+                "const": {
+                  "text": "",
+                  "attachments": []
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "retrieval.response.v1": {
+      "direction": "brain_to_controller_v1",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "requestId": {
+                "ref": "uuid"
+              },
+              "audience": {
+                "ref": "audience_private"
+              },
+              "status": {
+                "enum": [
+                  "ok",
+                  "degraded"
+                ]
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "ref": "evidence_item_private"
+                },
+                "min": 0,
+                "max": 20
+              },
+              "coverage": {
+                "type": "array",
+                "items": {
+                  "ref": "coverage_entry"
+                },
+                "min": 0,
+                "max": 200
+              },
+              "contentBytes": {
+                "type": "integer",
+                "min": 0,
+                "max": 32768
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "requestId": {
+                "ref": "uuid"
+              },
+              "audience": {
+                "ref": "audience_shared"
+              },
+              "status": {
+                "enum": [
+                  "ok",
+                  "degraded"
+                ]
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "ref": "evidence_item"
+                },
+                "min": 0,
+                "max": 20
+              },
+              "coverage": {
+                "type": "array",
+                "items": {
+                  "ref": "coverage_entry"
+                },
+                "min": 0,
+                "max": 200
+              },
+              "contentBytes": {
+                "type": "integer",
+                "min": 0,
+                "max": 32768
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "requestId": {
+                "ref": "uuid"
+              },
+              "audience": {
+                "ref": "audience"
+              },
+              "status": {
+                "const": "unavailable"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "ref": "evidence_item"
+                },
+                "min": 0,
+                "max": 0
+              },
+              "coverage": {
+                "type": "array",
+                "items": {
+                  "ref": "coverage_entry"
+                },
+                "min": 0,
+                "max": 200
+              },
+              "contentBytes": {
+                "const": 0
+              },
+              "errors": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "service_unavailable",
+                    "index_unavailable",
+                    "model_unavailable",
+                    "key_unavailable",
+                    "timeout"
+                  ]
+                },
+                "min": 1,
+                "max": 5,
+                "unique": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    "control.snapshot": {
+      "direction": "control_to_runtime",
+      "schema": {
+        "ref": "control_snapshot"
+      }
+    },
+    "control.advance": {
+      "direction": "control_to_runtime",
+      "schema": {
+        "type": "object",
+        "required": {
+          "owner": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": {
+                  "kind": {
+                    "const": "personal"
+                  },
+                  "ownerPrincipal": {
+                    "ref": "uuid"
+                  }
+                },
+                "optional": {},
+                "additional": false
+              },
+              {
+                "type": "object",
+                "required": {
+                  "kind": {
+                    "const": "company"
+                  },
+                  "companyId": {
+                    "ref": "uuid"
+                  }
+                },
+                "optional": {},
+                "additional": false
+              }
+            ]
+          },
+          "previous": {
+            "ref": "control_snapshot"
+          },
+          "current": {
+            "ref": "control_snapshot"
+          }
+        },
+        "optional": {},
+        "additional": false
+      }
+    },
+    "control.command": {
+      "direction": "trusted_client_to_control",
+      "schema": {
+        "type": "object",
+        "required": {
+          "profile": {
+            "const": "atum.awareness-control/2"
+          },
+          "requestId": {
+            "ref": "uuid"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "min": 1,
+            "max": 9007199254740991
+          },
+          "action": {
+            "enum": [
+              "on",
+              "off"
+            ]
+          }
+        },
+        "optional": {},
+        "additional": false
+      }
+    },
+    "forget.command": {
+      "direction": "trusted_client_to_control",
+      "schema": {
+        "type": "object",
+        "required": {
+          "profile": {
+            "const": "atum.awareness-control/2"
+          },
+          "requestId": {
+            "ref": "uuid"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "min": 1,
+            "max": 9007199254740991
+          },
+          "action": {
+            "const": "forget"
+          },
+          "target": {
+            "ref": "forget_target"
+          }
+        },
+        "optional": {},
+        "additional": false
+      }
+    },
+    "terminal_erase.command": {
+      "direction": "trusted_client_to_control",
+      "schema": {
+        "type": "object",
+        "required": {
+          "profile": {
+            "const": "atum.awareness-control/2"
+          },
+          "requestId": {
+            "ref": "uuid"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "min": 1,
+            "max": 9007199254740991
+          },
+          "action": {
+            "const": "terminal_erase"
+          },
+          "confirmation": {
+            "const": "terminal"
+          }
+        },
+        "optional": {},
+        "additional": false
+      }
+    },
+    "run.binding": {
+      "direction": "authority_to_brain",
+      "schema": {
+        "ref": "run_binding_v2"
+      }
+    },
+    "embedding.policy": {
+      "direction": "control_to_runtime",
+      "schema": {
+        "ref": "embedding_policy"
+      }
+    },
+    "recall.tool_args.v2": {
+      "direction": "model_to_controller",
+      "schema": {
+        "ref": "recall_tool_args_v2"
+      }
+    },
+    "retrieval.request.v2": {
+      "direction": "authority_to_brain",
+      "schema": {
+        "ref": "retrieval_request_v2"
+      }
+    },
+    "retrieval.response.v2": {
+      "direction": "brain_to_controller_v2",
+      "schema": {
+        "ref": "retrieval_response_v2"
+      }
+    },
+    "invalidation.event": {
+      "direction": "control_to_runtime",
+      "schema": {
+        "type": "object",
+        "required": {
+          "profile": {
+            "const": "atum.awareness-invalidation/2"
+          },
+          "eventId": {
+            "ref": "uuid"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": {
+                  "kind": {
+                    "const": "personal"
+                  },
+                  "ownerPrincipal": {
+                    "ref": "uuid"
+                  }
+                },
+                "optional": {},
+                "additional": false
+              },
+              {
+                "type": "object",
+                "required": {
+                  "kind": {
+                    "const": "company"
+                  },
+                  "companyId": {
+                    "ref": "uuid"
+                  }
+                },
+                "optional": {},
+                "additional": false
+              }
+            ]
+          },
+          "cause": {
+            "enum": [
+              "off",
+              "fact_forget",
+              "source_forget",
+              "terminal_erase",
+              "policy_changed",
+              "key_changed",
+              "service_changed",
+              "membership_revoked",
+              "source_visibility_changed"
+            ]
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": {
+                  "kind": {
+                    "const": "account"
+                  }
+                },
+                "optional": {},
+                "additional": false
+              },
+              {
+                "type": "object",
+                "required": {
+                  "kind": {
+                    "const": "session"
+                  },
+                  "sessionId": {
+                    "ref": "uuid"
+                  }
+                },
+                "optional": {},
+                "additional": false
+              },
+              {
+                "type": "object",
+                "required": {
+                  "kind": {
+                    "const": "source"
+                  },
+                  "source": {
+                    "ref": "source_ref"
+                  }
+                },
+                "optional": {},
+                "additional": false
+              },
+              {
+                "type": "object",
+                "required": {
+                  "kind": {
+                    "const": "evidence"
+                  },
+                  "evidenceId": {
+                    "ref": "uuid"
+                  }
+                },
+                "optional": {},
+                "additional": false
+              }
+            ]
+          },
+          "control": {
+            "ref": "control_snapshot"
+          },
+          "occurredAt": {
+            "ref": "timestamp_ms"
+          }
+        },
+        "optional": {},
+        "additional": false
+      }
+    },
+    "purge.receipt": {
+      "direction": "control_to_client",
+      "schema": {
+        "ref": "purge_receipt"
+      }
+    }
+  },
+  "invariants": [
+    {
+      "id": "control.revision_strictly_advances",
+      "message": "control.advance",
+      "op": "le",
+      "left": "previous.revision",
+      "right": [
+        "current.revision"
+      ],
+      "offset": -1,
+      "required": true
+    },
+    {
+      "id": "control.policy_generation_never_regresses",
+      "message": "control.advance",
+      "op": "le",
+      "left": "previous.policyGeneration",
+      "right": [
+        "current.policyGeneration"
+      ],
+      "required": true
+    },
+    {
+      "id": "control.key_generation_never_regresses",
+      "message": "control.advance",
+      "op": "le",
+      "left": "previous.keyGeneration",
+      "right": [
+        "current.keyGeneration"
+      ],
+      "required": true
+    },
+    {
+      "id": "control.service_generation_never_regresses",
+      "message": "control.advance",
+      "op": "le",
+      "left": "previous.serviceGeneration",
+      "right": [
+        "current.serviceGeneration"
+      ],
+      "required": true
+    },
+    {
+      "id": "run.personal_owner_matches_audience",
+      "message": "run.binding",
+      "op": "same",
+      "left": "owner.ownerPrincipal",
+      "right": "audience.ownerPrincipal",
+      "when": {
+        "path": "owner.kind",
+        "equals": "personal"
+      },
+      "required": true
+    },
+    {
+      "id": "run.company_owner_matches_audience",
+      "message": "run.binding",
+      "op": "same",
+      "left": "owner.companyId",
+      "right": "audience.companyId",
+      "when": {
+        "path": "owner.kind",
+        "equals": "company"
+      },
+      "required": true
+    },
+    {
+      "id": "purge.within_24h",
+      "message": "purge.receipt",
+      "op": "le",
+      "left": "purgeBy",
+      "right": [
+        "suppressionRecordedAt"
+      ],
+      "offset": 86400000,
+      "required": true
+    }
+  ],
+  "state_machines": {
+    "memory_control": {
+      "states": [
+        "on",
+        "off",
+        "forgotten"
+      ],
+      "initial": [
+        "on"
+      ],
+      "terminal": [
+        "forgotten"
+      ],
+      "transitions": [
+        [
+          "on",
+          "off",
+          "off"
+        ],
+        [
+          "off",
+          "on",
+          "on"
+        ],
+        [
+          "on",
+          "forgotten",
+          "terminal_erase"
+        ],
+        [
+          "off",
+          "forgotten",
+          "terminal_erase"
+        ]
+      ]
+    },
+    "run_invalidation": {
+      "states": [
+        "active",
+        "invalidated",
+        "cancelling",
+        "retired"
+      ],
+      "initial": [
+        "active"
+      ],
+      "terminal": [
+        "retired"
+      ],
+      "transitions": [
+        [
+          "active",
+          "invalidated",
+          "authority_event"
+        ],
+        [
+          "invalidated",
+          "cancelling",
+          "cancel"
+        ],
+        [
+          "cancelling",
+          "retired",
+          "retire_lineage"
+        ]
+      ]
+    },
+    "purge_receipt": {
+      "states": [
+        "recorded",
+        "active_purge_pending",
+        "active_purged",
+        "recoverable_copies_pending",
+        "blocked",
+        "complete"
+      ],
+      "initial": [
+        "recorded"
+      ],
+      "terminal": [
+        "complete"
+      ],
+      "transitions": [
+        [
+          "recorded",
+          "active_purge_pending",
+          "begin_active_purge"
+        ],
+        [
+          "recorded",
+          "active_purged",
+          "no_active_bytes"
+        ],
+        [
+          "active_purge_pending",
+          "active_purged",
+          "active_bytes_removed"
+        ],
+        [
+          "active_purge_pending",
+          "blocked",
+          "blocked"
+        ],
+        [
+          "blocked",
+          "active_purge_pending",
+          "retry_active"
+        ],
+        [
+          "blocked",
+          "recoverable_copies_pending",
+          "retry_recoverable"
+        ],
+        [
+          "active_purged",
+          "recoverable_copies_pending",
+          "copies_inventory_pending"
+        ],
+        [
+          "active_purged",
+          "complete",
+          "no_recoverable_copies"
+        ],
+        [
+          "recoverable_copies_pending",
+          "complete",
+          "recoverable_copies_expired"
+        ],
+        [
+          "recoverable_copies_pending",
+          "blocked",
+          "blocked"
+        ]
+      ]
+    }
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/legacy-envelope.managed.json",
+      "message": "envelope.managed.v1",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/legacy-retrieval.response.json",
+      "message": "retrieval.response.v1",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/control.snapshot.on.json",
+      "message": "control.snapshot",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/control.advance.json",
+      "message": "control.advance",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/control.advance-revision-regression.json",
+      "message": "control.advance",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/control.advance-policy-regression.json",
+      "message": "control.advance",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/control.command-off.json",
+      "message": "control.command",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/forget.command-fact.json",
+      "message": "forget.command",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/terminal-erase.command.json",
+      "message": "terminal_erase.command",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/run-binding.personal.json",
+      "message": "run.binding",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/run-binding.company.json",
+      "message": "run.binding",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/run-binding-forged-audience.json",
+      "message": "run.binding",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/run-binding-forged-account.json",
+      "message": "run.binding",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/embedding-policy.keyword.json",
+      "message": "embedding.policy",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/embedding-policy.metered.json",
+      "message": "embedding.policy",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/recall-tool-args.json",
+      "message": "recall.tool_args.v2",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/recall-tool-args-forged-binding.json",
+      "message": "recall.tool_args.v2",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/retrieval.request-v2.json",
+      "message": "retrieval.request.v2",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/retrieval.response-v2.json",
+      "message": "retrieval.response.v2",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/invalidation.event.json",
+      "message": "invalidation.event",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/purge.receipt-recorded.json",
+      "message": "purge.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/purge.receipt-complete.json",
+      "message": "purge.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/purge.receipt-false-complete.json",
+      "message": "purge.receipt",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/purge.receipt-late.json",
+      "message": "purge.receipt",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/control.sequence.json",
+      "machine": "memory_control",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/control-forgotten-restart.sequence.json",
+      "machine": "memory_control",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/run-invalidation.sequence.json",
+      "machine": "run_invalidation",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/run-invalidation-restart.sequence.json",
+      "machine": "run_invalidation",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/purge.sequence.json",
+      "machine": "purge_receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/purge-regression.sequence.json",
+      "machine": "purge_receipt",
+      "expect": "reject",
+      "violation": "transition"
+    }
+  ]
+}

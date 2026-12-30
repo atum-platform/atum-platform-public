@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "from": "recorded",
+      "to": "stopped",
+      "event": "stop_before_claim"
+    },
+    {
+      "from": "stopped",
+      "to": "dispatched",
+      "event": "dispatch"
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "contract_id": "atum.agent-presentation",
+  "version": 1,
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/presentation-invalid-shape.request.json",
+    "fixtures/presentation-write.request.json",
+    "fixtures/presentation.snapshot.json"
+  ],
+  "row": "iPhone completion F4",
+  "providers": [
+    "atum-platform assistant identity authority"
+  ],
+  "consumers": [
+    "atum-mobile",
+    "atum-app"
+  ],
+  "routes": {
+    "native_base": "/api/matrix/v1",
+    "operations": {
+      "GET /agents/{assistantId}/presentation": [
+        null,
+        "presentation.snapshot"
+      ],
+      "PUT /agents/{assistantId}/presentation": [
+        "presentation.write",
+        "presentation.snapshot"
+      ]
+    }
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    },
+    "title": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "min": 1,
+          "max": 80
+        }
+      ]
+    },
+    "mark_shape": {
+      "enum": [
+        "circle",
+        "rounded_square",
+        "diamond",
+        "spark",
+        "clover",
+        "heart",
+        "flower",
+        "drop",
+        "pebble",
+        "triangle",
+        "pentagon",
+        "star",
+        "hexagon"
+      ]
+    },
+    "mark_color": {
+      "enum": [
+        "snow",
+        "earth",
+        "coral",
+        "orange",
+        "amber",
+        "mint",
+        "teal",
+        "blue",
+        "violet",
+        "pink",
+        "stone"
+      ]
+    },
+    "mark": {
+      "type": "object",
+      "required": {
+        "shape": {
+          "ref": "mark_shape"
+        },
+        "color": {
+          "ref": "mark_color"
+        }
+      }
+    },
+    "https_url": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "min": 9,
+          "max": 2048,
+          "pattern": "https://[!-~]+"
+        }
+      ]
+    }
+  },
+  "directions": {
+    "owner_to_provider": {
+      "forbidden_fields": [
+        "owner",
+        "ownerPrincipal",
+        "assistant_id",
+        "assistant_principal",
+        "avatar_url",
+        "*token*",
+        "credential",
+        "password",
+        "storage_path"
+      ]
+    },
+    "provider_to_owner": {
+      "forbidden_fields": [
+        "*token*",
+        "credential",
+        "password",
+        "storage_path"
+      ]
+    }
+  },
+  "messages": {
+    "presentation.write": {
+      "direction": "owner_to_provider",
+      "schema": {
+        "type": "object",
+        "required": {
+          "expected_identity_revision": {
+            "type": "integer",
+            "min": 1,
+            "max": 9007199254740991
+          },
+          "title": {
+            "ref": "title"
+          },
+          "mark": {
+            "ref": "mark"
+          }
+        }
+      }
+    },
+    "presentation.snapshot": {
+      "direction": "provider_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "profile": {
+            "const": "atum.agent-presentation/1"
+          },
+          "assistant_id": {
+            "ref": "uuid"
+          },
+          "assistant_principal": {
+            "ref": "uuid"
+          },
+          "title": {
+            "ref": "title"
+          },
+          "mark": {
+            "ref": "mark"
+          },
+          "default_mark": {
+            "ref": "mark"
+          },
+          "avatar_url": {
+            "ref": "https_url"
+          },
+          "identity_revision": {
+            "type": "integer",
+            "min": 1,
+            "max": 9007199254740991
+          }
+        }
+      }
+    }
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/presentation-invalid-shape.request.json",
+      "message": "presentation.write",
+      "expect": "reject",
+      "violation": "enum"
+    },
+    {
+      "file": "fixtures/presentation-write.request.json",
+      "message": "presentation.write",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/presentation.snapshot.json",
+      "message": "presentation.snapshot",
+      "expect": "accept"
+    }
+  ]
+}

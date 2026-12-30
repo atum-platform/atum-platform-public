@@ -1,0 +1,59 @@
+{
+  "source": "atum-app@7d51e0b1f3 packages/cloud-sandbox/host/subscription_models.py:relay; test_subscription_models_native.py:NativeSubscriptionProof",
+  "request": {
+    "owner": "00000000-0000-0000-0000-000000000001",
+    "agent": "00000000-0000-0000-0000-000000000003",
+    "generation": 1,
+    "invocation_id": "00000000-0000-0000-0000-000000000006",
+    "connection_id": "00000000-0000-0000-0000-000000000006",
+    "relay_revision": 7,
+    "google_latched": true,
+    "chatgpt_google_revision": 3,
+    "request": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "fixture"
+        }
+      ],
+      "model": "fixture",
+      "stream": false
+    }
+  },
+  "selection": {
+    "provider": "openai-codex",
+    "model": "fixture",
+    "effort": "medium",
+    "chatgpt_relay": {
+      "connection_id": "00000000-0000-0000-0000-000000000006",
+      "revision": 7
+    },
+    "chatgpt_google": {
+      "current": true,
+      "wording_version": "chatgpt-google-v1",
+      "connection_id": "00000000-0000-0000-0000-000000000006",
+      "revision": 3
+    }
+  },
+  "response": {
+    "connection_id": "00000000-0000-0000-0000-000000000006",
+    "relay_revision": 7,
+    "chatgpt_google_revision": 3,
+    "response": {
+      "id": "fixture",
+      "object": "chat.completion",
+      "created": 1,
+      "model": "fixture",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "relay answer"
+          },
+          "finish_reason": "stop"
+        }
+      ]
+    }
+  }
+}

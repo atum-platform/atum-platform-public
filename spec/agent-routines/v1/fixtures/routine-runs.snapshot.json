@@ -1,0 +1,11 @@
+{
+  "profile": "atum.agent-routine-runs/1",
+  "routineId": "22800000-0000-4000-8000-000000000003",
+  "runs": [{
+    "occurrenceId": "22800000-0000-4000-8000-000000000004",
+    "scheduledAt": 1799996400000,
+    "state": "completed",
+    "outcome": "answered",
+    "publishedEvent": "$routine-result"
+  }]
+}

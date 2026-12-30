@@ -1,0 +1,5 @@
+{
+  "source": "reminders",
+  "settings_url": "x-apple.systempreferences:com.apple.preference.security?Privacy_Reminders",
+  "allowed": true
+}

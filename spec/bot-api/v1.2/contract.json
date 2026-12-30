@@ -1,0 +1,101 @@
+{
+  "contract_id": "atum.bot-api-rich-presentation",
+  "version": "1.2",
+  "status": "frozen",
+  "protocol_release": "0.10.6",
+  "migration": "none",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/rich.bad-version.json",
+    "fixtures/rich.valid.json"
+  ],
+  "row": "Owner 2026-12-08: Plug-and-play rich cards, authenticated route buttons, quick-reply buttons, and notification/preview controls with zero per-app hardcoding",
+  "providers": [
+    "Shell Bot API sendMessage/sendPhoto",
+    "Atum app-bot host passthrough"
+  ],
+  "consumers": [
+    "Atum iOS client",
+    "Atum Desktop and Web client"
+  ],
+  "compatibility": {
+    "wire_profile": "atum.bot-api/1.1",
+    "older_client": "ignores sibling io.atum.bot_api.rich and renders frozen io.atum.bot_api/1 plus formatted_body digest",
+    "rich_client": "parses io.atum.bot_api.rich/1 through reader rules R1-R7"
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "min": 36,
+      "max": 36,
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    },
+    "rich_envelope": {
+      "type": "object",
+      "required": {
+        "version": {
+          "type": "string",
+          "enum": ["io.atum.bot_api.rich/1"]
+        },
+        "bot_id": {
+          "ref": "uuid"
+        },
+        "public_message_id": {
+          "type": "integer",
+          "min": 1
+        }
+      },
+      "optional": {
+        "notify": {
+          "type": "string",
+          "enum": ["default", "silent"]
+        },
+        "push_preview": {
+          "type": "string",
+          "min": 1,
+          "max": 160
+        },
+        "layout": {
+          "type": "string",
+          "enum": ["stack", "carousel"]
+        }
+      }
+    }
+  },
+  "directions": {
+    "platform_to_client": {
+      "forbidden_fields": [
+        "app_slug",
+        "app_id",
+        "app_name",
+        "matrix_user_id",
+        "matrix_room_id",
+        "mas_subject"
+      ]
+    }
+  },
+  "messages": {
+    "matrix.rich.envelope": {
+      "direction": "platform_to_client",
+      "schema": {
+        "ref": "rich_envelope"
+      }
+    }
+  },
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": [
+    {
+      "file": "fixtures/rich.valid.json",
+      "message": "matrix.rich.envelope",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/rich.bad-version.json",
+      "message": "matrix.rich.envelope",
+      "expect": "reject",
+      "violation": "enum"
+    }
+  ]
+}

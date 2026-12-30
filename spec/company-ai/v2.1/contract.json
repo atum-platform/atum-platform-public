@@ -1,0 +1,535 @@
+{
+  "contract_id": "atum.company-ai",
+  "version": "2.1",
+  "status": "frozen",
+  "protocol_release": "0.8.2",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/batch-exchange.json",
+    "fixtures/catch-up.json",
+    "fixtures/duplicate-trigger.json",
+    "fixtures/exchange-acknowledgedThroughToken.json",
+    "fixtures/exchange-batchId.json",
+    "fixtures/exchange-threadRootEventId.json",
+    "fixtures/exchange-triggerEventIds.json",
+    "fixtures/lost-authority.json",
+    "fixtures/multiple-pending.json",
+    "fixtures/one-turn.json",
+    "fixtures/poison-retry.json",
+    "fixtures/poison.json",
+    "fixtures/premature-poison.json",
+    "fixtures/transient-not-poison.json",
+    "fixtures/transient.json"
+  ],
+  "providers": [
+    "Atum platform company authority"
+  ],
+  "consumers": [
+    "cloud-controller",
+    "desktop",
+    "native Hermes bridge"
+  ],
+  "base": {
+    "contract": "atum.company-ai/2",
+    "path": "spec/company-ai/v2",
+    "sha256": "efcc0b16fa390f811fe3e4895cc2a4bf40fabbe9b22a7120e89776f28a92ec8a",
+    "rule": "focused additive minor; predecessor messages and bytes unchanged"
+  },
+  "selection": {
+    "profile": "atum.company-ai/2.1",
+    "header": "Atum-Company-Wire",
+    "value": "2.1",
+    "unsupported": "update_required; never select by rank or fall back to personal authority"
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "min": 36,
+      "max": 36,
+      "pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+    },
+    "digest": {
+      "type": "string",
+      "min": 64,
+      "max": 64,
+      "pattern": "[0-9a-f]{64}"
+    },
+    "counter": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "room_id": {
+      "type": "string",
+      "min": 4,
+      "max": 512,
+      "pattern": "![!-9;-~]{1,255}:[!-~]{1,255}"
+    },
+    "event_id": {
+      "type": "string",
+      "min": 2,
+      "max": 512,
+      "pattern": "[$][!-~]+"
+    },
+    "batch_request": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "executorId": {
+          "ref": "uuid"
+        },
+        "batchId": {
+          "ref": "uuid"
+        },
+        "roomId": {
+          "ref": "room_id"
+        },
+        "threadRootEventId": {
+          "ref": "event_id"
+        },
+        "fromToken": {
+          "type": "string",
+          "min": 1,
+          "max": 4096
+        },
+        "throughToken": {
+          "type": "string",
+          "min": 1,
+          "max": 4096
+        },
+        "triggerEventIds": {
+          "type": "array",
+          "items": {
+            "ref": "event_id"
+          },
+          "min": 1,
+          "max": 500,
+          "unique": true
+        },
+        "sealedPageRef": {
+          "type": "string",
+          "min": 1,
+          "max": 512
+        },
+        "sealedPageSha256": {
+          "ref": "digest"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "batch_result": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "state": {
+          "enum": [
+            "queued",
+            "duplicate"
+          ]
+        },
+        "batchId": {
+          "ref": "uuid"
+        },
+        "taskId": {
+          "ref": "uuid"
+        },
+        "threadRootEventId": {
+          "ref": "event_id"
+        },
+        "triggerEventIds": {
+          "type": "array",
+          "items": {
+            "ref": "event_id"
+          },
+          "min": 1,
+          "max": 500,
+          "unique": true
+        },
+        "acknowledgedThroughToken": {
+          "type": "string",
+          "min": 1,
+          "max": 4096
+        },
+        "pendingTurns": {
+          "const": 1
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "intake_disposition": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "state": {
+              "const": "retry"
+            },
+            "classification": {
+              "enum": [
+                "transient_503",
+                "rate_limited",
+                "rotation",
+                "network"
+              ]
+            },
+            "checkpoint": {
+              "const": "retain"
+            },
+            "poisonAttemptIncrement": {
+              "const": 0
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "state": {
+              "const": "poison_terminal"
+            },
+            "classification": {
+              "const": "deterministically_unprocessable"
+            },
+            "attempts": {
+              "const": 5
+            },
+            "ageMs": {
+              "ref": "counter"
+            },
+            "taskId": {
+              "ref": "uuid"
+            },
+            "threadRootEventId": {
+              "ref": "event_id"
+            },
+            "notice": {
+              "type": "object",
+              "required": {
+                "state": {
+                  "enum": [
+                    "published",
+                    "authority_prevented"
+                  ]
+                },
+                "operationId": {
+                  "ref": "uuid"
+                }
+              },
+              "optional": {},
+              "additional": false
+            },
+            "disposition": {
+              "const": "body_free"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "state": {
+              "const": "poison_terminal"
+            },
+            "classification": {
+              "const": "deterministically_unprocessable"
+            },
+            "attempts": {
+              "type": "integer",
+              "min": 1,
+              "max": 4
+            },
+            "ageMs": {
+              "type": "integer",
+              "min": 900000,
+              "max": 9007199254740991
+            },
+            "taskId": {
+              "ref": "uuid"
+            },
+            "threadRootEventId": {
+              "ref": "event_id"
+            },
+            "notice": {
+              "type": "object",
+              "required": {
+                "state": {
+                  "enum": [
+                    "published",
+                    "authority_prevented"
+                  ]
+                },
+                "operationId": {
+                  "ref": "uuid"
+                }
+              },
+              "optional": {},
+              "additional": false
+            },
+            "disposition": {
+              "const": "body_free"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "state": {
+              "const": "retry"
+            },
+            "classification": {
+              "const": "deterministically_unprocessable"
+            },
+            "checkpoint": {
+              "const": "retain"
+            },
+            "poisonAttemptIncrement": {
+              "const": 1
+            },
+            "attempts": {
+              "type": "integer",
+              "min": 1,
+              "max": 4
+            },
+            "ageMs": {
+              "type": "integer",
+              "min": 0,
+              "max": 899999
+            },
+            "taskId": {
+              "ref": "uuid"
+            },
+            "threadRootEventId": {
+              "ref": "event_id"
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "batch_exchange": {
+      "type": "object",
+      "required": {
+        "request": {
+          "ref": "batch_request"
+        },
+        "response": {
+          "ref": "batch_result"
+        }
+      },
+      "optional": {},
+      "additional": false
+    }
+  },
+  "directions": {
+    "controller_to_platform": {
+      "from": "authenticated controller host",
+      "to": "platform current authority",
+      "forbidden_fields": [
+        "ownerUserId",
+        "personalWallet",
+        "renewableSegments",
+        "actor",
+        "memberPrincipal",
+        "membershipIncarnation",
+        "accessToken",
+        "modelToken"
+      ]
+    },
+    "platform_to_controller": {
+      "from": "platform current authority",
+      "to": "bound controller",
+      "forbidden_fields": [
+        "ownerUserId",
+        "personalWallet",
+        "renewableSegments",
+        "accessToken",
+        "modelToken"
+      ]
+    },
+    "conformance": {
+      "from": "conformance vector",
+      "to": "conformance validators",
+      "forbidden_fields": []
+    }
+  },
+  "messages": {
+    "intake-batch.request": {
+      "direction": "controller_to_platform",
+      "schema": {
+        "ref": "batch_request"
+      },
+      "runtime_schema": "CompanyAIIntakeBatchRequestSchema"
+    },
+    "intake-batch.response": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "ref": "batch_result"
+      },
+      "runtime_schema": "CompanyAIIntakeBatchResultSchema"
+    },
+    "intake-disposition": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "ref": "intake_disposition"
+      },
+      "runtime_schema": "CompanyAIIntakeDispositionSchema"
+    },
+    "intake-batch.exchange": {
+      "direction": "conformance",
+      "schema": {
+        "ref": "batch_exchange"
+      },
+      "runtime_schema": "CompanyAIIntakeBatchExchangeSchema"
+    }
+  },
+  "invariants": [
+    {
+      "id": "batch-retains-batchId",
+      "message": "intake-batch.exchange",
+      "op": "same",
+      "left": "request.batchId",
+      "right": "response.batchId",
+      "required": true
+    },
+    {
+      "id": "batch-retains-threadRootEventId",
+      "message": "intake-batch.exchange",
+      "op": "same",
+      "left": "request.threadRootEventId",
+      "right": "response.threadRootEventId",
+      "required": true
+    },
+    {
+      "id": "batch-retains-triggerEventIds",
+      "message": "intake-batch.exchange",
+      "op": "same",
+      "left": "request.triggerEventIds",
+      "right": "response.triggerEventIds",
+      "required": true
+    },
+    {
+      "id": "batch-retains-throughToken",
+      "message": "intake-batch.exchange",
+      "op": "same",
+      "left": "request.throughToken",
+      "right": "response.acknowledgedThroughToken",
+      "required": true
+    }
+  ],
+  "fixtures": [
+    {
+      "file": "fixtures/batch-exchange.json",
+      "message": "intake-batch.exchange",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/catch-up.json",
+      "message": "intake-batch.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/duplicate-trigger.json",
+      "message": "intake-batch.request",
+      "expect": "reject",
+      "violation": "unique"
+    },
+    {
+      "file": "fixtures/exchange-acknowledgedThroughToken.json",
+      "message": "intake-batch.exchange",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/exchange-batchId.json",
+      "message": "intake-batch.exchange",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/exchange-threadRootEventId.json",
+      "message": "intake-batch.exchange",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/exchange-triggerEventIds.json",
+      "message": "intake-batch.exchange",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/lost-authority.json",
+      "message": "intake-disposition",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/multiple-pending.json",
+      "message": "intake-batch.response",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/one-turn.json",
+      "message": "intake-batch.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/poison-retry.json",
+      "message": "intake-disposition",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/poison.json",
+      "message": "intake-disposition",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/premature-poison.json",
+      "message": "intake-disposition",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/transient-not-poison.json",
+      "message": "intake-disposition",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/transient.json",
+      "message": "intake-disposition",
+      "expect": "accept"
+    }
+  ],
+  "routes": [
+    "POST /api/matrix/v1/cloud/controller/company-ai/intake-batch"
+  ],
+  "migration_proposal": "0427_company_agent_channels_intake.sql",
+  "conformance_only_messages": [
+    "intake-batch.exchange"
+  ]
+}

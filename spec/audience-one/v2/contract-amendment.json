@@ -1,0 +1,460 @@
+{
+  "profile": "atum.audience-one/2",
+  "status": "immutable-f1-amendment",
+  "frozen_at": "2026-08-05T00:00:00.000Z",
+  "amends": {
+    "profile": "atum.audience-one/1",
+    "sha256": "1ad14c470aa6946db95cb324d012e56ecaba7066518086d8fa46f96dff47f6b9",
+    "rule": "v1 remains immutable; v2 resolves only the pre-I1 cross-lane gaps and wins where the two profiles differ"
+  },
+  "milestones": {
+    "personal_mac_functional": {
+      "owner": "Minh",
+      "required": [
+        "native SwiftUI app launches and completes the real Audience-of-1 flow on Minh's MacBook",
+        "pinned Hermes and runtime are inside the reviewed app artifact rather than fetched during an action",
+        "real server pairing, claim, lease, progress, settlement, revocation, and Keychain credential paths pass",
+        "the demo action is initiated, approved, executed, and observed through Atum surfaces without a terminal step",
+        "the exact app artifact SHA-256 and setup procedure are recorded"
+      ],
+      "allowed_before_demo": [
+        "documented developer build or copy step",
+        "development or ad-hoc code signing",
+        "documented owner-only macOS trust or quarantine preparation"
+      ],
+      "not_required": [
+        "Developer ID Application certificate",
+        "Apple notarization or stapling",
+        "clean macOS user account",
+        "no-terminal installation",
+        "general-user distribution"
+      ]
+    },
+    "distribution_ready_future": {
+      "required": [
+        "Developer ID signed and notarized artifact",
+        "stapled ticket and Gatekeeper verification",
+        "clean-user install with no terminal or dependency installation",
+        "redistribution and OAuth production-input approvals"
+      ],
+      "blocks_personal_mac_functional": false,
+      "blocks_general_distribution": true
+    }
+  },
+  "ownership": {
+    "F1": [
+      "this amendment and coordination docs only"
+    ],
+    "R1": [
+      "Atum migrations 0029 and 0030 amendments before merge",
+      "server-derived execution authority",
+      "provider dispatcher and same-id reconciliation",
+      "live proposal and device projections"
+    ],
+    "R2": [
+      "browser client binding to the frozen live projection",
+      "conversation, workspace, device, failure, and completion rendering"
+    ],
+    "R3": [
+      "native companion live HTTP transport",
+      "scope-aware Hermes execution and durable journal identity",
+      "personal-Mac functional artifact and evidence"
+    ],
+    "P5R": [
+      "Andy repository durable pairwise-installation mapping",
+      "execution CAS, replayable receipt, real narrow action, and exact-resource resolver"
+    ],
+    "O1": [
+      "protected nonproduction Auth origin change after explicit action-time owner authorization",
+      "secret-redacted environment closeout evidence"
+    ],
+    "I1": [
+      "exact-head assembly, deployment, binding, flags, and personal-Mac acceptance only"
+    ]
+  },
+  "execution_authority": {
+    "executor_kinds": [
+      "provider",
+      "device"
+    ],
+    "selection": "server-derived from the pinned app-version capability; browser, provider, and companion payloads cannot select or change executor_kind",
+    "approval_recheck": "approval atomically re-checks active, approved, conformant app version and policy before minting one execution",
+    "approval_persists": [
+      "approved_at",
+      "approved_scope",
+      "scope_fingerprint",
+      "request_fingerprint",
+      "executor_kind"
+      ,"execution_request"
+      ,"execution_request_key_id"
+      ,"execution_request_signature"
+    ],
+    "scope_rules": [
+      "max_executions equals 1",
+      "approved_at is earlier than scope.expires_at",
+      "scope.expires_at is no more than 24 hours after approved_at",
+      "scope.expires_at is no later than proposal expiry or policy expiry",
+      "scope fingerprint is SHA-256 of the published canonical ActionScopeFingerprintInput bytes",
+      "approved authority is immutable after execution mint"
+    ],
+    "forbidden_client_fields": [
+      "auth_user_id",
+      "owner_id",
+      "executor_kind",
+      "app_id",
+      "app_version_id",
+      "installation_id",
+      "subject_id",
+      "scope_fingerprint",
+      "request_fingerprint"
+    ]
+  },
+  "provider_transport": {
+    "executor_kind": "provider",
+    "method": "POST",
+    "path": "/api/atum/actions/execute",
+    "headers": {
+      "Atum-Protocol-Version": "0",
+      "Authorization": "Bearer server-selected platform-to-app credential",
+      "Idempotency-Key": "immutable execution_id"
+    },
+    "body": "published ActionExecutionRequest",
+    "rules": [
+      "Atum performs host-pull dispatch only after approval",
+      "every initial, retry, and reconciliation request uses the same execution_id and byte-equivalent authority",
+      "timeout, connection loss, or HTTP 5xx creates uncertain truth and never automatic duplicate execution",
+      "reconciliation calls the same endpoint with the same idempotency key until a terminal provider response or bounded deadline",
+      "a terminal provider receipt is append-only and replay returns that same receipt",
+      "terminal user retry creates a new proposal and a new execution_id"
+    ]
+  },
+  "device_transport": {
+    "executor_kind": "device",
+    "claim_route": "POST /api/device-jobs/claim",
+    "claim_auth": "server derives installation from the digest-verified device bearer",
+    "claimed_execution_required": [
+      "execution_request",
+      "execution_request_key_id",
+      "execution_request_signature",
+      "scope_fingerprint",
+      "conversation_id",
+      "source_message_id",
+      "request_text",
+      "locale",
+      "bounded_turn_context",
+      "owner_memory",
+      "lease_token",
+      "lease_fence",
+      "lease_expires_at"
+    ],
+    "execution_request": "the complete published ActionExecutionRequest whose execution_id, proposal_id, action_id, params, scope, approved_at, and request_fingerprint exactly match stored approval authority; execution_request_signature is canonical unpadded base64url Ed25519 over the v1 domain separator plus canonical request bytes, execution_request_key_id exactly matches the pairing-pinned key, and the sibling scope_fingerprint remains an internal consistency digest",
+    "rules": [
+      "claim returns no raw platform user id, provider service credential, or unselected owner memory",
+      "claim is eligible only for the bearer-derived installation, server-selected owner, approved unexpired scope, matching device capability, and pinned active version",
+      "renew, progress, and settle require boot_id plus lease_token plus monotonically fenced lease authority",
+      "revocation blocks new claims immediately",
+      "unsigned, mutated, non-canonical, unknown-key, or pairing-key-mismatched claims fail closed before approval or execution",
+      "the private signing key exists only in the separate execution authority, which accepts an execution id and reconstructs already-approved immutable request bytes",
+      "signing-key rotation requires an authenticated re-pair and a claim cannot rotate its pinned trust root",
+      "scope is rendered into the Hermes authority prompt and enforced before local execution"
+    ]
+  },
+  "bounds": {
+    "measurement": "Unicode scalar values after JSON decoding; byte caps are measured on UTF-8 bytes of the same decoded string",
+    "request_text": {
+      "unicode_scalars_max": 20000,
+      "utf8_bytes_max": 80000
+    },
+    "locale": {
+      "unicode_scalars_min": 2,
+      "unicode_scalars_max": 35,
+      "utf8_bytes_max": 140
+    },
+    "bounded_turn_context": {
+      "items_max": 20,
+      "item_unicode_scalars_max": 2000,
+      "item_utf8_bytes_max": 8000
+    },
+    "owner_memory": {
+      "items_max": 50,
+      "content_unicode_scalars_max": 2000,
+      "content_utf8_bytes_max": 8000
+    },
+    "rule": "R1 and R3 use the same shared validation vectors; neither may silently narrow an accepted field"
+  },
+  "browser_projection": {
+    "routes": {
+      "discovery": "GET /api/conversations/{conversation_id}/actions",
+      "detail": "GET /api/actions/{proposal_id}",
+      "decision": "POST /api/actions/{proposal_id}/decision",
+      "completions": "GET /api/actions/completions",
+      "completion_viewed": "POST /api/actions/{execution_id}/viewed",
+      "devices": "GET /api/devices",
+      "device_revoke": "POST /api/devices/{installation_id}/revoke",
+      "pairing_request": "POST /api/devices/pairing/request"
+    },
+    "auth": "owner session derived server-side; no body or query user identity; CSRF remains required for mutations",
+    "request_response_shapes": {
+      "discovery_response": "{conversation_id, entries:[{source_message_id, assistant_message_id, actions:ActionProjection[]}]} with entries and actions bounded server-side",
+      "detail_response": "ActionProjection",
+      "decision_request": "strict {decision: approve|decline|cancel|retry}",
+      "decision_response": "ActionProjection; retry returns the newly created proposal projection",
+      "completions_response": "strict {completions:CompletionBadge[]}",
+      "completion_viewed_response": "204 empty",
+      "devices_response": "strict {devices:DevicePresence[]}",
+      "device_revoke_request_response": "published Revoke and RevocationAck",
+      "pairing_request_response": "published PairingRequest and PairingOffer"
+    },
+    "discovery_keys": [
+      "conversation_id",
+      "source_message_id",
+      "assistant_message_id",
+      "actions"
+    ],
+    "action_projection_required": [
+      "proposal_id",
+      "execution_id",
+      "conversation_id",
+      "source_message_id",
+      "assistant_message_id",
+      "app_name",
+      "action_id",
+      "state",
+      "summary",
+      "details",
+      "risk",
+      "confirmation_tier",
+      "copy_key",
+      "workspace_path",
+      "progress",
+      "device_name",
+      "resource_refs",
+      "failure_message_id",
+      "updated_at",
+      "expires_at",
+      "reconciliation_deadline"
+    ],
+    "nullable": [
+      "execution_id",
+      "assistant_message_id",
+      "device_name",
+      "outcome_message",
+      "failure_message_id",
+      "reconciliation_deadline"
+    ],
+    "additional_action_projection_required": [
+      "cancellable",
+      "outcome_message"
+    ],
+    "rules": [
+      "the originating specialist reply links to a durable proposal through server projection rather than a static metadata.actions snapshot",
+      "the same server-authored projection rehydrates after reload and on another device",
+      "ActionCard and ActionWorkspace consume the same action projection",
+      "progress is bounded and throttled; full audit stays in Action Workspace",
+      "failure_message_id links the failed card to the Trợ lý-owned failure message",
+      "completion viewed state is persisted per owner and remains discoverable outside the active conversation",
+      "the mock client remains fixture and visual-test coverage only, never the product data path"
+    ]
+  },
+  "replay_and_versioning": {
+    "journal_identity": [
+      "execution_id",
+      "proposal_id",
+      "request_fingerprint",
+      "scope_fingerprint"
+    ],
+    "same_identity_rule": "a restarted process may resume only the same four-part identity under a newly fenced lease",
+    "changed_identity_rule": "any changed proposal, request fingerprint, or scope fingerprint for an existing execution_id fails closed as idempotency_conflict",
+    "version_rule": "approval re-checks the pinned version; disable, approval withdrawal, or conformance loss before dispatch terminalizes the execution as failed with policy_denied and a version_revoked reason copy, then emits the normal failure projection",
+    "no_wedge_rule": "a version change cannot leave a queued execution invisible until expiry"
+  },
+  "vectors": [
+    {
+      "name": "accepts provider authority",
+      "kind": "authority",
+      "value": {
+        "executor_kind": "provider",
+        "approved_at": "2026-08-05T08:00:00.000Z",
+        "proposal_expires_at": "2026-08-05T12:00:00.000Z",
+        "policy_expires_at": "2026-08-05T13:00:00.000Z",
+        "scope_expires_at": "2026-08-05T12:00:00.000Z",
+        "max_executions": 1,
+        "request_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "name": "accepts device authority",
+      "kind": "authority",
+      "value": {
+        "executor_kind": "device",
+        "approved_at": "2026-08-05T08:00:00.000Z",
+        "proposal_expires_at": "2026-08-06T08:00:00.000Z",
+        "policy_expires_at": "2026-08-06T08:00:00.000Z",
+        "scope_expires_at": "2026-08-06T08:00:00.000Z",
+        "max_executions": 1,
+        "request_fingerprint": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "scope_fingerprint": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+    },
+    {
+      "name": "accepts Vietnamese bounds",
+      "kind": "bounds",
+      "value": {
+        "request_text": "Kiểm tra kho mã trên máy của Minh",
+        "locale": "vi-VN",
+        "bounded_turn_context": [
+          "Người dùng đã chọn kho mã thử nghiệm."
+        ],
+        "owner_memory": [
+          "Ưu tiên trả lời ngắn gọn bằng tiếng Việt."
+        ]
+      }
+    },
+    {
+      "name": "accepts exact replay identity",
+      "kind": "replay",
+      "value": {
+        "stored": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222",
+          "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        ],
+        "offered": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222",
+          "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        ]
+      }
+    },
+    {
+      "name": "accepts live browser projection",
+      "kind": "projection",
+      "value": {
+        "proposal_id": "22222222-2222-4222-8222-222222222222",
+        "execution_id": null,
+        "conversation_id": "33333333-3333-4333-8333-333333333333",
+        "source_message_id": "44444444-4444-4444-8444-444444444444",
+        "assistant_message_id": "55555555-5555-4555-8555-555555555555",
+        "app_name": "Moon",
+        "action_id": "moon.reading.reverse",
+        "state": "proposed",
+        "summary": "Hoàn tác lượt đọc thử nghiệm",
+        "details": [],
+        "risk": "low",
+        "confirmation_tier": "standard",
+        "copy_key": "proposal.proposed",
+        "workspace_path": "/actions/22222222-2222-4222-8222-222222222222",
+        "progress": [],
+        "device_name": null,
+        "cancellable": false,
+        "outcome_message": null,
+        "resource_refs": [],
+        "failure_message_id": null,
+        "updated_at": "2026-08-05T08:00:00.000Z",
+        "expires_at": "2026-08-05T12:00:00.000Z",
+        "reconciliation_deadline": null
+      }
+    }
+  ],
+  "negative_vectors": [
+    {
+      "name": "rejects client-selected executor",
+      "kind": "forbidden_client_field",
+      "value": {
+        "executor_kind": "device"
+      },
+      "rejection": "forbidden_client_field"
+    },
+    {
+      "name": "rejects multi-execution scope",
+      "kind": "authority",
+      "value": {
+        "executor_kind": "provider",
+        "approved_at": "2026-08-05T08:00:00.000Z",
+        "proposal_expires_at": "2026-08-05T12:00:00.000Z",
+        "policy_expires_at": "2026-08-05T12:00:00.000Z",
+        "scope_expires_at": "2026-08-05T12:00:00.000Z",
+        "max_executions": 2,
+        "request_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "rejection": "scope_authority"
+    },
+    {
+      "name": "rejects scope beyond proposal",
+      "kind": "authority",
+      "value": {
+        "executor_kind": "device",
+        "approved_at": "2026-08-05T08:00:00.000Z",
+        "proposal_expires_at": "2026-08-05T09:00:00.000Z",
+        "policy_expires_at": "2026-08-06T08:00:00.000Z",
+        "scope_expires_at": "2026-08-05T10:00:00.000Z",
+        "max_executions": 1,
+        "request_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "rejection": "scope_authority"
+    },
+    {
+      "name": "rejects scope beyond 24 hours",
+      "kind": "authority",
+      "value": {
+        "executor_kind": "device",
+        "approved_at": "2026-08-05T08:00:00.000Z",
+        "proposal_expires_at": "2026-08-07T09:00:00.000Z",
+        "policy_expires_at": "2026-08-07T09:00:00.000Z",
+        "scope_expires_at": "2026-08-06T08:00:00.001Z",
+        "max_executions": 1,
+        "request_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "rejection": "scope_authority"
+    },
+    {
+      "name": "rejects narrowed Vietnamese request bound",
+      "kind": "bounds",
+      "value": {
+        "request_text_repeat": {
+          "text": "ệ",
+          "count": 20001
+        },
+        "locale": "vi-VN",
+        "bounded_turn_context": [],
+        "owner_memory": []
+      },
+      "rejection": "bounds"
+    },
+    {
+      "name": "rejects changed scope replay",
+      "kind": "replay",
+      "value": {
+        "stored": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222",
+          "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        ],
+        "offered": [
+          "11111111-1111-4111-8111-111111111111",
+          "22222222-2222-4222-8222-222222222222",
+          "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "rejection": "idempotency_conflict"
+    },
+    {
+      "name": "rejects incomplete browser projection",
+      "kind": "projection",
+      "value": {
+        "proposal_id": "22222222-2222-4222-8222-222222222222",
+        "state": "proposed",
+        "summary": "Thiếu dữ liệu quyền hạn"
+      },
+      "rejection": "missing_projection_field"
+    }
+  ]
+}

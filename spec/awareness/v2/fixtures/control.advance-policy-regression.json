@@ -1,0 +1,20 @@
+{
+  "owner": {
+    "kind": "personal",
+    "ownerPrincipal": "81000000-0000-4000-8000-000000000001"
+  },
+  "previous": {
+    "state": "on",
+    "revision": 3,
+    "policyGeneration": 4,
+    "keyGeneration": 5,
+    "serviceGeneration": 6
+  },
+  "current": {
+    "state": "on",
+    "revision": 4,
+    "policyGeneration": 3,
+    "keyGeneration": 5,
+    "serviceGeneration": 6
+  }
+}

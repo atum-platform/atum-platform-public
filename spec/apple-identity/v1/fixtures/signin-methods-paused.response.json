@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "issuer": "https://auth.atumplatform.com/",
+  "signup": "paused",
+  "methods": [
+    {
+      "id": "google",
+      "provider": "01J00000000000000000000005"
+    }
+  ]
+}

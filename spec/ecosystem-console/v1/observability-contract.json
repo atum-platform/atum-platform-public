@@ -1,0 +1,135 @@
+{
+  "profile": "atum.ecosystem-console.observability/1",
+  "stage": "WS8a",
+  "status": "frozen",
+  "maximum_event_bytes": 8192,
+  "correlation": {
+    "turn_rule": "When a Turn exists, correlation.source is turn and correlation.id is exactly the canonical turn_id.",
+    "request_rule": "When no Turn exists, the receiving authority mints a request_id and uses it as correlation.id with source request.",
+    "authority_rule": "Validation applies to the post-authority sink envelope. A caller may propagate a canonical turn_id but a transport-time caller envelope must omit request-source correlation; only the receiving authority may mint and emit that request_id."
+  },
+  "event": {
+    "required_fields": [
+      "profile",
+      "occurred_at",
+      "level",
+      "stable_code",
+      "service",
+      "route_template",
+      "operation",
+      "outcome_class",
+      "correlation",
+      "duration_bucket",
+      "retry_count",
+      "authority_labels",
+      "normalized_top_frame"
+    ],
+    "levels": ["debug", "info", "warn", "error", "fatal"],
+    "outcome_classes": ["ok", "refused", "retryable_failure", "terminal_failure", "degraded"],
+    "duration_buckets": ["lt_10ms", "10_49ms", "50_199ms", "200_999ms", "1_4s", "ge_5s", "unknown"],
+    "correlation_sources": ["turn", "request"],
+    "registered_stable_codes": ["provider_timeout", "diagnostics.source_unavailable"],
+    "registered_services": ["shell", "desktop_companion"],
+    "registered_route_templates": ["/api/specialists/{specialist}/turn", "/local/runtime/health"],
+    "registered_operations": ["dispatch_turn", "collect_runtime_health"],
+    "registered_authority_labels": ["turns.write", "app.enabled"],
+    "registered_top_frames": [
+      {"module": "lib/providers/dispatch", "function": "dispatchTurn"},
+      {"module": "AtumCompanionCore/Diagnostics", "function": "collect"}
+    ],
+    "maximum_authority_labels": 8,
+    "maximum_retry_count": 9,
+    "server_derived_fields": ["app_id", "environment", "app_version_id", "received_at", "fingerprint", "time_bucket"],
+    "forbidden_fields": [
+      "message",
+      "message_body",
+      "body",
+      "prompt",
+      "memory",
+      "provider_output",
+      "token",
+      "credential",
+      "command",
+      "file_content",
+      "url",
+      "request_body",
+      "response_body",
+      "user_id",
+      "email",
+      "stack",
+      "exception_message",
+      "free_text"
+    ]
+  },
+  "invariants": {
+    "OBS-1": "The event is a closed typed envelope. Unknown keys are rejected at every object boundary.",
+    "OBS-2": "Message bodies, prompts, memory, provider output, commands, file contents, arbitrary URLs, user identifiers, credentials, arbitrary free text, raw stacks, and request or response bodies never enter the envelope.",
+    "OBS-3": "Trusted app, environment, release, receipt time, fingerprint, and time bucket are derived by the receiving server and are absent from the caller envelope.",
+    "OBS-4": "Redaction happens before stderr, disk, database, or diagnostics-bundle output.",
+    "OBS-5": "Correlation supports reconstruction but grants no authorization and contains no user content.",
+    "OBS-6": "A diagnostics source failure is represented as unavailable or partial, never as an empty healthy source.",
+    "OBS-7": "Stable codes, services, route templates, operations, authority labels, and normalized top frames come from this version's registered vocabularies; regex-shaped caller strings are not accepted as registration."
+  },
+  "positive_vectors": [
+    {
+      "name": "turn_scoped_error",
+      "value": {
+        "profile": "atum.ecosystem-console.observability/1",
+        "occurred_at": "2026-08-13T07:30:00.000Z",
+        "level": "error",
+        "stable_code": "provider_timeout",
+        "service": "shell",
+        "route_template": "/api/specialists/{specialist}/turn",
+        "operation": "dispatch_turn",
+        "outcome_class": "retryable_failure",
+        "correlation": {"source": "turn", "id": "34125847-7f5e-4052-a848-ce40cc43abdd"},
+        "duration_bucket": "ge_5s",
+        "retry_count": 1,
+        "authority_labels": ["turns.write", "app.enabled"],
+        "normalized_top_frame": {"module": "lib/providers/dispatch", "function": "dispatchTurn"}
+      }
+    },
+    {
+      "name": "request_scoped_degradation",
+      "value": {
+        "profile": "atum.ecosystem-console.observability/1",
+        "occurred_at": "2026-08-13T07:31:00Z",
+        "level": "warn",
+        "stable_code": "diagnostics.source_unavailable",
+        "service": "desktop_companion",
+        "route_template": "/local/runtime/health",
+        "operation": "collect_runtime_health",
+        "outcome_class": "degraded",
+        "correlation": {"source": "request", "id": "f98e05c5-d0f1-476b-82c2-99199cafbb45"},
+        "duration_bucket": "50_199ms",
+        "retry_count": 0,
+        "authority_labels": [],
+        "normalized_top_frame": {"module": "AtumCompanionCore/Diagnostics", "function": "collect"}
+      }
+    }
+  ],
+  "negative_vectors": [
+    {"name": "reject_message_body", "source": "turn_scoped_error", "mutation": "add_root", "field": "message_body", "value": "private conversation"},
+    {"name": "reject_prompt", "source": "turn_scoped_error", "mutation": "add_root", "field": "prompt", "value": "user prompt"},
+    {"name": "reject_token", "source": "turn_scoped_error", "mutation": "add_root", "field": "token", "value": "secret"},
+    {"name": "reject_user_id", "source": "turn_scoped_error", "mutation": "add_root", "field": "user_id", "value": "3d22c9b7-2dfe-4c9b-86f8-fbb9d7e9331a"},
+    {"name": "reject_server_app_id", "source": "turn_scoped_error", "mutation": "add_root", "field": "app_id", "value": "3d22c9b7-2dfe-4c9b-86f8-fbb9d7e9331a"},
+    {"name": "reject_server_environment", "source": "turn_scoped_error", "mutation": "add_root", "field": "environment", "value": "production"},
+    {"name": "reject_arbitrary_context", "source": "turn_scoped_error", "mutation": "add_root", "field": "context", "value": {"anything": true}},
+    {"name": "reject_correlation_extra", "source": "turn_scoped_error", "mutation": "add_correlation", "field": "conversation_id", "value": "3d22c9b7-2dfe-4c9b-86f8-fbb9d7e9331a"},
+    {"name": "reject_frame_path", "source": "turn_scoped_error", "mutation": "set_frame", "field": "module", "value": "/Users/minh/private.ts"},
+    {"name": "reject_dynamic_route", "source": "turn_scoped_error", "mutation": "set_root", "field": "route_template", "value": "/api/users/3d22c9b7-2dfe-4c9b-86f8-fbb9d7e9331a"},
+    {"name": "reject_route_query", "source": "turn_scoped_error", "mutation": "set_root", "field": "route_template", "value": "/api/apps?email=minh@example.com"},
+    {"name": "reject_bad_uuid", "source": "turn_scoped_error", "mutation": "set_correlation", "field": "id", "value": "not-a-uuid"},
+    {"name": "reject_unknown_level", "source": "turn_scoped_error", "mutation": "set_root", "field": "level", "value": "trace"},
+    {"name": "reject_freeform_code", "source": "turn_scoped_error", "mutation": "set_root", "field": "stable_code", "value": "Database failed for user 42"},
+    {"name": "reject_unregistered_stable_code", "source": "turn_scoped_error", "mutation": "set_root", "field": "stable_code", "value": "provider.user_42_timeout"},
+    {"name": "reject_unregistered_service", "source": "turn_scoped_error", "mutation": "set_root", "field": "service", "value": "private_user_42"},
+    {"name": "reject_unregistered_route", "source": "turn_scoped_error", "mutation": "set_root", "field": "route_template", "value": "/api/users/minh"},
+    {"name": "reject_unregistered_operation", "source": "turn_scoped_error", "mutation": "set_root", "field": "operation", "value": "dispatch_for_user_42"},
+    {"name": "reject_unregistered_authority_label", "source": "turn_scoped_error", "mutation": "set_root", "field": "authority_labels", "value": ["turns.write", "subject.minh"]},
+    {"name": "reject_unregistered_top_frame", "source": "turn_scoped_error", "mutation": "set_frame", "field": "function", "value": "dispatchForMinh"},
+    {"name": "reject_too_many_labels", "source": "turn_scoped_error", "mutation": "set_root", "field": "authority_labels", "value": ["a.a", "b.b", "c.c", "d.d", "e.e", "f.f", "g.g", "h.h", "i.i"]},
+    {"name": "reject_oversized_transport_event", "source": "turn_scoped_error", "mutation": "oversize_transport", "padding_bytes": 8192}
+  ]
+}

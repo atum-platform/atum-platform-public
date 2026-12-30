@@ -1,0 +1,22 @@
+# DEPRECATED (P0-GB5): Superseded by the long-lived Type=simple daemon in
+# atum-memory-collector@.service (`--daemon` mode).
+#
+# Do NOT enable this timer on new hosts. When upgrading an existing host:
+#   systemctl disable --now atum-memory-collector@<account>.timer
+#   systemctl enable --now atum-memory-collector@<account>.service
+#
+# Retained strictly as a benign upgrade-compatibility unit; while the daemon
+# service is active, timer ticks are no-ops in systemd.
+
+[Unit]
+Description=Deprecated fallback timer for Atum account chat collector (%i)
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=300s
+RandomizedDelaySec=15s
+AccuracySec=5s
+Unit=atum-memory-collector@%i.service
+
+[Install]
+WantedBy=timers.target

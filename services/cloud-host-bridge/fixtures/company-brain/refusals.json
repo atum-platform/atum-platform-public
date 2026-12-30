@@ -1,0 +1,42 @@
+{
+  "brain_client_revoked": {
+    "status": 403,
+    "code": "brain_client_revoked"
+  },
+  "brain_binding_changed": {
+    "status": 403,
+    "code": "brain_binding_changed"
+  },
+  "restriction_epoch_mismatch": {
+    "status": 409,
+    "code": "restriction_epoch_mismatch"
+  },
+  "manifest_stale": {
+    "status": 409,
+    "code": "manifest_stale"
+  },
+  "context_reset_pending": {
+    "status": 409,
+    "code": "context_reset_pending"
+  },
+  "file_not_current": {
+    "status": 409,
+    "code": "file_not_current"
+  },
+  "brain_reset_mismatch": {
+    "status": 409,
+    "code": "brain_reset_mismatch"
+  },
+  "brain_not_ready": {
+    "status": 409,
+    "code": "brain_not_ready"
+  },
+  "runtime_binding_invalid": {
+    "status": 403,
+    "code": "binding_denied"
+  },
+  "runtime_invalid": {
+    "status": 400,
+    "code": "invalid_request"
+  }
+}

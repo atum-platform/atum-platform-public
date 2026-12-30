@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "from": "active",
+      "to": "low",
+      "event": "below_low_threshold"
+    },
+    {
+      "from": "low",
+      "to": "suspended",
+      "event": "unfunded"
+    },
+    {
+      "from": "suspended",
+      "to": "active",
+      "event": "topped_up"
+    }
+  ]
+}

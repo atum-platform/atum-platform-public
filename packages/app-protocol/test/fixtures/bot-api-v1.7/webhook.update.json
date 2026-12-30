@@ -1,0 +1,28 @@
+{
+  "update_id": 4812,
+  "message": {
+    "message_id": 977,
+    "date": 1766391000,
+    "chat": {
+      "id": 88123456789,
+      "type": "private",
+      "first_name": "Panel Person 0672"
+    },
+    "from": {
+      "id": 88123456789,
+      "is_bot": false,
+      "first_name": "Panel Person 0672"
+    },
+    "text": "Tóm tắt giúp mình nhé",
+    "atum_panel_context": {
+      "surface": "panel",
+      "route_id": "reports",
+      "path": "/bao-cao/3f2b6c1e-7a54-4d0e-9a51-0c2f6d1b8e77",
+      "entity": {
+        "kind": "report",
+        "id": "3f2b6c1e-7a54-4d0e-9a51-0c2f6d1b8e77",
+        "label": "Báo cáo tuần 51"
+      }
+    }
+  }
+}

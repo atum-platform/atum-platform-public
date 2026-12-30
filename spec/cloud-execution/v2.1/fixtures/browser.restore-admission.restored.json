@@ -1,0 +1,25 @@
+{
+  "input": {
+    "now": 1800000000000,
+    "eraseState": "none",
+    "retainedSessionPresent": true,
+    "recoveryAvailable": true,
+    "lastUsedAt": 1799999999000,
+    "serverRevoked": false,
+    "retainedSites": [
+      "github.com",
+      "google.com"
+    ],
+    "removedSites": []
+  },
+  "expect": {
+    "outcome": "restored",
+    "reason": "retained_session_current",
+    "idleClockLastUsedAt": 1799999999000,
+    "idleClockReset": false,
+    "restoredSites": [
+      "github.com",
+      "google.com"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "accounts": [
+    {
+      "id": "MAIL-ACCT-LOTUS-01",
+      "name": "Lotus Lane Mail",
+      "email": "minh@lotus-lane.example",
+      "mailboxes": [
+        "INBOX",
+        "Drafts",
+        "Sent",
+        "Archive"
+      ]
+    }
+  ]
+}

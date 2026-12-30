@@ -1,0 +1,8 @@
+{
+  "profile": "atum.occurrence-outcome/1",
+  "stage": "preflight",
+  "code": "raw_exception",
+  "retryable": true,
+  "disposition": "failed",
+  "native": null
+}

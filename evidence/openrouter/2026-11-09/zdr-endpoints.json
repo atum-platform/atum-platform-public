@@ -1,0 +1,2202 @@
+{
+  "data": [
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 131072,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.0000005",
+        "prompt": "0.00000015"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "mistral"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.00000096",
+        "prompt": "0.00000024"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "primalabs"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "pricing": {
+        "completion": "0.00001",
+        "prompt": "0.000002"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "fireworks"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "pricing": {
+        "completion": "0.00001",
+        "prompt": "0.0000011"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "sail-research/fp4/us"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "pricing": {
+        "completion": "0.00001",
+        "prompt": "0.00000018"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "wafer/us"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "pricing": {
+        "completion": "0.00001",
+        "prompt": "0.0000015"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "sail-research/fp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "pricing": {
+        "completion": "0.000009",
+        "prompt": "0.0000018"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "phala/us"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "pricing": {
+        "completion": "0.000009",
+        "prompt": "0.0000018"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "primalabs/mxfp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "pricing": {
+        "completion": "0.0000095",
+        "prompt": "0.0000019"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "deepinfra/bf16"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "pricing": {
+        "completion": "0.00001",
+        "prompt": "0.00000175"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "akashml/fp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "pricing": {
+        "completion": "0.000009",
+        "prompt": "0.0000018"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "wafer/mxfp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 132000,
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "pricing": {
+        "completion": "0.00001",
+        "prompt": "0.000002"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "digitalocean"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "pricing": {
+        "completion": "0.000012",
+        "prompt": "0.000001615"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "morph/fp8"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "pricing": {
+        "completion": "0.0000097224",
+        "prompt": "0.000000171"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "relace/fp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "pricing": {
+        "completion": "0.0000135",
+        "prompt": "0.0000027"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "inference-net/us/fast"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "pricing": {
+        "completion": "0.0000135",
+        "prompt": "0.0000027"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "inference-net/fast"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "pricing": {
+        "completion": "0.00001",
+        "prompt": "0.000002"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "parasail/fp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "pricing": {
+        "completion": "0.00001",
+        "prompt": "0.000002"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "modal/mxfp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "pricing": {
+        "completion": "0.000009",
+        "prompt": "0.0000018"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "inference-net/mxfp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "pricing": {
+        "completion": "0.00001",
+        "prompt": "0.000002"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "phala"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000012",
+        "prompt": "0.0000003"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "coreweave/fp8"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "pricing": {
+        "completion": "0.00001",
+        "prompt": "0.000002"
+      },
+      "safety_retention": false,
+      "status": -5,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "nebius/fp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "pricing": {
+        "completion": "0.000009",
+        "prompt": "0.0000018"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "inference-net/mxfp4/us"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "pricing": {
+        "completion": "0.00001",
+        "prompt": "0.000002"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "together"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 393216,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.00000068",
+        "prompt": "0.00000018"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "dekallm"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 131072,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.00000025",
+        "prompt": "0.000000025"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "particle-ai/us/flex"
+    },
+    {
+      "context_length": 500000,
+      "max_completion_tokens": 450000,
+      "model_id": "x-ai/grok-4.7",
+      "pricing": {
+        "completion": "0.000006",
+        "input_cache_write": "0",
+        "prompt": "0.000002"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "amazon-bedrock/global"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000009",
+        "prompt": "0.0000003"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "relace/fast"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000012",
+        "prompt": "0.0000003"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "near-ai"
+    },
+    {
+      "context_length": 262000,
+      "max_completion_tokens": 131000,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.00000025",
+        "prompt": "0.000000075"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "tenstorrent/fp8"
+    },
+    {
+      "context_length": 1000000,
+      "max_completion_tokens": 262144,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000012",
+        "prompt": "0.0000003"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "venice/fp8"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 131072,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.00000067",
+        "prompt": "0.00000017"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "modelrun/fp4"
+    },
+    {
+      "context_length": 1000000,
+      "max_completion_tokens": 128000,
+      "model_id": "anthropic/claude-sonnet-5.5",
+      "pricing": {
+        "completion": "0.000011",
+        "input_cache_write": "0.00000275",
+        "input_cache_write_1h": "0.0000044",
+        "prompt": "0.0000022"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "amazon-bedrock/eu-west-1"
+    },
+    {
+      "context_length": 1000000,
+      "max_completion_tokens": 128000,
+      "model_id": "anthropic/claude-sonnet-5.5",
+      "pricing": {
+        "completion": "0.000011",
+        "input_cache_write": "0.00000275",
+        "input_cache_write_1h": "0.0000044",
+        "prompt": "0.0000022"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "amazon-bedrock/us-east-1"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000012",
+        "prompt": "0.0000003"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "mistral/fp8"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 384000,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.00000066",
+        "prompt": "0.000000195"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "cohere/fp8"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 131072,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000005",
+        "prompt": "0.00000005"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "particle-ai/us"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 131072,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.0000005",
+        "prompt": "0.0000001"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "particle-ai/nvfp4"
+    },
+    {
+      "context_length": 1050000,
+      "max_completion_tokens": 128000,
+      "model_id": "openai/gpt-6.1-terra",
+      "pricing": {
+        "completion": "0.000006",
+        "input_cache_write": "0.0000015",
+        "prompt": "0.0000012"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "azure/eu"
+    },
+    {
+      "context_length": 1050000,
+      "max_completion_tokens": 128000,
+      "model_id": "openai/gpt-6.1-terra",
+      "pricing": {
+        "completion": "0.000005",
+        "input_cache_write": "0.00000125",
+        "prompt": "0.000001"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "azure"
+    },
+    {
+      "context_length": 1050000,
+      "max_completion_tokens": 128000,
+      "model_id": "openai/gpt-6.1-terra",
+      "pricing": {
+        "completion": "0.0000055",
+        "input_cache_write": "0.000001375",
+        "prompt": "0.0000011"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "azure/us"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.000000184",
+        "prompt": "0.0000000353"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "wafer/us"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000005",
+        "prompt": "0.000000038"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "wafer/us"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "pricing": {
+        "completion": "0.00002",
+        "prompt": "0.000004"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "moonshotai/highspeed"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "pricing": {
+        "completion": "0.00001",
+        "prompt": "0.000002"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "moonshotai/mxfp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.00000084",
+        "prompt": "0.00000021"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "fireworks/spot"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000012",
+        "prompt": "0.0000003"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "nebius/fp8"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.000001",
+        "prompt": "0.00000025"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "modal"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000018",
+        "prompt": "0.00000045"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "fireworks/us"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.00000072",
+        "prompt": "0.00000018"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "digitalocean"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000012",
+        "prompt": "0.00000015"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "makora/fp8"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.000000495",
+        "prompt": "0.000000165"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "ionstream"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 393216,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000011",
+        "prompt": "0.00000016"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "reka"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000007",
+        "prompt": "0.0000000175"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "open-inference/fp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 393216,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000012",
+        "prompt": "0.0000002"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "phala"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 262144,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.00000035",
+        "prompt": "0.000000108"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "inference-net/us"
+    },
+    {
+      "context_length": 1040000,
+      "max_completion_tokens": 393216,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.00000055",
+        "prompt": "0.00000008"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "inference-net/us"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 393216,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.00000055",
+        "prompt": "0.0000003"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "siliconflow/fp8"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 384000,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.00000015",
+        "prompt": "0.000000101"
+      },
+      "safety_retention": false,
+      "status": -5,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "sail-research/fp4/us"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 384000,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.000000225",
+        "prompt": "0.0000001515"
+      },
+      "safety_retention": false,
+      "status": -5,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "sail-research/fp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 262144,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.000000492",
+        "prompt": "0.000000123"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "decart/fp8"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 393216,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.00000066",
+        "prompt": "0.000000165"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "novita/fp8"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000012",
+        "prompt": "0.0000003"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "together"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000012",
+        "prompt": "0.00000029"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "crusoe/fp8"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000005",
+        "prompt": "0.000000066"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "wafer/mxfp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000012",
+        "prompt": "0.0000003"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "fireworks"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 262144,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000024",
+        "prompt": "0.0000006"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "baseten/fast"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 131072,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000007",
+        "prompt": "0.00000004368"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "primeintellect"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000005",
+        "prompt": "0.000000006"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "relace/fp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 262144,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000012",
+        "prompt": "0.0000003"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "baseten"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000012",
+        "prompt": "0.0000003"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "parasail/fp8"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000006",
+        "prompt": "0.0000001"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "cloudflare"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 393216,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.000000441",
+        "prompt": "0.000000147"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "deepinfra/fp8/priority"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 393216,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000002352",
+        "prompt": "0.0000000784"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "deepinfra/fp8/flex"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 393216,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.000000294",
+        "prompt": "0.000000098"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "deepinfra/fp8"
+    },
+    {
+      "context_length": 1040000,
+      "max_completion_tokens": 393216,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.00000055",
+        "prompt": "0.00000008"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "inference-net/fp8"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "deepseek/deepseek-v4.1-flash-1017",
+      "pricing": {
+        "completion": "0.0000004",
+        "prompt": "0.000000022"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "morph/fp8"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 65536,
+      "model_id": "google/gemini-3.8-flash",
+      "pricing": {
+        "completion": "0.000004125",
+        "input_cache_write": "0.0000000416666666666667",
+        "prompt": "0.000000825"
+      },
+      "safety_retention": true,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "google-vertex/us"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 131072,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.0000005",
+        "prompt": "0.00000015"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "cohere/nvfp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.000000625",
+        "prompt": "0.0000001875"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "parasail/fast"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 131072,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.00000025",
+        "prompt": "0.0000000525"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "primeintellect"
+    },
+    {
+      "context_length": 1000000,
+      "max_completion_tokens": 128000,
+      "model_id": "anthropic/claude-sonnet-5.5",
+      "pricing": {
+        "completion": "0.00001",
+        "input_cache_write": "0.0000025",
+        "input_cache_write_1h": "0.000004",
+        "prompt": "0.000002"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "google-vertex/global"
+    },
+    {
+      "context_length": 1000000,
+      "max_completion_tokens": 128000,
+      "model_id": "anthropic/claude-sonnet-5.5",
+      "pricing": {
+        "completion": "0.000011",
+        "input_cache_write": "0.00000275",
+        "input_cache_write_1h": "0.0000044",
+        "prompt": "0.0000022"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "google-vertex/us"
+    },
+    {
+      "context_length": 1000000,
+      "max_completion_tokens": 128000,
+      "model_id": "anthropic/claude-sonnet-5.5",
+      "pricing": {
+        "completion": "0.00001",
+        "input_cache_write": "0.0000025",
+        "input_cache_write_1h": "0.000004",
+        "prompt": "0.000002"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "amazon-bedrock"
+    },
+    {
+      "context_length": 1000000,
+      "max_completion_tokens": 128000,
+      "model_id": "anthropic/claude-sonnet-5.5",
+      "pricing": {
+        "completion": "0.000011",
+        "input_cache_write": "0.00000275",
+        "input_cache_write_1h": "0.0000044",
+        "prompt": "0.0000022"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "google-vertex/europe"
+    },
+    {
+      "context_length": 500000,
+      "max_completion_tokens": 450000,
+      "model_id": "x-ai/grok-4.7",
+      "pricing": {
+        "completion": "0.0000066",
+        "prompt": "0.0000022"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "xai/zdr/us"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.0000005",
+        "prompt": "0.00000015"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "nebius/fp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.0000005",
+        "prompt": "0.00000015"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "modal/fp4"
+    },
+    {
+      "context_length": 1050000,
+      "max_completion_tokens": 128000,
+      "model_id": "openai/gpt-6-luna",
+      "pricing": {
+        "completion": "0.0000005",
+        "input_cache_write": "0.000000125",
+        "prompt": "0.0000001"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "azure"
+    },
+    {
+      "context_length": 1050000,
+      "max_completion_tokens": 128000,
+      "model_id": "openai/gpt-6-luna",
+      "pricing": {
+        "completion": "0.00000055",
+        "input_cache_write": "0.0000001375",
+        "prompt": "0.00000011"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "azure/us"
+    },
+    {
+      "context_length": 1050000,
+      "max_completion_tokens": 128000,
+      "model_id": "openai/gpt-6-luna",
+      "pricing": {
+        "completion": "0.00000055",
+        "input_cache_write": "0.0000001375",
+        "prompt": "0.00000011"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "azure/eu"
+    },
+    {
+      "context_length": 1000000,
+      "max_completion_tokens": 128000,
+      "model_id": "anthropic/claude-opus-5.5",
+      "pricing": {
+        "completion": "0.000022",
+        "input_cache_write": "0.0000055",
+        "input_cache_write_1h": "0.0000088",
+        "prompt": "0.0000044"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "amazon-bedrock/eu-west-1"
+    },
+    {
+      "context_length": 1000000,
+      "max_completion_tokens": 128000,
+      "model_id": "anthropic/claude-opus-5.5",
+      "pricing": {
+        "completion": "0.000022",
+        "input_cache_write": "0.0000055",
+        "input_cache_write_1h": "0.0000088",
+        "prompt": "0.0000044"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "amazon-bedrock/us-east-1"
+    },
+    {
+      "context_length": 1000000,
+      "max_completion_tokens": 128000,
+      "model_id": "anthropic/claude-opus-5.5",
+      "pricing": {
+        "completion": "0.00002",
+        "input_cache_write": "0.000005",
+        "input_cache_write_1h": "0.000008",
+        "prompt": "0.000004"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "amazon-bedrock"
+    },
+    {
+      "context_length": 1000000,
+      "max_completion_tokens": 128000,
+      "model_id": "anthropic/claude-opus-5.5",
+      "pricing": {
+        "completion": "0.000022",
+        "input_cache_write": "0.0000055",
+        "input_cache_write_1h": "0.0000088",
+        "prompt": "0.0000044"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "google-vertex/us"
+    },
+    {
+      "context_length": 1000000,
+      "max_completion_tokens": 128000,
+      "model_id": "anthropic/claude-opus-5.5",
+      "pricing": {
+        "completion": "0.000022",
+        "input_cache_write": "0.0000055",
+        "input_cache_write_1h": "0.0000088",
+        "prompt": "0.0000044"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "google-vertex/europe"
+    },
+    {
+      "context_length": 1000000,
+      "max_completion_tokens": 128000,
+      "model_id": "anthropic/claude-opus-5.5",
+      "pricing": {
+        "completion": "0.00002",
+        "input_cache_write": "0.000005",
+        "input_cache_write_1h": "0.000008",
+        "prompt": "0.000004"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "google-vertex/global"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 131072,
+      "model_id": "z-ai/glm-5.3-flashx",
+      "pricing": {
+        "completion": "0.00000125",
+        "prompt": "0.00000037"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "z-ai/fp8"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 131072,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.0000005",
+        "prompt": "0.00000015"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "baseten/fp8/us"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.00000045",
+        "prompt": "0.000000175"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "inceptron/fp8"
+    },
+    {
+      "context_length": 500000,
+      "max_completion_tokens": 450000,
+      "model_id": "x-ai/grok-4.7",
+      "pricing": {
+        "completion": "0.000012",
+        "prompt": "0.000004"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "xai/zdr/priority"
+    },
+    {
+      "context_length": 500000,
+      "max_completion_tokens": 450000,
+      "model_id": "x-ai/grok-4.7",
+      "pricing": {
+        "completion": "0.000006",
+        "prompt": "0.000002"
+      },
+      "safety_retention": false,
+      "status": -2,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "xai/zdr"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.0000003",
+        "prompt": "0.00000006"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "open-inference/fp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 131072,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.000000625",
+        "prompt": "0.000000175"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "sail-research/us"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.0000005",
+        "prompt": "0.00000008"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "near-ai/fp8"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.0000005",
+        "prompt": "0.00000015"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "crusoe/fp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.00000038",
+        "prompt": "0.00000012"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "coreweave/nvfp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 262144,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.00000035",
+        "prompt": "0.000000108"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "inference-net/fp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 131072,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.000000625",
+        "prompt": "0.000000175"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "sail-research/fp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 65536,
+      "model_id": "google/gemini-3.8-flash",
+      "pricing": {
+        "completion": "0.00000675",
+        "input_cache_write": "0.000000075",
+        "prompt": "0.00000135"
+      },
+      "safety_retention": true,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "google-vertex/global/priority"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 65536,
+      "model_id": "google/gemini-3.8-flash",
+      "pricing": {
+        "completion": "0.000001875",
+        "input_cache_write": "0.0000000208333333333333",
+        "prompt": "0.000000375"
+      },
+      "safety_retention": true,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "google-vertex/global/flex"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 65536,
+      "model_id": "google/gemini-3.8-flash",
+      "pricing": {
+        "completion": "0.00000375",
+        "input_cache_write": "0.0000000416666666666667",
+        "prompt": "0.00000075"
+      },
+      "safety_retention": true,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "google-vertex/global"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 65536,
+      "model_id": "google/gemini-3.1-pro-preview",
+      "pricing": {
+        "completion": "0.0000216",
+        "input_cache_write": "0.000000675",
+        "prompt": "0.0000036"
+      },
+      "safety_retention": true,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "google-vertex/global/priority"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 65536,
+      "model_id": "google/gemini-3.1-pro-preview",
+      "pricing": {
+        "completion": "0.000006",
+        "input_cache_write": "0.0000001875",
+        "prompt": "0.000001"
+      },
+      "safety_retention": true,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "google-vertex/global/flex"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 128000,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.00000045",
+        "prompt": "0.00000012"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "nextbit/fp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.0000005",
+        "prompt": "0.00000015"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "fireworks"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 131072,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.000000083",
+        "prompt": "0.0000000335"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "relace/fp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 131072,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.00000024",
+        "prompt": "0.00000014"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "makora/fp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 131072,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.000000375",
+        "prompt": "0.0000001125"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "phala/nvfp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 262144,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.0000005",
+        "prompt": "0.00000015"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "siliconflow/fp8"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.000000248",
+        "prompt": "0.000000122"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "morph/fp8"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 131072,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.000000375",
+        "prompt": "0.0000001125"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "digitalocean"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.0000002",
+        "prompt": "0.000000054"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "wafer/nvfp4"
+    },
+    {
+      "context_length": 1048575,
+      "max_completion_tokens": 943717,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.0000005",
+        "prompt": "0.00000015"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "together"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.0000003",
+        "prompt": "0.00000012"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "reka"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.0000005",
+        "prompt": "0.00000015"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "parasail/fp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 131072,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.0000005",
+        "prompt": "0.00000015"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "baseten/fp8"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 131072,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.0000005",
+        "prompt": "0.00000015"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "venice"
+    },
+    {
+      "context_length": 1000000,
+      "max_completion_tokens": 131072,
+      "model_id": "qwen/qwen3.8-2.4t-a95b",
+      "pricing": {
+        "completion": "0.000006",
+        "prompt": "0.000002"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "novita"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 131072,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.00000028",
+        "prompt": "0.000000084"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "novita/fp8"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 943718,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.0000005",
+        "prompt": "0.00000015"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "deepinfra/fp4"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 131072,
+      "model_id": "z-ai/glm-5.3-flash",
+      "pricing": {
+        "completion": "0.0000005",
+        "prompt": "0.00000015"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "z-ai/fp8"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 131072,
+      "model_id": "qwen/qwen3.8-2.4t-a95b",
+      "pricing": {
+        "completion": "0.000006",
+        "prompt": "0.000002"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "siliconflow/fp8"
+    },
+    {
+      "context_length": 262144,
+      "max_completion_tokens": 65536,
+      "model_id": "qwen/qwen3.8-2.4t-a95b",
+      "pricing": {
+        "completion": "0.000006",
+        "prompt": "0.000002"
+      },
+      "safety_retention": false,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "venice"
+    },
+    {
+      "context_length": 1048576,
+      "max_completion_tokens": 65536,
+      "model_id": "google/gemini-3.1-pro-preview",
+      "pricing": {
+        "completion": "0.000012",
+        "input_cache_write": "0.000000375",
+        "prompt": "0.000002"
+      },
+      "safety_retention": true,
+      "status": 0,
+      "supported_parameters": [
+        "tools",
+        "reasoning_effort"
+      ],
+      "tag": "google-vertex/global"
+    }
+  ]
+}

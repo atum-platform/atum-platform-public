@@ -1,0 +1,550 @@
+{
+  "asOf": "2026-09-30",
+  "baseline": {
+    "atumPlatform": "2a24c98e",
+    "atumApp": "c1af13f638",
+    "atumAppLaunchUi": "82a7471c5e"
+  },
+  "entries": [
+    {
+      "contract": "Data for the old app's UI on Matrix",
+      "rows": [
+        "G1-18"
+      ],
+      "consumers": [
+        "UI (G1-17)"
+      ],
+      "owners": [
+        "RT"
+      ],
+      "proof": "None: not proposed.",
+      "gap": "The proposal: display names, pins and order, search, people and groups, reporting, the downloaded update.",
+      "disposition": "propose",
+      "blocks": [
+        "G1-17"
+      ],
+      "next": "UI proposes what G1-17 needs; RT agrees; CO lands it in apps/desktop/shared."
+    },
+    {
+      "contract": "Sign-in inside the window",
+      "rows": [
+        "G2-00a"
+      ],
+      "consumers": [
+        "UI (G2-14)",
+        "RT (G4-01)"
+      ],
+      "owners": [
+        "RT",
+        "ID"
+      ],
+      "proof": "Agreed by RT (atum-app docs/reviews/2026-09-29-rt-provider-auth.md) and ID (docs/reviews/2026-09-29-id-provider-sign-in-g2-00a.md); landed by CO on atum-app docs/land-launch-ui-contracts@518a6945c6: apps/desktop/contracts/atum-sign-in-v1, shared/matrix-sign-in.ts.",
+      "gap": "The landing branch merges. ID's CAPTCHA origin (G4-13) and the signup value's route (G4-16, served by DA's composition: no DA part yet). Where the terms are accepted is the owner's, with LG.",
+      "disposition": "land_now",
+      "blocks": [
+        "G2-14",
+        "G4-01"
+      ],
+      "next": "The coordinator merges the branch; RT builds G4-01 and UI G2-14 to it."
+    },
+    {
+      "contract": "Recovery and devices",
+      "rows": [
+        "G2-00b"
+      ],
+      "consumers": [
+        "UI",
+        "RT (G4-07·RT)",
+        "ID (G4-07·ID)",
+        "DA (G4-07·DA)"
+      ],
+      "owners": [
+        "RT",
+        "ID",
+        "DA"
+      ],
+      "proof": "Agreed by RT, DA (docs/reviews/2026-09-29-da-provider-recovery-g2-00b.md) and ID (docs/reviews/2026-09-29-id-provider-recovery-g2-00b.md); landed on atum-app docs/land-launch-ui-contracts@518a6945c6: apps/desktop/contracts/atum-recovery-v1.",
+      "gap": "An agent's identity reset needs a private route to Synapse's admin API, which no row covers (G4-07·HO). resetAvailable stays false until G4-07's parts land together.",
+      "disposition": "land_now",
+      "blocks": [
+        "G4-07·RT",
+        "G4-07·ID",
+        "G4-07·DA"
+      ],
+      "next": "The coordinator adds G4-07·HO; RT, DA, ID and HO build G4-07's parts."
+    },
+    {
+      "contract": "Protons",
+      "rows": [
+        "G2-00c"
+      ],
+      "consumers": [
+        "UI (G2-01·UI, G2-02·UI)",
+        "RT (G2-01·RT, G2-02·RT)"
+      ],
+      "owners": [
+        "RT",
+        "CM"
+      ],
+      "proof": "Agreed by CM (0151; the routes wired by DA, atum-platform#409) and RT; landed on atum-app docs/land-launch-ui-contracts@518a6945c6: apps/desktop/contracts/atum-protons-v1, with guards and wire fixtures.",
+      "gap": "RT confirms the history bridge, which comes from CM's amendment A5 after RT's answer. Q1's wallet leg passes (DA slice 2).",
+      "disposition": "land_now",
+      "blocks": [
+        "G2-01"
+      ],
+      "next": "RT builds G2-01·RT, and UI G2-01·UI, to it."
+    },
+    {
+      "contract": "The store: catalog, buy, owned and hire",
+      "rows": [
+        "G2-00d"
+      ],
+      "consumers": [
+        "UI (G2-04·UI, G2-05·UI)",
+        "RT (G2-04·RT, G2-05·RT)"
+      ],
+      "owners": [
+        "RT",
+        "CM"
+      ],
+      "proof": "None: not proposed. The marketplace (Mercur 2.3.5) links a customer to a principal by an operator script and has no per-agent grant or hiring module (services/marketplace/ATUM.md, b74a1216).",
+      "gap": "The proposal; Q1's catalog, grant and hiring legs; Q4.",
+      "disposition": "propose",
+      "blocks": [
+        "G2-04",
+        "G2-05"
+      ],
+      "next": "UI proposes once CM names the MAS-token customer path."
+    },
+    {
+      "contract": "Pets",
+      "rows": [
+        "G2-00e"
+      ],
+      "consumers": [
+        "UI (G2-07·UI)",
+        "RT (G2-07·RT)"
+      ],
+      "owners": [
+        "RT",
+        "CM"
+      ],
+      "proof": "Agreed by RT (atum-app docs/reviews/2026-09-29-rt-provider-pets.md); landed on atum-app docs/land-launch-ui-contracts@518a6945c6 with CM's parts marked pending: apps/desktop/contracts/atum-pets-v1. Principal-owned pet preferences: 0149.",
+      "gap": "CM's answer: the purchase key and errors, the hatch credit, the catalog's access, price, offer and visit, the hatch alias, and how drafts stay free and bounded while the alias is metered.",
+      "disposition": "agree_then_land",
+      "blocks": [
+        "G2-07·RT",
+        "G2-07·UI"
+      ],
+      "next": "CM answers in its next slice; CO folds it into atum-pets-v1."
+    },
+    {
+      "contract": "Connections: Gmail, Calendar, Drive",
+      "rows": [
+        "G2-00f"
+      ],
+      "consumers": [
+        "UI (G2-08·UI)",
+        "RT (G2-08·RT)"
+      ],
+      "owners": [
+        "RT"
+      ],
+      "proof": "None: not proposed.",
+      "gap": "The proposal, including the Google latch the fence needs (G2-19·RT).",
+      "disposition": "propose",
+      "blocks": [
+        "G2-08·RT",
+        "G2-08·UI"
+      ],
+      "next": "UI proposes; RT agrees."
+    },
+    {
+      "contract": "The Founder in the snapshot",
+      "rows": [
+        "G2-00g"
+      ],
+      "consumers": [
+        "UI (G2-09·UI)",
+        "RT (G2-09·RT)"
+      ],
+      "owners": [
+        "RT",
+        "ID"
+      ],
+      "proof": "Agreed by RT and ID (docs/reviews/2026-09-29-id-provider-founder-g2-00g.md): the chat is created by the person's client; landed on atum-app docs/land-launch-ui-contracts@518a6945c6: apps/desktop/contracts/atum-founder-v1.",
+      "gap": "RT confirms two items the contract adds (converging a duplicate chat; the Founder's Mac accepting invitations). ID builds the account, the handle exception and the Synapse module (G2-09·ID); HO mounts the module.",
+      "disposition": "land_now",
+      "blocks": [
+        "G2-09·RT",
+        "G2-09·UI"
+      ],
+      "next": "RT builds G2-09·RT and ID G2-09·ID to it."
+    },
+    {
+      "contract": "First-use personalization and memory import",
+      "rows": [
+        "G2-00h"
+      ],
+      "consumers": [
+        "UI (G2-16·UI)",
+        "RT (G2-16·RT)"
+      ],
+      "owners": [
+        "RT"
+      ],
+      "proof": "None: not proposed.",
+      "gap": "The proposal.",
+      "disposition": "propose",
+      "blocks": [
+        "G2-16·RT",
+        "G2-16·UI"
+      ],
+      "next": "UI proposes; RT agrees."
+    },
+    {
+      "contract": "The shelf's item format",
+      "rows": [
+        "G2-00i"
+      ],
+      "consumers": [
+        "SC (G2-13·SC)",
+        "CM (G2-13·CM)"
+      ],
+      "owners": [
+        "CM",
+        "SC"
+      ],
+      "proof": "None: not proposed.",
+      "gap": "The proposal; which parts are protected depends on Q4 (G2-18).",
+      "disposition": "propose",
+      "blocks": [
+        "G2-13·SC",
+        "G2-13·CM"
+      ],
+      "next": "SC and CM propose; CO lands."
+    },
+    {
+      "contract": "Protected instructions at the gateway (Q4)",
+      "rows": [
+        "G2-18"
+      ],
+      "consumers": [
+        "RT (G2-18·RT)",
+        "G2-04",
+        "G2-05"
+      ],
+      "owners": [
+        "CM"
+      ],
+      "proof": "services/gateway prepends one global file; the marketplace has no per-agent grant module (b74a1216).",
+      "gap": "The binding and injection G2-18·CM describes; Q4.",
+      "disposition": "provider_gap",
+      "blocks": [
+        "G2-04",
+        "G2-05"
+      ],
+      "next": "G2-18·CM builds it; Q4 runs on a disposable stack before anything is offered."
+    },
+    {
+      "contract": "The request identity behind five at a time",
+      "rows": [
+        "G4-23"
+      ],
+      "consumers": [
+        "RT (G4-23·RT)",
+        "CX (G4-23·CX)",
+        "UI (G4-23·UI)"
+      ],
+      "owners": [
+        "CM",
+        "RT",
+        "CX"
+      ],
+      "proof": "The gateway opens one ledger hold per request with a random server-side key (services/gateway/atum_gateway/hooks.py); there is no client request identity.",
+      "gap": "Not proposed (plan §5.3, phase 1: CM, RT and CX define it).",
+      "disposition": "propose",
+      "blocks": [
+        "G4-23·CM",
+        "G4-23·RT",
+        "G4-23·CX"
+      ],
+      "next": "CM proposes with RT and CX; CO lands. Cloud model grants carry it unchanged."
+    },
+    {
+      "contract": "Cloud execution: requests and grants between DA and CX",
+      "rows": [
+        "G8-01"
+      ],
+      "consumers": [
+        "CX (G8-02, G8-21, G8-23, G8-24)",
+        "RT (the desktop's side)",
+        "AW (G8-30)"
+      ],
+      "owners": [
+        "DA",
+        "CM"
+      ],
+      "proof": "spec/cloud-execution/v1, extending 0132 to 0153. DA/CX/RT baseline agreements, ID human-session proof, DA's four confirmations, CM C1–C6 and AW-1–AW-7 are assembled. CX's b03dbd73917c2aa2ce70cbbc3201997a037eaeeb confirms DA/CM accounting and browser identity. CX-A1 escrow bindings/original expiry are corrected at 7454c549757e92fbeac8c8ff014bde15aa6a9a29. Accounting/escrow vectors are contract conformance, not SQL, gateway or encrypted-traffic proof.",
+      "gap": "Exact-head hosted checks and contract merge. G8-25 still waits for both Macs on v2 (G1-27); DA/CM dispatch/reserve, receipts/settlement/publication, real escrow, owner-reader confinement and CX M7 rotation remain implementation/acceptance gates. RT's in-place-renewal handoff at app 49c4a65ddf204e6699fe6fb4d439463e42081143 is an interface, not completed CX acceptance.",
+      "disposition": "land_now",
+      "blocks": [
+        "G8-25",
+        "G8-02",
+        "G8-21"
+      ],
+      "next": "Exact-head CI and guarded contract merge; then DA G8-25 and CM G8-27 provider implementation, with consumer work respecting those provider edges."
+    },
+    {
+      "contract": "First use: the account, the trial and cloud status",
+      "rows": [
+        "G8-01"
+      ],
+      "consumers": [
+        "UI (G8-09, G8-33)",
+        "CX (G8-22, J1 to J3)",
+        "RT (status bridge)"
+      ],
+      "owners": [
+        "DA",
+        "CM",
+        "ID"
+      ],
+      "proof": "spec/cloud-first-use/v1, reusing first sign-in (0144). DA, ID and CM agreements plus UI/CX confirmations at app b03dbd73917c2aa2ce70cbbc3201997a037eaeeb are assembled. Mini fixture checkpoint 02d42017e1503f57396d7ec9da012f3a435e8cc9 exercises screens and five locales, not a live provider. Cloud entitlement and tagged trial authority are not built.",
+      "gap": "Exact-head hosted checks and contract merge; DA browser adapter, CM funding/extension, ID/HO clients/origins, RT/CX authenticated delivery and UI-A2/A3 real receipt/copy/opt-in journeys still need implementation and acceptance.",
+      "disposition": "land_now",
+      "blocks": [
+        "G8-27",
+        "G8-33",
+        "G8-22"
+      ],
+      "next": "Exact-head CI and guarded contract merge; then DA/CM/ID provider slices and dependency-ready CX/UI delivery against the same contract, preserving the mini's glass UI."
+    },
+    {
+      "contract": "Drive identity and configuration between DA and DC",
+      "rows": [
+        "G8-01"
+      ],
+      "consumers": [
+        "DC (G8-32)",
+        "HO (the OpenCloud deployment)"
+      ],
+      "owners": [
+        "DA",
+        "ID"
+      ],
+      "proof": "spec/drive-identity/v1 at OpenCloud v7.2.4/desktop v4.0.0; DA/ID amendments and DC's response at app b03dbd73917c2aa2ce70cbbc3201997a037eaeeb are assembled. DC agrees with explicit discovery equality, secure-store cleanup and root/journal custody obligations. The public atum-platform/atum-drive-companion fork exists (G8-32·OW); neither source inspection nor repository existence is S2 runtime proof.",
+      "gap": "Exact-head hosted checks and contract merge. S2's 14 binary cases and later release case 15 remain: opaque identity, real normalized root redirect, refresh without offline_access, ingress revocation, durable credential cleanup, single-journal ownership, matching-root resume and refusal preserving ambiguous/dirty files. GPL packaging/lifecycle acceptance is separate.",
+      "disposition": "land_now",
+      "blocks": [
+        "G8-03",
+        "G8-26",
+        "G8-32"
+      ],
+      "next": "Exact-head CI and guarded contract merge; then ID/DA configuration and DC's S2 proof against the pinned binaries. Do not recreate the fork or add a speculative sync engine."
+    },
+    {
+      "contract": "The artifact manifest and the pins",
+      "rows": [
+        "G8-01"
+      ],
+      "consumers": [
+        "every G8 builder",
+        "RL",
+        "HO",
+        "CO (G3-09)"
+      ],
+      "owners": [
+        "CO"
+      ],
+      "proof": "spec/launch-p0/v1 (this pack). GBrain chosen by S3's local half, its release digests rechecked on 2026-09-30.",
+      "gap": "Image and tarball digests are recorded at their first build or pull (G3-09). The companion's repository now exists (atum-platform/atum-drive-companion, from the pinned v4.0.0).",
+      "disposition": "land_now",
+      "blocks": [
+        "G3-09"
+      ],
+      "next": "Merged with this pack; G3-09 records its version."
+    },
+    {
+      "contract": "Awareness W0 and the Google source policy",
+      "rows": [
+        "G8-15",
+        "G2-19"
+      ],
+      "consumers": [
+        "AW (G8-30, G8-31, G2-19·AW)",
+        "KS (G8-16, G8-40, G2-19·KS)",
+        "UI (G8-35, G2-19·UI)",
+        "CO (G8-41)"
+      ],
+      "owners": [
+        "CO",
+        "AW",
+        "KS"
+      ],
+      "proof": "spec/awareness/v1 assembles KS A1–A12, RT §3.7/§4 and AW-1–AW-7. UI's normative agreement at app b03dbd73917c2aa2ce70cbbc3201997a037eaeeb has its UI-A1 condition corrected at 7454c549757e92fbeac8c8ff014bde15aa6a9a29 and checked by both validators. The 2026-09-30 Google source-policy disposition retains conservative rule 6; it is an engineering freeze decision, not Google/legal approval. Receipt/restore and coverage fixtures are not runtime acceptance.",
+      "gap": "Exact-head hosted checks and contract merge. LG/RT Google connector consent, model/transport/retention and privacy-release checks remain mandatory (§4.1). AW/KS live no-send, key custody, audience, receipt/rewind, withdrawal/backfill and profile-toggle acceptance remain unimplemented. KS re-syncs its copied pack after canonical merge, not as a pre-merge dependency.",
+      "disposition": "land_now",
+      "blocks": [
+        "G8-16",
+        "G8-30",
+        "G8-31",
+        "G8-35",
+        "G8-40",
+        "G8-41"
+      ],
+      "next": "Exact-head CI and guarded contract merge; then KS copies the exact merged pack once and AW/KS implement their independent slices. UI wiring follows authenticated providers; Google connector activation waits for the retained LG/RT release checks."
+    },
+    {
+      "contract": "The browser API adapter (/api/matrix/web/v1)",
+      "rows": [
+        "G8-42·DA"
+      ],
+      "consumers": [
+        "CX (G8-22)",
+        "UI (G8-33)",
+        "CO (G8-10)"
+      ],
+      "owners": [
+        "DA",
+        "ID",
+        "HO"
+      ],
+      "proof": "Specified in spec/cloud-first-use/v1 §5; DA agreed with six amendments, and ID registers two browser clients (W1 to W3).",
+      "gap": "DA builds it (G8-42·DA), off until its client ID and origins are configured; HO provides the origin (G8-38·HO).",
+      "disposition": "provider_gap",
+      "blocks": [
+        "G8-10",
+        "G8-22"
+      ],
+      "next": "DA builds G8-42·DA once this pack merges."
+    },
+    {
+      "contract": "The ledger's tagged trial grant",
+      "rows": [
+        "G8-27"
+      ],
+      "consumers": [
+        "DA (admission, G8-25)",
+        "UI (G8-33)"
+      ],
+      "owners": [
+        "CM"
+      ],
+      "proof": "Ledger v1 has paid, earned and promo buckets; promo is spent first for everything and has no scope or expiry. CM's unmerged execution/first-use candidate proposes a dedicated cloud_trial source inside that same ledger, never 0151's ordinary starter promo.",
+      "gap": "Contract merge and an additive ledger implementation with scoped expiry, immutable first grant, atomic budget admission, per-call bound, concurrent replay and fault-extension tests. DA/CX have confirmed CM C1–C6; the unresolved work is implementation, not another accounting agreement.",
+      "disposition": "provider_gap",
+      "blocks": [
+        "G8-10",
+        "G8-12",
+        "G8-14"
+      ],
+      "next": "CM proposes proton-ledger/2 inside G8-27."
+    },
+    {
+      "contract": "The gateway's cloud model grant",
+      "rows": [
+        "G8-27",
+        "G8-25"
+      ],
+      "consumers": [
+        "CX (the broker, G8-21)"
+      ],
+      "owners": [
+        "CM",
+        "DA"
+      ],
+      "proof": "services/gateway/atum_gateway/auth.py accepts a MAS human bearer (via /api/matrix/v1/me) or the operator token with x-atum-principal.",
+      "gap": "The controller-credential branch and the live grant check (atum.cloud_model_grant_check); the operator path must stay unreachable from cloud components.",
+      "disposition": "provider_gap",
+      "blocks": [
+        "G8-02",
+        "G8-21"
+      ],
+      "next": "CM builds the branch in G8-27 and DA the check in G8-25, before S1's real model call."
+    },
+    {
+      "contract": "The desktop's side of cloud execution",
+      "rows": [
+        "G8-43·RT"
+      ],
+      "consumers": [
+        "G8-06",
+        "G8-13"
+      ],
+      "owners": [
+        "RT"
+      ],
+      "proof": "RT agreed to spec/cloud-execution/v1 §3.5, §5's hostDevice, §8 and §9, with amendments folded in on 2026-09-30.",
+      "gap": "RT builds it (G8-43·RT): hostDevice, stops and their 403 reasons, the handoff listener and checks, and the occurrence claim through main. It waits on G8-01 merged and DA's routes (G8-25).",
+      "disposition": "provider_gap",
+      "blocks": [
+        "G8-06",
+        "G8-13"
+      ],
+      "next": "RT builds G8-43·RT once this pack merges."
+    },
+    {
+      "contract": "The companion's lifecycle on the Mac",
+      "rows": [
+        "G8-39·RT"
+      ],
+      "consumers": [
+        "RL (G8-39·RL)"
+      ],
+      "owners": [
+        "RT",
+        "DC"
+      ],
+      "proof": "None.",
+      "gap": "Not proposed.",
+      "disposition": "propose",
+      "blocks": [
+        "G8-39·RT"
+      ],
+      "next": "RT proposes with G8-39·RT; DC agrees."
+    },
+    {
+      "contract": "Automatic answering v2 in production",
+      "rows": [
+        "G1-27·DA"
+      ],
+      "consumers": [
+        "cloud executors (protocol 3 builds on protocol 2)",
+        "G1-32"
+      ],
+      "owners": [
+        "DA"
+      ],
+      "proof": "0148 is merged on main and not live in production (plan §9).",
+      "gap": "The owner's go for production.",
+      "disposition": "provider_gap",
+      "blocks": [
+        "G8-04"
+      ],
+      "next": "G1-27·RT, then G1-27·DA on the owner's go."
+    },
+    {
+      "contract": "Apps in the shell",
+      "rows": [
+        "G2-10"
+      ],
+      "consumers": [
+        "UI (G2-10·UI)",
+        "RT (G2-10·RT)",
+        "MO",
+        "AD"
+      ],
+      "owners": [
+        "DA"
+      ],
+      "proof": "spec/app-catalog/v1, spec/app-launch/v1 and spec/lifecycle/v2 exist.",
+      "gap": "Real-provider acceptance (G2-10).",
+      "disposition": "exists",
+      "blocks": [
+        "G2-10"
+      ],
+      "next": "Unchanged by G8."
+    }
+  ]
+}

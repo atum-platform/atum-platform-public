@@ -1,0 +1,13 @@
+{
+  "calendars": [
+    {
+      "id": "CAL-LOCAL-7E91A2B3",
+      "name": "Holidays",
+      "type": "local",
+      "subscribed": true,
+      "writable": false,
+      "is_default": false,
+      "verified_personal": true
+    }
+  ]
+}

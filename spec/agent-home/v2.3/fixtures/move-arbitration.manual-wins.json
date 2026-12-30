@@ -1,0 +1,38 @@
+{
+  "current": {
+    "moveId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "idempotencyKey": "44444444-4444-4444-8444-444444444444",
+    "intent": "automatic_failover",
+    "status": "draining",
+    "source": {
+      "kind": "cloud"
+    },
+    "target": {
+      "kind": "mac",
+      "deviceServiceId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd"
+    },
+    "expectedHomeEpoch": 4,
+    "expectedPlacementRevision": 9,
+    "requestedAtPlatform": 1800000000000
+  },
+  "incoming": {
+    "moveId": "44444444-4444-4444-8444-444444444444",
+    "idempotencyKey": "66666666-6666-4666-8666-666666666666",
+    "intent": "manual",
+    "status": "requested",
+    "source": {
+      "kind": "cloud"
+    },
+    "target": {
+      "kind": "mac",
+      "deviceServiceId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd"
+    },
+    "expectedHomeEpoch": 4,
+    "expectedPlacementRevision": 9,
+    "requestedAtPlatform": 1800000000000
+  },
+  "expect": {
+    "outcome": "supersede",
+    "reason": "manual_beats_uncommitted_automation"
+  }
+}

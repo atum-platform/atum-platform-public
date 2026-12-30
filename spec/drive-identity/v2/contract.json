@@ -1,0 +1,812 @@
+{
+  "contract_id": "atum.drive-identity",
+  "version": 2,
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/companion-debug-logging.config.json",
+    "fixtures/companion-default-scopes.config.json",
+    "fixtures/companion.config.json",
+    "fixtures/denial-not-owner.json",
+    "fixtures/denial-not-provisioned.json",
+    "fixtures/denial-outage-as-allow.json",
+    "fixtures/denial-provider-outage.json",
+    "fixtures/denial-provisioning.json",
+    "fixtures/denial-too-many-uploads.json",
+    "fixtures/denial-wrong-client.json",
+    "fixtures/drive-account-active.response.json",
+    "fixtures/drive-account-leaks-subject.response.json",
+    "fixtures/drive-account-names-owner.request.json",
+    "fixtures/drive-account.request.json",
+    "fixtures/drive-open-names-subjects.response.json",
+    "fixtures/drive-open.response.json",
+    "fixtures/ingress-agent-account.facts.json",
+    "fixtures/ingress-agent-principal.facts.json",
+    "fixtures/ingress-allow.facts.json",
+    "fixtures/ingress-basic-auth.facts.json",
+    "fixtures/ingress-not-provisioned.facts.json",
+    "fixtures/ingress-other-client.facts.json",
+    "fixtures/ingress-wider-scope.facts.json",
+    "fixtures/mapping-active.record.json",
+    "fixtures/mapping-lifecycle.sequence.json",
+    "fixtures/mapping-recreated-after-delete.sequence.json",
+    "fixtures/mapping-username-differs.record.json",
+    "fixtures/opencloud-autoprovision.env.json",
+    "fixtures/opencloud-basic-auth.env.json",
+    "fixtures/opencloud-identity.env.json",
+    "fixtures/opencloud-shared-client-id.env.json",
+    "fixtures/unauthenticated-web-root.allowlist.json",
+    "fixtures/unauthenticated.allowlist.json"
+  ],
+  "row": "G8-01",
+  "providers": [
+    "DA",
+    "ID"
+  ],
+  "consumers": [
+    "DC",
+    "HO"
+  ],
+  "pins": {
+    "opencloud_server": {
+      "release": "v7.2.4",
+      "type": "production",
+      "commit": "1770793f2657e153836c32d32dd6d256b8531d3d",
+      "licence": "Apache-2.0"
+    },
+    "opencloud_desktop": {
+      "release": "v4.0.0",
+      "commit": "9f701e6db2e101cb3247d3331647a60266e83b0f",
+      "licence": "GPL-2.0-or-later"
+    },
+    "mas": {
+      "release": "1.24.0",
+      "commit": "c7c13a2137f03abcff2e7619f4a10611c0cd5f9a",
+      "licence": "AGPL-3.0-only",
+      "deployed_image": "ghcr.io/element-hq/matrix-authentication-service:1.24.0@sha256:52c18ffcc940220a3b6aa5985b7e09d24ac27f5ed10a4d660c312e48f73ff105"
+    }
+  },
+  "routes": {
+    "owner": {
+      "POST /api/matrix/v1/drive/account": [
+        "drive.account.request",
+        "drive.account.response"
+      ],
+      "POST /api/matrix/web/v1/drive/account": [
+        "drive.account.request",
+        "drive.account.response"
+      ]
+    },
+    "ingress": "the single public Drive origin; OpenCloud's own origin is private"
+  },
+  "placeholders": {
+    "issuer": "https://auth.atum.test/",
+    "drive_origin": "https://drive.atum.test",
+    "companion_client_id": "01JDRVCMPNXQ7R8S9T0V2W3X4Y"
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    },
+    "timestamp_ms": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "mas_subject": {
+      "type": "string",
+      "min": 26,
+      "max": 26,
+      "pattern": "[0-9A-HJKMNP-TV-Z]{26}"
+    },
+    "https_url": {
+      "type": "string",
+      "min": 9,
+      "max": 2048,
+      "pattern": "https://[!-~]+"
+    },
+    "origin": {
+      "type": "string",
+      "min": 9,
+      "max": 255,
+      "pattern": "https://[a-z0-9.-]+(:[0-9]{1,5})?"
+    },
+    "mapping_state": {
+      "enum": [
+        "provisioning",
+        "active",
+        "suspended",
+        "deleting",
+        "deleted"
+      ]
+    }
+  },
+  "directions": {
+    "owner_to_platform": {
+      "description": "The owner's client to DA. The owner comes from the token, never the body.",
+      "forbidden_fields": [
+        "principal",
+        "owner",
+        "subject",
+        "username",
+        "issuer",
+        "accessToken",
+        "refreshToken",
+        "token",
+        "credential"
+      ]
+    },
+    "platform_to_owner": {
+      "description": "DA to the owner's client.",
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "token",
+        "credential",
+        "OC_MACHINE_AUTH_API_KEY",
+        "PROXY_MACHINE_AUTH_API_KEY",
+        "subject",
+        "username"
+      ]
+    },
+    "configuration": {
+      "description": "Configuration documents: the companion's build, OpenCloud's identity settings, the ingress allowlist.",
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "token",
+        "credential",
+        "OC_MACHINE_AUTH_API_KEY",
+        "PROXY_MACHINE_AUTH_API_KEY",
+        "OC_OIDC_CLIENT_ID",
+        "OC_OIDC_CLIENT_SCOPES"
+      ]
+    },
+    "domain_record": {
+      "description": "DA's own mapping record.",
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "token",
+        "credential",
+        "OC_MACHINE_AUTH_API_KEY",
+        "PROXY_MACHINE_AUTH_API_KEY"
+      ]
+    },
+    "companion_to_ingress": {
+      "description": "The facts the ingress requires of a protected request before forwarding it.",
+      "forbidden_fields": []
+    },
+    "ingress_to_companion": {
+      "description": "What the ingress answers when it refuses a request, and its anonymous open signal.",
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "token",
+        "credential",
+        "OC_MACHINE_AUTH_API_KEY",
+        "PROXY_MACHINE_AUTH_API_KEY"
+      ]
+    }
+  },
+  "messages": {
+    "drive.account.request": {
+      "direction": "owner_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {}
+      }
+    },
+    "drive.account.response": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "state": {
+            "ref": "mapping_state"
+          },
+          "serverUrl": {
+            "ref": "origin"
+          }
+        }
+      }
+    },
+    "companion.config": {
+      "direction": "configuration",
+      "schema": {
+        "type": "object",
+        "required": {
+          "contract": {
+            "const": "atum.drive-identity/1"
+          },
+          "serverUrl": {
+            "ref": "origin"
+          },
+          "issuer": {
+            "ref": "https_url"
+          },
+          "clientId": {
+            "type": "string",
+            "min": 26,
+            "max": 26,
+            "pattern": "[0-9A-HJKMNP-TV-Z]{26}"
+          },
+          "scopes": {
+            "const": [
+              "openid"
+            ]
+          },
+          "redirect": {
+            "type": "object",
+            "required": {
+              "kind": {
+                "const": "loopback"
+              },
+              "hosts": {
+                "const": [
+                  "127.0.0.1",
+                  "::1"
+                ]
+              }
+            }
+          },
+          "space": {
+            "const": "personal"
+          },
+          "virtualFiles": {
+            "const": false
+          },
+          "debugHttpLogging": {
+            "const": false
+          },
+          "tokenStore": {
+            "const": "os_credential_store"
+          }
+        }
+      }
+    },
+    "opencloud.identity_env": {
+      "direction": "configuration",
+      "schema": {
+        "type": "object",
+        "required": {
+          "OC_OIDC_ISSUER": {
+            "ref": "https_url"
+          },
+          "PROXY_OIDC_ACCESS_TOKEN_VERIFY_METHOD": {
+            "const": "none"
+          },
+          "PROXY_AUTOPROVISION_ACCOUNTS": {
+            "const": "false"
+          },
+          "PROXY_USER_OIDC_CLAIM": {
+            "const": "sub"
+          },
+          "PROXY_USER_CS3_CLAIM": {
+            "const": "username"
+          },
+          "GRAPH_USERNAME_MATCH": {
+            "const": "none"
+          },
+          "WEBFINGER_DESKTOP_OIDC_CLIENT_ID": {
+            "type": "string",
+            "min": 26,
+            "max": 26,
+            "pattern": "[0-9A-HJKMNP-TV-Z]{26}"
+          },
+          "WEBFINGER_DESKTOP_OIDC_CLIENT_SCOPES": {
+            "const": "openid"
+          },
+          "PROXY_ENABLE_BASIC_AUTH": {
+            "const": "false"
+          },
+          "PROXY_INSECURE_BACKENDS": {
+            "const": "false"
+          },
+          "OC_INSECURE": {
+            "const": "false"
+          }
+        }
+      }
+    },
+    "unauthenticated.allowlist": {
+      "direction": "configuration",
+      "schema": {
+        "type": "object",
+        "required": {
+          "paths": {
+            "const": [
+              "GET /.well-known/webfinger",
+              "GET /atum/open",
+              "GET /status.php"
+            ]
+          }
+        }
+      }
+    },
+    "mapping.record": {
+      "direction": "domain_record",
+      "schema": {
+        "type": "object",
+        "required": {
+          "principal": {
+            "ref": "uuid"
+          },
+          "issuer": {
+            "ref": "https_url"
+          },
+          "subject": {
+            "ref": "mas_subject"
+          },
+          "username": {
+            "ref": "mas_subject"
+          },
+          "opencloudUserId": {
+            "type": "string",
+            "min": 1,
+            "max": 255,
+            "pattern": "[A-Za-z0-9-]+"
+          },
+          "state": {
+            "ref": "mapping_state"
+          },
+          "provisionedAt": {
+            "ref": "timestamp_ms"
+          },
+          "updatedAt": {
+            "ref": "timestamp_ms"
+          }
+        },
+        "optional": {
+          "personalSpaceId": {
+            "type": "string",
+            "min": 1,
+            "max": 512,
+            "pattern": "[!-~]+"
+          }
+        }
+      }
+    },
+    "ingress.allow_facts": {
+      "direction": "companion_to_ingress",
+      "schema": {
+        "type": "object",
+        "required": {
+          "credential": {
+            "const": "bearer"
+          },
+          "introspection": {
+            "type": "object",
+            "required": {
+              "active": {
+                "const": true
+              },
+              "token_type": {
+                "const": "access_token"
+              },
+              "client_id": {
+                "const": "01JDRVCMPNXQ7R8S9T0V2W3X4Y"
+              },
+              "scope": {
+                "const": "openid"
+              },
+              "sub": {
+                "ref": "mas_subject"
+              },
+              "exp": {
+                "ref": "timestamp_ms"
+              },
+              "nbf": {
+                "ref": "timestamp_ms"
+              }
+            },
+            "optional": {
+              "iss": {
+                "const": "https://auth.atum.test/"
+              }
+            }
+          },
+          "principal": {
+            "type": "object",
+            "required": {
+              "kind": {
+                "const": "human"
+              },
+              "state": {
+                "const": "active"
+              },
+              "boundAsAgent": {
+                "const": false
+              }
+            }
+          },
+          "mapping": {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "active"
+              }
+            }
+          }
+        }
+      }
+    },
+    "ingress.denial": {
+      "direction": "ingress_to_companion",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "status": {
+                "const": 401
+              },
+              "wwwAuthenticate": {
+                "const": "Bearer"
+              },
+              "reason": {
+                "enum": [
+                  "missing_token",
+                  "inactive",
+                  "expired",
+                  "wrong_client",
+                  "wrong_scope",
+                  "wrong_issuer",
+                  "unsupported_credential"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "status": {
+                "const": 400
+              },
+              "reason": {
+                "const": "invalid_path"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "status": {
+                "const": 403
+              },
+              "reason": {
+                "enum": [
+                  "not_provisioned",
+                  "suspended",
+                  "not_human",
+                  "not_allowed",
+                  "route_not_allowed",
+                  "not_owner",
+                  "invalid_destination",
+                  "depth_not_allowed",
+                  "public_links_disabled"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "status": {
+                "const": 404
+              },
+              "reason": {
+                "const": "upload_not_found"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "status": {
+                "const": 429
+              },
+              "reason": {
+                "const": "too_many_uploads"
+              },
+              "retryAfter": {
+                "type": "integer",
+                "min": 1,
+                "max": 3600
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "status": {
+                "const": 503
+              },
+              "reason": {
+                "const": "provisioning"
+              },
+              "retryAfter": {
+                "type": "integer",
+                "min": 1,
+                "max": 3600
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "status": {
+                "const": 503
+              },
+              "reason": {
+                "const": "provider_unavailable"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "drive.open.response": {
+      "direction": "ingress_to_companion",
+      "schema": {
+        "type": "object",
+        "required": {
+          "open": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "invariants": [
+    {
+      "id": "mapping.username_is_subject",
+      "message": "mapping.record",
+      "op": "same",
+      "required": true,
+      "left": "username",
+      "right": "subject"
+    }
+  ],
+  "state_machines": {
+    "drive_mapping": {
+      "states": [
+        "provisioning",
+        "active",
+        "suspended",
+        "deleting",
+        "deleted"
+      ],
+      "initial": [
+        "provisioning"
+      ],
+      "terminal": [
+        "deleted"
+      ],
+      "transitions": [
+        [
+          "provisioning",
+          "active",
+          "provisioned"
+        ],
+        [
+          "provisioning",
+          "deleting",
+          "account_deleted"
+        ],
+        [
+          "active",
+          "suspended",
+          "principal_suspended"
+        ],
+        [
+          "suspended",
+          "active",
+          "principal_restored"
+        ],
+        [
+          "active",
+          "deleting",
+          "account_deleted"
+        ],
+        [
+          "suspended",
+          "deleting",
+          "account_deleted"
+        ],
+        [
+          "deleting",
+          "deleted",
+          "purge_complete"
+        ]
+      ]
+    }
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/drive-account-active.response.json",
+      "message": "drive.account.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/drive-account-leaks-subject.response.json",
+      "message": "drive.account.response",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/companion.config.json",
+      "message": "companion.config",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/companion-default-scopes.config.json",
+      "message": "companion.config",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/companion-debug-logging.config.json",
+      "message": "companion.config",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/opencloud-identity.env.json",
+      "message": "opencloud.identity_env",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/opencloud-autoprovision.env.json",
+      "message": "opencloud.identity_env",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/opencloud-basic-auth.env.json",
+      "message": "opencloud.identity_env",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/opencloud-shared-client-id.env.json",
+      "message": "opencloud.identity_env",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/unauthenticated.allowlist.json",
+      "message": "unauthenticated.allowlist",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/unauthenticated-web-root.allowlist.json",
+      "message": "unauthenticated.allowlist",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/mapping-active.record.json",
+      "message": "mapping.record",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/mapping-username-differs.record.json",
+      "message": "mapping.record",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/ingress-allow.facts.json",
+      "message": "ingress.allow_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/ingress-other-client.facts.json",
+      "message": "ingress.allow_facts",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/ingress-wider-scope.facts.json",
+      "message": "ingress.allow_facts",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/ingress-agent-principal.facts.json",
+      "message": "ingress.allow_facts",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/ingress-not-provisioned.facts.json",
+      "message": "ingress.allow_facts",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/ingress-basic-auth.facts.json",
+      "message": "ingress.allow_facts",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/ingress-agent-account.facts.json",
+      "message": "ingress.allow_facts",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/denial-wrong-client.json",
+      "message": "ingress.denial",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/denial-not-provisioned.json",
+      "message": "ingress.denial",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/denial-provider-outage.json",
+      "message": "ingress.denial",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/denial-outage-as-allow.json",
+      "message": "ingress.denial",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/mapping-lifecycle.sequence.json",
+      "machine": "drive_mapping",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/mapping-recreated-after-delete.sequence.json",
+      "machine": "drive_mapping",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/drive-account.request.json",
+      "message": "drive.account.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/drive-account-names-owner.request.json",
+      "message": "drive.account.request",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/drive-open.response.json",
+      "message": "drive.open.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/drive-open-names-subjects.response.json",
+      "message": "drive.open.response",
+      "expect": "reject",
+      "violation": "unknown_field"
+    },
+    {
+      "file": "fixtures/denial-too-many-uploads.json",
+      "message": "ingress.denial",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/denial-provisioning.json",
+      "message": "ingress.denial",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/denial-not-owner.json",
+      "message": "ingress.denial",
+      "expect": "accept"
+    }
+  ]
+}

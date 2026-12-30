@@ -1,0 +1,21 @@
+{
+  "meta": {
+    "requestId": "44444444-4444-4444-8444-444444444444",
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "signer": "platform_controller",
+    "signerKeyId": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "sequence": 12,
+    "issuedAt": 1800000000000,
+    "expiresAt": 1800000015000,
+    "nonce": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "signature": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+  },
+  "erasureId": "14141414-1414-4414-8414-141414141414",
+  "storageEraseRequestId": "44444444-4444-4444-8444-444444444444",
+  "ownerUserId": "@owner:atum.example",
+  "eraseEpoch": 3,
+  "scope": "agent_deletion",
+  "selectedAgents": [
+    "11111111-1111-4111-8111-111111111111"
+  ]
+}

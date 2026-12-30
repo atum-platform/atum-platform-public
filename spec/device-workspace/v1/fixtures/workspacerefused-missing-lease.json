@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "type": "WorkspaceRefused",
+  "body": {
+    "requestId": "12345678-1234-4234-8234-1234567890a0",
+    "grantId": "12345678-1234-4234-8234-1234567890a1",
+    "invocationId": "12345678-1234-4234-8234-1234567890a2",
+    "connectionId": "12345678-1234-4234-8234-1234567890a3",
+    "connectionEpoch": 8,
+    "deviceServiceId": "12345678-1234-4234-8234-1234567890a4",
+    "enrollmentEpoch": 2,
+    "accountEpoch": 3,
+    "reason": "quiescence_failed"
+  },
+  "kid": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+  "sig": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+}

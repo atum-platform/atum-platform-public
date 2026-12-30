@@ -1,0 +1,581 @@
+{
+  "contract_id": "atum.agent-turns",
+  "version": "1.3",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/client-progress-answer.sequence.json",
+    "fixtures/client-progress-not-answer.sequence.json",
+    "fixtures/device-end-before-work.sequence.json",
+    "fixtures/device-step.sequence.json",
+    "fixtures/device-touch-id-expire.sequence.json",
+    "fixtures/device-touch-id.sequence.json",
+    "fixtures/device-unreachable-expire.sequence.json",
+    "fixtures/device-unreachable-resume.sequence.json",
+    "fixtures/device-wait-before-route.sequence.json",
+    "fixtures/progress-edit.content.json",
+    "fixtures/progress-group-rejected.content.json",
+    "fixtures/progress-heartbeat.content.json",
+    "fixtures/progress-original.content.json",
+    "fixtures/progress-policy.vectors.json",
+    "fixtures/progress-result-rejected.content.json",
+    "fixtures/progress-settled.content.json",
+    "fixtures/receipt-policy.vector.json"
+  ],
+  "base": {
+    "contract": "atum.agent-turns/1.2",
+    "path": "spec/agent-turns/v1.2",
+    "sha256": "8862ea0688af8b1b1f59f21998bebbdfc3c87d21f0ceaf370266b6450b5a3c96",
+    "rule": "additive text and presentation amendment: every /1, /1.1 and /1.2 execution shape and rule stays; 1.3 adds progress, waiting and receipt presentation only"
+  },
+  "row": "Reliability-first program §9.1–§9.2 and §16.4 contract 1 (2026-10-18)",
+  "providers": [
+    "the Mac executor",
+    "the cloud controller"
+  ],
+  "consumers": [
+    "atum-app desktop",
+    "atum-mobile",
+    "web and other Matrix clients"
+  ],
+  "parameters": {
+    "progress_min_edit_ms": 3000,
+    "progress_heartbeat_ms": 180000,
+    "progress_max_edits_per_turn": 48,
+    "progress_body_max_chars": 1000,
+    "progress_private_chat_only": true,
+    "device_step_progress_ms": 5000,
+    "waiting_device_timeout_ms": 7200000,
+    "touch_id_timeout_ms": 60000
+  },
+  "amendments": [
+    {
+      "id": "A1",
+      "sections": [
+        "receipts",
+        "typing"
+      ],
+      "change": "the owner uses public m.read and public typing by default, controlled by one account privacy setting; off uses m.read.private and no public typing; an agent receipt in a group targets only a message addressed to or admitted by that agent, and cumulative receipts never reveal unrelated group reading"
+    },
+    {
+      "id": "A2",
+      "sections": [
+        "progress"
+      ],
+      "change": "one redacted m.notice rich reply in the owner private chat carries io.atum.progress and is edited in place; groups never receive it; edits are at least 3000 ms apart, at most 48 per turn, at most 1000 characters, and never duplicate the final answer"
+    },
+    {
+      "id": "A3",
+      "sections": [
+        "client_turn"
+      ],
+      "change": "progress_shown, progress_edited and progress_settled keep client_turn working; only the final m.text answer or a terminal status ends what the owner is owed; progress never suppresses the no-reply banner and never becomes the roster preview"
+    },
+    {
+      "id": "A4",
+      "sections": [
+        "progress"
+      ],
+      "change": "message.interim and todo tool completion update the same line; after 180000 ms without new interim text a heartbeat may say only that work continues and elapsed minutes, with no tool names"
+    },
+    {
+      "id": "A5",
+      "sections": [
+        "device_wait"
+      ],
+      "change": "ordinary Mac-routed steps post no separate wait notice; after 5000 ms they may update the progress line with the selected Mac; unreachable and Touch ID waits are published only after a real Mac is selected, name that Mac, resume on reconnect or approval, and an unreachable follow-up expires after 7200000 ms"
+    },
+    {
+      "id": "A6",
+      "sections": [
+        "settlement"
+      ],
+      "change": "the progress root remains after the answer collapsed to its final line, edits are drained before the final answer, and queued or late edits are dropped after settlement"
+    }
+  ],
+  "types": {
+    "event_id": {
+      "type": "string",
+      "min": 2,
+      "max": 1024,
+      "pattern": "[$][!-~]+"
+    },
+    "progress_phase": {
+      "enum": [
+        "working",
+        "waiting",
+        "settled"
+      ]
+    },
+    "progress_kind": {
+      "enum": [
+        "interim",
+        "todo",
+        "heartbeat",
+        "device",
+        "touch_id",
+        "settled"
+      ]
+    },
+    "progress_marker": {
+      "type": "object",
+      "required": {
+        "profile": {
+          "const": "atum.agent-turns/1.3"
+        },
+        "scope": {
+          "const": "owner_private"
+        },
+        "phase": {
+          "ref": "progress_phase"
+        },
+        "kind": {
+          "ref": "progress_kind"
+        },
+        "revision": {
+          "type": "integer",
+          "min": 0,
+          "max": 48
+        }
+      },
+      "optional": {
+        "device": {
+          "type": "string",
+          "min": 1,
+          "max": 80
+        },
+        "heartbeat": {
+          "type": "boolean"
+        }
+      }
+    },
+    "progress_content": {
+      "type": "object",
+      "required": {
+        "msgtype": {
+          "const": "m.notice"
+        },
+        "body": {
+          "type": "string",
+          "min": 1,
+          "max": 1000
+        },
+        "io.atum.progress": {
+          "ref": "progress_marker"
+        }
+      },
+      "additional": true
+    },
+    "reply_relation": {
+      "type": "object",
+      "required": {
+        "m.in_reply_to": {
+          "type": "object",
+          "required": {
+            "event_id": {
+              "ref": "event_id"
+            }
+          }
+        }
+      }
+    },
+    "replace_relation": {
+      "type": "object",
+      "required": {
+        "rel_type": {
+          "const": "m.replace"
+        },
+        "event_id": {
+          "ref": "event_id"
+        }
+      }
+    }
+  },
+  "directions": {
+    "progress_to_owner_room": {
+      "description": "One redacted progress notice in the agent owner private chat. It is presentation, never an outcome or execution authority.",
+      "forbidden_fields": [
+        "io.atum.result",
+        "leaseToken",
+        "accessToken",
+        "refreshToken",
+        "token",
+        "credential",
+        "password",
+        "toolArguments",
+        "toolResult"
+      ]
+    },
+    "conformance": {
+      "description": "Worked policy and state-machine examples; not a wire payload.",
+      "forbidden_fields": [
+        "leaseToken",
+        "accessToken",
+        "refreshToken",
+        "credential",
+        "password"
+      ]
+    }
+  },
+  "messages": {
+    "presentation.progress_notice": {
+      "direction": "progress_to_owner_room",
+      "schema": {
+        "type": "object",
+        "required": {
+          "msgtype": {
+            "const": "m.notice"
+          },
+          "body": {
+            "type": "string",
+            "min": 1,
+            "max": 1000
+          },
+          "m.relates_to": {
+            "ref": "reply_relation"
+          },
+          "io.atum.progress": {
+            "ref": "progress_marker"
+          }
+        },
+        "additional": true
+      }
+    },
+    "presentation.progress_notice_edit": {
+      "direction": "progress_to_owner_room",
+      "schema": {
+        "type": "object",
+        "required": {
+          "msgtype": {
+            "const": "m.notice"
+          },
+          "body": {
+            "type": "string",
+            "min": 1,
+            "max": 1002
+          },
+          "m.new_content": {
+            "ref": "progress_content"
+          },
+          "m.relates_to": {
+            "ref": "replace_relation"
+          },
+          "io.atum.progress": {
+            "ref": "progress_marker"
+          }
+        },
+        "additional": true
+      }
+    },
+    "presentation.receipt_policy": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "ownerDefaultReceipt": {
+            "const": "m.read"
+          },
+          "ownerOffReceipt": {
+            "const": "m.read.private"
+          },
+          "ownerTypingDefault": {
+            "const": true
+          },
+          "agentGroupTarget": {
+            "const": "addressed_or_admitted"
+          },
+          "cumulative": {
+            "const": true
+          }
+        }
+      }
+    },
+    "presentation.progress_vectors": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "vectors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": {
+                "name": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 120
+                },
+                "private": {
+                  "type": "boolean"
+                },
+                "elapsedMs": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 86400000
+                },
+                "edits": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 10000
+                },
+                "decision": {
+                  "enum": [
+                    "publish",
+                    "hold",
+                    "settle",
+                    "drop"
+                  ]
+                }
+              }
+            },
+            "min": 1,
+            "max": 32
+          }
+        }
+      }
+    }
+  },
+  "invariants": [],
+  "state_machines": {
+    "client_progress": {
+      "states": [
+        "sent",
+        "working",
+        "answered",
+        "terminal_unanswered"
+      ],
+      "initial": [
+        "sent"
+      ],
+      "terminal": [
+        "answered",
+        "terminal_unanswered"
+      ],
+      "transitions": [
+        [
+          "sent",
+          "working",
+          "progress_shown"
+        ],
+        [
+          "working",
+          "working",
+          "progress_edited"
+        ],
+        [
+          "working",
+          "working",
+          "progress_settled"
+        ],
+        [
+          "sent",
+          "answered",
+          "final_answer"
+        ],
+        [
+          "working",
+          "answered",
+          "final_answer"
+        ],
+        [
+          "sent",
+          "terminal_unanswered",
+          "terminal_status"
+        ],
+        [
+          "working",
+          "terminal_unanswered",
+          "terminal_status"
+        ]
+      ]
+    },
+    "device_wait": {
+      "states": [
+        "idle",
+        "routed",
+        "working",
+        "waiting_unreachable",
+        "waiting_touch_id",
+        "resumed",
+        "expired",
+        "ended"
+      ],
+      "initial": [
+        "idle"
+      ],
+      "terminal": [
+        "expired",
+        "ended"
+      ],
+      "transitions": [
+        [
+          "idle",
+          "routed",
+          "mac_selected"
+        ],
+        [
+          "idle",
+          "ended",
+          "turn_ended"
+        ],
+        [
+          "routed",
+          "working",
+          "work_started"
+        ],
+        [
+          "routed",
+          "ended",
+          "turn_ended"
+        ],
+        [
+          "working",
+          "waiting_unreachable",
+          "device_unreachable"
+        ],
+        [
+          "working",
+          "waiting_touch_id",
+          "touch_id_required"
+        ],
+        [
+          "waiting_unreachable",
+          "resumed",
+          "device_reconnected"
+        ],
+        [
+          "waiting_touch_id",
+          "resumed",
+          "touch_id_approved"
+        ],
+        [
+          "waiting_touch_id",
+          "expired",
+          "wait_timeout"
+        ],
+        [
+          "resumed",
+          "working",
+          "work_started"
+        ],
+        [
+          "waiting_unreachable",
+          "expired",
+          "wait_timeout"
+        ],
+        [
+          "working",
+          "ended",
+          "turn_ended"
+        ],
+        [
+          "waiting_unreachable",
+          "ended",
+          "turn_ended"
+        ],
+        [
+          "waiting_touch_id",
+          "ended",
+          "turn_ended"
+        ],
+        [
+          "resumed",
+          "ended",
+          "turn_ended"
+        ]
+      ]
+    }
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/progress-original.content.json",
+      "message": "presentation.progress_notice",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/progress-edit.content.json",
+      "message": "presentation.progress_notice_edit",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/progress-heartbeat.content.json",
+      "message": "presentation.progress_notice_edit",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/progress-settled.content.json",
+      "message": "presentation.progress_notice_edit",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/progress-result-rejected.content.json",
+      "message": "presentation.progress_notice",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/progress-group-rejected.content.json",
+      "message": "presentation.progress_notice",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/receipt-policy.vector.json",
+      "message": "presentation.receipt_policy",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/progress-policy.vectors.json",
+      "message": "presentation.progress_vectors",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/client-progress-answer.sequence.json",
+      "machine": "client_progress",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/client-progress-not-answer.sequence.json",
+      "machine": "client_progress",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/device-step.sequence.json",
+      "machine": "device_wait",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/device-end-before-work.sequence.json",
+      "machine": "device_wait",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/device-unreachable-resume.sequence.json",
+      "machine": "device_wait",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/device-unreachable-expire.sequence.json",
+      "machine": "device_wait",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/device-touch-id.sequence.json",
+      "machine": "device_wait",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/device-touch-id-expire.sequence.json",
+      "machine": "device_wait",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/device-wait-before-route.sequence.json",
+      "machine": "device_wait",
+      "expect": "reject",
+      "violation": "transition"
+    }
+  ]
+}

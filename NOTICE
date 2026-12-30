@@ -1,0 +1,73 @@
+Atum Platform — ownership and licence notices
+
+The root LICENSE reserves rights in original contributions owned by
+Anka Ventures Vietnam Company Limited. Existing grants follow the material
+they cover, including portions adapted, embedded or re-exported elsewhere.
+An absent attribution does not establish company ownership.
+
+Component terms
+
+The following notices apply where the corresponding material is included.
+Keep the original notices and licence texts with the material they cover.
+
+* Model identifiers, limits, rates and routing facts for the selected test
+  cases were obtained from OpenRouter's public Models and ZDR Endpoints APIs.
+  Source URLs, dates and digests are in evidence/openrouter/2026-11-09/snapshot.json.
+  The complete responses and model descriptions are excluded.
+* Apple's public trust anchor is obtained from Apple during setup. Apple
+  retains its rights in that certificate.
+* packages/app-protocol/ and packages/specialist-protocol/ each carry
+  their own Apache License 2.0 and NOTICE (Copyright 2026 Anka Ventures).
+  Re-exporting their definitions through packages/protocol/ preserves
+  those terms for the definitions.
+* apps/shell/src/lib/company-workspace-theme.ts includes colour calculations
+  adapted from Atum Work's themePalette.ts. The file carries the MIT licence
+  and Copyright (c) 2026 T3 Tools Inc. notice.
+* vendor/pgledger/pgledger.sql is MIT licensed (vendor/pgledger/LICENSE).
+  vendor/pgledger/uuid-to-ulid.sql is BSD-3-Clause licensed
+  (vendor/pgledger/LICENSE.scoville-pgsql-ulid). Both notices also apply
+  to the copies in supabase/migrations/0142_proton_ledger_core.sql.
+* vendor/babel-runtime-7.29.2.tgz, vendor/json-schema-to-ts-3.1.1.tgz and
+  vendor/ts-algebra-2.0.0.tgz each contain their own MIT notice in
+  package/LICENSE.
+* GBrain and PGlite retain their respective MIT and Apache License 2.0
+  terms. See GBRAIN-LICENSE and PGLITE-LICENSE in packages/local-brain/licenses/.
+  The terms of separately obtained dependencies and tools remain in effect.
+* services/marketplace/packages/api/package.json keeps the MIT licence
+  declaration and author credit of its upstream template. They describe the
+  upstream template material only and grant no licence in company
+  contributions within services/marketplace/.
+
+MIT attributions
+
+The MIT licence below applies separately to each of these upstream works.
+
+* Hermes Agent, including the device login adapted in
+  apps/shell/src/lib/account-oauth-device.ts
+  Copyright (c) 2025 Nous Research
+* Mercur v2.3.5 basic template in services/marketplace/
+  Copyright (c) 2025 Rigby
+* Research Synthesist from msitarzewski/agency-agents (68f01534ef30),
+  adapted in supabase/migrations/0535_open_agent_hire.sql and
+  supabase/migrations/0545_company_researcher_publication.sql
+  Copyright (c) 2025 AgentLand Contributors
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -1,0 +1,246 @@
+{
+  "contract_id": "atum.bot-api-chip-refresh",
+  "version": "1.6",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/empty.json",
+    "fixtures/expired.json",
+    "fixtures/never_set.json",
+    "fixtures/reject-identity.json",
+    "fixtures/reject-mixed.json",
+    "fixtures/reject-reason.json",
+    "fixtures/reject-zero.json",
+    "fixtures/report-linked.json",
+    "fixtures/report-reject-revision.json",
+    "fixtures/report-reject-sequence.json"
+  ],
+  "base": {
+    "contract": "atum.bot-api-chat-chips/1.5",
+    "path": "spec/bot-api/v1.5",
+    "sha256": "a28fe94102b87a0eb8ee19b7ef54a633693055d0e5776773facc2d494bf7bd97"
+  },
+  "types": {
+    "personId": {
+      "type": "integer",
+      "min": 1,
+      "max": 4503599627370495
+    },
+    "name": {
+      "type": "string",
+      "min": 1,
+      "max": 128
+    },
+    "chat": {
+      "type": "object",
+      "required": {
+        "id": {
+          "ref": "personId"
+        },
+        "type": {
+          "const": "private"
+        },
+        "first_name": {
+          "ref": "name"
+        }
+      }
+    },
+    "person": {
+      "type": "object",
+      "required": {
+        "id": {
+          "ref": "personId"
+        },
+        "is_bot": {
+          "const": false
+        },
+        "first_name": {
+          "ref": "name"
+        }
+      }
+    }
+  },
+  "directions": {
+    "webhook": {
+      "forbidden_fields": [
+        "room_id",
+        "principal",
+        "chips"
+      ]
+    },
+    "app": {
+      "forbidden_fields": [
+        "binding_revision",
+        "access_epoch",
+        "app_version_id",
+        "chat_id"
+      ]
+    }
+  },
+  "messages": {
+    "chip_refresh": {
+      "direction": "webhook",
+      "schema": {
+        "type": "object",
+        "required": {
+          "update_id": {
+            "type": "integer",
+            "min": 1,
+            "max": 9007199254740991
+          },
+          "chip_refresh": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": {
+                  "chat": {
+                    "ref": "chat"
+                  },
+                  "from": {
+                    "ref": "person"
+                  },
+                  "date": {
+                    "type": "integer",
+                    "min": 0,
+                    "max": 9007199254740991
+                  },
+                  "reason": {
+                    "const": "never_set"
+                  },
+                  "revision": {
+                    "const": 0
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": {
+                  "chat": {
+                    "ref": "chat"
+                  },
+                  "from": {
+                    "ref": "person"
+                  },
+                  "date": {
+                    "type": "integer",
+                    "min": 0,
+                    "max": 9007199254740991
+                  },
+                  "reason": {
+                    "enum": [
+                      "empty",
+                      "expired"
+                    ]
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "min": 1,
+                    "max": 9007199254740991
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "reportBinding": {
+      "direction": "app",
+      "schema": {
+        "type": "object",
+        "required": {
+          "user_id": {
+            "ref": "personId"
+          },
+          "state": {
+            "enum": [
+              "linked",
+              "unlinked"
+            ]
+          },
+          "report_seq": {
+            "type": "integer",
+            "min": 1,
+            "max": 9007199254740991
+          },
+          "report_id": {
+            "type": "string",
+            "pattern": "[A-Za-z0-9_-]{16,64}"
+          }
+        }
+      }
+    }
+  },
+  "invariants": [
+    {
+      "id": "pairwise",
+      "message": "chip_refresh",
+      "op": "eq",
+      "left": "chip_refresh.chat.id",
+      "right": [
+        "chip_refresh.from.id"
+      ],
+      "required": true
+    }
+  ],
+  "state_machines": {},
+  "fixtures": [
+    {
+      "file": "fixtures/never_set.json",
+      "message": "chip_refresh",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/empty.json",
+      "message": "chip_refresh",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/expired.json",
+      "message": "chip_refresh",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/reject-mixed.json",
+      "message": "chip_refresh",
+      "expect": "reject",
+      "violation": "unknown_field"
+    },
+    {
+      "file": "fixtures/reject-reason.json",
+      "message": "chip_refresh",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/reject-zero.json",
+      "message": "chip_refresh",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/reject-identity.json",
+      "message": "chip_refresh",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/report-linked.json",
+      "message": "reportBinding",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/report-reject-sequence.json",
+      "message": "reportBinding",
+      "expect": "reject",
+      "violation": "bound"
+    },
+    {
+      "file": "fixtures/report-reject-revision.json",
+      "message": "reportBinding",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    }
+  ]
+}

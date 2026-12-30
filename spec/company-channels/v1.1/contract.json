@@ -1,0 +1,938 @@
+{
+  "contract_id": "atum.company-channels",
+  "version": "1.1",
+  "status": "frozen",
+  "protocol_release": "0.8.2",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/denied.json",
+    "fixtures/empty.json",
+    "fixtures/page.json",
+    "fixtures/search-duplicate-source.json",
+    "fixtures/search.json",
+    "fixtures/send.json",
+    "fixtures/sent-invalid-record-same-actor.companyId.json",
+    "fixtures/sent-invalid-record-same-destination.companyId.json",
+    "fixtures/sent-invalid-sent-event.json",
+    "fixtures/sent-invalid-sent-operation.json",
+    "fixtures/sent.json",
+    "fixtures/sources.json"
+  ],
+  "providers": [
+    "Atum platform company authority"
+  ],
+  "consumers": [
+    "cloud-controller",
+    "desktop",
+    "native Hermes bridge"
+  ],
+  "base": {
+    "contract": "atum.company-channels/1",
+    "path": "spec/company-channels/v1",
+    "sha256": "db9434ace7a7b8c40046e53635a9c6362f35a81dad8cad84ed258812d147cab9",
+    "rule": "focused additive minor; predecessor messages and bytes unchanged"
+  },
+  "selection": {
+    "profile": "atum.company-channels/1.1",
+    "header": "Atum-Company-Wire",
+    "value": "1.1",
+    "unsupported": "update_required; never select by rank or fall back to personal authority"
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "min": 36,
+      "max": 36,
+      "pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+    },
+    "digest": {
+      "type": "string",
+      "min": 64,
+      "max": 64,
+      "pattern": "[0-9a-f]{64}"
+    },
+    "generation": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "room_id": {
+      "type": "string",
+      "min": 4,
+      "max": 512,
+      "pattern": "![!-9;-~]{1,255}:[!-~]{1,255}"
+    },
+    "event_id": {
+      "type": "string",
+      "min": 2,
+      "max": 512,
+      "pattern": "[$][!-~]+"
+    },
+    "bridge_context": {
+      "type": "object",
+      "required": {
+        "companyId": {
+          "ref": "uuid"
+        },
+        "agentPrincipal": {
+          "ref": "uuid"
+        },
+        "executorId": {
+          "ref": "uuid"
+        },
+        "taskId": {
+          "ref": "uuid"
+        },
+        "invocationId": {
+          "ref": "uuid"
+        },
+        "nativeSessionId": {
+          "ref": "uuid"
+        },
+        "requestId": {
+          "ref": "uuid"
+        },
+        "homeId": {
+          "ref": "uuid"
+        },
+        "audiencePartitionId": {
+          "ref": "uuid"
+        },
+        "disclosureEpoch": {
+          "ref": "generation"
+        },
+        "leaseGeneration": {
+          "ref": "generation"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "bridge_result": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "ok"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "operationId": {
+              "ref": "uuid"
+            },
+            "receiptRef": {
+              "type": "string",
+              "min": 1,
+              "max": 512
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "outcome_unknown"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "operationId": {
+              "ref": "uuid"
+            },
+            "readBack": {
+              "type": "object",
+              "required": {
+                "kind": {
+                  "const": "operation"
+                },
+                "operationId": {
+                  "ref": "uuid"
+                },
+                "receiptRef": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 512
+                }
+              },
+              "optional": {},
+              "additional": false
+            },
+            "retry": {
+              "const": "read_back_same_operation"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "enum": [
+                "authority_denied",
+                "authority_stale"
+              ]
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "retry": {
+              "const": "reauthorize"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "conflict"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "currentRevision": {
+              "ref": "generation"
+            },
+            "retry": {
+              "const": "refetch"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "enum": [
+                "invalid",
+                "not_found",
+                "rate_limited",
+                "unavailable"
+              ]
+            },
+            "requestId": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {
+            "retryAfterMs": {
+              "ref": "generation"
+            }
+          },
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "resource_unavailable"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "reason": {
+              "enum": [
+                "device_not_registered",
+                "placement_unsupported",
+                "store_not_available",
+                "app_not_connected",
+                "agent_not_available",
+                "connector_not_connected",
+                "not_applicable_run_kind"
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "destination": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "channel"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "channelId": {
+              "ref": "uuid"
+            },
+            "roomId": {
+              "ref": "room_id"
+            },
+            "threadRootEventId": {
+              "anyOf": [
+                {
+                  "ref": "event_id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "audienceGeneration": {
+              "ref": "generation"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "company"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "audienceGeneration": {
+              "ref": "generation"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "project"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "projectId": {
+              "ref": "uuid"
+            },
+            "audienceGeneration": {
+              "ref": "generation"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "conversation"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "conversationId": {
+              "ref": "uuid"
+            },
+            "roomId": {
+              "ref": "room_id"
+            },
+            "threadRootEventId": {
+              "anyOf": [
+                {
+                  "ref": "event_id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "audienceGeneration": {
+              "ref": "generation"
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "actor": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "company_service"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "agentPrincipal": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "member_delegate"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "agentPrincipal": {
+              "ref": "uuid"
+            },
+            "memberPrincipal": {
+              "ref": "uuid"
+            },
+            "membershipIncarnation": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "chats_query": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "operation": {
+              "const": "sources"
+            },
+            "cursor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "min": 1,
+                  "max": 512
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "operation": {
+              "const": "history"
+            },
+            "channelId": {
+              "ref": "uuid"
+            },
+            "threadRootEventId": {
+              "anyOf": [
+                {
+                  "ref": "event_id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "cursor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "min": 1,
+                  "max": 512
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "limit": {
+              "type": "integer",
+              "min": 1,
+              "max": 100
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "operation": {
+              "const": "search"
+            },
+            "channelIds": {
+              "type": "array",
+              "items": {
+                "ref": "uuid"
+              },
+              "min": 1,
+              "max": 100,
+              "unique": true
+            },
+            "query": {
+              "type": "string",
+              "min": 1,
+              "max": 200
+            },
+            "cursor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "min": 1,
+                  "max": 512
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "limit": {
+              "type": "integer",
+              "min": 1,
+              "max": 100
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "operation": {
+              "const": "send"
+            },
+            "channelId": {
+              "ref": "uuid"
+            },
+            "threadRootEventId": {
+              "anyOf": [
+                {
+                  "ref": "event_id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "body": {
+              "type": "string",
+              "min": 1,
+              "max": 24000
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "chats_request": {
+      "type": "object",
+      "required": {
+        "context": {
+          "ref": "bridge_context"
+        },
+        "authorityId": {
+          "ref": "uuid"
+        },
+        "operationId": {
+          "ref": "uuid"
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "query": {
+          "ref": "chats_query"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "chat_source": {
+      "type": "object",
+      "required": {
+        "channelId": {
+          "ref": "uuid"
+        },
+        "roomId": {
+          "ref": "room_id"
+        },
+        "name": {
+          "type": "string",
+          "min": 1,
+          "max": 80
+        },
+        "audienceGeneration": {
+          "ref": "generation"
+        },
+        "canRead": {
+          "type": "boolean"
+        },
+        "canWrite": {
+          "type": "boolean"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "chat_message": {
+      "type": "object",
+      "required": {
+        "channelId": {
+          "ref": "uuid"
+        },
+        "roomId": {
+          "ref": "room_id"
+        },
+        "eventId": {
+          "ref": "event_id"
+        },
+        "threadRootEventId": {
+          "ref": "event_id"
+        },
+        "senderLabel": {
+          "type": "string",
+          "min": 1,
+          "max": 160
+        },
+        "body": {
+          "type": "string",
+          "min": 1,
+          "max": 24000
+        },
+        "sourceGeneration": {
+          "ref": "generation"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "chats_result": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "ok"
+            },
+            "state": {
+              "const": "sources"
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "ref": "chat_source"
+              },
+              "min": 0,
+              "max": 100
+            },
+            "nextCursor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "min": 1,
+                  "max": 512
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "ok"
+            },
+            "state": {
+              "enum": [
+                "page",
+                "partial"
+              ]
+            },
+            "messages": {
+              "type": "array",
+              "items": {
+                "ref": "chat_message"
+              },
+              "min": 0,
+              "max": 100
+            },
+            "nextCursor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "min": 1,
+                  "max": 512
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "ok"
+            },
+            "state": {
+              "const": "sent"
+            },
+            "operationId": {
+              "ref": "uuid"
+            },
+            "eventId": {
+              "ref": "event_id"
+            },
+            "record": {
+              "ref": "chats_shared_record"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "ref": "bridge_result"
+        }
+      ]
+    },
+    "chats_shared_record": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "operationId": {
+          "ref": "uuid"
+        },
+        "taskId": {
+          "ref": "uuid"
+        },
+        "companyId": {
+          "ref": "uuid"
+        },
+        "actor": {
+          "ref": "actor"
+        },
+        "destination": {
+          "ref": "destination"
+        },
+        "domain": {
+          "const": "chats"
+        },
+        "objectId": {
+          "type": "string",
+          "min": 1,
+          "max": 512
+        },
+        "revision": {
+          "ref": "generation"
+        },
+        "contentSha256": {
+          "ref": "digest"
+        },
+        "retention": {
+          "const": "company_shared"
+        },
+        "pairErase": {
+          "const": "exclude"
+        },
+        "auditRetention": {
+          "const": "company"
+        },
+        "createdAtMs": {
+          "ref": "generation"
+        }
+      },
+      "optional": {},
+      "additional": false
+    }
+  },
+  "directions": {
+    "controller_to_platform": {
+      "from": "authenticated controller host",
+      "to": "platform current authority",
+      "forbidden_fields": [
+        "ownerUserId",
+        "personalWallet",
+        "renewableSegments",
+        "actor",
+        "memberPrincipal",
+        "membershipIncarnation",
+        "accessToken",
+        "modelToken"
+      ]
+    },
+    "platform_to_controller": {
+      "from": "platform current authority",
+      "to": "bound controller",
+      "forbidden_fields": [
+        "ownerUserId",
+        "personalWallet",
+        "renewableSegments",
+        "accessToken",
+        "modelToken"
+      ]
+    },
+    "conformance": {
+      "from": "conformance vector",
+      "to": "conformance validators",
+      "forbidden_fields": []
+    }
+  },
+  "messages": {
+    "agent-chats.request": {
+      "direction": "controller_to_platform",
+      "schema": {
+        "ref": "chats_request"
+      },
+      "runtime_schema": "CompanyAgentChatsRequestSchema"
+    },
+    "agent-chats.response": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "ref": "chats_result"
+      },
+      "runtime_schema": "CompanyAgentChatsResultSchema"
+    }
+  },
+  "invariants": [
+    {
+      "id": "sent-operation",
+      "message": "agent-chats.response",
+      "op": "same",
+      "left": "operationId",
+      "right": "record.operationId",
+      "required": true,
+      "when": {
+        "path": "state",
+        "equals": "sent"
+      }
+    },
+    {
+      "id": "sent-event",
+      "message": "agent-chats.response",
+      "op": "same",
+      "left": "eventId",
+      "right": "record.objectId",
+      "required": true,
+      "when": {
+        "path": "state",
+        "equals": "sent"
+      }
+    },
+    {
+      "id": "record-same-actor.companyId",
+      "message": "agent-chats.response",
+      "op": "same",
+      "left": "record.companyId",
+      "right": "record.actor.companyId",
+      "required": true,
+      "when": {
+        "path": "state",
+        "equals": "sent"
+      }
+    },
+    {
+      "id": "record-same-destination.companyId",
+      "message": "agent-chats.response",
+      "op": "same",
+      "left": "record.companyId",
+      "right": "record.destination.companyId",
+      "required": true,
+      "when": {
+        "path": "state",
+        "equals": "sent"
+      }
+    }
+  ],
+  "fixtures": [
+    {
+      "file": "fixtures/denied.json",
+      "message": "agent-chats.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/empty.json",
+      "message": "agent-chats.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/page.json",
+      "message": "agent-chats.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/search-duplicate-source.json",
+      "message": "agent-chats.request",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/search.json",
+      "message": "agent-chats.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/send.json",
+      "message": "agent-chats.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/sent-invalid-record-same-actor.companyId.json",
+      "message": "agent-chats.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/sent-invalid-record-same-destination.companyId.json",
+      "message": "agent-chats.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/sent-invalid-sent-event.json",
+      "message": "agent-chats.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/sent-invalid-sent-operation.json",
+      "message": "agent-chats.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/sent.json",
+      "message": "agent-chats.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/sources.json",
+      "message": "agent-chats.response",
+      "expect": "accept"
+    }
+  ],
+  "routes": [
+    "POST /api/matrix/v1/cloud/controller/company-agent/chats"
+  ],
+  "migration_proposal": "0427_company_agent_channels_intake.sql"
+}

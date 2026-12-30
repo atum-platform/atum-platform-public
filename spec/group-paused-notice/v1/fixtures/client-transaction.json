@@ -1,0 +1,9 @@
+{
+  "operation": "claim",
+  "executorId": "20600000-0000-4000-8000-000000000001",
+  "leaseToken": "20600000-0000-4000-8000-000000000001",
+  "roomId": "!room:test",
+  "day": "2026-10-07",
+  "dailyTurns": 3,
+  "transactionId": "injected"
+}

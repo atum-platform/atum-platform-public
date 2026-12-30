@@ -1,0 +1,37 @@
+{
+  "id": "01J0000000000000000000000A",
+  "issuer": "https://appleid.apple.com",
+  "human_name": "Apple",
+  "brand_name": "apple",
+  "client_id": "com.atum.signin",
+  "scope": "openid name email",
+  "response_mode": "form_post",
+  "token_endpoint_auth_method": "sign_in_with_apple",
+  "sign_in_with_apple": {
+    "private_key_file": "/config/apple-siwa-key",
+    "team_id": "7D5FC62RXD",
+    "key_id": "S7W2K9Q4XP"
+  },
+  "claims_imports": {
+    "skip_confirmation": true,
+    "localpart": {
+      "action": "require",
+      "template": "{{ user.sub | the_opaque_localpart_template_from_signup_py }}",
+      "on_conflict": "add"
+    },
+    "displayname": {
+      "action": "force",
+      "template": "{%- if extra_callback_parameters[\"user\"] -%}{%- set u = extra_callback_parameters[\"user\"] | from_json -%}{{- u.name.firstName }} {{ u.name.lastName -}}{%- endif -%}"
+    },
+    "email": {
+      "action": "require",
+      "template": "{% if user.email_verified == true or user.email_verified == \"true\" %}{{ user.email }}{% endif %}"
+    },
+    "account_name": {
+      "template": "Apple"
+    }
+  },
+  "additional_authorization_parameters": {
+    "prompt": "{% if params.prompt == 'login' %}login{% endif %}"
+  }
+}

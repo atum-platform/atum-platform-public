@@ -1,0 +1,35 @@
+{
+  "profile": "atum.awareness-run/2",
+  "runId": "82000000-0000-4000-8000-000000000003",
+  "owner": {
+    "kind": "company",
+    "companyId": "82000000-0000-4000-8000-000000000001"
+  },
+  "agentPrincipal": "82000000-0000-4000-8000-000000000004",
+  "audience": {
+    "class": "company_channel",
+    "companyId": "82000000-0000-4000-8000-000000000001",
+    "channelId": "82000000-0000-4000-8000-000000000002"
+  },
+  "sessionId": "82000000-0000-4000-8000-000000000005",
+  "capabilityVersion": "atum.awareness/2",
+  "capabilityDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "control": {
+    "state": "on",
+    "revision": 8,
+    "policyGeneration": 9,
+    "keyGeneration": 4,
+    "serviceGeneration": 3
+  },
+  "embedding": {
+    "mode": "metered",
+    "billable": true,
+    "meterContract": "atum.brain-embedding-meter/2",
+    "providerRoute": "openrouter:baai/bge-m3",
+    "dimensions": 1024,
+    "payerClass": "account",
+    "approvedCeilingMicroProtons": 5000,
+    "noticeRevision": 2,
+    "fallback": "keyword"
+  }
+}

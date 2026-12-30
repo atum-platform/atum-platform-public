@@ -1,0 +1,36 @@
+{
+  "profile": "atum.app-bot-guest-authority-vectors/1",
+  "defaults": {
+    "app_active": true,
+    "version_current_approved_passed": true,
+    "bot_guest_enabled_v2": true,
+    "bot_available_to_principal": true,
+    "consent_active_current_version": true,
+    "artifact_consent_at": "2026-10-20T03:04:05.123456Z",
+    "current_consent_at": "2026-10-20T03:04:05.123456Z",
+    "connection_state": "never_linked",
+    "installation_same_owner_app_active": true,
+    "subject_same_active_primary": true
+  },
+  "vectors": [
+    { "name": "never-linked current guest", "override": {}, "G": true },
+    { "name": "unlinked only after fresh explicit reconsent", "override": { "connection_state": "unlinked" }, "G": true },
+    { "name": "old artifact after microsecond reconsent", "override": { "current_consent_at": "2026-10-20T03:04:05.123457Z" }, "G": false },
+    { "name": "revoked consent", "override": { "consent_active_current_version": false }, "G": false },
+    { "name": "linked connection uses linked path", "override": { "connection_state": "linked" }, "G": false },
+    { "name": "wrong or revoked installation", "override": { "installation_same_owner_app_active": false }, "G": false },
+    { "name": "reassigned subject", "override": { "subject_same_active_primary": false }, "G": false },
+    { "name": "guest capability default off", "override": { "bot_guest_enabled_v2": false }, "G": false },
+    { "name": "stale app version", "override": { "version_current_approved_passed": false }, "G": false },
+    { "name": "paused bot outside acceptance", "override": { "bot_available_to_principal": false }, "G": false },
+    { "name": "validation never creates a missing installation", "override": { "installation_same_owner_app_active": false }, "G": false, "writes": 0 }
+  ],
+  "attempt_expectations": {
+    "G_true": { "provider_request_allowed": true },
+    "G_false": { "provider_request_allowed": false, "outcome": "needs_setup", "attempt_inserted": false }
+  },
+  "launch_expectations": {
+    "G_true": { "guest_issue_redeem_session_allowed": true },
+    "G_false": { "guest_issue_redeem_session_allowed": false }
+  }
+}

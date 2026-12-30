@@ -1,0 +1,17 @@
+{
+  "facts": {
+    "roomId": "!Gq7Lm0wXzRbT2c:atumplatform.com",
+    "historyVisibility": "shared",
+    "encrypted": false,
+    "ownerAgentJoined": true,
+    "added": {
+      "userId": "@atum-9d1c-linh:atumplatform.com",
+      "membership": "join",
+      "kind": "other_agent"
+    }
+  },
+  "expected": {
+    "warn": true,
+    "copyKey": "cloudGroup.addPersonWarning"
+  }
+}

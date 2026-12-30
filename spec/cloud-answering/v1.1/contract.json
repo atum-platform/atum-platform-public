@@ -1,0 +1,31 @@
+{
+  "contract_id": "atum.cloud-answering",
+  "version": "1.1",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json"
+  ],
+  "base": {
+    "contract": "atum.cloud-answering/1",
+    "path": "spec/cloud-answering/v1",
+    "sha256": "624a22f41ab6f9ba6650bfc78c4fce93725e40fc6e910ecd07edd9b85c1b56ed",
+    "rule": "text amendment: the base's types, messages, invariants, state machines and fixtures are this version's wire, unchanged"
+  },
+  "row": "0.20 shave-down §2d (owner decision D1, 2026-10-09; owner, 2026-10-10)",
+  "amendments": [
+    {
+      "id": "A1",
+      "sections": [
+        "§3.2"
+      ],
+      "change": "in an unencrypted agent room the sender-verified, device and fingerprint steps are skipped; the registry binding, signature, digest, window and nonce still apply, and the Mac's own log of what it sent binds the event"
+    }
+  ],
+  "types": {},
+  "directions": {},
+  "messages": {},
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": []
+}

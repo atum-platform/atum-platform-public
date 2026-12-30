@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "requestId": "32800000-0000-4000-8000-000000000020",
+    "commandId": "32800000-0000-4000-8000-000000000021",
+    "signer": "mac_executor",
+    "signerKeyId": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "deviceServiceId": "32800000-0000-4000-8000-000000000022",
+    "sequence": 9,
+    "issuedAt": 1793017190000,
+    "expiresAt": 1793017320000,
+    "nonce": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "signature": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+  },
+  "home": {
+    "ownerUserId": "@owner:test",
+    "agentPrincipal": "32800000-0000-4000-8000-000000000023",
+    "homeId": "32800000-0000-4000-8000-000000000024",
+    "homeEpoch": 3,
+    "executorTerm": 4,
+    "leaseId": "32800000-0000-4000-8000-000000000002",
+    "leaseExpiresAtPlatform": 1793017320000
+  },
+  "request": {
+    "profile": "atum.agent-sweep/2.1",
+    "operation": "claim",
+    "requestId": "32800000-0000-4000-8000-000000000011",
+    "leaseToken": "32800000-0000-4000-8000-000000000002",
+    "activity": {
+      "lastOwnerEvent": {
+        "eventId": "$warmup-owner:test",
+        "at": 1793010000000
+      },
+      "lastDialogueAt": null,
+      "busy": false,
+      "pendingWork": false,
+      "pendingApproval": false,
+      "typing": false
+    }
+  }
+}

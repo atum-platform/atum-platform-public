@@ -1,0 +1,8 @@
+{
+  "reason": "budget_exhausted",
+  "requestedMaximumMicroProtons": 701,
+  "remainingMicroProtons": 700,
+  "upstreamCalls": 0,
+  "receiptsCreated": 0,
+  "genericGatewayHolds": 0
+}

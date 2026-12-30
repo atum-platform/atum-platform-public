@@ -1,0 +1,21 @@
+{
+  "profile": "atum.account-connections/1",
+  "read": {
+    "method": "POST",
+    "path": "/api/matrix/v1/device-services",
+    "body": { "operation": "account_connections_read" },
+    "owner": "authenticated Matrix session",
+    "sql": "atum.account_connections(uuid)",
+    "replySchema": "AccountConnectionsSchema"
+  },
+  "deviceReport": {
+    "operation": "work_subscription_report",
+    "providers": ["codex", "claude", "antigravity"],
+    "states": ["connected", "disconnected"],
+    "maxModels": 16,
+    "modelFields": ["id", "displayName"],
+    "refreshSeconds": 3600,
+    "staleAfterSeconds": 86400,
+    "requestSchema": "AccountPlanFactReportSchema"
+  }
+}

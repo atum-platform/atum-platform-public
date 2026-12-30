@@ -1,0 +1,4 @@
+{
+  "operation": "ssh_authorized_keys",
+  "purposes": true
+}

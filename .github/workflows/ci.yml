@@ -1,0 +1,779 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+  push:
+    branches: [main, 'release/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && format('{0}-{1}', github.ref, github.sha) || github.event.pull_request.number || github.ref }}
+  # Cancel superseded PR runs immediately while preserving exact-SHA canonical
+  # push verification (main and release/**) and manual dispatches.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CI: true
+  NEXT_TELEMETRY_DISABLED: 1
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  changes:
+    name: Detect changed paths
+    if: github.event.repository.visibility == 'public' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      commerce: ${{ steps.filter.outputs.commerce }}
+      gateway: ${{ steps.filter.outputs.gateway }}
+      drive_brain_pg17: ${{ steps.filter.outputs.drive_brain_pg17 }}
+      integration: ${{ steps.filter.outputs.integration }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Classify changed paths
+        id: filter
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_REF: ${{ github.ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+
+          emit() {
+            echo "changes: $1=$2"
+            echo "$1=$2" >> "$GITHUB_OUTPUT"
+          }
+
+          emit_all_true() {
+            emit commerce true
+            emit gateway true
+            emit drive_brain_pg17 true
+            emit integration true
+          }
+
+          has_changes() {
+            # Fail open: return 0 (changed) on diff or git error, 1 only when cleanly unchanged.
+            # Disable rename detection so moves into or out of watched paths are always caught.
+            if git diff --no-renames --quiet "${range[@]}" -- "$@"; then
+              return 1
+            fi
+            return 0
+          }
+
+          if [[ "$EVENT_NAME" == workflow_dispatch ||
+            ( "$EVENT_NAME" == push && "$EVENT_REF" == refs/heads/release/* ) ]]; then
+            echo 'Manual dispatch or release branch push: running all verification suites.'
+            emit_all_true
+            exit 0
+          fi
+
+          # A new root or an unavailable fork head must run every suite.
+          if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]] ||
+            ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null ||
+            ! git cat-file -e "$HEAD_SHA^{commit}" 2>/dev/null; then
+            emit_all_true
+            exit 0
+          fi
+
+          if [[ "$EVENT_NAME" == push ]]; then
+            range=("$BASE_SHA" "$HEAD_SHA")
+          else
+            # Compare with the merge base to isolate the PR's changes.
+            range=("$BASE_SHA...$HEAD_SHA")
+          fi
+
+          if has_changes \
+            services/marketplace packages/store-contract packages/protocol packages/app-protocol pnpm-lock.yaml \
+            scripts/prove-matrix-proton-checkout.sh scripts/prove-matrix-store-binding.sh \
+            scripts/test-matrix-store-pets-native.sh scripts/fixtures \
+            supabase/migrations supabase/rollbacks supabase/tests \
+            .github package.json pnpm-workspace.yaml tsconfig.base.json vendor; then
+            emit commerce true
+          else
+            emit commerce false
+          fi
+
+          if has_changes services/gateway .github; then
+            emit gateway true
+          else
+            emit gateway false
+          fi
+
+          # Empty or unreadable diffs require integration. Include both sides of moves.
+          if ! changed_files="$(git -c core.quotepath=false diff --no-renames --name-only "${range[@]}")" ||
+            [[ -z "$changed_files" ]]; then
+            emit integration true
+          else
+            integration_needed=false
+            while IFS= read -r file; do
+              [[ -z "$file" ]] && continue
+              case "$file" in
+                docs/*|AGENTS.md|README.md|CHANGELOG.md) ;;
+                *) integration_needed=true; break ;;
+              esac
+            done <<< "$changed_files"
+            emit integration "$integration_needed"
+          fi
+
+          if has_changes \
+            packages/drive-brain \
+            packages/local-brain pnpm-lock.yaml \
+            .github package.json pnpm-workspace.yaml tsconfig.base.json vendor; then
+            emit drive_brain_pg17 true
+          else
+            emit drive_brain_pg17 false
+          fi
+
+  quality:
+    name: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft && 'verify / portable' || 'advisory / portable' }}
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+
+      - name: Prepare toolchains
+        run: |
+          corepack enable
+          python3 --version
+          python3 -m venv .ci-venv
+          echo "$PWD/.ci-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Install Python validator dependencies
+        run: |
+          python3 -m pip install -r spec/claims/v1/conformance/requirements.txt
+          python3 -m pip install -r spec/audience-one/requirements.txt
+          python3 -m pip install "pytest>=8,<9" "fastapi>=0.115,<1" "httpx>=0.27,<1"
+
+      - name: Verify public workflow policy and reviewed source files
+        run: |
+          python3 .github/verify-public-ci.py
+          sha256sum --check .github/reviewed-files.sha256
+
+      - name: Install dependencies
+        run: |
+          node scripts/prepare-apple-root.mjs
+          pnpm install --frozen-lockfile
+
+      - name: Build protocol package once for verification
+        run: pnpm --filter @atum/protocol... build
+
+      - name: Verify services, migration lineage, dependencies and contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          wave_dir="$(mktemp -d "$RUNNER_TEMP/quality-wave1.XXXXXX")"
+          trap 'rm -rf "$wave_dir"' EXIT
+
+          run_services() {
+            set -euo pipefail
+            pnpm exec tsc --noEmit --strict --allowImportingTsExtensions --target ES2023 --module NodeNext --moduleResolution NodeNext --typeRoots apps/shell/node_modules/@types --types node services/drive-ingress/src/*.ts services/drive-ingress/test/isolation-cases.ts services/drive-ingress/test/trash-restore.seam.test.ts services/drive-ingress/test/company-file-broker.test.ts services/drive-ingress/test/company-file-forwarder.test.ts services/drive-ingress/test/company-space-provision.test.ts
+            node --experimental-strip-types --test services/drive-ingress/test/*.test.ts services/drive-ingress/src/*.test.ts
+            # These two cross-runtime tests run against hermes_authority in the private release tree.
+            PYTHONPATH=services/cloud-host-bridge python3 -m pytest -q -p no:cacheprovider services/cloud-host-bridge/tests \
+              --deselect=services/cloud-host-bridge/tests/test_company_s2_seam.py::CompanyS2BridgeTests::test_real_bytes_seam_binding_bridge_filtering_to_host_parse_for_company_and_member \
+              --deselect=services/cloud-host-bridge/tests/test_company_s2_seam.py::CompanyS2BridgeTests::test_specialist_company_agent_characterization_records_preexisting_bridge_gap
+            PYTHONPATH=services/gateway python3 -m unittest discover -s tests/gateway -v
+            node --test scripts/matrix-authority/memory-collector-once.test.mjs scripts/run-panel-context-seam.test.mjs
+          }
+
+          run_lineage_and_audit() {
+            set -euo pipefail
+            pnpm verify:lineage
+            pnpm test:lineage
+            pnpm audit --prod --audit-level critical
+          }
+
+          run_contracts() {
+            set -euo pipefail
+            # Only complete packs go to the full validators. Three v1 packs
+            # have separate public file checks in verify-public-ci.py.
+            specs=(
+              spec/cloud-execution/v1 spec/cloud-first-use/v1 spec/drive-identity/v1 spec/drive-identity/v2
+              spec/mobile-drive/v1 spec/awareness/v1 spec/awareness/v2 spec/launch-p0/v1
+              spec/mobile-native-api/v1 spec/mobile-native-api/v1.4 spec/mobile-native-api/v1.5
+              spec/mobile-push/v1 spec/mobile-push/v1.1
+              spec/mobile-purchases/v1.1 spec/mobile-purchases/v1.2 spec/mobile-purchases/v1.3
+              spec/apple-identity/v1 spec/account-deletion/v1 spec/pet-intent/v1 spec/usage-billing/v1
+              spec/model-choice/v1 spec/model-choice/v1.1 spec/model-choice/v1.2 spec/model-choice/v1.3 spec/model-choice/v1.7 spec/model-choice/v1.8
+              spec/app-catalog/v1.1 spec/app-catalog/v1.2 spec/app-manage/v1
+              spec/bot-api/v1.5 spec/bot-api/v1.7
+              spec/agent-routines/v1 spec/agent-routines/v1.1 spec/agent-routines/v1.2 spec/agent-routines/v1.3
+              spec/agent-presentation/v1 spec/agent-presentation/v1.1 spec/device-workspace/v1
+              spec/store/v1 spec/store/v1.1 spec/mobile-native-api/v1.1
+              spec/cloud-answering/v1 spec/device-service/v1 spec/agent-home/v1 spec/workspace-transactions/v1
+              spec/device-service/v1.1 spec/device-service/v1.2 spec/device-service/v1.3 spec/device-service/v1.4 spec/device-service/v1.5 spec/device-service/v1.8
+              spec/agent-home/v1.1 spec/agent-home/v1.2 spec/agent-home/v1.3 spec/agent-home/v1.5 spec/agent-home/v1.6 spec/agent-home/v1.7 spec/agent-home/v1.8
+              spec/cloud-execution/v1.1 spec/agent-turns/v1.1 spec/agent-turns/v1.2 spec/agent-turns/v1.3 spec/agent-turns/v1.4 spec/agent-turns/v1.5 spec/agent-turns/v1.6 spec/agent-turns/v1.7
+              spec/cloud-answering/v1.1 spec/cloud-execution/v1.2 spec/cloud-execution/v1.3 spec/cloud-execution/v1.4 spec/cloud-execution/v1.5
+              spec/execution-policy/v1 spec/cloud-home-read/v1 spec/cloud-first-use/v1.1 spec/mobile-native-api/v1.2
+              spec/agent-lifecycle/v1.1 spec/agent-chats/v1 spec/owner-time-zone/v1 spec/owner-language/v1 spec/owner-location/v1
+              spec/cloud-execution/v1.9 spec/cloud-execution/v1.10 spec/cloud-execution/v1.11 spec/cloud-execution/v1.12 spec/cloud-execution/v2.2
+              spec/google-connection/v2 spec/cloud-group/v1 spec/provider-connections/v1
+              spec/model-choice/v1.4 spec/cloud-execution/v1.13 spec/chatgpt-relay/v1 spec/model-choice/v1.5 spec/cloud-execution/v1.14
+              spec/device-service/v3 spec/cloud-execution/v2 spec/cloud-execution/v2.1 spec/cloud-execution/v2.3
+              spec/agent-home/v2 spec/agent-home/v2.1 spec/agent-home/v2.2 spec/agent-home/v2.3
+              spec/agent-chats/v1.1 spec/company-ai/v1 spec/company-ai/v1.1
+              spec/room-context/v1 spec/room-participation/v1 spec/group-paused-notice/v1
+              spec/apple-device/v1 spec/apple-mac/v1 spec/company-workspace/v1.1
+              spec/company-channels/v1 spec/company-channel-rooms/v1 spec/company-drive-files/v1 spec/company-drive-files/v1.1
+              spec/company-project-brain/v1 spec/company-project-brain/v2 spec/company-project-brain/v3 spec/company-project-brain/v4 spec/company-project-brain/v4.1
+              spec/agent-conversation/v1.1 spec/agent-lifecycle/v1 spec/calls/v1
+              spec/work-route/v1 spec/work-route/v1.1 spec/work-route/v1.2 spec/work-route/v1.5 spec/work-route/v1.6 spec/work-route/v1.9
+              spec/work-desktop-peer/v1.1 spec/identity-forward/v1 spec/device-service/v1.7
+            )
+            python3 spec/_tools/contract_pack.py "${specs[@]}" &
+            pid_py=$!
+            node spec/_tools/contract_pack.mjs "${specs[@]}" &
+            pid_mjs=$!
+            wait "$pid_py"
+            wait "$pid_mjs"
+
+            # The Store and S1 aggregate generators re-read complete v1 bases
+            # and run with the full source. Keep independent generators here.
+            node spec/usage-billing/author-pack.mjs --check
+            node spec/model-choice/author-packs.mjs --check
+            node spec/agent-routines/author-pack.mjs --check
+            node spec/agent-routines/author-pack-1-2.mjs --check
+            node spec/agent-routines/author-pack-1-3.mjs --check
+            node spec/agent-presentation/author-pack.mjs --check
+            node spec/_tools/s1/pack-device-service-1-3.mjs --check
+            node spec/_tools/s1/pack-device-service-1-4.mjs --check
+            node spec/_tools/s1/pack-device-service-1-5.mjs --check
+            node --experimental-strip-types spec/_tools/s1/pack-device-service-1-7.mjs --check
+            node --experimental-strip-types spec/_tools/s1/pack-device-service-1-8.mjs --check
+            node spec/execution-policy/author-pack.mjs --check
+            node spec/cloud-home-read/author-pack.mjs --check
+            node spec/apple-device/author-pack.mjs --check
+            node spec/apple-mac/author-pack.mjs --check
+            node spec/company-workspace/author-pack.mjs --check
+            node spec/work-route/author-pack.mjs --check
+            node spec/work-route/author-pack-1.1.mjs --check
+            node spec/work-route/author-pack-1.2.mjs --check
+            node spec/work-route/author-pack-1.5.mjs --check
+            node spec/work-route/author-pack-1.6.mjs --check
+            node spec/work-route/author-pack-1.9.mjs --check
+            node spec/work-desktop-peer/author-pack-1.1.mjs --check
+
+            # Keep all mutation tests and all complete-pack cases.
+            node --test --test-skip-pattern='^(agent-conversation|agent-turns|mobile-purchases): both checkers accept the pinned pack with the same digest$' \
+              spec/_tools/contract_pack.test.mjs \
+              spec/_tools/awareness_v2_contract.test.mjs \
+              spec/_tools/model_choice.test.mjs \
+              spec/_tools/model_choice_lineup.test.mjs \
+              spec/_tools/agent_routines_contract.test.mjs \
+              spec/_tools/agent_routines_1_2_contract.test.mjs \
+              spec/_tools/agent_routines_1_3_contract.test.mjs \
+              spec/_tools/agent_presentation_contract.test.mjs \
+              spec/_tools/s1/additivity.test.mjs \
+              spec/_tools/cloud_execution_lineup.test.mjs \
+              spec/_tools/cloud_execution_daily_cap.test.mjs \
+              spec/_tools/s1/google_connection_v2.test.mjs \
+              spec/_tools/s1/cloud_execution_1_12.test.mjs \
+              spec/_tools/apple_mac_contract.test.mjs \
+              spec/_tools/company_workspace_contract.test.mjs \
+              spec/_tools/work_route_contract.test.mjs \
+              spec/_tools/work_route_1_1_contract.test.mjs \
+              spec/_tools/work_route_1_2_contract.test.mjs
+            node --experimental-strip-types --test \
+              packages/store-contract/src/pack-conformance.test.ts \
+              apps/shell/src/lib/matrix-company-workspace.v1-contract.test.ts \
+              apps/shell/src/lib/matrix-company-workspace.v1.1-contract.test.ts
+
+            # Standalone contract validators and policy verifiers.
+            pnpm verify:cloud-data-v1
+            node scripts/verify-managed-model-policy.mjs
+            python3 scripts/verify-company-vectors.py project-brain-v4 project-brain-v41
+            node scripts/verify-company-vectors.mjs project-brain-v4 project-brain-v41
+            pnpm verify:app-manage-contracts
+            pnpm verify:social-v1
+            pnpm test:claims
+            node --experimental-strip-types spec/lifecycle/v1/validate.ts
+            python3 spec/lifecycle/v1/validate.py
+            node --experimental-strip-types spec/lifecycle/v2/validate.ts
+            python3 spec/lifecycle/v2/validate.py
+            node --experimental-strip-types spec/app-launch/v1/validate.ts
+            python3 spec/app-launch/v1/validate.py
+            pnpm verify:audience-one-pack:portable
+            pnpm verify:ecosystem-console-contract
+            pnpm test:commercial-shadow
+          }
+
+          run_services >"$wave_dir/services.log" 2>&1 &
+          pid_services=$!
+          run_lineage_and_audit >"$wave_dir/lineage.log" 2>&1 &
+          pid_lineage=$!
+          run_contracts >"$wave_dir/contracts.log" 2>&1 &
+          pid_contracts=$!
+
+          rc_services=0; wait "$pid_services" || rc_services=$?
+          rc_lineage=0; wait "$pid_lineage" || rc_lineage=$?
+          rc_contracts=0; wait "$pid_contracts" || rc_contracts=$?
+
+          for entry in "services:$rc_services" "lineage:$rc_lineage" "contracts:$rc_contracts"; do
+            name="${entry%%:*}"
+            code="${entry#*:}"
+            echo "=== quality wave 1: $name (exit=$code) ==="
+            cat "$wave_dir/$name.log"
+          done
+          if (( rc_services != 0 || rc_lineage != 0 || rc_contracts != 0 )); then
+            exit 1
+          fi
+
+      - name: Run workspace tests and typecheck in parallel
+        shell: bash
+        run: |
+          set -euo pipefail
+          wave_dir="$(mktemp -d "$RUNNER_TEMP/quality-wave2.XXXXXX")"
+          trap 'rm -rf "$wave_dir"' EXIT
+
+          pnpm test >"$wave_dir/test.log" 2>&1 &
+          pid_test=$!
+          pnpm typecheck >"$wave_dir/typecheck.log" 2>&1 &
+          pid_typecheck=$!
+
+          rc_test=0; wait "$pid_test" || rc_test=$?
+          rc_typecheck=0; wait "$pid_typecheck" || rc_typecheck=$?
+
+          echo "=== pnpm test (exit=$rc_test) ==="
+          cat "$wave_dir/test.log"
+          echo "=== pnpm typecheck (exit=$rc_typecheck) ==="
+          cat "$wave_dir/typecheck.log"
+          if (( rc_test != 0 || rc_typecheck != 0 )); then
+            exit 1
+          fi
+
+      - name: Build
+        run: pnpm build
+
+      - name: Verify production claim-page security headers
+        run: pnpm --filter shell exec node test/production-claim-headers.mjs
+
+      - name: Verify protocol package exports
+        run: |
+          pnpm --filter @atum/protocol exec node --input-type=module -e "import('@atum/protocol')"
+          pnpm --filter @atum/protocol exec node -e "require('@atum/protocol')"
+
+  commerce:
+    name: verify / commerce
+    needs: [changes]
+    if: >-
+      !cancelled() && github.event.repository.visibility == 'public' &&
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      (needs.changes.result != 'success' || needs.changes.outputs.commerce != 'false')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      marketplace-redis:
+        image: mirror.gcr.io/library/redis:7.4-alpine@sha256:858f009f9709ce576febc734aa78b8f6d624b82571f9ddb6bda4377c833b3499
+        ports: ['6379:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.3.11
+          no-cache: true
+      - name: Prepare package manager
+        run: corepack enable
+      - name: Build protocol for Marketplace Shell proofs
+        run: |
+          pnpm --filter @atum/protocol... install --frozen-lockfile
+          pnpm --filter @atum/protocol... build
+      - name: Install marketplace verification dependencies
+        working-directory: services/marketplace
+        run: bun install --no-progress --linker hoisted
+      - name: Compile Marketplace backend with generated Medusa types
+        working-directory: services/marketplace/packages/api
+        env:
+          NODE_ENV: test
+        run: |
+          cli="$(node -p 'require.resolve("@medusajs/cli/cli.js")')"
+          node "$cli" build
+      - name: Verify principal checkout and execution binding on PostgreSQL
+        run: |
+          scripts/prove-matrix-proton-checkout.sh
+          scripts/prove-matrix-store-binding.sh
+          scripts/test-matrix-store-pets-native.sh
+      - name: Verify real ledger purchase recovery and real Medusa orders
+        run: |
+          services/marketplace/scripts/prove-atum-store-postgres.sh
+          REDIS_URL=redis://127.0.0.1:6379 MEDUSA_WORKER_MODE=shared services/marketplace/scripts/prove-atum-store-live.sh
+          REDIS_URL=redis://127.0.0.1:6379 MEDUSA_WORKER_MODE=shared services/marketplace/scripts/prove-atum-store-production.sh
+      - name: Verify marketplace Store types and unit boundaries
+        working-directory: services/marketplace/packages/api
+        env:
+          TEST_TYPE: unit
+          NODE_OPTIONS: --experimental-vm-modules
+        run: |
+          bunx tsc --noEmit
+          bun run test:unit src/modules/atum-store/__tests__ src/scripts/__tests__ src/modules/proton-payment/__tests__ src/api/__tests__ src/subscribers/__tests__
+
+  gateway:
+    name: verify / gateway
+    needs: [changes]
+    if: >-
+      !cancelled() && github.event.repository.visibility == 'public' &&
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      (needs.changes.result != 'success' || needs.changes.outputs.gateway != 'false')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test committed gateway on x64
+        run: git archive --format=tar HEAD:services/gateway | docker build --platform linux/amd64 --target test -
+
+  gateway-arm64:
+    name: verify / gateway-arm64
+    needs: [changes]
+    if: >-
+      !cancelled() && github.event.repository.visibility == 'public' &&
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      (needs.changes.result != 'success' || needs.changes.outputs.gateway != 'false')
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test committed gateway on native arm64
+        run: git archive --format=tar HEAD:services/gateway | docker build --platform linux/arm64 --target test -
+
+  integration:
+    name: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft && 'verify / integration' || 'advisory / integration' }}
+    if: >-
+      !cancelled() && github.event.repository.visibility == 'public' &&
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    runs-on: ubuntu-24.04
+    needs: [changes]
+    timeout-minutes: 35
+    env:
+      # Supabase CLI otherwise pulls through ECR Public and Docker Hub, whose
+      # anonymous limits fail this job. GHCR carries every service image.
+      SUPABASE_INTERNAL_IMAGE_REGISTRY: ghcr.io
+    steps:
+      - name: Skip integration for standalone documentation changes
+        if: needs.changes.result == 'success' && needs.changes.outputs.integration == 'false'
+        run: echo 'No integration inputs changed; skipping heavy integration steps while keeping required check green.'
+
+      - name: Check out repository
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Isolate Docker client configuration
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        uses: ./.github/actions/isolate-docker
+
+      - name: Install Node.js
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Prepare package manager
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: corepack enable
+
+      - name: Install dependencies
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: |
+          node scripts/prepare-apple-root.mjs
+          pnpm install --frozen-lockfile
+
+      # Require a real GBrain binary with verified size and SHA-256.
+      # Run before starting Supabase so the two proof stacks do not overlap.
+      - name: Verify pinned local-brain integration
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: |
+          node packages/local-brain/scripts/fetch-gbrain.mjs --platform linux-x64
+          LOCAL_BRAIN_REQUIRE_BINARY=1 pnpm --filter @atum/local-brain test
+
+      - name: Verify pinned drive-brain PG17 isolation and slug-agreement
+        if: needs.changes.result != 'success' || needs.changes.outputs.drive_brain_pg17 != 'false'
+        shell: bash
+        run: |
+          set -euo pipefail
+          gbrain_bin="$(node packages/drive-brain/scripts/fetch-gbrain.mjs --platform linux-x64 --print-path)"
+          pg_container="atum-drive-brain-pg17-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          pg_image="mirror.gcr.io/pgvector/pgvector:pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd"
+          cleanup() {
+            docker rm -f -v "$pg_container" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          cleanup
+          docker run -d \
+            --name "$pg_container" \
+            -e POSTGRES_USER=postgres \
+            -e POSTGRES_PASSWORD=postgres \
+            -e POSTGRES_DB=gbrain_qual \
+            -p 127.0.0.1::5432 \
+            "$pg_image" >/dev/null
+          pg_port="$(docker port "$pg_container" 5432/tcp | head -n 1 | awk -F: '{print $NF}')"
+          ready=0
+          for _ in $(seq 1 60); do
+            if docker exec "$pg_container" pg_isready -U postgres -d gbrain_qual >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            sleep 0.5
+          done
+          if (( ready != 1 )); then
+            docker logs "$pg_container" >&2 || true
+            exit 1
+          fi
+          GBRAIN_QUAL_REQUIRE=1 \
+          GBRAIN_QUAL_BINARY="$gbrain_bin" \
+          GBRAIN_QUAL_DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:${pg_port}/gbrain_qual?sslmode=disable" \
+          node --test \
+            packages/drive-brain/test/cross-source-isolation.test.mjs
+
+      - name: Reclaim stale CI Supabase state
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: bash scripts/ci/reclaim-local-supabase.sh
+
+      - name: Verify populated canonical upgrade
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: pnpm verify:populated-upgrade
+
+      - name: Verify the held 0558 account deletion upgrade
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: bash scripts/verify-account-deletion-upgrade.sh
+
+      - name: Test the account deletion runner
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: node --test scripts/account-deletion/operator.test.mjs
+
+      - name: Install Chromium
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: pnpm --filter shell exec playwright install chromium
+
+      - name: Prepare isolated CI Supabase workdir
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        shell: bash
+        run: |
+          ci_project_id="atum-ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          ci_workdir="$RUNNER_TEMP/$ci_project_id"
+          mkdir -p "$ci_workdir"
+          git archive HEAD supabase scripts/cloud-file-test-fixture.sql scripts/run-model-policy-pgtap.sh | tar -x -C "$ci_workdir"
+          export CI_SUPABASE_PROJECT_ID="$ci_project_id"
+          perl -0pi -e '
+            s/project_id = "atum-chat"/project_id = "$ENV{CI_SUPABASE_PROJECT_ID}"/;
+            s/port = 553/port = 563/g;
+          ' "$ci_workdir/supabase/config.toml"
+          {
+            echo "CI_SUPABASE_PROJECT_ID=$ci_project_id"
+            echo "CI_SUPABASE_WORKDIR=$ci_workdir"
+            echo "CI_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:56322/postgres"
+          } >> "$GITHUB_ENV"
+
+      - name: Start isolated Supabase services
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        id: supabase_start
+        run: >-
+          pnpm exec supabase start --workdir "$CI_SUPABASE_WORKDIR"
+          -x storage-api,imgproxy,mailpit,studio,edge-runtime,logflare,vector,supavisor,postgres-meta >/dev/null
+
+      - name: Seed integration identities
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: SUPABASE_TEST_WORKDIR="$CI_SUPABASE_WORKDIR" pnpm seed:integration
+
+      - name: Verify private-advisory SQL consumer capture
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: pnpm verify:private-advisory-sql-consumer
+
+      - name: Run database integration tests directly
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: |
+          set -euo pipefail
+          tap_output="$RUNNER_TEMP/atum-pgtap-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.log"
+          : > "$tap_output"
+          test_files=("$CI_SUPABASE_WORKDIR"/supabase/tests/*.sql)
+          for test_file in "${test_files[@]}"; do
+            tap_psql=(psql "$CI_DATABASE_URL" -X -t -A -v ON_ERROR_STOP=1)
+            tap_file="$test_file"
+            case "${test_file##*/}" in
+              0573_account_deletion_*|0574_account_deletion_*|0587_account_deletion_*|0605_account_deletion_*|0610_strangers_to_bot.test.sql|0612_audience_scopes_s1a.test.sql|0635_contacts_personal_v1.test.sql|0636_company_people_roles_v1.test.sql|0637_payment_authority_v1.test.sql|0640_contact_auto_connect_on_invite_v1.test.sql|0641_work_phone_authority_v1.test.sql|0642_agent_memory_exclusion_v1.test.sql|0643_contacts_agent_reach_v1.test.sql|0644_drive_write_receipts_v1.test.sql|0646_company_work_authority_v1.test.sql|0651_app_registry_authority.test.sql|0652_bot_api_serving_gate_and_stop_verbs.test.sql|0653_app_submission_intake.test.sql)
+                # These disposable tests simulate distinct database session logins.
+                tap_psql=(docker exec -i "supabase_db_$CI_SUPABASE_PROJECT_ID"
+                  psql -U supabase_admin -d postgres -X -t -A -v ON_ERROR_STOP=1)
+                docker cp "$test_file" "supabase_db_$CI_SUPABASE_PROJECT_ID:/tmp/"
+                tap_file="/tmp/${test_file##*/}"
+                ;;
+            esac
+            if ! bash "$CI_SUPABASE_WORKDIR/scripts/run-model-policy-pgtap.sh" "$tap_file" \
+              "${tap_psql[@]}" | tee -a "$tap_output"; then
+              echo "PGTAP_FILE_FAILED file=$(basename "$test_file")" >&2
+              exit 1
+            fi
+          done
+          plans="$(grep -Ec '^1\.\.[0-9]+$' "$tap_output" || true)"
+          planned="$(awk '/^1\.\.[0-9]+$/ { split($0, parts, /\.\./); total += parts[2] } END { print total + 0 }' "$tap_output")"
+          passed="$(grep -c '^ok ' "$tap_output" || true)"
+          failed="$(grep -c '^not ok ' "$tap_output" || true)"
+          zero_plans="$(grep -c '^1\.\.0$' "$tap_output" || true)"
+          echo "PGTAP_OBSERVED plans=$plans planned=$planned passed=$passed failed=$failed zero_plans=$zero_plans"
+          if (( plans != ${#test_files[@]} || plans <= 0 || planned <= 0 || failed != 0 || zero_plans != 0 || passed != planned )); then
+            grep -n -B1 -A4 '^not ok ' "$tap_output" | tail -n 120 || true
+            exit 1
+          fi
+          echo "PGTAP_OK plans=$plans planned=$planned passed=$passed failed=$failed zero_plans=$zero_plans"
+
+      - name: Verify native deletion reauthentication and concurrent retry
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: >-
+          ATUM_ACCOUNT_DELETION_PROOF_DATABASE_URL="$CI_DATABASE_URL"
+          node --experimental-strip-types scripts/matrix-authority/account-deletion-seam.mjs
+
+      - name: Verify Company Workspace native HTTP to SQL authority seam
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: >-
+          ATUM_COMPANY_PROOF_DATABASE_URL="$CI_DATABASE_URL"
+          node --experimental-strip-types scripts/matrix-authority/company-workspace-seam.mjs
+
+      - name: Verify company-funded ledger HTTP and concurrency seam
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: >-
+          ATUM_COMPANY_PROOF_DATABASE_URL="$CI_DATABASE_URL"
+          node --experimental-strip-types scripts/matrix-authority/company-funding-seam.mjs
+
+      - name: Verify Team Space channel manager HTTP, custody and room seam
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: >-
+          ATUM_COMPANY_PROOF_DATABASE_URL="$CI_DATABASE_URL"
+          node --experimental-strip-types scripts/matrix-authority/company-channel-room-seam.mjs
+
+      - name: Verify people alias lookup HTTP, MAS and SQL seam
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: >-
+          ATUM_HUMAN_USERS_PROOF_DATABASE_URL="$CI_DATABASE_URL"
+          node --experimental-strip-types scripts/matrix-authority/human-matrix-users-seam.mjs
+
+      - name: Verify Matrix app ownership and signed workspace races
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        env:
+          ATUM_MATRIX_PROOF_DOCKER_CONTEXT: ''
+          # Scratch-database fixture administration must be able to SET ROLE
+          # for both service and isolated signer assertions. Supabase's
+          # postgres role cannot assume the signer; do not grant it that power.
+          ATUM_MATRIX_PROOF_DB_USER: supabase_admin
+        run: >-
+          ATUM_MATRIX_PROOF_CONTAINER="supabase_db_${CI_SUPABASE_PROJECT_ID}"
+          node scripts/matrix-authority/app-ownership-test.mjs
+
+      - name: Verify monthly hiring transaction races
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: node scripts/agent-hiring-race-check.mjs
+
+      - name: Verify addressed-delivery transaction races
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: ATUM_TEST_DATABASE_URL="$CI_DATABASE_URL" python3 scripts/verify-addressed-delivery-races.py
+
+      - name: Verify account-membership TypeScript to bytea seam
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: SUPABASE_TEST_WORKDIR="$CI_SUPABASE_WORKDIR" pnpm test:account-membership-seam
+
+      - name: Verify app-link claim-only seam
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: SUPABASE_TEST_WORKDIR="$CI_SUPABASE_WORKDIR" pnpm test:app-match-seam
+
+      - name: Verify registered-app HTTP and group seam
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: SUPABASE_TEST_WORKDIR="$CI_SUPABASE_WORKDIR" pnpm test:app-registration-seam
+
+      - name: Verify app catalog about and app manage HTTP wire seam
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: SUPABASE_TEST_WORKDIR="$CI_SUPABASE_WORKDIR" pnpm test:app-manage-wire-seam
+
+      - name: Verify lifecycle PostgreSQL to signer seam
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: |
+          pnpm --filter @atum/execution-request-authority build
+          ATUM_TEST_DATABASE_URL="$CI_DATABASE_URL" node --test \
+            apps/execution-request-authority/dist/lifecycle-postgres-seam.integration.js
+
+      - name: Verify app-launch PostgreSQL to signer seam
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: |
+          ATUM_TEST_DATABASE_URL="$CI_DATABASE_URL" node --test \
+            apps/execution-request-authority/dist/launch-postgres-seam.integration.js
+
+      - name: Restore dark account-membership data fence
+        if: always() && (needs.changes.result != 'success' || needs.changes.outputs.integration != 'false') && steps.supabase_start.outcome == 'success'
+        run: >-
+          psql "$CI_DATABASE_URL"
+          -X -v ON_ERROR_STOP=1
+          -c "update atum_private.account_membership_runtime_settings set data_access_enforced = false where singleton"
+
+      - name: Run responsive Action Workspace tests
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: SUPABASE_TEST_WORKDIR="$CI_SUPABASE_WORKDIR" pnpm --filter shell test:e2e
+
+      - name: Verify mixed-group execution and managed reservation recovery
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: node tests/integration/shared-group-execution.mjs
+
+      - name: Stop Supabase
+        if: always() && (needs.changes.result != 'success' || needs.changes.outputs.integration != 'false')
+        run: |
+          stop_status=0
+          cleanup_status=0
+          if [[ -n "${CI_SUPABASE_PROJECT_ID:-}" ]]; then
+            pnpm exec supabase stop --no-backup --project-id "$CI_SUPABASE_PROJECT_ID" || stop_status=$?
+          fi
+          bash scripts/ci/reclaim-local-supabase.sh || cleanup_status=$?
+          if (( stop_status != 0 || cleanup_status != 0 )); then
+            exit 1
+          fi
+
+      - name: Verify group membership revocation and concurrency
+        if: needs.changes.result != 'success' || needs.changes.outputs.integration != 'false'
+        run: pnpm test:group-foundation
+
+      - name: Remove isolated Docker client configuration
+        if: always() && (needs.changes.result != 'success' || needs.changes.outputs.integration != 'false')
+        uses: ./.github/actions/isolate-docker
+        with:
+          mode: cleanup

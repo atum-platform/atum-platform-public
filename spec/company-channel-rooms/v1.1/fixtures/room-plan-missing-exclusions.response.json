@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "companyId": "14100000-0000-4000-8000-000000000001",
+  "channelId": "14100000-0000-4000-8000-000000000002",
+  "companyGeneration": 9,
+  "channelGeneration": 7,
+  "planGeneration": 11,
+  "desiredRecipients": [
+    {
+      "memberRef": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+      "admissionEpoch": 2,
+      "admissionGeneration": 5,
+      "principal": "14100000-0000-4000-8000-000000000003",
+      "userId": "@user1:matrix.atum.app"
+    }
+  ],
+  "unresolvedAdmissions": [
+    {
+      "memberRef": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM",
+      "admissionEpoch": 1,
+      "reason": "missing_matrix_mapping"
+    }
+  ],
+  "possibleGrants": [
+    {
+      "memberRef": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI",
+      "admissionEpoch": 1,
+      "principal": "14100000-0000-4000-8000-000000000004",
+      "userId": "@user2:matrix.atum.app",
+      "source": "uncertain"
+    }
+  ],
+  "action": "reconcile",
+  "metadata": {
+    "displayName": "general",
+    "topic": "Updates",
+    "posting": "enabled",
+    "metadataRevision": 3
+  }
+}

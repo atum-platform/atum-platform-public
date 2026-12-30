@@ -1,0 +1,16 @@
+[
+  {
+    "principal": "55000000-0000-4000-8000-000000000001",
+    "agentPrincipal": "55000000-0000-4000-8000-000000000001",
+    "display_name": "Moon",
+    "answering": "local",
+    "roomId": "!moonCanonicalRoom:atum.example"
+  },
+  {
+    "principal": "55000000-0000-4000-8000-000000000002",
+    "agentPrincipal": "55000000-0000-4000-8000-000000000002",
+    "display_name": "Sol",
+    "answering": "cloud",
+    "roomId": null
+  }
+]

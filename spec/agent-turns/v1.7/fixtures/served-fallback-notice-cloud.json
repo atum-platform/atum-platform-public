@@ -1,0 +1,16 @@
+{
+  "msgtype": "m.notice",
+  "body": "MacBook Pro is asleep, so I answered from the cloud.",
+  "m.relates_to": {
+    "m.in_reply_to": {
+      "event_id": "$owner-question"
+    }
+  },
+  "io.atum.result": {
+    "status": "couldnt_verify_mac"
+  },
+  "io.atum.served": {
+    "version": 1,
+    "place": "cloud"
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "vectors": [
+    {
+      "name": "plain text with its origin assertion",
+      "version": 2,
+      "content": {
+        "msgtype": "m.text",
+        "body": "Make ~/Desktop/s1-demo/hello.txt containing today's date, open it in TextEdit.",
+        "io.atum.origin": {
+          "v": 1,
+          "dsid": "b5a0c3d2-7e61-4f0a-9c3b-2d4e6f8a0b1c",
+          "kid": "rffnGV1sIeV_YF241ah2Rtdt62T-8NUOYu99JYRAF1Y",
+          "ee": 3,
+          "ae": 7,
+          "boot": "4E1B6C2D-8A9F-4E3B-B7C5-1D2E3F4A5B6C",
+          "n": "W_YlvsBfdmBcLLPLPUrIgA",
+          "t": 1791100798500,
+          "owner": "@owner-3f9a1c7e5b2d:atumplatform.com",
+          "agent": "@agent-5e6f7a8b9c0d1e2f3a4b:atumplatform.com",
+          "room": "!t4Hq9xZ2pL7mK1vN:atumplatform.com",
+          "dev": "MACBOOKQ7ZK",
+          "fpr": "aI0n6ZGXFokRaoRUNI2blPYRIkCBcXfENFad4dxrhho",
+          "dg": "NCOYeS6m17_xUaDshvFloZNS7Q1un1f_ScJvzLBYTkQ",
+          "sig": "0N77BWpazKDNrw6OvCYDRKUHVg0wZhfjn8-mfez6xcXoz4Sza2y-0ilmmzCjIOH5lGB2sIh3PRKYKWPYj093UQ"
+        }
+      },
+      "digestInput": "{\"body\":\"Make ~/Desktop/s1-demo/hello.txt containing today's date, open it in TextEdit.\",\"msgtype\":\"m.text\"}",
+      "dg": "NCOYeS6m17_xUaDshvFloZNS7Q1un1f_ScJvzLBYTkQ",
+      "requestHash": "342398792ea6d7bff151a0ec86f165a19352ed0d6e9f57ff49c26fccb0584e44"
+    },
+    {
+      "name": "same content without an assertion digests the same",
+      "version": 2,
+      "content": {
+        "msgtype": "m.text",
+        "body": "Make ~/Desktop/s1-demo/hello.txt containing today's date, open it in TextEdit."
+      },
+      "digestInput": "{\"body\":\"Make ~/Desktop/s1-demo/hello.txt containing today's date, open it in TextEdit.\",\"msgtype\":\"m.text\"}",
+      "dg": "NCOYeS6m17_xUaDshvFloZNS7Q1un1f_ScJvzLBYTkQ",
+      "requestHash": "342398792ea6d7bff151a0ec86f165a19352ed0d6e9f57ff49c26fccb0584e44"
+    },
+    {
+      "name": "explicit mention",
+      "version": 2,
+      "content": {
+        "msgtype": "m.text",
+        "body": "Make ~/Desktop/s1-demo/hello.txt containing today's date, open it in TextEdit.",
+        "m.mentions": {
+          "user_ids": [
+            "@agent-5e6f7a8b9c0d1e2f3a4b:atumplatform.com"
+          ]
+        }
+      },
+      "digestInput": "{\"body\":\"Make ~/Desktop/s1-demo/hello.txt containing today's date, open it in TextEdit.\",\"m.mentions\":{\"user_ids\":[\"@agent-5e6f7a8b9c0d1e2f3a4b:atumplatform.com\"]},\"msgtype\":\"m.text\"}",
+      "dg": "eWLzLseOK4WzB_qCM2iGROjye2gqreIwx_TY-8ejpCg",
+      "requestHash": "7962f32ec78e2b85b307fa8233688644e8f27b682aade230c7f4d8fbc7a3a428"
+    },
+    {
+      "name": "reply (m.relates_to) is covered",
+      "version": 2,
+      "content": {
+        "msgtype": "m.text",
+        "body": "> <@agent-5e6f7a8b9c0d1e2f3a4b:atumplatform.com> Done.\n\nNow do it on the mini",
+        "m.relates_to": {
+          "m.in_reply_to": {
+            "event_id": "$q2Wn5mB8vC1xZ4lK7jH0gF3dS6aP9oI2uY5tR8eW1qA"
+          }
+        }
+      },
+      "digestInput": "{\"body\":\"> <@agent-5e6f7a8b9c0d1e2f3a4b:atumplatform.com> Done.\\n\\nNow do it on the mini\",\"m.relates_to\":{\"m.in_reply_to\":{\"event_id\":\"$q2Wn5mB8vC1xZ4lK7jH0gF3dS6aP9oI2uY5tR8eW1qA\"}},\"msgtype\":\"m.text\"}",
+      "dg": "MTC9ywDmMM8z4gwRw73sxSyqC1cRIQLj8Cg9tiNAhio",
+      "requestHash": "3130bdcb00e630cf33e20c11c3bdecc52caa0b57112102e3f0283db62340862a"
+    },
+    {
+      "name": "task-file selection is covered",
+      "version": 2,
+      "content": {
+        "msgtype": "m.text",
+        "body": "Make ~/Desktop/s1-demo/hello.txt containing today's date, open it in TextEdit.",
+        "io.atum.task-files": {
+          "version": 1,
+          "requestIds": [
+            "9d0e1f2a-3b4c-4d5e-9f6a-8b9c0d1e2f3a"
+          ]
+        }
+      },
+      "digestInput": "{\"body\":\"Make ~/Desktop/s1-demo/hello.txt containing today's date, open it in TextEdit.\",\"io.atum.task-files\":{\"requestIds\":[\"9d0e1f2a-3b4c-4d5e-9f6a-8b9c0d1e2f3a\"],\"version\":1},\"msgtype\":\"m.text\"}",
+      "dg": "DAy3tVkmO1wyKTWRq8NG7zxEeuzaIwMxK4IOdfDpy5U",
+      "requestHash": "0c0cb7b559263b5c32293591abc346ef3c447aecda2303312b820e75f0e9cb95"
+    },
+    {
+      "name": "encrypted attachment info and hashes are covered",
+      "version": 2,
+      "content": {
+        "msgtype": "m.file",
+        "body": "notes.md",
+        "info": {
+          "mimetype": "text/markdown",
+          "size": 1204
+        },
+        "file": {
+          "v": "v2",
+          "url": "mxc://atumplatform.com/AbCdEfGhIjKlMnOp",
+          "key": {
+            "kty": "oct",
+            "alg": "A256CTR",
+            "ext": true,
+            "k": "qcHVMSgYg-71CauWBezXI5qkaRb0LuIy-Wx5kIaHMIA",
+            "key_ops": [
+              "encrypt",
+              "decrypt"
+            ]
+          },
+          "iv": "X85+XgHN+HEAAAAAAAAAAA",
+          "hashes": {
+            "sha256": "2UBt5Wq3MIfp/1JS4z/jbFbQuZWjUcvQg5d7cYkP8kE"
+          }
+        }
+      },
+      "digestInput": "{\"body\":\"notes.md\",\"file\":{\"hashes\":{\"sha256\":\"2UBt5Wq3MIfp/1JS4z/jbFbQuZWjUcvQg5d7cYkP8kE\"},\"iv\":\"X85+XgHN+HEAAAAAAAAAAA\",\"key\":{\"alg\":\"A256CTR\",\"ext\":true,\"k\":\"qcHVMSgYg-71CauWBezXI5qkaRb0LuIy-Wx5kIaHMIA\",\"key_ops\":[\"encrypt\",\"decrypt\"],\"kty\":\"oct\"},\"url\":\"mxc://atumplatform.com/AbCdEfGhIjKlMnOp\",\"v\":\"v2\"},\"info\":{\"mimetype\":\"text/markdown\",\"size\":1204},\"msgtype\":\"m.file\"}",
+      "dg": "0eE77NjRibqG6j6N-EiI0yvQPHiLe2Sf6PwO1yhcprg",
+      "requestHash": "d1e13becd8d189ba86ea3e8df84888d32bd03c788b7b649fe8fc0ed7285ca6b8"
+    },
+    {
+      "name": "decomposed Vietnamese text is NFC-normalized",
+      "version": 2,
+      "content": {
+        "msgtype": "m.text",
+        "body": "Ghi “xin chào” vào Việt.txt"
+      },
+      "digestInput": "{\"body\":\"Ghi “xin chào” vào Việt.txt\",\"msgtype\":\"m.text\"}",
+      "dg": "VNFtjfDDaz_clkiKxcROPl_oxuYz2VBj-5fHu1zYQ8c",
+      "requestHash": "54d16d8df0c36b3fdc96488ac5c44e3e5fe8c6e633d95063fb97c7bb5cd843c7"
+    },
+    {
+      "name": "v1 (today's): sha256 of the body only",
+      "version": 1,
+      "body": "Make ~/Desktop/s1-demo/hello.txt containing today's date, open it in TextEdit.",
+      "requestHash": "97a51c7191107ce8846b3a74c76dcbfc8c7d0d38ae9b1313e20173d4b5ea0de8"
+    }
+  ]
+}

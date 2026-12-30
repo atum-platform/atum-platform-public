@@ -1,0 +1,19 @@
+{
+  "companyId": "15000000-0000-4000-8000-000000000001",
+  "kind": "group_dm",
+  "participants": [
+    {
+      "memberRef": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+      "admissionEpoch": 2
+    },
+    {
+      "memberRef": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI",
+      "admissionEpoch": 1
+    },
+    {
+      "memberRef": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM",
+      "admissionEpoch": 1
+    }
+  ],
+  "participantSetDigest": "581d55fd3bab3996e0d43438260cac0cd187648b2be527b54c2a52be6b2450ee"
+}

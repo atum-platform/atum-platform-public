@@ -1,0 +1,8 @@
+{
+  "issuer": "https://appleid.apple.com",
+  "audienceIsOurs": true,
+  "signatureValid": true,
+  "type": "consent-revoked",
+  "sub": "000123.0a1b2c3d4e5f60718293a4b5c6d7e8f9.0123",
+  "eventTimeMs": 1791200000000
+}

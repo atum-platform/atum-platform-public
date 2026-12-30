@@ -1,0 +1,2902 @@
+{
+  "contract_id": "atum.device-service",
+  "version": 3,
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/attachment.claim.json",
+    "fixtures/attachment.revoke.json",
+    "fixtures/attachment.status-acquired.json",
+    "fixtures/attachment.status-stale.json",
+    "fixtures/canonical.vectors.json",
+    "fixtures/capabilities.accept.json",
+    "fixtures/capabilities.offer.json",
+    "fixtures/control-admission.accepted.json",
+    "fixtures/control-admission.watch-refused.json",
+    "fixtures/enrollment.request.json",
+    "fixtures/job.receipt.completed.json",
+    "fixtures/job.receipt.uncertain.json",
+    "fixtures/job.reconcile.sequence.json",
+    "fixtures/job.sequence.json",
+    "fixtures/job.start.json",
+    "fixtures/job.status.request.json",
+    "fixtures/job.status.running.json",
+    "fixtures/job.status.uncertain.json",
+    "fixtures/job.status.waiting-authority.json",
+    "fixtures/job.stop.json",
+    "fixtures/owner-control.command.json",
+    "fixtures/owner-session.open-watch.json",
+    "fixtures/owner-session.sequence.json",
+    "fixtures/owner-session.status-closed.json",
+    "fixtures/owner-session.status-control.json",
+    "fixtures/owner-session.status-refused.json",
+    "fixtures/presence.sequence.json",
+    "fixtures/presence.update.json",
+    "fixtures/reject-admission-bad-signature.json",
+    "fixtures/reject-admission-command-replay.json",
+    "fixtures/reject-admission-expired.json",
+    "fixtures/reject-admission-future-issued.json",
+    "fixtures/reject-admission-nonce-replay.json",
+    "fixtures/reject-admission-stale-sequence.json",
+    "fixtures/reject-admission-unpinned-key.json",
+    "fixtures/reject-admission-wrong-agent.json",
+    "fixtures/reject-admission-wrong-computer.json",
+    "fixtures/reject-admission-wrong-owner.json",
+    "fixtures/reject-attachment-acquired-without-lock.json",
+    "fixtures/reject-attachment-claim-window.json",
+    "fixtures/reject-attachment-revoke-window.json",
+    "fixtures/reject-capabilities-window.json",
+    "fixtures/reject-capability-duplicate.json",
+    "fixtures/reject-control-closed.json",
+    "fixtures/reject-control-no-authority.json",
+    "fixtures/reject-control-not-exclusive.json",
+    "fixtures/reject-control-stale-revision.json",
+    "fixtures/reject-control-watch-exclusive.json",
+    "fixtures/reject-enrollment-darwin.json",
+    "fixtures/reject-enrollment-window.json",
+    "fixtures/reject-job-authority-before-request.json",
+    "fixtures/reject-job-authority-too-long.json",
+    "fixtures/reject-job-direct-recovery.sequence.json",
+    "fixtures/reject-job-persisted-token.json",
+    "fixtures/reject-job-running-without-authority.json",
+    "fixtures/reject-job-stale-resume.sequence.json",
+    "fixtures/reject-job-status-window.json",
+    "fixtures/reject-job-stop-window.json",
+    "fixtures/reject-job-uncertain-resume.sequence.json",
+    "fixtures/reject-job-unknown-state.json",
+    "fixtures/reject-job-window.json",
+    "fixtures/reject-job-workload-signer.json",
+    "fixtures/reject-owner-control-window.json",
+    "fixtures/reject-owner-control-workload-signer.json",
+    "fixtures/reject-owner-session-illegal.sequence.json",
+    "fixtures/reject-owner-session-window.json",
+    "fixtures/reject-owner-status-watch-exclusive.json",
+    "fixtures/reject-presence-host-loss.sequence.json",
+    "fixtures/reject-presence-window.json",
+    "fixtures/reject-receipt-completed-uncertain.json",
+    "fixtures/reject-receipt-uncertain-result.json",
+    "fixtures/reject-rotation-same-key.json",
+    "fixtures/reject-rotation-skips-epoch.json",
+    "fixtures/reject-rotation-window.json",
+    "fixtures/reject-rotation-wrong-previous-key.json",
+    "fixtures/reject-takeover-skips-revision.json",
+    "fixtures/request-admission.accepted.json",
+    "fixtures/request-admission.bad-signature.json",
+    "fixtures/request-admission.expired.json",
+    "fixtures/request-admission.future-issued.json",
+    "fixtures/request-admission.replay.json",
+    "fixtures/request-admission.replayed-command.json",
+    "fixtures/request-admission.stale-sequence.json",
+    "fixtures/request-admission.wrong-agent.json",
+    "fixtures/request-admission.wrong-computer.json",
+    "fixtures/request-admission.wrong-owner.json",
+    "fixtures/rotation.request.json",
+    "fixtures/signatures.vectors.json"
+  ],
+  "require_reject_per_invariant": true,
+  "require_illegal_transition_per_machine": true,
+  "reservation": {
+    "requested": 2,
+    "selected": 3,
+    "reason": "device-service/v2 is historically reserved by commit c457c751"
+  },
+  "row": "Phase 1 cloud computer: cloud/Linux enrollment, control, presence and durable jobs",
+  "compatibility": {
+    "predecessorMacProfiles": [
+      "atum.device-service/1",
+      "atum.device-service/1.1"
+    ],
+    "predecessorMacBehavior": "continue_on_v1_hub_without_cloud_features",
+    "migratedAgentOldController": "claim_denied",
+    "oldClient": "update_required"
+  },
+  "signing": {
+    "domain": "atum.device-service.v3\\u0000",
+    "canonical": "packages/protocol/src/host-fs.ts canonicalJson",
+    "signedBytes": "utf8(domain + message + NUL) || utf8(canonicalJson(body_without_signature))",
+    "replayKey": [
+      "signerKeyId",
+      "commandId",
+      "sequence",
+      "nonce"
+    ],
+    "expirySkewMs": 30000,
+    "maxSignedLifetimeMs": 7200000,
+    "pinnedKeyRule": "signerKeyId must resolve to the pinned active key for the declared signer; an unpinned key is bad_signature",
+    "keyIdDerivation": "unpadded base64url(sha256(SPKI DER)); Ed25519 is pure; ECDSA_P256 uses SHA-256 and IEEE-P1363 r||s",
+    "signers": {
+      "enrollment.request": [
+        "cloud_workload"
+      ],
+      "rotation.request": [
+        "cloud_workload"
+      ],
+      "capabilities.offer": [
+        "cloud_workload"
+      ],
+      "presence.update": [
+        "cloud_workload"
+      ],
+      "job.start": [
+        "platform_controller"
+      ],
+      "job.status.request": [
+        "platform_controller"
+      ],
+      "job.stop": [
+        "platform_controller"
+      ],
+      "owner.session.open": [
+        "owner_client",
+        "platform_controller"
+      ],
+      "owner.control.command": [
+        "owner_client",
+        "platform_controller"
+      ],
+      "attachment.claim": [
+        "platform_controller"
+      ],
+      "attachment.revoke": [
+        "platform_controller"
+      ]
+    },
+    "rotation": "signed by the previous pinned key; previous_kid equals signerKeyId; next_epoch increments by one; next key differs",
+    "ownerBinding": "registry resolves owner/agent/computer from placement and refuses any mismatch"
+  },
+  "authority": {
+    "freshGrants": "per turn and per job through the control seam; memory/tmpfs only; never persisted; expires no later than 2 hours after issue",
+    "watch": "read-only display stream; exclusive input is refused",
+    "takeover": "exclusive screen-input authority on the same computer; increments controlRevision; never transfers the executor lease or attachment",
+    "recovery": "recovering enters waiting_authority; only a fresh grant may enter running, and running implies authorityPresent=true",
+    "unknownOutcome": "uncertain permits no execution transition; only explicit reconcile may leave it; a possible effect is never replayed under a new commandId"
+  },
+  "identity": {
+    "computerId": "the stable cloud device_services.deviceServiceId; it does not change across wake, stop, restart or host movement"
+  },
+  "routing": {
+    "capabilities": [
+      "terminal",
+      "files",
+      "browser",
+      "computer_use"
+    ],
+    "defaultTarget": "the agent's cloud computer",
+    "explicitDeviceSelection": "an explicitly selected Mac remains explicit and is never silently rerouted to cloud"
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    },
+    "timestamp_ms": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "sha256_hex": {
+      "type": "string",
+      "pattern": "[0-9a-f]{64}"
+    },
+    "b64u_sha256": {
+      "type": "string",
+      "pattern": "[A-Za-z0-9_-]{43}"
+    },
+    "room_id": {
+      "type": "string",
+      "min": 2,
+      "max": 1024,
+      "pattern": "![!-~]+"
+    },
+    "event_id": {
+      "type": "string",
+      "min": 2,
+      "max": 1024,
+      "pattern": "[$][!-~]+"
+    },
+    "user_id": {
+      "type": "string",
+      "min": 4,
+      "max": 1024,
+      "pattern": "@[!-9;-~]+:[!-~]+"
+    },
+    "device_id": {
+      "type": "string",
+      "min": 1,
+      "max": 255,
+      "pattern": "[!-~]+"
+    },
+    "json_value": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additional": true
+        },
+        {
+          "type": "array",
+          "items": {
+            "ref": "json_value"
+          }
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "key_id": {
+      "type": "string",
+      "min": 43,
+      "max": 43,
+      "pattern": "[A-Za-z0-9_-]{43}"
+    },
+    "sig64": {
+      "type": "string",
+      "min": 86,
+      "max": 86,
+      "pattern": "[A-Za-z0-9_-]{86}"
+    },
+    "semver": {
+      "type": "string",
+      "min": 5,
+      "max": 64,
+      "pattern": "[0-9]+[.][0-9]+[.][0-9]+(?:[-+][A-Za-z0-9.-]+)?"
+    },
+    "epoch": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "sequence": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "owner_binding": {
+      "type": "object",
+      "required": {
+        "ownerUserId": {
+          "ref": "user_id"
+        },
+        "agentPrincipal": {
+          "ref": "uuid"
+        },
+        "computerId": {
+          "ref": "uuid"
+        }
+      }
+    },
+    "runtime_epochs": {
+      "type": "object",
+      "required": {
+        "enrollmentEpoch": {
+          "ref": "epoch"
+        },
+        "attachmentEpoch": {
+          "ref": "epoch"
+        },
+        "runtimeEpoch": {
+          "ref": "epoch"
+        }
+      }
+    },
+    "signed_meta": {
+      "type": "object",
+      "required": {
+        "requestId": {
+          "ref": "uuid"
+        },
+        "commandId": {
+          "ref": "uuid"
+        },
+        "signer": {
+          "enum": [
+            "platform_controller",
+            "cloud_workload",
+            "owner_client"
+          ]
+        },
+        "signerKeyId": {
+          "ref": "key_id"
+        },
+        "sequence": {
+          "ref": "sequence"
+        },
+        "issuedAt": {
+          "ref": "timestamp_ms"
+        },
+        "expiresAt": {
+          "ref": "timestamp_ms"
+        },
+        "nonce": {
+          "ref": "b64u_sha256"
+        },
+        "signature": {
+          "ref": "sig64"
+        }
+      }
+    },
+    "platform_meta": {
+      "type": "object",
+      "required": {
+        "requestId": {
+          "ref": "uuid"
+        },
+        "commandId": {
+          "ref": "uuid"
+        },
+        "signer": {
+          "const": "platform_controller"
+        },
+        "signerKeyId": {
+          "ref": "key_id"
+        },
+        "sequence": {
+          "ref": "sequence"
+        },
+        "issuedAt": {
+          "ref": "timestamp_ms"
+        },
+        "expiresAt": {
+          "ref": "timestamp_ms"
+        },
+        "nonce": {
+          "ref": "b64u_sha256"
+        },
+        "signature": {
+          "ref": "sig64"
+        }
+      }
+    },
+    "workload_meta": {
+      "type": "object",
+      "required": {
+        "requestId": {
+          "ref": "uuid"
+        },
+        "commandId": {
+          "ref": "uuid"
+        },
+        "signer": {
+          "const": "cloud_workload"
+        },
+        "signerKeyId": {
+          "ref": "key_id"
+        },
+        "sequence": {
+          "ref": "sequence"
+        },
+        "issuedAt": {
+          "ref": "timestamp_ms"
+        },
+        "expiresAt": {
+          "ref": "timestamp_ms"
+        },
+        "nonce": {
+          "ref": "b64u_sha256"
+        },
+        "signature": {
+          "ref": "sig64"
+        }
+      }
+    },
+    "optional_sha256": {
+      "anyOf": [
+        {
+          "ref": "sha256_hex"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "owner_or_platform_meta": {
+      "type": "object",
+      "required": {
+        "requestId": {
+          "ref": "uuid"
+        },
+        "commandId": {
+          "ref": "uuid"
+        },
+        "signer": {
+          "enum": [
+            "owner_client",
+            "platform_controller"
+          ]
+        },
+        "signerKeyId": {
+          "ref": "key_id"
+        },
+        "sequence": {
+          "ref": "sequence"
+        },
+        "issuedAt": {
+          "ref": "timestamp_ms"
+        },
+        "expiresAt": {
+          "ref": "timestamp_ms"
+        },
+        "nonce": {
+          "ref": "b64u_sha256"
+        },
+        "signature": {
+          "ref": "sig64"
+        }
+      }
+    },
+    "presence_state": {
+      "enum": [
+        "asleep_wakeable",
+        "waking",
+        "awake",
+        "busy",
+        "owner_controlling",
+        "draining",
+        "unavailable"
+      ]
+    },
+    "job_state": {
+      "enum": [
+        "running",
+        "waiting_authority",
+        "interrupted",
+        "recovering",
+        "completed",
+        "stopped",
+        "uncertain"
+      ]
+    },
+    "operation": {
+      "enum": [
+        "terminal",
+        "files",
+        "browser",
+        "computer_use",
+        "durable_jobs",
+        "owner_watch",
+        "owner_control"
+      ]
+    },
+    "session_mode": {
+      "enum": [
+        "watch",
+        "control"
+      ]
+    },
+    "enrollment_request": {
+      "type": "object",
+      "required": {
+        "meta": {
+          "ref": "workload_meta"
+        },
+        "computerId": {
+          "ref": "uuid"
+        },
+        "agentPrincipal": {
+          "ref": "uuid"
+        },
+        "platform": {
+          "const": "linux"
+        },
+        "hosting": {
+          "const": "cloud"
+        },
+        "workloadIdentity": {
+          "type": "object",
+          "required": {
+            "issuer": {
+              "type": "string",
+              "min": 8,
+              "max": 512
+            },
+            "subject": {
+              "type": "string",
+              "min": 8,
+              "max": 512
+            },
+            "audience": {
+              "const": "atum.device-service.enroll"
+            }
+          }
+        },
+        "workloadKey": {
+          "type": "object",
+          "required": {
+            "keyId": {
+              "ref": "key_id"
+            },
+            "algorithm": {
+              "enum": [
+                "Ed25519",
+                "ECDSA_P256"
+              ]
+            },
+            "custody": {
+              "const": "platform_workload_identity"
+            }
+          }
+        }
+      }
+    },
+    "rotation_request": {
+      "type": "object",
+      "required": {
+        "meta": {
+          "ref": "workload_meta"
+        },
+        "binding": {
+          "ref": "owner_binding"
+        },
+        "previous_epoch": {
+          "ref": "epoch"
+        },
+        "next_epoch": {
+          "ref": "epoch"
+        },
+        "previous_kid": {
+          "ref": "key_id"
+        },
+        "workloadIdentity": {
+          "type": "object",
+          "required": {
+            "issuer": {
+              "type": "string",
+              "min": 8,
+              "max": 512
+            },
+            "subject": {
+              "type": "string",
+              "min": 8,
+              "max": 512
+            },
+            "audience": {
+              "const": "atum.device-service.rotate"
+            }
+          }
+        },
+        "nextKey": {
+          "type": "object",
+          "required": {
+            "keyId": {
+              "ref": "key_id"
+            },
+            "algorithm": {
+              "enum": [
+                "Ed25519",
+                "ECDSA_P256"
+              ]
+            },
+            "custody": {
+              "const": "platform_workload_identity"
+            }
+          }
+        }
+      }
+    },
+    "capability_offer": {
+      "type": "object",
+      "required": {
+        "meta": {
+          "ref": "workload_meta"
+        },
+        "binding": {
+          "ref": "owner_binding"
+        },
+        "epochs": {
+          "ref": "runtime_epochs"
+        },
+        "protocol": {
+          "type": "object",
+          "required": {
+            "minimum": {
+              "type": "integer",
+              "min": 3,
+              "max": 3
+            },
+            "maximum": {
+              "type": "integer",
+              "min": 3,
+              "max": 3
+            }
+          }
+        },
+        "executorVersion": {
+          "ref": "semver"
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "ref": "operation"
+          },
+          "min": 1,
+          "max": 7,
+          "unique": true
+        },
+        "browser": {
+          "type": "object",
+          "required": {
+            "engine": {
+              "const": "chromium"
+            },
+            "retainedSession": {
+              "type": "boolean"
+            },
+            "routesThroughTargetResolver": {
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    "capability_accept": {
+      "type": "object",
+      "required": {
+        "requestId": {
+          "ref": "uuid"
+        },
+        "binding": {
+          "ref": "owner_binding"
+        },
+        "protocol": {
+          "const": 3
+        },
+        "minimumExecutorVersion": {
+          "ref": "semver"
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "ref": "operation"
+          },
+          "min": 1,
+          "max": 7,
+          "unique": true
+        },
+        "browserRouting": {
+          "enum": [
+            "cloud_default",
+            "explicit_device"
+          ]
+        },
+        "capabilityRevision": {
+          "ref": "epoch"
+        }
+      }
+    },
+    "presence_update": {
+      "type": "object",
+      "required": {
+        "meta": {
+          "ref": "workload_meta"
+        },
+        "binding": {
+          "ref": "owner_binding"
+        },
+        "epochs": {
+          "ref": "runtime_epochs"
+        },
+        "state": {
+          "ref": "presence_state"
+        },
+        "wakeable": {
+          "type": "boolean"
+        },
+        "presenceRevision": {
+          "ref": "epoch"
+        }
+      },
+      "optional": {
+        "activeJobId": {
+          "ref": "uuid"
+        },
+        "ownerSessionId": {
+          "ref": "uuid"
+        }
+      }
+    },
+    "job_start": {
+      "type": "object",
+      "required": {
+        "meta": {
+          "ref": "platform_meta"
+        },
+        "binding": {
+          "ref": "owner_binding"
+        },
+        "epochs": {
+          "ref": "runtime_epochs"
+        },
+        "jobId": {
+          "ref": "uuid"
+        },
+        "restartPolicy": {
+          "enum": [
+            "never",
+            "recover_if_checkpointable"
+          ]
+        },
+        "checkpointable": {
+          "type": "boolean"
+        },
+        "authorityGrantId": {
+          "ref": "uuid"
+        },
+        "authorityExpiresAt": {
+          "ref": "timestamp_ms"
+        },
+        "capabilityRevision": {
+          "ref": "epoch"
+        }
+      }
+    },
+    "job_status_request": {
+      "type": "object",
+      "required": {
+        "meta": {
+          "ref": "platform_meta"
+        },
+        "binding": {
+          "ref": "owner_binding"
+        },
+        "jobId": {
+          "ref": "uuid"
+        }
+      }
+    },
+    "job_status": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "requestId": {
+              "ref": "uuid"
+            },
+            "binding": {
+              "ref": "owner_binding"
+            },
+            "epochs": {
+              "ref": "runtime_epochs"
+            },
+            "jobId": {
+              "ref": "uuid"
+            },
+            "state": {
+              "const": "running"
+            },
+            "statusRevision": {
+              "ref": "epoch"
+            },
+            "lastCommandId": {
+              "anyOf": [
+                {
+                  "ref": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "authorityPresent": {
+              "const": true
+            },
+            "updatedAt": {
+              "ref": "timestamp_ms"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "requestId": {
+              "ref": "uuid"
+            },
+            "binding": {
+              "ref": "owner_binding"
+            },
+            "epochs": {
+              "ref": "runtime_epochs"
+            },
+            "jobId": {
+              "ref": "uuid"
+            },
+            "state": {
+              "enum": [
+                "waiting_authority",
+                "interrupted",
+                "recovering",
+                "completed",
+                "stopped",
+                "uncertain"
+              ]
+            },
+            "statusRevision": {
+              "ref": "epoch"
+            },
+            "lastCommandId": {
+              "anyOf": [
+                {
+                  "ref": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "authorityPresent": {
+              "type": "boolean"
+            },
+            "updatedAt": {
+              "ref": "timestamp_ms"
+            }
+          }
+        }
+      ]
+    },
+    "job_stop": {
+      "type": "object",
+      "required": {
+        "meta": {
+          "ref": "platform_meta"
+        },
+        "binding": {
+          "ref": "owner_binding"
+        },
+        "epochs": {
+          "ref": "runtime_epochs"
+        },
+        "jobId": {
+          "ref": "uuid"
+        },
+        "reason": {
+          "enum": [
+            "owner_requested",
+            "lease_expired",
+            "policy",
+            "computer_retired"
+          ]
+        }
+      }
+    },
+    "job_receipt": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "requestId": {
+              "ref": "uuid"
+            },
+            "commandId": {
+              "ref": "uuid"
+            },
+            "binding": {
+              "ref": "owner_binding"
+            },
+            "epochs": {
+              "ref": "runtime_epochs"
+            },
+            "jobId": {
+              "ref": "uuid"
+            },
+            "outcome": {
+              "const": "completed"
+            },
+            "state": {
+              "const": "completed"
+            },
+            "receiptRevision": {
+              "ref": "epoch"
+            },
+            "resultSha256": {
+              "ref": "sha256_hex"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "requestId": {
+              "ref": "uuid"
+            },
+            "commandId": {
+              "ref": "uuid"
+            },
+            "binding": {
+              "ref": "owner_binding"
+            },
+            "epochs": {
+              "ref": "runtime_epochs"
+            },
+            "jobId": {
+              "ref": "uuid"
+            },
+            "outcome": {
+              "const": "stopped"
+            },
+            "state": {
+              "const": "stopped"
+            },
+            "receiptRevision": {
+              "ref": "epoch"
+            },
+            "resultSha256": {
+              "ref": "optional_sha256"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "requestId": {
+              "ref": "uuid"
+            },
+            "commandId": {
+              "ref": "uuid"
+            },
+            "binding": {
+              "ref": "owner_binding"
+            },
+            "epochs": {
+              "ref": "runtime_epochs"
+            },
+            "jobId": {
+              "ref": "uuid"
+            },
+            "outcome": {
+              "const": "uncertain"
+            },
+            "state": {
+              "const": "uncertain"
+            },
+            "receiptRevision": {
+              "ref": "epoch"
+            },
+            "resultSha256": {
+              "const": null
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "requestId": {
+              "ref": "uuid"
+            },
+            "commandId": {
+              "ref": "uuid"
+            },
+            "binding": {
+              "ref": "owner_binding"
+            },
+            "epochs": {
+              "ref": "runtime_epochs"
+            },
+            "jobId": {
+              "ref": "uuid"
+            },
+            "outcome": {
+              "const": "refused"
+            },
+            "state": {
+              "enum": [
+                "waiting_authority",
+                "interrupted",
+                "recovering",
+                "stopped"
+              ]
+            },
+            "receiptRevision": {
+              "ref": "epoch"
+            },
+            "resultSha256": {
+              "const": null
+            }
+          }
+        }
+      ]
+    },
+    "owner_session_open": {
+      "type": "object",
+      "required": {
+        "meta": {
+          "ref": "owner_or_platform_meta"
+        },
+        "binding": {
+          "ref": "owner_binding"
+        },
+        "epochs": {
+          "ref": "runtime_epochs"
+        },
+        "mode": {
+          "ref": "session_mode"
+        },
+        "expectedControlRevision": {
+          "ref": "epoch"
+        }
+      }
+    },
+    "owner_session_status": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "requestId": {
+              "ref": "uuid"
+            },
+            "commandId": {
+              "ref": "uuid"
+            },
+            "binding": {
+              "ref": "owner_binding"
+            },
+            "epochs": {
+              "ref": "runtime_epochs"
+            },
+            "sessionId": {
+              "ref": "uuid"
+            },
+            "mode": {
+              "const": "watch"
+            },
+            "state": {
+              "enum": [
+                "opened",
+                "closed",
+                "refused"
+              ]
+            },
+            "previousControlRevision": {
+              "ref": "epoch"
+            },
+            "controlRevision": {
+              "ref": "epoch"
+            },
+            "inputAuthority": {
+              "const": "none"
+            },
+            "attachmentTransferred": {
+              "const": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "requestId": {
+              "ref": "uuid"
+            },
+            "commandId": {
+              "ref": "uuid"
+            },
+            "binding": {
+              "ref": "owner_binding"
+            },
+            "epochs": {
+              "ref": "runtime_epochs"
+            },
+            "sessionId": {
+              "ref": "uuid"
+            },
+            "mode": {
+              "const": "control"
+            },
+            "state": {
+              "const": "opened"
+            },
+            "previousControlRevision": {
+              "ref": "epoch"
+            },
+            "controlRevision": {
+              "ref": "epoch"
+            },
+            "inputAuthority": {
+              "const": "exclusive"
+            },
+            "attachmentTransferred": {
+              "const": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "requestId": {
+              "ref": "uuid"
+            },
+            "commandId": {
+              "ref": "uuid"
+            },
+            "binding": {
+              "ref": "owner_binding"
+            },
+            "epochs": {
+              "ref": "runtime_epochs"
+            },
+            "sessionId": {
+              "ref": "uuid"
+            },
+            "mode": {
+              "const": "control"
+            },
+            "state": {
+              "enum": [
+                "closed",
+                "refused"
+              ]
+            },
+            "previousControlRevision": {
+              "ref": "epoch"
+            },
+            "controlRevision": {
+              "ref": "epoch"
+            },
+            "inputAuthority": {
+              "const": "none"
+            },
+            "attachmentTransferred": {
+              "const": false
+            }
+          }
+        }
+      ]
+    },
+    "owner_control_command": {
+      "type": "object",
+      "required": {
+        "meta": {
+          "ref": "owner_or_platform_meta"
+        },
+        "binding": {
+          "ref": "owner_binding"
+        },
+        "epochs": {
+          "ref": "runtime_epochs"
+        },
+        "sessionId": {
+          "ref": "uuid"
+        },
+        "controlRevision": {
+          "ref": "epoch"
+        },
+        "inputSequence": {
+          "ref": "sequence"
+        },
+        "input": {
+          "type": "object",
+          "required": {
+            "kind": {
+              "enum": [
+                "key",
+                "pointer",
+                "text"
+              ]
+            },
+            "payload": {
+              "type": "string",
+              "min": 1,
+              "max": 4096
+            }
+          }
+        }
+      }
+    },
+    "attachment_claim": {
+      "type": "object",
+      "required": {
+        "meta": {
+          "ref": "platform_meta"
+        },
+        "binding": {
+          "ref": "owner_binding"
+        },
+        "expectedAttachmentEpoch": {
+          "ref": "epoch"
+        },
+        "expectedRuntimeEpoch": {
+          "ref": "epoch"
+        },
+        "hostId": {
+          "type": "string",
+          "min": 1,
+          "max": 255
+        },
+        "leaseId": {
+          "ref": "uuid"
+        }
+      }
+    },
+    "attachment_revoke": {
+      "type": "object",
+      "required": {
+        "meta": {
+          "ref": "platform_meta"
+        },
+        "binding": {
+          "ref": "owner_binding"
+        },
+        "attachmentEpoch": {
+          "ref": "epoch"
+        },
+        "runtimeEpoch": {
+          "ref": "epoch"
+        },
+        "reason": {
+          "enum": [
+            "lease_expired",
+            "placement_changed",
+            "owner_delete",
+            "account_delete",
+            "host_loss"
+          ]
+        }
+      }
+    },
+    "attachment_status": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "requestId": {
+              "ref": "uuid"
+            },
+            "commandId": {
+              "ref": "uuid"
+            },
+            "binding": {
+              "ref": "owner_binding"
+            },
+            "outcome": {
+              "const": "acquired"
+            },
+            "attachmentEpoch": {
+              "ref": "epoch"
+            },
+            "runtimeEpoch": {
+              "ref": "epoch"
+            },
+            "hostLockId": {
+              "ref": "uuid"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "requestId": {
+              "ref": "uuid"
+            },
+            "commandId": {
+              "ref": "uuid"
+            },
+            "binding": {
+              "ref": "owner_binding"
+            },
+            "outcome": {
+              "enum": [
+                "stale",
+                "busy",
+                "fenced"
+              ]
+            },
+            "attachmentEpoch": {
+              "ref": "epoch"
+            },
+            "runtimeEpoch": {
+              "ref": "epoch"
+            },
+            "hostLockId": {
+              "anyOf": [
+                {
+                  "ref": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "request_admission_case": {
+      "type": "object",
+      "required": {
+        "request": {
+          "type": "object",
+          "required": {
+            "meta": {
+              "ref": "signed_meta"
+            },
+            "binding": {
+              "ref": "owner_binding"
+            }
+          }
+        },
+        "trusted": {
+          "type": "object",
+          "required": {
+            "ownerUserId": {
+              "ref": "user_id"
+            },
+            "agentPrincipal": {
+              "ref": "uuid"
+            },
+            "computerId": {
+              "ref": "uuid"
+            },
+            "lastSequence": {
+              "type": "integer",
+              "min": 0,
+              "max": 9007199254740991
+            },
+            "receivedAt": {
+              "ref": "timestamp_ms"
+            }
+          }
+        },
+        "facts": {
+          "type": "object",
+          "required": {
+            "signatureValid": {
+              "type": "boolean"
+            },
+            "keyPinned": {
+              "type": "boolean"
+            },
+            "nonceSeen": {
+              "type": "boolean"
+            },
+            "commandIdSeen": {
+              "type": "boolean"
+            },
+            "trueValue": {
+              "const": true
+            },
+            "falseValue": {
+              "const": false
+            }
+          }
+        },
+        "expect": {
+          "type": "object",
+          "required": {
+            "outcome": {
+              "enum": [
+                "accepted",
+                "refused"
+              ]
+            },
+            "reason": {
+              "enum": [
+                "ok",
+                "bad_signature",
+                "replayed",
+                "wrong_owner",
+                "wrong_agent",
+                "wrong_computer",
+                "stale_sequence",
+                "expired"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "control_admission_case": {
+      "type": "object",
+      "required": {
+        "sessionMode": {
+          "ref": "session_mode"
+        },
+        "sessionState": {
+          "enum": [
+            "opened",
+            "closed"
+          ]
+        },
+        "requestedControlRevision": {
+          "ref": "epoch"
+        },
+        "currentControlRevision": {
+          "ref": "epoch"
+        },
+        "inputAuthority": {
+          "enum": [
+            "none",
+            "exclusive"
+          ]
+        },
+        "authorityPresent": {
+          "type": "boolean"
+        },
+        "acceptedMode": {
+          "const": "control"
+        },
+        "acceptedState": {
+          "const": "opened"
+        },
+        "acceptedInputAuthority": {
+          "const": "exclusive"
+        },
+        "acceptedAuthority": {
+          "const": true
+        },
+        "expect": {
+          "type": "object",
+          "required": {
+            "outcome": {
+              "enum": [
+                "accepted",
+                "refused"
+              ]
+            },
+            "reason": {
+              "enum": [
+                "ok",
+                "watch_read_only",
+                "stale_control_revision",
+                "not_exclusive",
+                "session_closed",
+                "no_authority"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "canonical_vectors": {
+      "type": "object",
+      "required": {
+        "vectors": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": {
+                  "name": {
+                    "type": "string",
+                    "min": 1,
+                    "max": 80
+                  },
+                  "inputJson": {
+                    "type": "string",
+                    "min": 1,
+                    "max": 4096
+                  },
+                  "result": {
+                    "const": "ok"
+                  },
+                  "canonical": {
+                    "type": "string",
+                    "min": 0,
+                    "max": 4096
+                  },
+                  "sha256": {
+                    "ref": "sha256_hex"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": {
+                  "name": {
+                    "type": "string",
+                    "min": 1,
+                    "max": 80
+                  },
+                  "inputJson": {
+                    "type": "string",
+                    "min": 1,
+                    "max": 4096
+                  },
+                  "result": {
+                    "const": "error"
+                  },
+                  "error": {
+                    "enum": [
+                      "unsafe_number",
+                      "not_scalar_value",
+                      "nfc_key_collision"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "min": 1,
+          "max": 64
+        }
+      }
+    },
+    "signature_vectors": {
+      "type": "object",
+      "required": {
+        "vectors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": {
+              "name": {
+                "type": "string",
+                "min": 1,
+                "max": 80
+              },
+              "algorithm": {
+                "enum": [
+                  "Ed25519",
+                  "ECDSA_P256"
+                ]
+              },
+              "publicKey": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "min": 59,
+                    "max": 59,
+                    "pattern": "[A-Za-z0-9_-]{59}"
+                  },
+                  {
+                    "type": "string",
+                    "min": 122,
+                    "max": 122,
+                    "pattern": "[A-Za-z0-9_-]{122}"
+                  }
+                ]
+              },
+              "message": {
+                "type": "string",
+                "min": 1,
+                "max": 128
+              },
+              "signedBytesUtf8": {
+                "type": "string",
+                "min": 1,
+                "max": 16384
+              },
+              "signature": {
+                "ref": "sig64"
+              },
+              "valid": {
+                "type": "boolean"
+              }
+            }
+          },
+          "min": 1,
+          "max": 16
+        }
+      }
+    }
+  },
+  "directions": {
+    "cloud_workload_enrollment": {
+      "forbidden_fields": [
+        "ownerUserId",
+        "accessToken",
+        "refreshToken",
+        "privateKey",
+        "leaseToken"
+      ]
+    },
+    "cloud_workload_to_registry": {
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "privateKey",
+        "leaseToken"
+      ]
+    },
+    "controller_to_computer": {
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "privateKey",
+        "leaseToken",
+        "credential",
+        "modelGrant",
+        "grantToken"
+      ]
+    },
+    "computer_to_controller": {
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "privateKey",
+        "leaseToken",
+        "credential",
+        "modelGrant",
+        "grantToken"
+      ]
+    },
+    "owner_to_controller": {
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "privateKey",
+        "leaseToken",
+        "credential",
+        "modelGrant",
+        "grantToken"
+      ]
+    },
+    "platform_internal": {
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "privateKey",
+        "leaseToken",
+        "credential",
+        "modelGrant",
+        "grantToken"
+      ]
+    },
+    "conformance": {
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "privateKey",
+        "leaseToken"
+      ]
+    }
+  },
+  "messages": {
+    "enrollment.request": {
+      "direction": "cloud_workload_enrollment",
+      "schema": {
+        "ref": "enrollment_request"
+      }
+    },
+    "rotation.request": {
+      "direction": "cloud_workload_to_registry",
+      "schema": {
+        "ref": "rotation_request"
+      }
+    },
+    "capabilities.offer": {
+      "direction": "computer_to_controller",
+      "schema": {
+        "ref": "capability_offer"
+      }
+    },
+    "capabilities.accept": {
+      "direction": "controller_to_computer",
+      "schema": {
+        "ref": "capability_accept"
+      }
+    },
+    "presence.update": {
+      "direction": "computer_to_controller",
+      "schema": {
+        "ref": "presence_update"
+      }
+    },
+    "job.start": {
+      "direction": "controller_to_computer",
+      "schema": {
+        "ref": "job_start"
+      }
+    },
+    "job.status.request": {
+      "direction": "controller_to_computer",
+      "schema": {
+        "ref": "job_status_request"
+      }
+    },
+    "job.status": {
+      "direction": "computer_to_controller",
+      "schema": {
+        "ref": "job_status"
+      }
+    },
+    "job.stop": {
+      "direction": "controller_to_computer",
+      "schema": {
+        "ref": "job_stop"
+      }
+    },
+    "job.receipt": {
+      "direction": "computer_to_controller",
+      "schema": {
+        "ref": "job_receipt"
+      }
+    },
+    "owner.session.open": {
+      "direction": "owner_to_controller",
+      "schema": {
+        "ref": "owner_session_open"
+      }
+    },
+    "owner.session.status": {
+      "direction": "controller_to_computer",
+      "schema": {
+        "ref": "owner_session_status"
+      }
+    },
+    "owner.control.command": {
+      "direction": "owner_to_controller",
+      "schema": {
+        "ref": "owner_control_command"
+      }
+    },
+    "attachment.claim": {
+      "direction": "controller_to_computer",
+      "schema": {
+        "ref": "attachment_claim"
+      }
+    },
+    "attachment.revoke": {
+      "direction": "controller_to_computer",
+      "schema": {
+        "ref": "attachment_revoke"
+      }
+    },
+    "attachment.status": {
+      "direction": "computer_to_controller",
+      "schema": {
+        "ref": "attachment_status"
+      }
+    },
+    "case.request_admission": {
+      "direction": "conformance",
+      "schema": {
+        "ref": "request_admission_case"
+      }
+    },
+    "case.control_admission": {
+      "direction": "conformance",
+      "schema": {
+        "ref": "control_admission_case"
+      }
+    },
+    "vectors.canonical": {
+      "direction": "conformance",
+      "schema": {
+        "ref": "canonical_vectors"
+      }
+    },
+    "vectors.signatures": {
+      "direction": "conformance",
+      "schema": {
+        "ref": "signature_vectors"
+      }
+    }
+  },
+  "invariants": [
+    {
+      "id": "enrollment.request.expires_within_limit",
+      "message": "enrollment.request",
+      "op": "le",
+      "left": "meta.expiresAt",
+      "right": [
+        "meta.issuedAt"
+      ],
+      "required": true,
+      "offset": 30000
+    },
+    {
+      "id": "rotation.request.expires_within_limit",
+      "message": "rotation.request",
+      "op": "le",
+      "left": "meta.expiresAt",
+      "right": [
+        "meta.issuedAt"
+      ],
+      "required": true,
+      "offset": 30000
+    },
+    {
+      "id": "capabilities.offer.expires_within_limit",
+      "message": "capabilities.offer",
+      "op": "le",
+      "left": "meta.expiresAt",
+      "right": [
+        "meta.issuedAt"
+      ],
+      "required": true,
+      "offset": 7200000
+    },
+    {
+      "id": "presence.update.expires_within_limit",
+      "message": "presence.update",
+      "op": "le",
+      "left": "meta.expiresAt",
+      "right": [
+        "meta.issuedAt"
+      ],
+      "required": true,
+      "offset": 7200000
+    },
+    {
+      "id": "job.start.expires_within_limit",
+      "message": "job.start",
+      "op": "le",
+      "left": "meta.expiresAt",
+      "right": [
+        "meta.issuedAt"
+      ],
+      "required": true,
+      "offset": 7200000
+    },
+    {
+      "id": "job.status.request.expires_within_limit",
+      "message": "job.status.request",
+      "op": "le",
+      "left": "meta.expiresAt",
+      "right": [
+        "meta.issuedAt"
+      ],
+      "required": true,
+      "offset": 7200000
+    },
+    {
+      "id": "job.stop.expires_within_limit",
+      "message": "job.stop",
+      "op": "le",
+      "left": "meta.expiresAt",
+      "right": [
+        "meta.issuedAt"
+      ],
+      "required": true,
+      "offset": 7200000
+    },
+    {
+      "id": "owner.session.open.expires_within_limit",
+      "message": "owner.session.open",
+      "op": "le",
+      "left": "meta.expiresAt",
+      "right": [
+        "meta.issuedAt"
+      ],
+      "required": true,
+      "offset": 7200000
+    },
+    {
+      "id": "owner.control.command.expires_within_limit",
+      "message": "owner.control.command",
+      "op": "le",
+      "left": "meta.expiresAt",
+      "right": [
+        "meta.issuedAt"
+      ],
+      "required": true,
+      "offset": 7200000
+    },
+    {
+      "id": "attachment.claim.expires_within_limit",
+      "message": "attachment.claim",
+      "op": "le",
+      "left": "meta.expiresAt",
+      "right": [
+        "meta.issuedAt"
+      ],
+      "required": true,
+      "offset": 7200000
+    },
+    {
+      "id": "attachment.revoke.expires_within_limit",
+      "message": "attachment.revoke",
+      "op": "le",
+      "left": "meta.expiresAt",
+      "right": [
+        "meta.issuedAt"
+      ],
+      "required": true,
+      "offset": 7200000
+    },
+    {
+      "id": "rotation.previous_key_signed",
+      "message": "rotation.request",
+      "op": "same",
+      "left": "meta.signerKeyId",
+      "right": "previous_kid",
+      "required": true
+    },
+    {
+      "id": "rotation.next_epoch",
+      "message": "rotation.request",
+      "op": "eq",
+      "left": "next_epoch",
+      "right": [
+        "previous_epoch"
+      ],
+      "required": true,
+      "offset": 1
+    },
+    {
+      "id": "rotation.new_key_differs",
+      "message": "rotation.request",
+      "op": "not_same",
+      "left": "nextKey.keyId",
+      "right": "previous_kid",
+      "required": true
+    },
+    {
+      "id": "job.start.authority_covers_request",
+      "message": "job.start",
+      "op": "le",
+      "left": "meta.expiresAt",
+      "right": [
+        "authorityExpiresAt"
+      ],
+      "required": true
+    },
+    {
+      "id": "job.start.authority_within_turn_ceiling",
+      "message": "job.start",
+      "op": "le",
+      "left": "authorityExpiresAt",
+      "right": [
+        "meta.issuedAt"
+      ],
+      "required": true,
+      "offset": 7200000
+    },
+    {
+      "id": "owner.takeover.control_revision_advances",
+      "message": "owner.session.status",
+      "op": "eq",
+      "left": "controlRevision",
+      "right": [
+        "previousControlRevision"
+      ],
+      "required": true,
+      "offset": 1,
+      "when": {
+        "path": "inputAuthority",
+        "equals": "exclusive"
+      }
+    },
+    {
+      "id": "control.accepted_revision",
+      "message": "case.control_admission",
+      "op": "same",
+      "left": "requestedControlRevision",
+      "right": "currentControlRevision",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "control.accepted_mode",
+      "message": "case.control_admission",
+      "op": "same",
+      "left": "sessionMode",
+      "right": "acceptedMode",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "control.accepted_state",
+      "message": "case.control_admission",
+      "op": "same",
+      "left": "sessionState",
+      "right": "acceptedState",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "control.accepted_input",
+      "message": "case.control_admission",
+      "op": "same",
+      "left": "inputAuthority",
+      "right": "acceptedInputAuthority",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "control.accepted_authority",
+      "message": "case.control_admission",
+      "op": "same",
+      "left": "authorityPresent",
+      "right": "acceptedAuthority",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "request.accepted_owner",
+      "message": "case.request_admission",
+      "op": "same",
+      "left": "request.binding.ownerUserId",
+      "right": "trusted.ownerUserId",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "request.accepted_agent",
+      "message": "case.request_admission",
+      "op": "same",
+      "left": "request.binding.agentPrincipal",
+      "right": "trusted.agentPrincipal",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "request.accepted_computer",
+      "message": "case.request_admission",
+      "op": "same",
+      "left": "request.binding.computerId",
+      "right": "trusted.computerId",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "request.accepted_signature",
+      "message": "case.request_admission",
+      "op": "same",
+      "left": "facts.signatureValid",
+      "right": "facts.trueValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "request.accepted_pinned_key",
+      "message": "case.request_admission",
+      "op": "same",
+      "left": "facts.keyPinned",
+      "right": "facts.trueValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "request.accepted_nonce_unseen",
+      "message": "case.request_admission",
+      "op": "same",
+      "left": "facts.nonceSeen",
+      "right": "facts.falseValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "request.accepted_command_unseen",
+      "message": "case.request_admission",
+      "op": "same",
+      "left": "facts.commandIdSeen",
+      "right": "facts.falseValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "request.accepted_new_sequence",
+      "message": "case.request_admission",
+      "op": "le",
+      "left": "trusted.lastSequence",
+      "right": [
+        "request.meta.sequence"
+      ],
+      "required": true,
+      "offset": -1,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "request.accepted_not_expired",
+      "message": "case.request_admission",
+      "op": "le",
+      "left": "trusted.receivedAt",
+      "right": [
+        "request.meta.expiresAt"
+      ],
+      "required": true,
+      "offset": 30000,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "request.accepted_not_future_issued",
+      "message": "case.request_admission",
+      "op": "le",
+      "left": "request.meta.issuedAt",
+      "right": [
+        "trusted.receivedAt"
+      ],
+      "required": true,
+      "offset": 30000,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    }
+  ],
+  "state_machines": {
+    "job": {
+      "states": [
+        "running",
+        "waiting_authority",
+        "interrupted",
+        "recovering",
+        "completed",
+        "stopped",
+        "uncertain"
+      ],
+      "initial": [
+        "running",
+        "waiting_authority"
+      ],
+      "terminal": [
+        "completed",
+        "stopped"
+      ],
+      "transitions": [
+        [
+          "running",
+          "waiting_authority",
+          "grant_expired"
+        ],
+        [
+          "waiting_authority",
+          "running",
+          "fresh_grant"
+        ],
+        [
+          "running",
+          "interrupted",
+          "runtime_lost"
+        ],
+        [
+          "waiting_authority",
+          "interrupted",
+          "runtime_lost"
+        ],
+        [
+          "interrupted",
+          "recovering",
+          "restart_allowed"
+        ],
+        [
+          "interrupted",
+          "uncertain",
+          "effect_unknown"
+        ],
+        [
+          "recovering",
+          "waiting_authority",
+          "checkpoint_restored"
+        ],
+        [
+          "recovering",
+          "uncertain",
+          "recovery_ambiguous"
+        ],
+        [
+          "uncertain",
+          "waiting_authority",
+          "reconciled_no_effect"
+        ],
+        [
+          "uncertain",
+          "completed",
+          "reconciled_completed"
+        ],
+        [
+          "uncertain",
+          "stopped",
+          "reconciled_stopped"
+        ],
+        [
+          "running",
+          "completed",
+          "completed"
+        ],
+        [
+          "running",
+          "stopped",
+          "stopped"
+        ],
+        [
+          "waiting_authority",
+          "stopped",
+          "stopped"
+        ]
+      ]
+    },
+    "presence": {
+      "states": [
+        "asleep_wakeable",
+        "waking",
+        "awake",
+        "busy",
+        "owner_controlling",
+        "draining",
+        "unavailable"
+      ],
+      "initial": [
+        "asleep_wakeable",
+        "unavailable"
+      ],
+      "terminal": [],
+      "transitions": [
+        [
+          "asleep_wakeable",
+          "waking",
+          "wake_requested"
+        ],
+        [
+          "waking",
+          "awake",
+          "runtime_ready"
+        ],
+        [
+          "waking",
+          "unavailable",
+          "wake_failed"
+        ],
+        [
+          "awake",
+          "busy",
+          "job_started"
+        ],
+        [
+          "busy",
+          "awake",
+          "job_quiet"
+        ],
+        [
+          "awake",
+          "owner_controlling",
+          "owner_takeover"
+        ],
+        [
+          "busy",
+          "owner_controlling",
+          "owner_takeover"
+        ],
+        [
+          "owner_controlling",
+          "awake",
+          "owner_released"
+        ],
+        [
+          "awake",
+          "draining",
+          "idle_stop"
+        ],
+        [
+          "awake",
+          "draining",
+          "lease_expired"
+        ],
+        [
+          "busy",
+          "draining",
+          "lease_expired"
+        ],
+        [
+          "owner_controlling",
+          "draining",
+          "lease_expired"
+        ],
+        [
+          "draining",
+          "asleep_wakeable",
+          "runtime_stopped"
+        ],
+        [
+          "awake",
+          "unavailable",
+          "host_lost"
+        ],
+        [
+          "busy",
+          "unavailable",
+          "host_lost"
+        ],
+        [
+          "owner_controlling",
+          "unavailable",
+          "host_lost"
+        ],
+        [
+          "draining",
+          "unavailable",
+          "host_lost"
+        ],
+        [
+          "unavailable",
+          "asleep_wakeable",
+          "placement_repaired"
+        ]
+      ]
+    },
+    "owner_session": {
+      "states": [
+        "closed",
+        "watching",
+        "controlling"
+      ],
+      "initial": [
+        "closed"
+      ],
+      "terminal": [],
+      "transitions": [
+        [
+          "closed",
+          "watching",
+          "watch_opened"
+        ],
+        [
+          "watching",
+          "closed",
+          "watch_closed"
+        ],
+        [
+          "closed",
+          "controlling",
+          "control_opened"
+        ],
+        [
+          "watching",
+          "controlling",
+          "takeover"
+        ],
+        [
+          "controlling",
+          "watching",
+          "control_released"
+        ],
+        [
+          "controlling",
+          "closed",
+          "session_closed"
+        ]
+      ]
+    }
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/enrollment.request.json",
+      "message": "enrollment.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/rotation.request.json",
+      "message": "rotation.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/capabilities.offer.json",
+      "message": "capabilities.offer",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/capabilities.accept.json",
+      "message": "capabilities.accept",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/presence.update.json",
+      "message": "presence.update",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/job.start.json",
+      "message": "job.start",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/job.status.request.json",
+      "message": "job.status.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/job.status.waiting-authority.json",
+      "message": "job.status",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/job.status.running.json",
+      "message": "job.status",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/job.status.uncertain.json",
+      "message": "job.status",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/job.stop.json",
+      "message": "job.stop",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/job.receipt.uncertain.json",
+      "message": "job.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/job.receipt.completed.json",
+      "message": "job.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/owner-session.open-watch.json",
+      "message": "owner.session.open",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/owner-session.status-control.json",
+      "message": "owner.session.status",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/owner-session.status-closed.json",
+      "message": "owner.session.status",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/owner-session.status-refused.json",
+      "message": "owner.session.status",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/owner-control.command.json",
+      "message": "owner.control.command",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/attachment.claim.json",
+      "message": "attachment.claim",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/attachment.revoke.json",
+      "message": "attachment.revoke",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/attachment.status-acquired.json",
+      "message": "attachment.status",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/attachment.status-stale.json",
+      "message": "attachment.status",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-admission.accepted.json",
+      "message": "case.request_admission",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-admission.replay.json",
+      "message": "case.request_admission",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/control-admission.accepted.json",
+      "message": "case.control_admission",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/control-admission.watch-refused.json",
+      "message": "case.control_admission",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/canonical.vectors.json",
+      "message": "vectors.canonical",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/signatures.vectors.json",
+      "message": "vectors.signatures",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/reject-enrollment-darwin.json",
+      "message": "enrollment.request",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/reject-job-persisted-token.json",
+      "message": "job.start",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/reject-job-unknown-state.json",
+      "message": "job.status",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/reject-control-stale-revision.json",
+      "message": "case.control_admission",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-capability-duplicate.json",
+      "message": "capabilities.offer",
+      "expect": "reject",
+      "violation": "unique"
+    },
+    {
+      "file": "fixtures/reject-enrollment-window.json",
+      "message": "enrollment.request",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-rotation-window.json",
+      "message": "rotation.request",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-capabilities-window.json",
+      "message": "capabilities.offer",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-presence-window.json",
+      "message": "presence.update",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-job-window.json",
+      "message": "job.start",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-job-status-window.json",
+      "message": "job.status.request",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-job-stop-window.json",
+      "message": "job.stop",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-owner-session-window.json",
+      "message": "owner.session.open",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-owner-control-window.json",
+      "message": "owner.control.command",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-attachment-claim-window.json",
+      "message": "attachment.claim",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-attachment-revoke-window.json",
+      "message": "attachment.revoke",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-rotation-wrong-previous-key.json",
+      "message": "rotation.request",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-rotation-skips-epoch.json",
+      "message": "rotation.request",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-rotation-same-key.json",
+      "message": "rotation.request",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-owner-control-workload-signer.json",
+      "message": "owner.control.command",
+      "expect": "reject",
+      "violation": "enum"
+    },
+    {
+      "file": "fixtures/reject-job-workload-signer.json",
+      "message": "job.start",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/reject-job-authority-before-request.json",
+      "message": "job.start",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-job-authority-too-long.json",
+      "message": "job.start",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-job-running-without-authority.json",
+      "message": "job.status",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/reject-receipt-completed-uncertain.json",
+      "message": "job.receipt",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/reject-receipt-uncertain-result.json",
+      "message": "job.receipt",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/reject-takeover-skips-revision.json",
+      "message": "owner.session.status",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-owner-status-watch-exclusive.json",
+      "message": "owner.session.status",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/reject-attachment-acquired-without-lock.json",
+      "message": "attachment.status",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/reject-admission-wrong-owner.json",
+      "message": "case.request_admission",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-admission-wrong-agent.json",
+      "message": "case.request_admission",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-admission-wrong-computer.json",
+      "message": "case.request_admission",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-admission-stale-sequence.json",
+      "message": "case.request_admission",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-admission-expired.json",
+      "message": "case.request_admission",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-admission-future-issued.json",
+      "message": "case.request_admission",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-admission-bad-signature.json",
+      "message": "case.request_admission",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-admission-unpinned-key.json",
+      "message": "case.request_admission",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-admission-nonce-replay.json",
+      "message": "case.request_admission",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-admission-command-replay.json",
+      "message": "case.request_admission",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/request-admission.bad-signature.json",
+      "message": "case.request_admission",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-admission.replayed-command.json",
+      "message": "case.request_admission",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-admission.wrong-owner.json",
+      "message": "case.request_admission",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-admission.wrong-agent.json",
+      "message": "case.request_admission",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-admission.wrong-computer.json",
+      "message": "case.request_admission",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-admission.stale-sequence.json",
+      "message": "case.request_admission",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-admission.expired.json",
+      "message": "case.request_admission",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-admission.future-issued.json",
+      "message": "case.request_admission",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/reject-control-watch-exclusive.json",
+      "message": "case.control_admission",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-control-closed.json",
+      "message": "case.control_admission",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-control-not-exclusive.json",
+      "message": "case.control_admission",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-control-no-authority.json",
+      "message": "case.control_admission",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/job.sequence.json",
+      "machine": "job",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/job.reconcile.sequence.json",
+      "machine": "job",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/reject-job-direct-recovery.sequence.json",
+      "machine": "job",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/reject-job-stale-resume.sequence.json",
+      "machine": "job",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/reject-job-uncertain-resume.sequence.json",
+      "machine": "job",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/presence.sequence.json",
+      "machine": "presence",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/owner-session.sequence.json",
+      "machine": "owner_session",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/reject-presence-host-loss.sequence.json",
+      "machine": "presence",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/reject-owner-session-illegal.sequence.json",
+      "machine": "owner_session",
+      "expect": "reject",
+      "violation": "transition"
+    }
+  ]
+}

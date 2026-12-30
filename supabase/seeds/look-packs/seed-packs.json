@@ -1,0 +1,818 @@
+{
+  "profile": "atum.look-pack-seeds/1",
+  "packs": [
+    {
+      "key": "moon",
+      "gallery_order": null,
+      "replacement_pending": false,
+      "submission": {
+        "profile": "atum.look-pack/1",
+        "name": {
+          "vi": "Moon",
+          "en": "Moon"
+        },
+        "accent": {
+          "light": "#D8612F",
+          "dark": null
+        },
+        "chat": {
+          "background": {
+            "light": {
+              "tone": "dark",
+              "base": "#0E1D60",
+              "layers": [
+                {
+                  "asset": {
+                    "file": "moon-gravity-well-atum.svg"
+                  },
+                  "fit": "cover",
+                  "tile_px": null,
+                  "position": "center",
+                  "opacity": 0.38
+                }
+              ]
+            },
+            "dark": null
+          },
+          "tokens": {
+            "colors": {
+              "foreground": "#FFFFFF",
+              "background": "#0E1D60",
+              "owner_bubble": "#F7F6F2",
+              "app_bubble": "#FFFFFF",
+              "bubble_foreground": "#151515",
+              "border": "#DDDFE7"
+            },
+            "radii": {
+              "owner_bubble": "xl-tail-end",
+              "app_bubble": "xl-tail-start",
+              "composer": "pill"
+            },
+            "fonts": {
+              "ui": "be-vietnam-pro",
+              "body": "literata"
+            },
+            "composer": {
+              "fill": "#F7F6F2",
+              "ink": "#151515",
+              "action": "#0E1D60",
+              "action_ink": "#FFFFFF"
+            }
+          }
+        },
+        "start_card": {
+          "band": {
+            "tone": "dark",
+            "base": "#0E1D60",
+            "layers": [
+              {
+                "asset": {
+                  "file": "moon-gravity-well-atum.svg"
+                },
+                "fit": "cover",
+                "tile_px": null,
+                "position": "center",
+                "opacity": 0.45
+              }
+            ]
+          }
+        },
+        "regions": {}
+      },
+      "published": {
+        "profile": "atum.look-pack/1",
+        "pack_id": "18f735cb-b7d1-4d55-9a27-350522573426",
+        "version": 1,
+        "publisher": {
+          "kind": "app",
+          "app_id": "00000000-0000-4000-8000-000000000002"
+        },
+        "name": {
+          "vi": "Moon",
+          "en": "Moon"
+        },
+        "accent": {
+          "light": "#D8612F",
+          "dark": null
+        },
+        "chat": {
+          "background": {
+            "light": {
+              "tone": "dark",
+              "base": "#0E1D60",
+              "layers": [
+                {
+                  "asset": {
+                    "sha256": "7b6e946ecb9cbbe0dd1fe6ea799150b2394694f608f5350223265509d34c62dc",
+                    "kind": "vector",
+                    "width": 600,
+                    "height": 600,
+                    "variants": [
+                      {
+                        "mime": "image/svg+xml",
+                        "sha256": "7b6e946ecb9cbbe0dd1fe6ea799150b2394694f608f5350223265509d34c62dc",
+                        "bytes": 40182,
+                        "width": 600,
+                        "height": 600,
+                        "use": "full"
+                      },
+                      {
+                        "mime": "image/webp",
+                        "sha256": "d641c5f367275faf52797a8895054d764603692dc7dbb111260c78d8a35b99c2",
+                        "bytes": 88666,
+                        "width": 1440,
+                        "height": 1440,
+                        "use": "full"
+                      },
+                      {
+                        "mime": "image/webp",
+                        "sha256": "e2eb38a09fdc6f2f281d21105e8a3203352d9eab73070532b4fd4484e75800d1",
+                        "bytes": 186522,
+                        "width": 2880,
+                        "height": 2880,
+                        "use": "full"
+                      },
+                      {
+                        "mime": "image/webp",
+                        "sha256": "a1e49e7d056adb62e9e4fee67f81079ce76c736942a50fb71edc84c5920027ab",
+                        "bytes": 7980,
+                        "width": 240,
+                        "height": 160,
+                        "use": "thumb"
+                      }
+                    ]
+                  },
+                  "fit": "cover",
+                  "tile_px": null,
+                  "position": "center",
+                  "opacity": 0.38
+                }
+              ]
+            },
+            "dark": null
+          },
+          "tokens": {
+            "colors": {
+              "foreground": "#FFFFFF",
+              "background": "#0E1D60",
+              "owner_bubble": "#F7F6F2",
+              "app_bubble": "#FFFFFF",
+              "bubble_foreground": "#151515",
+              "border": "#DDDFE7"
+            },
+            "radii": {
+              "owner_bubble": "xl-tail-end",
+              "app_bubble": "xl-tail-start",
+              "composer": "pill"
+            },
+            "fonts": {
+              "ui": "be-vietnam-pro",
+              "body": "literata"
+            },
+            "composer": {
+              "fill": "#F7F6F2",
+              "ink": "#151515",
+              "action": "#0E1D60",
+              "action_ink": "#FFFFFF"
+            }
+          }
+        },
+        "start_card": {
+          "band": {
+            "tone": "dark",
+            "base": "#0E1D60",
+            "layers": [
+              {
+                "asset": {
+                  "sha256": "7b6e946ecb9cbbe0dd1fe6ea799150b2394694f608f5350223265509d34c62dc",
+                  "kind": "vector",
+                  "width": 600,
+                  "height": 600,
+                  "variants": [
+                    {
+                      "mime": "image/svg+xml",
+                      "sha256": "7b6e946ecb9cbbe0dd1fe6ea799150b2394694f608f5350223265509d34c62dc",
+                      "bytes": 40182,
+                      "width": 600,
+                      "height": 600,
+                      "use": "full"
+                    },
+                    {
+                      "mime": "image/webp",
+                      "sha256": "d641c5f367275faf52797a8895054d764603692dc7dbb111260c78d8a35b99c2",
+                      "bytes": 88666,
+                      "width": 1440,
+                      "height": 1440,
+                      "use": "full"
+                    },
+                    {
+                      "mime": "image/webp",
+                      "sha256": "e2eb38a09fdc6f2f281d21105e8a3203352d9eab73070532b4fd4484e75800d1",
+                      "bytes": 186522,
+                      "width": 2880,
+                      "height": 2880,
+                      "use": "full"
+                    },
+                    {
+                      "mime": "image/webp",
+                      "sha256": "a1e49e7d056adb62e9e4fee67f81079ce76c736942a50fb71edc84c5920027ab",
+                      "bytes": 7980,
+                      "width": 240,
+                      "height": 160,
+                      "use": "thumb"
+                    }
+                  ]
+                },
+                "fit": "cover",
+                "tile_px": null,
+                "position": "center",
+                "opacity": 0.45
+              }
+            ]
+          }
+        },
+        "regions": {},
+        "derived": {
+          "light": {
+            "worst": "#606A96",
+            "ink": "#FFFFFFFF",
+            "ink_soft": "#FFFFFFF2",
+            "ink_muted": "#FFFFFFE6",
+            "ink_faint": "#FFFFFFB3",
+            "line": "#FFFFFFA6",
+            "scrim": "#0E1D60"
+          }
+        },
+        "digest": "0af489681150a7cc503fa8cd4e9e9413c573ae1ea0a04d0823f88e2dcb816d71"
+      }
+    },
+    {
+      "key": "andy",
+      "gallery_order": null,
+      "replacement_pending": false,
+      "submission": {
+        "profile": "atum.look-pack/1",
+        "name": {
+          "vi": "Andy",
+          "en": "Andy"
+        },
+        "accent": {
+          "light": "#2C8078",
+          "dark": null
+        },
+        "chat": null,
+        "start_card": null,
+        "regions": {}
+      },
+      "published": {
+        "profile": "atum.look-pack/1",
+        "pack_id": "9bf42c2e-7531-4439-b5e9-a39320ebef8d",
+        "version": 1,
+        "publisher": {
+          "kind": "app",
+          "app_id": "00000000-0000-4000-8000-000000000003"
+        },
+        "name": {
+          "vi": "Andy",
+          "en": "Andy"
+        },
+        "accent": {
+          "light": "#2C8078",
+          "dark": null
+        },
+        "chat": null,
+        "start_card": null,
+        "regions": {},
+        "derived": {},
+        "digest": "3a37659786a7caedf2de7d291ecfdfaf2b0115b09b6af9bc57a5d12f75e608ee"
+      }
+    },
+    {
+      "key": "skinexa",
+      "gallery_order": null,
+      "replacement_pending": false,
+      "submission": {
+        "profile": "atum.look-pack/1",
+        "name": {
+          "vi": "Skinexa",
+          "en": "Skinexa"
+        },
+        "accent": {
+          "light": "#691AA5",
+          "dark": "#8E51FF"
+        },
+        "chat": null,
+        "start_card": null,
+        "regions": {}
+      },
+      "published": {
+        "profile": "atum.look-pack/1",
+        "pack_id": "bf1b33d4-54dc-4bcf-9759-dacf9c8fef6b",
+        "version": 1,
+        "publisher": {
+          "kind": "app",
+          "app_id": "337ead93-5add-4977-b4c9-88a6cdc531bc"
+        },
+        "name": {
+          "vi": "Skinexa",
+          "en": "Skinexa"
+        },
+        "accent": {
+          "light": "#691AA5",
+          "dark": "#8E51FF"
+        },
+        "chat": null,
+        "start_card": null,
+        "regions": {},
+        "derived": {},
+        "digest": "baabf2a9f2276a6c267c6f9d9459bbda1ace287f7afe4ac744d7809897d5c41b"
+      }
+    },
+    {
+      "key": "paper",
+      "gallery_order": 1,
+      "replacement_pending": true,
+      "submission": {
+        "profile": "atum.look-pack/1",
+        "name": {
+          "vi": "Giấy",
+          "en": "Paper"
+        },
+        "accent": null,
+        "chat": {
+          "background": {
+            "light": {
+              "tone": "light",
+              "base": "#EEE8DC",
+              "layers": []
+            },
+            "dark": {
+              "tone": "dark",
+              "base": "#242321",
+              "layers": []
+            }
+          },
+          "tokens": null
+        },
+        "start_card": null,
+        "regions": {}
+      },
+      "published": {
+        "profile": "atum.look-pack/1",
+        "pack_id": "5e952dad-5c95-4b93-b63d-8f3fb4b29616",
+        "version": 1,
+        "publisher": {
+          "kind": "atum"
+        },
+        "name": {
+          "vi": "Giấy",
+          "en": "Paper"
+        },
+        "accent": null,
+        "chat": {
+          "background": {
+            "light": {
+              "tone": "light",
+              "base": "#EEE8DC",
+              "layers": []
+            },
+            "dark": {
+              "tone": "dark",
+              "base": "#242321",
+              "layers": []
+            }
+          },
+          "tokens": null
+        },
+        "start_card": null,
+        "regions": {},
+        "derived": {
+          "light": {
+            "worst": "#EEE8DC",
+            "ink": "#151515FF",
+            "ink_soft": "#151515B3",
+            "ink_muted": "#151515A6",
+            "ink_faint": "#1515158C",
+            "line": "#15151580",
+            "scrim": "#EEE8DC"
+          },
+          "dark": {
+            "worst": "#242321",
+            "ink": "#FFFFFFFF",
+            "ink_soft": "#FFFFFF8C",
+            "ink_muted": "#FFFFFF80",
+            "ink_faint": "#FFFFFF66",
+            "line": "#FFFFFF59",
+            "scrim": "#242321"
+          }
+        },
+        "digest": "b5bbd08c0991319e3a8d2209414093eec87b45f3caf537a8761a4f6853381a22"
+      }
+    },
+    {
+      "key": "mist",
+      "gallery_order": 2,
+      "replacement_pending": true,
+      "submission": {
+        "profile": "atum.look-pack/1",
+        "name": {
+          "vi": "Sương",
+          "en": "Mist"
+        },
+        "accent": null,
+        "chat": {
+          "background": {
+            "light": {
+              "tone": "light",
+              "base": "#E7EEF2",
+              "layers": []
+            },
+            "dark": {
+              "tone": "dark",
+              "base": "#20292F",
+              "layers": []
+            }
+          },
+          "tokens": null
+        },
+        "start_card": null,
+        "regions": {}
+      },
+      "published": {
+        "profile": "atum.look-pack/1",
+        "pack_id": "1b70d3a3-687c-4d6d-b0d8-8ab58316d40a",
+        "version": 1,
+        "publisher": {
+          "kind": "atum"
+        },
+        "name": {
+          "vi": "Sương",
+          "en": "Mist"
+        },
+        "accent": null,
+        "chat": {
+          "background": {
+            "light": {
+              "tone": "light",
+              "base": "#E7EEF2",
+              "layers": []
+            },
+            "dark": {
+              "tone": "dark",
+              "base": "#20292F",
+              "layers": []
+            }
+          },
+          "tokens": null
+        },
+        "start_card": null,
+        "regions": {},
+        "derived": {
+          "light": {
+            "worst": "#E7EEF2",
+            "ink": "#151515FF",
+            "ink_soft": "#151515A6",
+            "ink_muted": "#15151599",
+            "ink_faint": "#1515158C",
+            "line": "#15151580",
+            "scrim": "#E7EEF2"
+          },
+          "dark": {
+            "worst": "#20292F",
+            "ink": "#FFFFFFFF",
+            "ink_soft": "#FFFFFF8C",
+            "ink_muted": "#FFFFFF80",
+            "ink_faint": "#FFFFFF66",
+            "line": "#FFFFFF59",
+            "scrim": "#20292F"
+          }
+        },
+        "digest": "305a858597bb0a6a0001332aa5a4c53f14879531f1ca6af2be3b25341bb65d77"
+      }
+    },
+    {
+      "key": "silk",
+      "gallery_order": 3,
+      "replacement_pending": true,
+      "submission": {
+        "profile": "atum.look-pack/1",
+        "name": {
+          "vi": "Lụa",
+          "en": "Silk"
+        },
+        "accent": null,
+        "chat": {
+          "background": {
+            "light": {
+              "tone": "light",
+              "base": "#F0E7EC",
+              "layers": []
+            },
+            "dark": {
+              "tone": "dark",
+              "base": "#292127",
+              "layers": []
+            }
+          },
+          "tokens": null
+        },
+        "start_card": null,
+        "regions": {}
+      },
+      "published": {
+        "profile": "atum.look-pack/1",
+        "pack_id": "6d9f0274-4499-4e95-a803-94849627ea43",
+        "version": 1,
+        "publisher": {
+          "kind": "atum"
+        },
+        "name": {
+          "vi": "Lụa",
+          "en": "Silk"
+        },
+        "accent": null,
+        "chat": {
+          "background": {
+            "light": {
+              "tone": "light",
+              "base": "#F0E7EC",
+              "layers": []
+            },
+            "dark": {
+              "tone": "dark",
+              "base": "#292127",
+              "layers": []
+            }
+          },
+          "tokens": null
+        },
+        "start_card": null,
+        "regions": {},
+        "derived": {
+          "light": {
+            "worst": "#F0E7EC",
+            "ink": "#151515FF",
+            "ink_soft": "#151515B3",
+            "ink_muted": "#151515A6",
+            "ink_faint": "#1515158C",
+            "line": "#15151580",
+            "scrim": "#F0E7EC"
+          },
+          "dark": {
+            "worst": "#292127",
+            "ink": "#FFFFFFFF",
+            "ink_soft": "#FFFFFF8C",
+            "ink_muted": "#FFFFFF80",
+            "ink_faint": "#FFFFFF66",
+            "line": "#FFFFFF59",
+            "scrim": "#292127"
+          }
+        },
+        "digest": "c626deacb0fa66f6eee60d8eef8ff08eb837e735980284a4cb64bbd8796e37b2"
+      }
+    },
+    {
+      "key": "grain",
+      "gallery_order": 4,
+      "replacement_pending": true,
+      "submission": {
+        "profile": "atum.look-pack/1",
+        "name": {
+          "vi": "Hạt",
+          "en": "Grain"
+        },
+        "accent": null,
+        "chat": {
+          "background": {
+            "light": {
+              "tone": "light",
+              "base": "#ECEBE7",
+              "layers": []
+            },
+            "dark": {
+              "tone": "dark",
+              "base": "#242526",
+              "layers": []
+            }
+          },
+          "tokens": null
+        },
+        "start_card": null,
+        "regions": {}
+      },
+      "published": {
+        "profile": "atum.look-pack/1",
+        "pack_id": "777d5ae7-801e-49df-9634-1e5dca4dfe3d",
+        "version": 1,
+        "publisher": {
+          "kind": "atum"
+        },
+        "name": {
+          "vi": "Hạt",
+          "en": "Grain"
+        },
+        "accent": null,
+        "chat": {
+          "background": {
+            "light": {
+              "tone": "light",
+              "base": "#ECEBE7",
+              "layers": []
+            },
+            "dark": {
+              "tone": "dark",
+              "base": "#242526",
+              "layers": []
+            }
+          },
+          "tokens": null
+        },
+        "start_card": null,
+        "regions": {},
+        "derived": {
+          "light": {
+            "worst": "#ECEBE7",
+            "ink": "#151515FF",
+            "ink_soft": "#151515B3",
+            "ink_muted": "#151515A6",
+            "ink_faint": "#1515158C",
+            "line": "#15151580",
+            "scrim": "#ECEBE7"
+          },
+          "dark": {
+            "worst": "#242526",
+            "ink": "#FFFFFFFF",
+            "ink_soft": "#FFFFFF8C",
+            "ink_muted": "#FFFFFF80",
+            "ink_faint": "#FFFFFF66",
+            "line": "#FFFFFF59",
+            "scrim": "#242526"
+          }
+        },
+        "digest": "de20599bd24eea82920599acb3c68c2cbf2b0115882b2c718fbc23bb44f05c9b"
+      }
+    },
+    {
+      "key": "night",
+      "gallery_order": 5,
+      "replacement_pending": true,
+      "submission": {
+        "profile": "atum.look-pack/1",
+        "name": {
+          "vi": "Đêm",
+          "en": "Night"
+        },
+        "accent": null,
+        "chat": {
+          "background": {
+            "light": {
+              "tone": "dark",
+              "base": "#0C1526",
+              "layers": []
+            },
+            "dark": {
+              "tone": "dark",
+              "base": "#080E19",
+              "layers": []
+            }
+          },
+          "tokens": null
+        },
+        "start_card": null,
+        "regions": {}
+      },
+      "published": {
+        "profile": "atum.look-pack/1",
+        "pack_id": "1eca254e-4590-4597-a156-2a25422bf335",
+        "version": 1,
+        "publisher": {
+          "kind": "atum"
+        },
+        "name": {
+          "vi": "Đêm",
+          "en": "Night"
+        },
+        "accent": null,
+        "chat": {
+          "background": {
+            "light": {
+              "tone": "dark",
+              "base": "#0C1526",
+              "layers": []
+            },
+            "dark": {
+              "tone": "dark",
+              "base": "#080E19",
+              "layers": []
+            }
+          },
+          "tokens": null
+        },
+        "start_card": null,
+        "regions": {},
+        "derived": {
+          "light": {
+            "worst": "#0C1526",
+            "ink": "#FFFFFFFF",
+            "ink_soft": "#FFFFFF8C",
+            "ink_muted": "#FFFFFF80",
+            "ink_faint": "#FFFFFF66",
+            "line": "#FFFFFF59",
+            "scrim": "#0C1526"
+          },
+          "dark": {
+            "worst": "#080E19",
+            "ink": "#FFFFFFFF",
+            "ink_soft": "#FFFFFF8C",
+            "ink_muted": "#FFFFFF80",
+            "ink_faint": "#FFFFFF66",
+            "line": "#FFFFFF59",
+            "scrim": "#080E19"
+          }
+        },
+        "digest": "dc0a6e5f08a75b06f3d9dab48b1add36b678c4bf9e19f73fc561cba5e23f7c72"
+      }
+    },
+    {
+      "key": "forest",
+      "gallery_order": 6,
+      "replacement_pending": true,
+      "submission": {
+        "profile": "atum.look-pack/1",
+        "name": {
+          "vi": "Rừng",
+          "en": "Forest"
+        },
+        "accent": null,
+        "chat": {
+          "background": {
+            "light": {
+              "tone": "light",
+              "base": "#E1E9E0",
+              "layers": []
+            },
+            "dark": {
+              "tone": "dark",
+              "base": "#1D2A20",
+              "layers": []
+            }
+          },
+          "tokens": null
+        },
+        "start_card": null,
+        "regions": {}
+      },
+      "published": {
+        "profile": "atum.look-pack/1",
+        "pack_id": "d47689b4-0389-46ca-ab2d-b4471db0db60",
+        "version": 1,
+        "publisher": {
+          "kind": "atum"
+        },
+        "name": {
+          "vi": "Rừng",
+          "en": "Forest"
+        },
+        "accent": null,
+        "chat": {
+          "background": {
+            "light": {
+              "tone": "light",
+              "base": "#E1E9E0",
+              "layers": []
+            },
+            "dark": {
+              "tone": "dark",
+              "base": "#1D2A20",
+              "layers": []
+            }
+          },
+          "tokens": null
+        },
+        "start_card": null,
+        "regions": {},
+        "derived": {
+          "light": {
+            "worst": "#E1E9E0",
+            "ink": "#151515FF",
+            "ink_soft": "#151515B3",
+            "ink_muted": "#151515A6",
+            "ink_faint": "#1515158C",
+            "line": "#15151580",
+            "scrim": "#E1E9E0"
+          },
+          "dark": {
+            "worst": "#1D2A20",
+            "ink": "#FFFFFFFF",
+            "ink_soft": "#FFFFFF8C",
+            "ink_muted": "#FFFFFF80",
+            "ink_faint": "#FFFFFF66",
+            "line": "#FFFFFF59",
+            "scrim": "#1D2A20"
+          }
+        },
+        "digest": "19107fc422cde95e97f58e5087aef6f111cdbfb9c4a6b40cece87ff107c2903a"
+      }
+    }
+  ]
+}

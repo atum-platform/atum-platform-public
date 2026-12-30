@@ -1,0 +1,30 @@
+{
+  "createdHere": true,
+  "enrollment": {
+    "enrollmentId": "3a5c7e9f-1b2d-4f6a-8c0e-2d4f6a8b0c25",
+    "state": "awaiting_trust",
+    "ownerDevice": "OWNERPHONE7Q",
+    "handoffUntil": 1790673000000,
+    "executorId": "2f4e6d8c-0b1a-4c3e-9d5f-7a6b8c9d0e14",
+    "deviceId": "ATUM_AGENT_8d6c4b2a-0f1e-4d3c-9b5a-7e6f8d9c0b36",
+    "agentPrincipal": "7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e42"
+  },
+  "thisDevice": "OWNERPHONE7Q",
+  "roster": {
+    "agentPrincipal": "7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e42",
+    "agentUserId": "@agent-4f9c2a7e1b3d5f6a8c0e:atumplatform.com"
+  },
+  "expectedSlot": "io.atum.agent-recovery.QGFnZW50LTRmOWMyYTdlMWIzZDVmNmE4YzBlOmF0dW1wbGF0Zm9ybS5jb20",
+  "event": {
+    "encrypted": true,
+    "senderUser": "@agent-4f9c2a7e1b3d5f6a8c0e:atumplatform.com",
+    "senderDevice": "ATUM_AGENT_8d6c4b2a-0f1e-4d3c-9b5a-7e6f8d9c0b36",
+    "enrollmentId": "3a5c7e9f-1b2d-4f6a-8c0e-2d4f6a8b0c25",
+    "executorId": "2f4e6d8c-0b1a-4c3e-9d5f-7a6b8c9d0e14",
+    "agentUserId": "@agent-4f9c2a7e1b3d5f6a8c0e:atumplatform.com",
+    "purpose": "escrow",
+    "expiresAt": 1790673000000,
+    "slot": "io.atum.agent-recovery.QGFnZW50LTRmOWMyYTdlMWIzZDVmNmE4YzBlOmF0dW1wbGF0Zm9ybS5jb20"
+  },
+  "now": 1790672520000
+}

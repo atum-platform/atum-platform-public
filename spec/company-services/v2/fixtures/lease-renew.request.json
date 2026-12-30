@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 2,
+  "operation": "renew",
+  "holderId": "99999999-9999-4999-8999-999999999999",
+  "leaseToken": "lease_token_0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+  "assignmentEpoch": 7
+}

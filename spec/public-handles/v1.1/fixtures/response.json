@@ -1,0 +1,7 @@
+{
+  "contacts": [
+    { "matrixUser": "@user-4c65a1b2c3d4e5f60718293a4b5c6d7e:atumplatform.com", "handle": "poon" },
+    { "matrixUser": "@user-0123456789abcdef0123456789abcdef:atumplatform.com", "handle": null },
+    { "matrixUser": "@agent-aaaaaaaaaaaaaaaaaaaa:atumplatform.com", "handle": "poon_helper_bot" }
+  ]
+}

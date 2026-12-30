@@ -1,0 +1,44 @@
+{
+  "steps": [
+    {
+      "from": "creating",
+      "to": "creating",
+      "event": "create_replay"
+    },
+    {
+      "from": "creating",
+      "to": "active",
+      "event": "finish_create"
+    },
+    {
+      "from": "active",
+      "to": "rotating",
+      "event": "begin_rotate"
+    },
+    {
+      "from": "rotating",
+      "to": "rotating",
+      "event": "rotate_replay"
+    },
+    {
+      "from": "rotating",
+      "to": "active",
+      "event": "finish_rotate"
+    },
+    {
+      "from": "active",
+      "to": "revoking",
+      "event": "revoke"
+    },
+    {
+      "from": "revoking",
+      "to": "revoked",
+      "event": "confirmed"
+    },
+    {
+      "from": "revoked",
+      "to": "creating",
+      "event": "replace"
+    }
+  ]
+}

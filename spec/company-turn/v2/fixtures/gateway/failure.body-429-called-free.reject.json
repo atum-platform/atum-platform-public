@@ -1,0 +1,11 @@
+{
+  "dispatched": true,
+  "statusSource": "body_error_code",
+  "upstreamHttpStatus": 200,
+  "completeErrorResponse": true,
+  "errorType": "rate_limit_exceeded",
+  "usage": "none",
+  "class": "definitive_no_charge",
+  "record": "zero",
+  "allocation": "released"
+}

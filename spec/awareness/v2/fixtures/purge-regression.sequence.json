@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "from": "recorded",
+      "to": "active_purge_pending",
+      "event": "begin_active_purge"
+    },
+    {
+      "from": "active_purge_pending",
+      "to": "recorded",
+      "event": "retry"
+    }
+  ]
+}

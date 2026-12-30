@@ -1,0 +1,928 @@
+{
+  "profile": "atum.company-work.assertion-ticket-conformance/1",
+  "jwks": {
+    "keys": [
+      {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "DnJtOpFArMQ82FcU2ac250eLhP4VZOFmOcaDQShmK4Y",
+        "kid": "VjdyI7ZhZrL7AxXeQ4z-Yi2IHUEzqhazeBogRLX7FMw",
+        "alg": "EdDSA",
+        "use": "sig"
+      }
+    ]
+  },
+  "crossSurfaceIsolation": {
+    "companyWorkTyp": "atum-company-work+jwt",
+    "companyWorkSpace": "company",
+    "rd7WorkPhoneTyp": "atum-work-phone+jwt",
+    "rd7WorkPhoneSpace": "personal",
+    "connectTyp": "atum-relay-assertion+jwt",
+    "refusedCrossCredentials": [
+      "atum-work-phone+jwt",
+      "atum-relay-assertion+jwt",
+      "native_session",
+      "account_bearer",
+      "agent_grant"
+    ]
+  },
+  "signedValidJwts": [
+    {
+      "id": "read-assertion",
+      "purpose": "read",
+      "jwt": "eyJhbGciOiJFZERTQSIsInR5cCI6ImF0dW0tY29tcGFueS13b3JrK2p3dCIsImtpZCI6IlZqZHlJN1poWnJMN0F4WGVRNHotWWkySUhVRXpxaGF6ZUJvZ1JMWDdGTXcifQ.eyJpc3MiOiJodHRwczovL2FwaS5hdHVtLnRlc3QiLCJhdWQiOiJhdHVtLWNvbXBhbnktd29yazpjNTU1NTU1NS01NTU1LTQ1NTUtODU1NS01NTU1NTU1NTU1NTEiLCJzdWIiOiJtcmVmX2FsaWNlX2NvbXBhbnlfd29ya190ZXN0XzAwMDAwMDAwMDAwMDAxIiwiaWF0IjoxNzk3MjAwMDAwLCJleHAiOjE3OTcyMDAwNjAsImp0aSI6ImNkMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSIsInNwYWNlIjoiY29tcGFueSIsInB1cnBvc2UiOiJyZWFkIiwiY29tcGFueSI6ImMxMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSIsImNnZW4iOjQxLCJpbmMiOjMsImhvc3QiOnsiaWQiOiJjNTU1NTU1NS01NTU1LTQ1NTUtODU1NS01NTU1NTU1NTU1NTEiLCJlcG9jaCI6MywibGluayI6MTJ9LCJkZXNpZ25hdGlvbiI6eyJpZCI6ImMzMzMzMzMzLTMzMzMtNDMzMy04MzMzLTMzMzMzMzMzMzMzMyIsImVwb2NoIjoyLCJhZ2VuIjo1fSwiZW52IjoiYzc3Nzc3NzctNzc3Ny00Nzc3LTg3NzctNzc3Nzc3Nzc3Nzc3IiwiYXV0aG9yaXR5IjoicmVwbHkiLCJjbGllbnQiOnsia2luZCI6ImRlc2t0b3AiLCJpZCI6ImM2NjY2NjY2LTY2NjYtNDY2Ni04NjY2LTY2NjY2NjY2NjY2MSIsImVwb2NoIjo0LCJqa3QiOiJWUEQ2MHNRNjBJaVR2d2xFbXpnSUdHdUJ1cG5BUDlBbEU4RW5fVVpDd09RIn19.fw0QLbT1cuRuKhwsgcUgxzvu1-zX42AB8Z3ghHVm-q14KK47ZPPnU50yZ7t7RoX5mPWZ5c7ZI8hmT573p_OkDw",
+      "expected": {
+        "iss": "https://api.atum.test",
+        "aud": "atum-company-work:c5555555-5555-4555-8555-555555555551",
+        "sub": "mref_alice_company_work_test_00000000000001",
+        "iat": 1797200000,
+        "exp": 1797200060,
+        "jti": "cd111111-1111-4111-8111-111111111111",
+        "space": "company",
+        "purpose": "read",
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "cgen": 41,
+        "inc": 3,
+        "host": {
+          "id": "c5555555-5555-4555-8555-555555555551",
+          "epoch": 3,
+          "link": 12
+        },
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2,
+          "agen": 5
+        },
+        "env": "c7777777-7777-4777-8777-777777777777",
+        "authority": "reply",
+        "client": {
+          "kind": "desktop",
+          "id": "c6666666-6666-4666-8666-666666666661",
+          "epoch": 4,
+          "jkt": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ"
+        }
+      }
+    },
+    {
+      "id": "ticket-reply",
+      "purpose": "Reply",
+      "jwt": "eyJhbGciOiJFZERTQSIsInR5cCI6ImF0dW0tY29tcGFueS13b3JrK2p3dCIsImtpZCI6IlZqZHlJN1poWnJMN0F4WGVRNHotWWkySUhVRXpxaGF6ZUJvZ1JMWDdGTXcifQ.eyJpc3MiOiJodHRwczovL2FwaS5hdHVtLnRlc3QiLCJhdWQiOiJhdHVtLWNvbXBhbnktd29yazpjNTU1NTU1NS01NTU1LTQ1NTUtODU1NS01NTU1NTU1NTU1NTEiLCJzdWIiOiJtcmVmX2FsaWNlX2NvbXBhbnlfd29ya190ZXN0XzAwMDAwMDAwMDAwMDAxIiwiaWF0IjoxNzk3MjAwMDAwLCJleHAiOjE3OTcyMDAxMjAsImp0aSI6ImNkMjIyMjIyLTIyMjItNDIyMi04MjIyLTIyMjIyMjIyMjIyMSIsInNwYWNlIjoiY29tcGFueSIsInB1cnBvc2UiOiJSZXBseSIsImNvbXBhbnkiOiJjMTExMTExMS0xMTExLTQxMTEtODExMS0xMTExMTExMTExMTEiLCJjZ2VuIjo0MSwiaW5jIjozLCJob3N0Ijp7ImlkIjoiYzU1NTU1NTUtNTU1NS00NTU1LTg1NTUtNTU1NTU1NTU1NTUxIiwiZXBvY2giOjMsImxpbmsiOjEyfSwiZGVzaWduYXRpb24iOnsiaWQiOiJjMzMzMzMzMy0zMzMzLTQzMzMtODMzMy0zMzMzMzMzMzMzMzMiLCJlcG9jaCI6MiwiYWdlbiI6NX0sImVudiI6ImM3Nzc3Nzc3LTc3NzctNDc3Ny04Nzc3LTc3Nzc3Nzc3Nzc3NyIsImF1dGhvcml0eSI6InJlcGx5IiwiY2xpZW50Ijp7ImtpbmQiOiJkZXNrdG9wIiwiaWQiOiJjNjY2NjY2Ni02NjY2LTQ2NjYtODY2Ni02NjY2NjY2NjY2NjEiLCJlcG9jaCI6NCwiamt0IjoiVlBENjBzUTYwSWlUdndsRW16Z0lHR3VCdXBuQVA5QWxFOEVuX1VaQ3dPUSJ9LCJhY3QiOnsidGlja2V0IjoiY2IxMTExMTEtMTExMS00MTExLTgxMTEtMTExMTExMTExMTExIiwiYWN0aW9uSWQiOiJjYTExMTExMS0xMTExLTQxMTEtODExMS0xMTExMTExMTExMTEiLCJkaWdlc3QiOiJlNGYyN2ExNmViMzI3ZTM0ZWVhYzAyNjdiZWMzYTEzODliYjcyYjBhZDM5YzdjY2ZkNjQ1NjllNjQ0YmJkZmRiIn0sImFjdG9yIjp7InJlZiI6Im1yZWZfYWxpY2VfY29tcGFueV93b3JrX3Rlc3RfMDAwMDAwMDAwMDAwMDEiLCJyb2xlIjoibWVtYmVyIiwiYXV0aG9yaXR5IjoicmVwbHkifSwiY25mIjp7InB1cnBvc2UiOiJpZGVudGl0eSIsImprdCI6IlZQRDYwc1E2MElpVHZ3bEVtemdJR0d1QnVwbkFQOUFsRThFbl9VWkN3T1EiLCJqd2siOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiI1TE1ZUktBSVozMEVYWVEyVjJDeGhnZXBzZFFreE0zUU40aFhMSGk4eHBrIiwieSI6ImtYeTNkNVpGcDhJa2dVb3JiUVI0TTI0Q2E0UENVNlIzcWRoSGJkeDctaWsifX0sInN0YW1wZWRBdCI6IjIwMjYtMTItMTRUMDE6MDA6MDBaIn0.UqDQA4iLN2o5gQMr6-_B9ocZRlgeX_0FT-PkiZ_pGfyVGKK2BEcY5eWToTbSPV_is0ZsYJHTYRhRgrmgH6IkAw",
+      "expected": {
+        "iss": "https://api.atum.test",
+        "aud": "atum-company-work:c5555555-5555-4555-8555-555555555551",
+        "sub": "mref_alice_company_work_test_00000000000001",
+        "iat": 1797200000,
+        "exp": 1797200120,
+        "jti": "cd222222-2222-4222-8222-222222222221",
+        "space": "company",
+        "purpose": "Reply",
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "cgen": 41,
+        "inc": 3,
+        "host": {
+          "id": "c5555555-5555-4555-8555-555555555551",
+          "epoch": 3,
+          "link": 12
+        },
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2,
+          "agen": 5
+        },
+        "env": "c7777777-7777-4777-8777-777777777777",
+        "authority": "reply",
+        "client": {
+          "kind": "desktop",
+          "id": "c6666666-6666-4666-8666-666666666661",
+          "epoch": 4,
+          "jkt": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ"
+        },
+        "act": {
+          "ticket": "cb111111-1111-4111-8111-111111111111",
+          "actionId": "ca111111-1111-4111-8111-111111111111",
+          "digest": "e4f27a16eb327e34eeac0267bec3a1389bb72b0ad39c7ccfd64569e644bbdfdb"
+        },
+        "actor": {
+          "ref": "mref_alice_company_work_test_00000000000001",
+          "role": "member",
+          "authority": "reply"
+        },
+        "cnf": {
+          "purpose": "identity",
+          "jkt": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ",
+          "jwk": {
+            "kty": "EC",
+            "crv": "P-256",
+            "x": "5LMYRKAIZ30EXYQ2V2CxhgepsdQkxM3QN4hXLHi8xpk",
+            "y": "kXy3d5ZFp8IkgUorbQR4M24Ca4PCU6R3qdhHbdx7-ik"
+          }
+        },
+        "stampedAt": "2026-12-14T01:00:00Z"
+      }
+    },
+    {
+      "id": "ticket-deny",
+      "purpose": "Deny",
+      "jwt": "eyJhbGciOiJFZERTQSIsInR5cCI6ImF0dW0tY29tcGFueS13b3JrK2p3dCIsImtpZCI6IlZqZHlJN1poWnJMN0F4WGVRNHotWWkySUhVRXpxaGF6ZUJvZ1JMWDdGTXcifQ.eyJpc3MiOiJodHRwczovL2FwaS5hdHVtLnRlc3QiLCJhdWQiOiJhdHVtLWNvbXBhbnktd29yazpjNTU1NTU1NS01NTU1LTQ1NTUtODU1NS01NTU1NTU1NTU1NTEiLCJzdWIiOiJtcmVmX2FsaWNlX2NvbXBhbnlfd29ya190ZXN0XzAwMDAwMDAwMDAwMDAxIiwiaWF0IjoxNzk3MjAwMDAwLCJleHAiOjE3OTcyMDAxMjAsImp0aSI6ImNkMjIyMjIyLTIyMjItNDIyMi04MjIyLTIyMjIyMjIyMjIyMiIsInNwYWNlIjoiY29tcGFueSIsInB1cnBvc2UiOiJEZW55IiwiY29tcGFueSI6ImMxMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSIsImNnZW4iOjQxLCJpbmMiOjMsImhvc3QiOnsiaWQiOiJjNTU1NTU1NS01NTU1LTQ1NTUtODU1NS01NTU1NTU1NTU1NTEiLCJlcG9jaCI6MywibGluayI6MTJ9LCJkZXNpZ25hdGlvbiI6eyJpZCI6ImMzMzMzMzMzLTMzMzMtNDMzMy04MzMzLTMzMzMzMzMzMzMzMyIsImVwb2NoIjoyLCJhZ2VuIjo1fSwiZW52IjoiYzc3Nzc3NzctNzc3Ny00Nzc3LTg3NzctNzc3Nzc3Nzc3Nzc3IiwiYXV0aG9yaXR5IjoicmVwbHkiLCJjbGllbnQiOnsia2luZCI6ImRlc2t0b3AiLCJpZCI6ImM2NjY2NjY2LTY2NjYtNDY2Ni04NjY2LTY2NjY2NjY2NjY2MSIsImVwb2NoIjo0LCJqa3QiOiJWUEQ2MHNRNjBJaVR2d2xFbXpnSUdHdUJ1cG5BUDlBbEU4RW5fVVpDd09RIn0sImFjdCI6eyJ0aWNrZXQiOiJjYjIyMjIyMi0yMjIyLTQyMjItODIyMi0yMjIyMjIyMjIyMjEiLCJhY3Rpb25JZCI6ImNhMjIyMjIyLTIyMjItNDIyMi04MjIyLTIyMjIyMjIyMjIyMSIsImRpZ2VzdCI6IjI0NjlhYzcxNTRjNWI3Mjk1ODhhNWE0YTZlNmExNDc3ZmZlYzNiOGY2ODA4OGIzOWNiYjQ1YTg5ZGRjODQ2YmEifSwiYWN0b3IiOnsicmVmIjoibXJlZl9hbGljZV9jb21wYW55X3dvcmtfdGVzdF8wMDAwMDAwMDAwMDAwMSIsInJvbGUiOiJtZW1iZXIiLCJhdXRob3JpdHkiOiJyZXBseSJ9LCJjbmYiOnsicHVycG9zZSI6ImlkZW50aXR5Iiwiamt0IjoiVlBENjBzUTYwSWlUdndsRW16Z0lHR3VCdXBuQVA5QWxFOEVuX1VaQ3dPUSIsImp3ayI6eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IjVMTVlSS0FJWjMwRVhZUTJWMkN4aGdlcHNkUWt4TTNRTjRoWExIaTh4cGsiLCJ5Ijoia1h5M2Q1WkZwOElrZ1VvcmJRUjRNMjRDYTRQQ1U2UjNxZGhIYmR4Ny1payJ9fSwic3RhbXBlZEF0IjoiMjAyNi0xMi0xNFQwMTowMDowMFoifQ.GEZly5zHHksVB7r6uwZzJmkomS9q25PmCZEg53WEQNCXBXy1cQLr6fBXNq9wgT8A4-gFYQOVs6US_6tPssJmCg",
+      "expected": {
+        "iss": "https://api.atum.test",
+        "aud": "atum-company-work:c5555555-5555-4555-8555-555555555551",
+        "sub": "mref_alice_company_work_test_00000000000001",
+        "iat": 1797200000,
+        "exp": 1797200120,
+        "jti": "cd222222-2222-4222-8222-222222222222",
+        "space": "company",
+        "purpose": "Deny",
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "cgen": 41,
+        "inc": 3,
+        "host": {
+          "id": "c5555555-5555-4555-8555-555555555551",
+          "epoch": 3,
+          "link": 12
+        },
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2,
+          "agen": 5
+        },
+        "env": "c7777777-7777-4777-8777-777777777777",
+        "authority": "reply",
+        "client": {
+          "kind": "desktop",
+          "id": "c6666666-6666-4666-8666-666666666661",
+          "epoch": 4,
+          "jkt": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ"
+        },
+        "act": {
+          "ticket": "cb222222-2222-4222-8222-222222222221",
+          "actionId": "ca222222-2222-4222-8222-222222222221",
+          "digest": "2469ac7154c5b729588a5a4a6e6a1477ffec3b8f68088b39cbb45a89ddc846ba"
+        },
+        "actor": {
+          "ref": "mref_alice_company_work_test_00000000000001",
+          "role": "member",
+          "authority": "reply"
+        },
+        "cnf": {
+          "purpose": "identity",
+          "jkt": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ",
+          "jwk": {
+            "kty": "EC",
+            "crv": "P-256",
+            "x": "5LMYRKAIZ30EXYQ2V2CxhgepsdQkxM3QN4hXLHi8xpk",
+            "y": "kXy3d5ZFp8IkgUorbQR4M24Ca4PCU6R3qdhHbdx7-ik"
+          }
+        },
+        "stampedAt": "2026-12-14T01:00:00Z"
+      }
+    },
+    {
+      "id": "ticket-stop",
+      "purpose": "Stop",
+      "jwt": "eyJhbGciOiJFZERTQSIsInR5cCI6ImF0dW0tY29tcGFueS13b3JrK2p3dCIsImtpZCI6IlZqZHlJN1poWnJMN0F4WGVRNHotWWkySUhVRXpxaGF6ZUJvZ1JMWDdGTXcifQ.eyJpc3MiOiJodHRwczovL2FwaS5hdHVtLnRlc3QiLCJhdWQiOiJhdHVtLWNvbXBhbnktd29yazpjNTU1NTU1NS01NTU1LTQ1NTUtODU1NS01NTU1NTU1NTU1NTEiLCJzdWIiOiJtcmVmX2FsaWNlX2NvbXBhbnlfd29ya190ZXN0XzAwMDAwMDAwMDAwMDAxIiwiaWF0IjoxNzk3MjAwMDAwLCJleHAiOjE3OTcyMDAxMjAsImp0aSI6ImNkMjIyMjIyLTIyMjItNDIyMi04MjIyLTIyMjIyMjIyMjIyMyIsInNwYWNlIjoiY29tcGFueSIsInB1cnBvc2UiOiJTdG9wIiwiY29tcGFueSI6ImMxMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSIsImNnZW4iOjQxLCJpbmMiOjMsImhvc3QiOnsiaWQiOiJjNTU1NTU1NS01NTU1LTQ1NTUtODU1NS01NTU1NTU1NTU1NTEiLCJlcG9jaCI6MywibGluayI6MTJ9LCJkZXNpZ25hdGlvbiI6eyJpZCI6ImMzMzMzMzMzLTMzMzMtNDMzMy04MzMzLTMzMzMzMzMzMzMzMyIsImVwb2NoIjoyLCJhZ2VuIjo1fSwiZW52IjoiYzc3Nzc3NzctNzc3Ny00Nzc3LTg3NzctNzc3Nzc3Nzc3Nzc3IiwiYXV0aG9yaXR5IjoicmVwbHkiLCJjbGllbnQiOnsia2luZCI6ImRlc2t0b3AiLCJpZCI6ImM2NjY2NjY2LTY2NjYtNDY2Ni04NjY2LTY2NjY2NjY2NjY2MSIsImVwb2NoIjo0LCJqa3QiOiJWUEQ2MHNRNjBJaVR2d2xFbXpnSUdHdUJ1cG5BUDlBbEU4RW5fVVpDd09RIn0sImFjdCI6eyJ0aWNrZXQiOiJjYjMzMzMzMy0zMzMzLTQzMzMtODMzMy0zMzMzMzMzMzMzMzEiLCJhY3Rpb25JZCI6ImNhMzMzMzMzLTMzMzMtNDMzMy04MzMzLTMzMzMzMzMzMzMzMSIsImRpZ2VzdCI6IjJiMzY3NmRhY2YyZjFlOTFiMjI0YmYyMTg5YTVlZWY2MzBlNjAyZDkxMjM5ZWEzZDI3NTdiNTM5ODExZGU0NDkifSwiYWN0b3IiOnsicmVmIjoibXJlZl9hbGljZV9jb21wYW55X3dvcmtfdGVzdF8wMDAwMDAwMDAwMDAwMSIsInJvbGUiOiJtZW1iZXIiLCJhdXRob3JpdHkiOiJyZXBseSJ9LCJjbmYiOnsicHVycG9zZSI6ImlkZW50aXR5Iiwiamt0IjoiVlBENjBzUTYwSWlUdndsRW16Z0lHR3VCdXBuQVA5QWxFOEVuX1VaQ3dPUSIsImp3ayI6eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IjVMTVlSS0FJWjMwRVhZUTJWMkN4aGdlcHNkUWt4TTNRTjRoWExIaTh4cGsiLCJ5Ijoia1h5M2Q1WkZwOElrZ1VvcmJRUjRNMjRDYTRQQ1U2UjNxZGhIYmR4Ny1payJ9fSwic3RhbXBlZEF0IjoiMjAyNi0xMi0xNFQwMTowMDowMFoifQ.n5zKDrtvJy31k7-g2PAaeIxnAjerv0gqrPeYQPT4Knbjxj1u6QtQbDIvLGcjh7sO74MTy2CGY3bQiXKqhAnAAg",
+      "expected": {
+        "iss": "https://api.atum.test",
+        "aud": "atum-company-work:c5555555-5555-4555-8555-555555555551",
+        "sub": "mref_alice_company_work_test_00000000000001",
+        "iat": 1797200000,
+        "exp": 1797200120,
+        "jti": "cd222222-2222-4222-8222-222222222223",
+        "space": "company",
+        "purpose": "Stop",
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "cgen": 41,
+        "inc": 3,
+        "host": {
+          "id": "c5555555-5555-4555-8555-555555555551",
+          "epoch": 3,
+          "link": 12
+        },
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2,
+          "agen": 5
+        },
+        "env": "c7777777-7777-4777-8777-777777777777",
+        "authority": "reply",
+        "client": {
+          "kind": "desktop",
+          "id": "c6666666-6666-4666-8666-666666666661",
+          "epoch": 4,
+          "jkt": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ"
+        },
+        "act": {
+          "ticket": "cb333333-3333-4333-8333-333333333331",
+          "actionId": "ca333333-3333-4333-8333-333333333331",
+          "digest": "2b3676dacf2f1e91b224bf2189a5eef630e602d91239ea3d2757b539811de449"
+        },
+        "actor": {
+          "ref": "mref_alice_company_work_test_00000000000001",
+          "role": "member",
+          "authority": "reply"
+        },
+        "cnf": {
+          "purpose": "identity",
+          "jkt": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ",
+          "jwk": {
+            "kty": "EC",
+            "crv": "P-256",
+            "x": "5LMYRKAIZ30EXYQ2V2CxhgepsdQkxM3QN4hXLHi8xpk",
+            "y": "kXy3d5ZFp8IkgUorbQR4M24Ca4PCU6R3qdhHbdx7-ik"
+          }
+        },
+        "stampedAt": "2026-12-14T01:00:00Z"
+      }
+    }
+  ],
+  "readConformanceMatrix": [
+    {
+      "id": "valid-at-iat",
+      "expect": "accept",
+      "expectedReason": null,
+      "platformNowSeconds": 1797200000,
+      "lastSyncAgeSeconds": 15,
+      "header": {
+        "alg": "EdDSA",
+        "typ": "atum-company-work+jwt",
+        "kid": "VjdyI7ZhZrL7AxXeQ4z-Yi2IHUEzqhazeBogRLX7FMw"
+      },
+      "claims": {
+        "iss": "https://api.atum.test",
+        "aud": "atum-company-work:c5555555-5555-4555-8555-555555555551",
+        "sub": "mref_alice_company_work_test_00000000000001",
+        "iat": 1797200000,
+        "exp": 1797200060,
+        "jti": "cd111111-1111-4111-8111-111111111111",
+        "space": "company",
+        "purpose": "read",
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "cgen": 41,
+        "inc": 3,
+        "host": {
+          "id": "c5555555-5555-4555-8555-555555555551",
+          "epoch": 3,
+          "link": 12
+        },
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2,
+          "agen": 5
+        },
+        "env": "c7777777-7777-4777-8777-777777777777",
+        "authority": "reply",
+        "client": {
+          "kind": "desktop",
+          "id": "c6666666-6666-4666-8666-666666666661",
+          "epoch": 4,
+          "jkt": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ"
+        }
+      }
+    },
+    {
+      "id": "valid-last-second",
+      "expect": "accept",
+      "expectedReason": null,
+      "platformNowSeconds": 1797200059,
+      "lastSyncAgeSeconds": 90,
+      "header": {
+        "alg": "EdDSA",
+        "typ": "atum-company-work+jwt",
+        "kid": "VjdyI7ZhZrL7AxXeQ4z-Yi2IHUEzqhazeBogRLX7FMw"
+      },
+      "claims": {
+        "iss": "https://api.atum.test",
+        "aud": "atum-company-work:c5555555-5555-4555-8555-555555555551",
+        "sub": "mref_alice_company_work_test_00000000000001",
+        "iat": 1797200000,
+        "exp": 1797200060,
+        "jti": "cd111111-1111-4111-8111-111111111111",
+        "space": "company",
+        "purpose": "read",
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "cgen": 41,
+        "inc": 3,
+        "host": {
+          "id": "c5555555-5555-4555-8555-555555555551",
+          "epoch": 3,
+          "link": 12
+        },
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2,
+          "agen": 5
+        },
+        "env": "c7777777-7777-4777-8777-777777777777",
+        "authority": "reply",
+        "client": {
+          "kind": "desktop",
+          "id": "c6666666-6666-4666-8666-666666666661",
+          "epoch": 4,
+          "jkt": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ"
+        }
+      }
+    },
+    {
+      "id": "reject-at-exact-exp",
+      "expect": "reject",
+      "expectedReason": "expired",
+      "platformNowSeconds": 1797200060,
+      "lastSyncAgeSeconds": 90,
+      "header": {
+        "alg": "EdDSA",
+        "typ": "atum-company-work+jwt",
+        "kid": "VjdyI7ZhZrL7AxXeQ4z-Yi2IHUEzqhazeBogRLX7FMw"
+      },
+      "claims": {
+        "iss": "https://api.atum.test",
+        "aud": "atum-company-work:c5555555-5555-4555-8555-555555555551",
+        "sub": "mref_alice_company_work_test_00000000000001",
+        "iat": 1797200000,
+        "exp": 1797200060,
+        "jti": "cd111111-1111-4111-8111-111111111111",
+        "space": "company",
+        "purpose": "read",
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "cgen": 41,
+        "inc": 3,
+        "host": {
+          "id": "c5555555-5555-4555-8555-555555555551",
+          "epoch": 3,
+          "link": 12
+        },
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2,
+          "agen": 5
+        },
+        "env": "c7777777-7777-4777-8777-777777777777",
+        "authority": "reply",
+        "client": {
+          "kind": "desktop",
+          "id": "c6666666-6666-4666-8666-666666666661",
+          "epoch": 4,
+          "jkt": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ"
+        }
+      }
+    },
+    {
+      "id": "reject-1s-past-exp-zero-skew",
+      "expect": "reject",
+      "expectedReason": "expired",
+      "platformNowSeconds": 1797200061,
+      "lastSyncAgeSeconds": 15,
+      "header": {
+        "alg": "EdDSA",
+        "typ": "atum-company-work+jwt",
+        "kid": "VjdyI7ZhZrL7AxXeQ4z-Yi2IHUEzqhazeBogRLX7FMw"
+      },
+      "claims": {
+        "iss": "https://api.atum.test",
+        "aud": "atum-company-work:c5555555-5555-4555-8555-555555555551",
+        "sub": "mref_alice_company_work_test_00000000000001",
+        "iat": 1797200000,
+        "exp": 1797200060,
+        "jti": "cd111111-1111-4111-8111-111111111111",
+        "space": "company",
+        "purpose": "read",
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "cgen": 41,
+        "inc": 3,
+        "host": {
+          "id": "c5555555-5555-4555-8555-555555555551",
+          "epoch": 3,
+          "link": 12
+        },
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2,
+          "agen": 5
+        },
+        "env": "c7777777-7777-4777-8777-777777777777",
+        "authority": "reply",
+        "client": {
+          "kind": "desktop",
+          "id": "c6666666-6666-4666-8666-666666666661",
+          "epoch": 4,
+          "jkt": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ"
+        }
+      }
+    },
+    {
+      "id": "valid-iat-30s-ahead",
+      "expect": "accept",
+      "expectedReason": null,
+      "platformNowSeconds": 1797199970,
+      "lastSyncAgeSeconds": 10,
+      "header": {
+        "alg": "EdDSA",
+        "typ": "atum-company-work+jwt",
+        "kid": "VjdyI7ZhZrL7AxXeQ4z-Yi2IHUEzqhazeBogRLX7FMw"
+      },
+      "claims": {
+        "iss": "https://api.atum.test",
+        "aud": "atum-company-work:c5555555-5555-4555-8555-555555555551",
+        "sub": "mref_alice_company_work_test_00000000000001",
+        "iat": 1797200000,
+        "exp": 1797200060,
+        "jti": "cd111111-1111-4111-8111-111111111111",
+        "space": "company",
+        "purpose": "read",
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "cgen": 41,
+        "inc": 3,
+        "host": {
+          "id": "c5555555-5555-4555-8555-555555555551",
+          "epoch": 3,
+          "link": 12
+        },
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2,
+          "agen": 5
+        },
+        "env": "c7777777-7777-4777-8777-777777777777",
+        "authority": "reply",
+        "client": {
+          "kind": "desktop",
+          "id": "c6666666-6666-4666-8666-666666666661",
+          "epoch": 4,
+          "jkt": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ"
+        }
+      }
+    },
+    {
+      "id": "reject-iat-31s-ahead",
+      "expect": "reject",
+      "expectedReason": "not_yet_valid",
+      "platformNowSeconds": 1797199969,
+      "lastSyncAgeSeconds": 10,
+      "header": {
+        "alg": "EdDSA",
+        "typ": "atum-company-work+jwt",
+        "kid": "VjdyI7ZhZrL7AxXeQ4z-Yi2IHUEzqhazeBogRLX7FMw"
+      },
+      "claims": {
+        "iss": "https://api.atum.test",
+        "aud": "atum-company-work:c5555555-5555-4555-8555-555555555551",
+        "sub": "mref_alice_company_work_test_00000000000001",
+        "iat": 1797200000,
+        "exp": 1797200060,
+        "jti": "cd111111-1111-4111-8111-111111111111",
+        "space": "company",
+        "purpose": "read",
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "cgen": 41,
+        "inc": 3,
+        "host": {
+          "id": "c5555555-5555-4555-8555-555555555551",
+          "epoch": 3,
+          "link": 12
+        },
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2,
+          "agen": 5
+        },
+        "env": "c7777777-7777-4777-8777-777777777777",
+        "authority": "reply",
+        "client": {
+          "kind": "desktop",
+          "id": "c6666666-6666-4666-8666-666666666661",
+          "epoch": 4,
+          "jkt": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ"
+        }
+      }
+    },
+    {
+      "id": "reject-sync-stale-91s",
+      "expect": "reject",
+      "expectedReason": "sync_stale",
+      "platformNowSeconds": 1797200010,
+      "lastSyncAgeSeconds": 91,
+      "header": {
+        "alg": "EdDSA",
+        "typ": "atum-company-work+jwt",
+        "kid": "VjdyI7ZhZrL7AxXeQ4z-Yi2IHUEzqhazeBogRLX7FMw"
+      },
+      "claims": {
+        "iss": "https://api.atum.test",
+        "aud": "atum-company-work:c5555555-5555-4555-8555-555555555551",
+        "sub": "mref_alice_company_work_test_00000000000001",
+        "iat": 1797200000,
+        "exp": 1797200060,
+        "jti": "cd111111-1111-4111-8111-111111111111",
+        "space": "company",
+        "purpose": "read",
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "cgen": 41,
+        "inc": 3,
+        "host": {
+          "id": "c5555555-5555-4555-8555-555555555551",
+          "epoch": 3,
+          "link": 12
+        },
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2,
+          "agen": 5
+        },
+        "env": "c7777777-7777-4777-8777-777777777777",
+        "authority": "reply",
+        "client": {
+          "kind": "desktop",
+          "id": "c6666666-6666-4666-8666-666666666661",
+          "epoch": 4,
+          "jkt": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ"
+        }
+      }
+    },
+    {
+      "id": "reject-never-synced",
+      "expect": "reject",
+      "expectedReason": "sync_stale",
+      "platformNowSeconds": 1797200010,
+      "lastSyncAgeSeconds": null,
+      "header": {
+        "alg": "EdDSA",
+        "typ": "atum-company-work+jwt",
+        "kid": "VjdyI7ZhZrL7AxXeQ4z-Yi2IHUEzqhazeBogRLX7FMw"
+      },
+      "claims": {
+        "iss": "https://api.atum.test",
+        "aud": "atum-company-work:c5555555-5555-4555-8555-555555555551",
+        "sub": "mref_alice_company_work_test_00000000000001",
+        "iat": 1797200000,
+        "exp": 1797200060,
+        "jti": "cd111111-1111-4111-8111-111111111111",
+        "space": "company",
+        "purpose": "read",
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "cgen": 41,
+        "inc": 3,
+        "host": {
+          "id": "c5555555-5555-4555-8555-555555555551",
+          "epoch": 3,
+          "link": 12
+        },
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2,
+          "agen": 5
+        },
+        "env": "c7777777-7777-4777-8777-777777777777",
+        "authority": "reply",
+        "client": {
+          "kind": "desktop",
+          "id": "c6666666-6666-4666-8666-666666666661",
+          "epoch": 4,
+          "jkt": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ"
+        }
+      }
+    },
+    {
+      "id": "reject-lower-agen-authority-changed",
+      "expect": "reject",
+      "expectedReason": "authority_changed",
+      "platformNowSeconds": 1797200010,
+      "lastSyncAgeSeconds": 10,
+      "header": {
+        "alg": "EdDSA",
+        "typ": "atum-company-work+jwt",
+        "kid": "VjdyI7ZhZrL7AxXeQ4z-Yi2IHUEzqhazeBogRLX7FMw"
+      },
+      "claims": {
+        "iss": "https://api.atum.test",
+        "aud": "atum-company-work:c5555555-5555-4555-8555-555555555551",
+        "sub": "mref_alice_company_work_test_00000000000001",
+        "iat": 1797200000,
+        "exp": 1797200060,
+        "jti": "cd111111-1111-4111-8111-111111111111",
+        "space": "company",
+        "purpose": "read",
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "cgen": 41,
+        "inc": 3,
+        "host": {
+          "id": "c5555555-5555-4555-8555-555555555551",
+          "epoch": 3,
+          "link": 12
+        },
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2,
+          "agen": 4
+        },
+        "env": "c7777777-7777-4777-8777-777777777777",
+        "authority": "reply",
+        "client": {
+          "kind": "desktop",
+          "id": "c6666666-6666-4666-8666-666666666661",
+          "epoch": 4,
+          "jkt": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ"
+        }
+      }
+    },
+    {
+      "id": "reject-higher-agen-sync-required",
+      "expect": "reject",
+      "expectedReason": "sync_required",
+      "platformNowSeconds": 1797200010,
+      "lastSyncAgeSeconds": 10,
+      "header": {
+        "alg": "EdDSA",
+        "typ": "atum-company-work+jwt",
+        "kid": "VjdyI7ZhZrL7AxXeQ4z-Yi2IHUEzqhazeBogRLX7FMw"
+      },
+      "claims": {
+        "iss": "https://api.atum.test",
+        "aud": "atum-company-work:c5555555-5555-4555-8555-555555555551",
+        "sub": "mref_alice_company_work_test_00000000000001",
+        "iat": 1797200000,
+        "exp": 1797200060,
+        "jti": "cd111111-1111-4111-8111-111111111111",
+        "space": "company",
+        "purpose": "read",
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "cgen": 41,
+        "inc": 3,
+        "host": {
+          "id": "c5555555-5555-4555-8555-555555555551",
+          "epoch": 3,
+          "link": 12
+        },
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2,
+          "agen": 6
+        },
+        "env": "c7777777-7777-4777-8777-777777777777",
+        "authority": "reply",
+        "client": {
+          "kind": "desktop",
+          "id": "c6666666-6666-4666-8666-666666666661",
+          "epoch": 4,
+          "jkt": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ"
+        }
+      }
+    },
+    {
+      "id": "reject-lower-epoch-authority-changed",
+      "expect": "reject",
+      "expectedReason": "authority_changed",
+      "platformNowSeconds": 1797200010,
+      "lastSyncAgeSeconds": 10,
+      "header": {
+        "alg": "EdDSA",
+        "typ": "atum-company-work+jwt",
+        "kid": "VjdyI7ZhZrL7AxXeQ4z-Yi2IHUEzqhazeBogRLX7FMw"
+      },
+      "claims": {
+        "iss": "https://api.atum.test",
+        "aud": "atum-company-work:c5555555-5555-4555-8555-555555555551",
+        "sub": "mref_alice_company_work_test_00000000000001",
+        "iat": 1797200000,
+        "exp": 1797200060,
+        "jti": "cd111111-1111-4111-8111-111111111111",
+        "space": "company",
+        "purpose": "read",
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "cgen": 41,
+        "inc": 3,
+        "host": {
+          "id": "c5555555-5555-4555-8555-555555555551",
+          "epoch": 3,
+          "link": 12
+        },
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 1,
+          "agen": 5
+        },
+        "env": "c7777777-7777-4777-8777-777777777777",
+        "authority": "reply",
+        "client": {
+          "kind": "desktop",
+          "id": "c6666666-6666-4666-8666-666666666661",
+          "epoch": 4,
+          "jkt": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ"
+        }
+      }
+    },
+    {
+      "id": "reject-higher-epoch-sync-required",
+      "expect": "reject",
+      "expectedReason": "sync_required",
+      "platformNowSeconds": 1797200010,
+      "lastSyncAgeSeconds": 10,
+      "header": {
+        "alg": "EdDSA",
+        "typ": "atum-company-work+jwt",
+        "kid": "VjdyI7ZhZrL7AxXeQ4z-Yi2IHUEzqhazeBogRLX7FMw"
+      },
+      "claims": {
+        "iss": "https://api.atum.test",
+        "aud": "atum-company-work:c5555555-5555-4555-8555-555555555551",
+        "sub": "mref_alice_company_work_test_00000000000001",
+        "iat": 1797200000,
+        "exp": 1797200060,
+        "jti": "cd111111-1111-4111-8111-111111111111",
+        "space": "company",
+        "purpose": "read",
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "cgen": 41,
+        "inc": 3,
+        "host": {
+          "id": "c5555555-5555-4555-8555-555555555551",
+          "epoch": 3,
+          "link": 12
+        },
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 3,
+          "agen": 5
+        },
+        "env": "c7777777-7777-4777-8777-777777777777",
+        "authority": "reply",
+        "client": {
+          "kind": "desktop",
+          "id": "c6666666-6666-4666-8666-666666666661",
+          "epoch": 4,
+          "jkt": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ"
+        }
+      }
+    },
+    {
+      "id": "reject-b6-rd7-work-phone-typ",
+      "expect": "reject",
+      "expectedReason": "invalid_header",
+      "platformNowSeconds": 1797200010,
+      "lastSyncAgeSeconds": 10,
+      "header": {
+        "alg": "EdDSA",
+        "typ": "atum-work-phone+jwt",
+        "kid": "VjdyI7ZhZrL7AxXeQ4z-Yi2IHUEzqhazeBogRLX7FMw"
+      },
+      "claims": {
+        "iss": "https://api.atum.test",
+        "aud": "atum-company-work:c5555555-5555-4555-8555-555555555551",
+        "sub": "mref_alice_company_work_test_00000000000001",
+        "iat": 1797200000,
+        "exp": 1797200060,
+        "jti": "cd111111-1111-4111-8111-111111111111",
+        "space": "company",
+        "purpose": "read",
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "cgen": 41,
+        "inc": 3,
+        "host": {
+          "id": "c5555555-5555-4555-8555-555555555551",
+          "epoch": 3,
+          "link": 12
+        },
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2,
+          "agen": 5
+        },
+        "env": "c7777777-7777-4777-8777-777777777777",
+        "authority": "reply",
+        "client": {
+          "kind": "desktop",
+          "id": "c6666666-6666-4666-8666-666666666661",
+          "epoch": 4,
+          "jkt": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ"
+        }
+      }
+    },
+    {
+      "id": "reject-b6-connect-typ",
+      "expect": "reject",
+      "expectedReason": "invalid_header",
+      "platformNowSeconds": 1797200010,
+      "lastSyncAgeSeconds": 10,
+      "header": {
+        "alg": "EdDSA",
+        "typ": "atum-relay-assertion+jwt",
+        "kid": "VjdyI7ZhZrL7AxXeQ4z-Yi2IHUEzqhazeBogRLX7FMw"
+      },
+      "claims": {
+        "iss": "https://api.atum.test",
+        "aud": "atum-company-work:c5555555-5555-4555-8555-555555555551",
+        "sub": "mref_alice_company_work_test_00000000000001",
+        "iat": 1797200000,
+        "exp": 1797200060,
+        "jti": "cd111111-1111-4111-8111-111111111111",
+        "space": "company",
+        "purpose": "read",
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "cgen": 41,
+        "inc": 3,
+        "host": {
+          "id": "c5555555-5555-4555-8555-555555555551",
+          "epoch": 3,
+          "link": 12
+        },
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2,
+          "agen": 5
+        },
+        "env": "c7777777-7777-4777-8777-777777777777",
+        "authority": "reply",
+        "client": {
+          "kind": "desktop",
+          "id": "c6666666-6666-4666-8666-666666666661",
+          "epoch": 4,
+          "jkt": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ"
+        }
+      }
+    },
+    {
+      "id": "reject-b6-personal-space",
+      "expect": "reject",
+      "expectedReason": "invalid_claims",
+      "platformNowSeconds": 1797200010,
+      "lastSyncAgeSeconds": 10,
+      "header": {
+        "alg": "EdDSA",
+        "typ": "atum-company-work+jwt",
+        "kid": "VjdyI7ZhZrL7AxXeQ4z-Yi2IHUEzqhazeBogRLX7FMw"
+      },
+      "claims": {
+        "iss": "https://api.atum.test",
+        "aud": "atum-company-work:c5555555-5555-4555-8555-555555555551",
+        "sub": "mref_alice_company_work_test_00000000000001",
+        "iat": 1797200000,
+        "exp": 1797200060,
+        "jti": "cd111111-1111-4111-8111-111111111111",
+        "space": "personal",
+        "purpose": "read",
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "cgen": 41,
+        "inc": 3,
+        "host": {
+          "id": "c5555555-5555-4555-8555-555555555551",
+          "epoch": 3,
+          "link": 12
+        },
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2,
+          "agen": 5
+        },
+        "env": "c7777777-7777-4777-8777-777777777777",
+        "authority": "reply",
+        "client": {
+          "kind": "desktop",
+          "id": "c6666666-6666-4666-8666-666666666661",
+          "epoch": 4,
+          "jkt": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ"
+        }
+      }
+    },
+    {
+      "id": "accept-cgen-not-compared-by-host",
+      "expect": "accept",
+      "expectedReason": null,
+      "platformNowSeconds": 1797200010,
+      "lastSyncAgeSeconds": 10,
+      "header": {
+        "alg": "EdDSA",
+        "typ": "atum-company-work+jwt",
+        "kid": "VjdyI7ZhZrL7AxXeQ4z-Yi2IHUEzqhazeBogRLX7FMw"
+      },
+      "claims": {
+        "iss": "https://api.atum.test",
+        "aud": "atum-company-work:c5555555-5555-4555-8555-555555555551",
+        "sub": "mref_alice_company_work_test_00000000000001",
+        "iat": 1797200000,
+        "exp": 1797200060,
+        "jti": "cd111111-1111-4111-8111-111111111111",
+        "space": "company",
+        "purpose": "read",
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "cgen": 999,
+        "inc": 3,
+        "host": {
+          "id": "c5555555-5555-4555-8555-555555555551",
+          "epoch": 3,
+          "link": 12
+        },
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2,
+          "agen": 5
+        },
+        "env": "c7777777-7777-4777-8777-777777777777",
+        "authority": "reply",
+        "client": {
+          "kind": "desktop",
+          "id": "c6666666-6666-4666-8666-666666666661",
+          "epoch": 4,
+          "jkt": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ"
+        }
+      }
+    }
+  ]
+}

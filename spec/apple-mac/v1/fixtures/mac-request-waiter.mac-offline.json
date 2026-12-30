@@ -1,0 +1,9 @@
+{
+  "steps": [
+    {
+      "from": "connecting",
+      "to": "offline",
+      "event": "mac_unreachable"
+    }
+  ]
+}

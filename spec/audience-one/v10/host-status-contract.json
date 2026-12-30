@@ -1,0 +1,86 @@
+{
+  "profile": "atum.audience-one.host-status/1",
+  "stage": "S1g",
+  "protocol_release": "0.7.10",
+  "predecessor": {"version":"v9","sha256":"6aad237232b3c371fc88efb22556898eafee9dee2d6aabb4454528a7b363472d"},
+  "reuses": {
+    "host_fs_vocabulary": {"version":"v3","profile":"atum.audience-one.host-fs/1","sha256":"c0edfd5cb737be7cf3a8529a475d691b8344462523c8439276afddec6f01315f","rules":["canonical_json","uuid","opaque_token","app_iframe_boundary"]}
+  },
+  "wire": {
+    "profile": "atum.host-status/1",
+    "encoding": "canonical UTF-8 JSON, one strict message object per frame",
+    "maximum_frame_bytes": 1024,
+    "transport": {
+      "request_prefix": "atum.host-status.request:",
+      "response_prefix": "atum.host-status.response:",
+      "fences": ["trusted_main_frame","same_origin","dedicated_content_world","per_launch_nonce"]
+    },
+    "envelope_fields": ["profile","message_id","direction","type","payload"],
+    "scalar_types": {
+      "uuid": "lowercase non-nil RFC 4122 UUID, versions 1..8 and RFC variant",
+      "opaque_token": "8..256 ASCII characters matching ^[A-Za-z0-9_-]+$; semantically opaque and unordered"
+    },
+    "message_types": [
+      {"type":"host.status.query","direction":"web_to_native","payload_fields":[]},
+      {"type":"host.status","direction":"native_to_web","payload_fields":["request_id","pairing","availability","status_revision"]},
+      {"type":"host.status.changed","direction":"native_to_web","payload_fields":["pairing","availability","status_revision"]}
+    ],
+    "pairing": ["unpaired","paired","revoked"],
+    "availability": ["online","offline"],
+    "pairing_availability_rule": "pairing != paired requires availability == offline",
+    "status_revision_semantics": "opaque and unordered; a changed value requires re-derivation, never greater-than comparison",
+    "forbidden_authority_fields": ["path","handle","display_name","installation_id","timestamp","free_text"],
+    "app_iframe_host_status_types_allowed": []
+  },
+  "invariants": {
+    "HS-1": "The status describes only the exact native host serving the current main-frame bridge; no account device roster may supply it.",
+    "HS-2": "A status exchange reads only companion-owned pairing state; it performs no user-data filesystem enumeration, touches no TCC-gated location, and carries no filesystem or host identity authority.",
+    "HS-3": "Host-status messages are rejected by the closed atum.app-iframe/1 channel in both directions.",
+    "HS-4": "No bridge is represented by transport absence and must fail closed outside this wire profile; it is never inferred from an account-scoped device row.",
+    "HS-5": "The transport retains the existing trusted-main-frame, same-origin, dedicated-content-world, and per-launch-nonce fences and uses exactly the frozen request and response prefixes."
+  },
+  "positive_vectors": [
+    {"name":"status_query_web_to_native","channel":"host_status","value":{"profile":"atum.host-status/1","message_id":"c3de0a4e-05f6-4c63-b2ab-75f840fc9774","direction":"web_to_native","type":"host.status.query","payload":{}}},
+    {"name":"paired_offline_status_native_to_web","channel":"host_status","value":{"profile":"atum.host-status/1","message_id":"a849c1d5-4ff5-45f3-a3f3-fc49dd7304cc","direction":"native_to_web","type":"host.status","payload":{"request_id":"c3de0a4e-05f6-4c63-b2ab-75f840fc9774","pairing":"paired","availability":"offline","status_revision":"rev_0001"}}},
+    {"name":"paired_online_status_native_to_web","channel":"host_status","value":{"profile":"atum.host-status/1","message_id":"37ba93ce-f149-4d19-a2c3-9fd981fa4a3f","direction":"native_to_web","type":"host.status","payload":{"request_id":"c3de0a4e-05f6-4c63-b2ab-75f840fc9774","pairing":"paired","availability":"online","status_revision":"online_0001"}}},
+    {"name":"revoked_status_changed_native_to_web","channel":"host_status","value":{"profile":"atum.host-status/1","message_id":"466072c1-6f8f-4474-a1f3-5ceead3eb489","direction":"native_to_web","type":"host.status.changed","payload":{"pairing":"revoked","availability":"offline","status_revision":"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"}}}
+  ],
+  "negative_vectors": [
+    {"name":"query_extra_payload","channel":"host_status","mutation":"query_add_payload","field":"installation_id","value":"3d22c9b7-2dfe-4c9b-86f8-fbb9d7e9331a"},
+    {"name":"status_extra_payload","channel":"host_status","mutation":"status_add_payload","field":"extra","value":true},
+    {"name":"changed_request_id_extra","channel":"host_status","mutation":"changed_add_payload","field":"request_id","value":"c3de0a4e-05f6-4c63-b2ab-75f840fc9774"},
+    {"name":"wrong_profile","channel":"host_status","mutation":"query_set_envelope","field":"profile","value":"atum.host-fs/1"},
+    {"name":"query_wrong_direction","channel":"host_status","mutation":"query_set_envelope","field":"direction","value":"native_to_web"},
+    {"name":"status_wrong_direction","channel":"host_status","mutation":"status_set_envelope","field":"direction","value":"web_to_native"},
+    {"name":"changed_wrong_direction","channel":"host_status","mutation":"changed_set_envelope","field":"direction","value":"web_to_native"},
+    {"name":"unknown_type","channel":"host_status","mutation":"query_set_envelope","field":"type","value":"host.status.poll"},
+    {"name":"nil_message_id","channel":"host_status","mutation":"query_set_envelope","field":"message_id","value":"00000000-0000-0000-0000-000000000000"},
+    {"name":"uppercase_message_id","channel":"host_status","mutation":"query_set_envelope","field":"message_id","value":"C3DE0A4E-05F6-4C63-B2AB-75F840FC9774"},
+    {"name":"nil_request_id","channel":"host_status","mutation":"status_set_payload","field":"request_id","value":"00000000-0000-0000-0000-000000000000"},
+    {"name":"uppercase_request_id","channel":"host_status","mutation":"status_set_payload","field":"request_id","value":"C3DE0A4E-05F6-4C63-B2AB-75F840FC9774"},
+    {"name":"status_revision_short","channel":"host_status","mutation":"status_set_payload","field":"status_revision","value":"short"},
+    {"name":"status_revision_path_like","channel":"host_status","mutation":"status_set_payload","field":"status_revision","value":"/Users/minh"},
+    {"name":"status_revision_malformed","channel":"host_status","mutation":"status_set_payload","field":"status_revision","value":"status.revision.1"},
+    {"name":"status_revision_257","channel":"host_status","mutation":"revision_length","count":257},
+    {"name":"unpaired_online","channel":"host_status","mutation":"status_pairing_availability","pairing":"unpaired","availability":"online"},
+    {"name":"revoked_online","channel":"host_status","mutation":"changed_pairing_availability","pairing":"revoked","availability":"online"},
+    {"name":"status_path_forbidden","channel":"host_status","mutation":"status_add_payload","field":"path","value":"/Users/minh"},
+    {"name":"status_handle_forbidden","channel":"host_status","mutation":"status_add_payload","field":"handle","value":"h_Rml4dHVyZTAx"},
+    {"name":"status_display_name_forbidden","channel":"host_status","mutation":"status_add_payload","field":"display_name","value":"Mac của Minh"},
+    {"name":"status_installation_id_forbidden","channel":"host_status","mutation":"status_add_payload","field":"installation_id","value":"3d22c9b7-2dfe-4c9b-86f8-fbb9d7e9331a"},
+    {"name":"status_timestamp_forbidden","channel":"host_status","mutation":"status_add_payload","field":"timestamp","value":"2026-08-10T00:00:00Z"},
+    {"name":"status_free_text_forbidden","channel":"host_status","mutation":"status_add_payload","field":"free_text","value":"paired on Minh's Mac"},
+    {"name":"extra_envelope_key","channel":"host_status","mutation":"query_set_envelope","field":"version","value":1},
+    {"name":"query_noncanonical_whitespace","channel":"host_status","raw_utf8":"{\"direction\": \"web_to_native\",\"message_id\":\"c3de0a4e-05f6-4c63-b2ab-75f840fc9774\",\"payload\":{},\"profile\":\"atum.host-status/1\",\"type\":\"host.status.query\"}"},
+    {"name":"query_duplicate_key","channel":"host_status","raw_utf8":"{\"direction\":\"web_to_native\",\"message_id\":\"c3de0a4e-05f6-4c63-b2ab-75f840fc9774\",\"payload\":{},\"payload\":{\"path\":\"/Users/minh\"},\"profile\":\"atum.host-status/1\",\"type\":\"host.status.query\"}"},
+    {"name":"query_utf8_bom","channel":"host_status","raw_base64":"77u/eyJkaXJlY3Rpb24iOiJ3ZWJfdG9fbmF0aXZlIiwibWVzc2FnZV9pZCI6ImMzZGUwYTRlLTA1ZjYtNGM2My1iMmFiLTc1Zjg0MGZjOTc3NCIsInBheWxvYWQiOnt9LCJwcm9maWxlIjoiYXR1bS5ob3N0LXN0YXR1cy8xIiwidHlwZSI6Imhvc3Quc3RhdHVzLnF1ZXJ5In0="},
+    {"name":"query_trailing_data","channel":"host_status","raw_utf8":"{\"direction\":\"web_to_native\",\"message_id\":\"c3de0a4e-05f6-4c63-b2ab-75f840fc9774\",\"payload\":{},\"profile\":\"atum.host-status/1\",\"type\":\"host.status.query\"}null"},
+    {"name":"app_iframe_rejects_status_query","channel":"app_iframe","source_vector":"status_query_web_to_native"},
+    {"name":"app_iframe_rejects_status","channel":"app_iframe","source_vector":"paired_offline_status_native_to_web"},
+    {"name":"app_iframe_rejects_status_changed","channel":"app_iframe","source_vector":"revoked_status_changed_native_to_web"}
+  ],
+  "seam": {
+    "vectors": ["status_query_web_to_native","paired_offline_status_native_to_web","paired_online_status_native_to_web","revoked_status_changed_native_to_web"],
+    "adversarial": ["query_duplicate_key","query_utf8_bom","unpaired_online","app_iframe_rejects_status"]
+  }
+}

@@ -1,0 +1,188 @@
+# LiteLLM proxy for Atum managed AI. Every alias here needs a pinned price in
+# atum-models.yaml; unpriced models are refused before any provider call.
+# Every model sets, in litellm_params:
+# - timeout and stream_timeout (F3, raised by the reliability plan §6.1 A): they bound each
+#   wait for bytes (httpx's read timeout), not the whole answer, so a long healthy stream
+#   is never cut. Ordinary routes and the protected Google route wait 600 s for a
+#   non-streamed answer and 120 s between streamed chunks: at least Hermes's own waits
+#   (stream 120 s, non-stream 600-1,800 s). Hatch keeps its 120 s draft/repair budget.
+# - extra_body.usage.include: OpenRouter usage accounting returns the billed cost per call.
+# - extra_body.provider.data_collection: deny: OpenRouter only uses providers that don't
+#   train on or keep API data, which the Privacy Policy promises ("we route through
+#   providers configured not to train on data sent through their API").
+#
+# Human managed aliases stay compatible. H-M additionally defines five curated
+# cloud choices; source presence does not activate DA's allowed alias set.
+model_list:
+  # Legacy/no-choice cloud protocol3 grants expose this bounded Default alias.
+  # The metering hook rejects it for ordinary human/operator credentials.
+  - model_name: default
+    litellm_params:
+      model: openrouter/openai/gpt-6-luna
+      api_key: os.environ/OPENROUTER_API_KEY
+      timeout: 600
+      stream_timeout: 120
+      extra_body:
+        usage:
+          include: true
+        provider:
+          data_collection: deny
+          allow_fallbacks: false
+          require_parameters: true
+          max_price: {prompt: 0.20, completion: 0.75, request: 0}
+  # Personal pet drafts have a separate fixed catalog subsidy.  The callback
+  # refuses streams/tools and requires a request-bound pet operation UUID.
+  - model_name: hatch
+    litellm_params:
+      model: openrouter/moonshotai/kimi-k3
+      api_key: os.environ/OPENROUTER_API_KEY
+      timeout: 120
+      stream_timeout: 120
+      extra_body:
+        usage:
+          include: true
+        provider:
+          data_collection: deny
+  # H-M curated cloud choices. Stable Atum aliases map to exact OpenRouter IDs;
+  # the policy digest, not the selected alias, owns session compatibility.
+  - model_name: gemini
+    litellm_params:
+      model: openrouter/google/gemini-3.8-flash
+      api_key: os.environ/OPENROUTER_API_KEY
+      timeout: 600
+      stream_timeout: 120
+      extra_body:
+        usage: {include: true}
+        provider:
+          data_collection: deny
+          allow_fallbacks: false
+          require_parameters: true
+          max_price: {prompt: 0.75, completion: 3.75, request: 0}
+  - model_name: glm
+    litellm_params:
+      model: openrouter/z-ai/glm-5.3-flash
+      api_key: os.environ/OPENROUTER_API_KEY
+      timeout: 600
+      stream_timeout: 120
+      extra_body:
+        usage: {include: true}
+        provider:
+          data_collection: deny
+          allow_fallbacks: false
+          require_parameters: true
+          max_price: {prompt: 0.0261, completion: 0.90, request: 0}
+  - model_name: muse
+    litellm_params:
+      model: openrouter/meta/muse-spark-1.3
+      api_key: os.environ/OPENROUTER_API_KEY
+      timeout: 600
+      stream_timeout: 120
+      extra_body:
+        usage: {include: true}
+        provider:
+          data_collection: deny
+          allow_fallbacks: false
+          require_parameters: true
+          max_price: {prompt: 1.25, completion: 4.25, request: 0}
+  - model_name: sonnet
+    litellm_params:
+      model: openrouter/anthropic/claude-sonnet-5.5
+      api_key: os.environ/OPENROUTER_API_KEY
+      timeout: 600
+      stream_timeout: 120
+      extra_body:
+        usage: {include: true}
+        provider:
+          data_collection: deny
+          allow_fallbacks: false
+          require_parameters: true
+          max_price: {prompt: 2.00, completion: 10.00, request: 0}
+  # Nguyệt Thực 1.3: GPT-6 Luna.
+  - model_name: nguyet-thuc
+    litellm_params:
+      model: openrouter/openai/gpt-6-luna
+      api_key: os.environ/OPENROUTER_API_KEY
+      timeout: 600
+      stream_timeout: 120
+      extra_body:
+        usage:
+          include: true
+        provider:
+          data_collection: deny
+          allow_fallbacks: false
+          require_parameters: true
+          max_price: {prompt: 0.20, completion: 0.75, request: 0}
+  # Nhật Thực 1.1: GPT-6.1 Sol.
+  - model_name: nhat-thuc
+    litellm_params:
+      model: openrouter/openai/gpt-6.1-sol
+      api_key: os.environ/OPENROUTER_API_KEY
+      timeout: 600
+      stream_timeout: 120
+      extra_body:
+        usage:
+          include: true
+        provider:
+          data_collection: deny
+          allow_fallbacks: false
+          require_parameters: true
+          max_price: {prompt: 2.00, completion: 10.00, request: 0}
+  # Retired name, served as Nguyệt Thực for desktop builds from before the lineup.
+  # Remove once those builds have updated.
+  - model_name: binh-minh
+    litellm_params:
+      model: openrouter/openai/gpt-6-luna
+      api_key: os.environ/OPENROUTER_API_KEY
+      timeout: 600
+      stream_timeout: 120
+      extra_body:
+        usage:
+          include: true
+        provider:
+          data_collection: deny
+          allow_fallbacks: false
+          require_parameters: true
+          max_price: {prompt: 0.20, completion: 0.75, request: 0}
+  # The protected Google route, never shown to anyone. The desktop sends every call of an
+  # assistant that may hold Gmail, Calendar or Drive data here, whatever model it named.
+  # Google's Limited Use policy lets that data reach only the model named in Google's
+  # review (Gemini 2.5 Flash on Vertex AI) with zero data retention and no training, so:
+  # one exact Vertex endpoint, no other provider or model, ZDR, data collection denied,
+  # every requested parameter honoured, and no price above the pinned one. If OpenRouter
+  # can't serve exactly that, the call fails; it is never answered by anything else.
+  # atum_gateway/google_route.py holds the same route and refuses a call that drifts from
+  # it. Changing the model or endpoint needs a new review (README, "The protected Google
+  # route").
+  - model_name: google-protected
+    litellm_params:
+      model: openrouter/google/gemini-2.5-flash
+      api_key: os.environ/OPENROUTER_API_KEY
+      timeout: 600
+      stream_timeout: 120
+      extra_body:
+        usage:
+          include: true
+        provider:
+          order: [google-vertex/global]
+          only: [google-vertex/global]
+          allow_fallbacks: false
+          require_parameters: true
+          data_collection: deny
+          zdr: true
+          # USD per million tokens: the price pinned in atum-models.yaml.
+          max_price:
+            prompt: 0.30
+            completion: 2.50
+            request: 0
+
+litellm_settings:
+  callbacks: atum_gateway.hooks.proton_meter
+  drop_params: true
+  # The default for anything without its own timeout, and no automatic retries: a retry
+  # after a timeout would ask the provider twice for one held call.
+  request_timeout: 600
+  num_retries: 0
+
+general_settings:
+  custom_auth: atum_gateway.auth.user_api_key_auth
+  master_key: os.environ/LITELLM_MASTER_KEY

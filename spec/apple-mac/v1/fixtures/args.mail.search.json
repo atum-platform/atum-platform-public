@@ -1,0 +1,7 @@
+{
+  "query": "floorplan",
+  "account_id": "MAIL-ACCT-LOTUS-01",
+  "mailbox": "INBOX",
+  "unread_only": true,
+  "limit": 10
+}

@@ -1,0 +1,24 @@
+{
+  "steps": [
+    {
+      "from": "requested",
+      "to": "staging",
+      "event": "admitted"
+    },
+    {
+      "from": "staging",
+      "to": "verified",
+      "event": "manifest_verified"
+    },
+    {
+      "from": "verified",
+      "to": "uncertain",
+      "event": "publish_unknown"
+    },
+    {
+      "from": "uncertain",
+      "to": "activated",
+      "event": "atomic_publish"
+    }
+  ]
+}

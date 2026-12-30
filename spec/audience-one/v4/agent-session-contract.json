@@ -1,0 +1,158 @@
+{
+  "profile": "atum.audience-one.agent-session/1",
+  "stage": "S1b",
+  "protocol_release": "0.7.5",
+  "encoding": "UTF-8",
+  "canonical_json": {
+    "bom_allowed": false,
+    "duplicate_keys_allowed": false,
+    "strings": "NFC",
+    "unicode_strings": "valid Unicode scalar sequences only; unpaired UTF-16 surrogates are forbidden",
+    "object_key_order": "ascending Unicode scalar value; all v3 schema keys are ASCII",
+    "insignificant_whitespace_allowed": false,
+    "numbers": "safe integers only, written as -?(0|[1-9][0-9]*) with no fraction or exponent",
+    "hashing_and_signing": "only canonical bytes may be hashed, signed, or byte-compared"
+  },
+  "wire": {
+    "profile": "atum.agent-session/1",
+    "envelope": ["profile", "boot_id", "session_lease_token", "session_lease_fence"],
+    "message_types": ["propose", "propose_response", "report", "settle", "ack", "refusal"],
+    "payload_schemas": {
+      "propose": "AgentGrantProposeSchema",
+      "propose_response": "AgentGrantProposeResponseSchema",
+      "report": "AgentReceiptBatchSchema",
+      "settle": "AgentSessionSettleSchema",
+      "ack": "AgentSessionAckSchema",
+      "refusal": "AgentSessionRefusalSchema",
+      "report_refusal": "AgentSessionReportRefusalSchema"
+    }
+  },
+  "authority_envelope": {
+    "profile": "C/V",
+    "boot_id": "C/V",
+    "session_lease_token": "S",
+    "session_lease_fence": "S"
+  },
+  "ownership": {
+    "propose": "client fields accepted only through a strict schema; session identity and record metadata are server-owned",
+    "report": "request_id is C/V; receipt lineage, digests, recorded_at, and post_termination are server-owned",
+    "response": "all session, grant, signature, state, expiry, and sequence fields are server-owned"
+  },
+  "signing": {
+    "domain": "atum.agent-grant.v1\u0000",
+    "algorithm": "ed25519",
+    "signature_encoding": "base64url-unpadded-86",
+    "signing_input": "domain_prefix || canonical_bytes",
+    "canonical_bytes_compared_as_text": true
+  },
+  "grant_request": {
+    "keys": ["protocol", "grant_id", "session_id", "request_id", "session_lease_fence", "subject", "command", "command_medium", "effect", "effect_measured", "reversible", "cancellable", "approved_at", "expires_at", "request_fingerprint"],
+    "optional_keys": ["claimed_domain"],
+    "forbidden_keys": ["user_id"],
+    "device_pin": "subject.installation_id"
+  },
+  "error_codes": [
+    {"code":"session_terminated","mechanism":"structured","http":409,"carries":["terminal_reason"]},
+    {"code":"sequence_conflict","mechanism":"raise","http":409,"carries":[]},
+    {"code":"session_not_live","mechanism":"structured","http":409,"carries":["session_state"]},
+    {"code":"receipt_budget_exhausted","mechanism":"structured","http":409,"carries":["session_state","terminal_reason","accepted_through_sequence"]},
+    {"code":"grant_expired","mechanism":"structured","http":409,"carries":["session_state"]},
+    {"code":"request_not_in_session","mechanism":"raise","http":400,"carries":[]},
+    {"code":"grant_unsigned","mechanism":"raise","http":409,"carries":[]}
+  ],
+  "structured_refusal_statuses": ["session_terminated", "session_not_live", "receipt_budget_exhausted", "grant_expired", "rate_limited"],
+  "refusal_domains": {
+    "open_or_join_agent_session": {"structured":["rate_limited"],"raised":["credential_expired", "invalid_payload", "not_found"],"non_refusal_outcomes":[]},
+    "claim_agent_session": {"structured":["session_terminated", "session_not_live"],"raised":["device_unauthorized", "invalid_payload", "lease_conflict"],"non_refusal_outcomes":["none"]},
+    "heartbeat_agent_session": {"structured":["session_not_live", "session_terminated"],"raised":["device_unauthorized", "lease_conflict"],"non_refusal_outcomes":[]},
+    "propose_agent_grant": {"structured":["session_not_live", "session_terminated", "rate_limited"],"raised":["invalid_payload", "idempotency_conflict"],"non_refusal_outcomes":[]},
+    "approve_agent_grant": {"structured":["session_not_live", "session_terminated", "grant_expired"],"raised":["not_found", "invalid_payload"],"non_refusal_outcomes":[]},
+    "store_agent_grant_signature": {"structured":[],"raised":["unknown_execution_request_key", "grant_not_signable", "grant_signature_conflict"],"non_refusal_outcomes":[],"note":"authority role has no session credential and therefore no session refusals"},
+    "consume_agent_grant": {"structured":["session_not_live", "session_terminated", "grant_expired"],"raised":["device_unauthorized", "lease_conflict", "grant_unsigned", "invalid_payload", "idempotency_conflict"],"non_refusal_outcomes":[]},
+    "record_agent_receipts": {"structured":["session_not_live", "session_terminated", "rate_limited", "receipt_budget_exhausted"],"raised":["request_not_in_session", "invalid_payload", "sequence_conflict", "idempotency_conflict"],"non_refusal_outcomes":["exact_replay"],"note":"rate_limited applies only to the live path, never reconciliation"},
+    "settle_agent_session": {"structured":["session_not_live", "session_terminated"],"raised":["device_unauthorized", "lease_conflict", "invalid_payload"],"non_refusal_outcomes":[]},
+    "stop_agent_session": {"structured":[],"raised":["not_found", "invalid_payload"],"non_refusal_outcomes":["terminal_or_lapsed_returns_ok"]},
+    "get_agent_session_view": {"structured":[],"raised":[],"non_refusal_outcomes":["not_found:null"]},
+    "list_agent_sessions": {"structured":[],"raised":[],"non_refusal_outcomes":["not_found:null"]},
+    "stamp_agent_session_execution": {"structured":[],"raised":[],"non_refusal_outcomes":["no_eligible_session:no_stamp"]}
+  },
+  "approval_surface_rules": {
+    "command_required_utf8_bytes": [1, 65536],
+    "computed_effect_test": "effect.items.length + effect.paths.length > 0",
+    "primary_slot_ineligible": ["effect.statement", "label", "summary"],
+    "presentation_rules": ["command_never_truncated", "command_never_collapsed"]
+  },
+  "invariants": {
+    "AS-1": "request messages reject every server-owned or unknown key",
+    "AS-2": "command_medium, operation, and claimed_domain have no catalog",
+    "AS-3": "agent grant signatures are domain separated from execution requests",
+    "AS-4": "command is complete and measured effects require enumerated items or paths",
+    "AS-5": "accepted_through_sequence is present on every ack and report refusal",
+    "AS-6": "UUIDs, timestamps, booleans, authority fields, and bounded text have one strict cross-language verdict"
+  },
+  "positive_vectors": [
+    {"name":"propose_shell_web_to_server","schema":"propose","value":{"profile":"atum.agent-session/1","boot_id":"boot-01","session_lease_token":"session-lease-token-01","session_lease_fence":1,"proposal_key":"proposal-01","label":"Xoá bộ nhớ đệm Xcode","command":"rm -rf ~/Library/Developer/Xcode/DerivedData","command_medium":"sqlite-cli","effect":{"statement":"Xoá dữ liệu dẫn xuất.","items":[{"label":"Files","value":"431"}],"paths":["~/Library/Developer/Xcode/DerivedData"]},"effect_measured":true,"claimed_domain":"machine","reversible":false,"cancellable":true,"requested_expires_in_seconds":600}},
+    {"name":"propose_applescript_web_to_server","schema":"propose","value":{"profile":"atum.agent-session/1","boot_id":"boot-01","session_lease_token":"session-lease-token-01","session_lease_fence":1,"proposal_key":"proposal-02","label":"Gửi email cho nhóm dự án","command":"tell application \"Mail\" to send message","command_medium":"applescript","effect":{"statement":"Gửi 1 email.","items":[{"label":"Người nhận","value":"an@example.com"}],"paths":[]},"effect_measured":true,"reversible":false,"cancellable":false}},
+    {"name":"propose_scalar_boundary_astral","schema":"propose","value":{"profile":"atum.agent-session/1","boot_id":"boot-01","session_lease_token":"session-lease-token-01","session_lease_fence":1,"proposal_key":"proposal-astral","label":"Unicode scalar boundary","command":"printf astral","command_medium":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀","effect":{"items":[{"label":"Scalars","value":"40"}],"paths":[]},"effect_measured":true,"reversible":true,"cancellable":true}},
+    {"name":"propose_response_server_to_device","schema":"propose_response","value":{"profile":"atum.agent-session/1","grant_id":"6de16989-10d8-4d16-94bf-421f2e640553","state":"proposed","expires_at":"2026-08-09T10:10:00Z","replayed":false}},
+    {"name":"report_batch_device_to_server","schema":"report","value":{"profile":"atum.agent-session/1","boot_id":"boot-01","session_lease_token":"session-lease-token-01","session_lease_fence":1,"sent_at":"2026-08-09T10:01:00Z","receipts":[{"receipt_key":"receipt-01","sequence":1,"operation":"removed derived data","outcome":"succeeded","effect":{"bytes_freed":13300000000,"files":431},"resource_refs":[],"started_at":"2026-08-09T10:00:00Z","completed_at":"2026-08-09T10:00:01Z"}]}},
+    {"name":"report_batch_reconciliation","schema":"report","value":{"profile":"atum.agent-session/1","boot_id":"boot-01","session_lease_token":"session-lease-token-01","session_lease_fence":1,"sent_at":"2026-08-09T10:02:00Z","receipts":[{"receipt_key":"receipt-02","sequence":2,"operation":"reconciled work","outcome":"partial","detail":"stopped after authority ended","effect":{"files":1},"resource_refs":[],"started_at":"2026-08-09T10:00:01Z","completed_at":"2026-08-09T10:00:02Z"}]}},
+    {"name":"settle_device_to_server","schema":"settle","value":{"profile":"atum.agent-session/1","boot_id":"boot-01","session_lease_token":"session-lease-token-01","session_lease_fence":1,"outcome":"completed","message":"Done","sent_at":"2026-08-09T10:03:00Z"}},
+    {"name":"settle_with_trailing_receipts","schema":"settle","value":{"profile":"atum.agent-session/1","boot_id":"boot-01","session_lease_token":"session-lease-token-01","session_lease_fence":1,"outcome":"interrupted","message":"Stopped after final reconciliation","sent_at":"2026-08-09T10:03:00Z","receipts":[{"receipt_key":"receipt-final","sequence":3,"operation":"recorded final state","outcome":"partial","effect":{"files":1},"resource_refs":[],"started_at":"2026-08-09T10:02:00Z","completed_at":"2026-08-09T10:02:01Z"}]}},
+    {"name":"ack_ok_with_unsigned_grant","schema":"ack","value":{"profile":"atum.agent-session/1","status":"ok","session_id":"23ecef00-3d3b-41ef-9e44-802dca41dc14","session_state":"running","accepted_through_sequence":2,"replayed":false,"lease_expires_at":"2026-08-09T10:04:00Z","hard_expires_at":"2026-08-09T12:00:00Z","next_heartbeat_seconds":30,"grants":[{"grant_id":"6de16989-10d8-4d16-94bf-421f2e640553","state":"approved","expires_at":"2026-08-09T10:10:00Z","grant_request":{"protocol":0,"grant_id":"6de16989-10d8-4d16-94bf-421f2e640553","session_id":"23ecef00-3d3b-41ef-9e44-802dca41dc14","request_id":"34125847-7f5e-4052-a848-ce40cc43abdd","session_lease_fence":1,"subject":{"installation_id":"f98e05c5-d0f1-476b-82c2-99199cafbb45"},"command":"printf 'xin chào'","command_medium":"shell","effect":{"items":[{"label":"Output","value":"xin chào"}],"paths":[]},"effect_measured":true,"reversible":true,"cancellable":true,"approved_at":"2026-08-09T10:00:00Z","expires_at":"2026-08-09T10:10:00Z","request_fingerprint":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}]}},
+    {"name":"ack_ok_with_signed_grant","schema":"ack","value":{"profile":"atum.agent-session/1","status":"ok","session_id":"23ecef00-3d3b-41ef-9e44-802dca41dc14","session_state":"waiting_approval","accepted_through_sequence":2,"replayed":false,"lease_expires_at":"2026-08-09T10:04:00Z","hard_expires_at":"2026-08-09T12:00:00Z","next_heartbeat_seconds":30,"grants":[{"grant_id":"6de16989-10d8-4d16-94bf-421f2e640553","state":"approved","expires_at":"2026-08-09T10:10:00Z","grant_request":{"protocol":0,"grant_id":"6de16989-10d8-4d16-94bf-421f2e640553","session_id":"23ecef00-3d3b-41ef-9e44-802dca41dc14","request_id":"34125847-7f5e-4052-a848-ce40cc43abdd","session_lease_fence":1,"subject":{"installation_id":"f98e05c5-d0f1-476b-82c2-99199cafbb45"},"command":"printf 'xin chào'","command_medium":"shell","effect":{"items":[{"label":"Output","value":"xin chào"}],"paths":[]},"effect_measured":true,"reversible":true,"cancellable":true,"approved_at":"2026-08-09T10:00:00Z","expires_at":"2026-08-09T10:10:00Z","request_fingerprint":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"grant_request_canonical":"{\"approved_at\":\"2026-08-09T10:00:00Z\",\"cancellable\":true,\"command\":\"printf 'xin chào'\",\"command_medium\":\"shell\",\"effect\":{\"items\":[{\"label\":\"Output\",\"value\":\"xin chào\"}],\"paths\":[]},\"effect_measured\":true,\"expires_at\":\"2026-08-09T10:10:00Z\",\"grant_id\":\"6de16989-10d8-4d16-94bf-421f2e640553\",\"protocol\":0,\"request_fingerprint\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"request_id\":\"34125847-7f5e-4052-a848-ce40cc43abdd\",\"reversible\":true,\"session_id\":\"23ecef00-3d3b-41ef-9e44-802dca41dc14\",\"session_lease_fence\":1,\"subject\":{\"installation_id\":\"f98e05c5-d0f1-476b-82c2-99199cafbb45\"}}","grant_request_key_id":"fixture-key-1","grant_request_signature":"-sWEYx3Xt_tY8uLvIUal-ZgPl5YAwbhYZw5As35F-pV1Ij9idWXeKiWYb0zrH1OXFz7UO2IQbqT0bTnfYZ_lBQ"}]}},
+    {"name":"ack_ok_replayed","schema":"ack","value":{"profile":"atum.agent-session/1","status":"ok","session_id":"23ecef00-3d3b-41ef-9e44-802dca41dc14","session_state":"running","accepted_through_sequence":2,"replayed":true,"lease_expires_at":"2026-08-09T10:04:00Z","hard_expires_at":"2026-08-09T12:00:00Z","next_heartbeat_seconds":30,"grants":[]}},
+    {"name":"refusal_session_not_live","schema":"refusal","value":{"profile":"atum.agent-session/1","status":"session_not_live","session_id":"23ecef00-3d3b-41ef-9e44-802dca41dc14","session_state":"expired","terminal_reason":"lease_expired"}},
+    {"name":"refusal_receipt_budget_exhausted_carries_sequence","schema":"report_refusal","value":{"profile":"atum.agent-session/1","status":"receipt_budget_exhausted","session_id":"23ecef00-3d3b-41ef-9e44-802dca41dc14","session_state":"interrupted","terminal_reason":"receipt_budget_exhausted","accepted_through_sequence":19532}},
+    {"name":"refusal_rate_limited_with_retry_after","schema":"report_refusal","value":{"profile":"atum.agent-session/1","status":"rate_limited","session_id":"23ecef00-3d3b-41ef-9e44-802dca41dc14","session_state":"running","accepted_through_sequence":42,"retry_after_seconds":30}},
+    {"name":"grant_request_signed_payload","schema":"grant_request","value":{"protocol":0,"grant_id":"6de16989-10d8-4d16-94bf-421f2e640553","session_id":"23ecef00-3d3b-41ef-9e44-802dca41dc14","request_id":"34125847-7f5e-4052-a848-ce40cc43abdd","session_lease_fence":1,"subject":{"installation_id":"f98e05c5-d0f1-476b-82c2-99199cafbb45"},"command":"printf 'xin chào'","command_medium":"shell","effect":{"items":[{"label":"Output","value":"xin chào"}],"paths":[]},"effect_measured":true,"reversible":true,"cancellable":true,"approved_at":"2026-08-09T10:00:00Z","expires_at":"2026-08-09T10:10:00Z","request_fingerprint":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}},
+    {"name":"grant_request_unicode_command","schema":"grant_request","value":{"protocol":0,"grant_id":"6de16989-10d8-4d16-94bf-421f2e640553","session_id":"23ecef00-3d3b-41ef-9e44-802dca41dc14","request_id":"34125847-7f5e-4052-a848-ce40cc43abdd","session_lease_fence":1,"subject":{"installation_id":"f98e05c5-d0f1-476b-82c2-99199cafbb45"},"command":"printf 'xin chào Việt Nam'","command_medium":"shell","effect":{"items":[{"label":"Output","value":"xin chào Việt Nam"}],"paths":[]},"effect_measured":true,"reversible":true,"cancellable":true,"approved_at":"2026-08-09T10:00:00Z","expires_at":"2026-08-09T10:10:00Z","request_fingerprint":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}
+  ],
+  "negative_vectors": [
+    {"name":"propose_rejects_server_owned_session_id","invariant":"AS-1","schema":"propose","mutation":"add","field":"session_id"},
+    {"name":"propose_rejects_server_owned_user_id","invariant":"AS-1","schema":"propose","mutation":"add","field":"user_id"},
+    {"name":"propose_rejects_device_installation_id","invariant":"AS-1","schema":"propose","mutation":"add","field":"device_installation_id"},
+    {"name":"propose_rejects_agent_session_id","invariant":"AS-1","schema":"propose","mutation":"add","field":"agent_session_id"},
+    {"name":"propose_rejects_request_fingerprint","invariant":"AS-1","schema":"propose","mutation":"add","field":"request_fingerprint"},
+    {"name":"report_rejects_receipt_request_fingerprint","invariant":"AS-1","schema":"report","mutation":"receipt_add","field":"receipt_request_fingerprint"},
+    {"name":"propose_rejects_state","invariant":"AS-1","schema":"propose","mutation":"add","field":"state"},
+    {"name":"report_rejects_recorded_at","invariant":"AS-1","schema":"report","mutation":"receipt_add","field":"recorded_at"},
+    {"name":"report_rejects_post_termination","invariant":"AS-1","schema":"report","mutation":"receipt_add","field":"post_termination"},
+    {"name":"propose_rejects_proposal_key_digest","invariant":"AS-1","schema":"propose","mutation":"add","field":"proposal_key_digest"},
+    {"name":"report_rejects_receipt_key_digest","invariant":"AS-1","schema":"report","mutation":"receipt_add","field":"receipt_key_digest"},
+    {"name":"propose_unknown_key","invariant":"AS-1","schema":"propose","mutation":"add","field":"surprise"},
+    {"name":"report_unknown_key","invariant":"AS-1","schema":"report","mutation":"add","field":"surprise"},
+    {"name":"ack_unknown_key","invariant":"AS-1","schema":"ack","mutation":"add","field":"surprise"},
+    {"name":"measured_effect_empty","invariant":"AS-4","schema":"propose","mutation":"empty_effect"},
+    {"name":"command_empty","invariant":"AS-4","schema":"propose","mutation":"command_bytes","count":0},
+    {"name":"command_65537_bytes","invariant":"AS-4","schema":"propose","mutation":"command_bytes","count":65537},
+    {"name":"effect_items_13","invariant":"AS-4","schema":"propose","mutation":"items","count":13},
+    {"name":"effect_paths_33","invariant":"AS-4","schema":"propose","mutation":"paths","count":33},
+    {"name":"effect_statement_501","invariant":"AS-4","schema":"propose","mutation":"statement","count":501},
+    {"name":"label_161","invariant":"AS-4","schema":"propose","mutation":"label","count":161},
+    {"name":"batch_33_receipts","invariant":"AS-5","schema":"report","mutation":"receipts","count":33},
+    {"name":"batch_non_contiguous","invariant":"AS-5","schema":"report","mutation":"sequence_gap"},
+    {"name":"batch_duplicate_receipt_key","invariant":"AS-5","schema":"report","mutation":"duplicate_receipt_key"},
+    {"name":"sequence_zero","invariant":"AS-5","schema":"report","mutation":"sequence_zero"},
+    {"name":"report_refusal_missing_accepted_through_sequence","invariant":"AS-5","schema":"report_refusal","mutation":"remove","field":"accepted_through_sequence"},
+    {"name":"ack_partial_signature_triple","invariant":"AS-5","schema":"ack","mutation":"partial_signature"},
+    {"name":"grant_request_user_id","invariant":"AS-1","schema":"grant_request","mutation":"add","field":"user_id"},
+    {"name":"signature_wrong_length","invariant":"AS-3","schema":"signed_grant","mutation":"signature_length","count":85},
+    {"name":"canonical_131073_bytes","invariant":"AS-3","schema":"signed_grant","mutation":"canonical_bytes","count":131073},
+    {"name":"command_medium_41","invariant":"AS-2","schema":"propose","mutation":"command_medium","count":41},
+    {"name":"invalid_grant_uuid","invariant":"AS-6","schema":"grant_request","mutation":"invalid_uuid","field":"grant_id"},
+    {"name":"invalid_report_timestamp","invariant":"AS-6","schema":"report","mutation":"invalid_timestamp","field":"sent_at"},
+    {"name":"wrong_boolean_type","invariant":"AS-6","schema":"propose","mutation":"wrong_boolean","field":"reversible"},
+    {"name":"signed_ack_canonical_disagreement","invariant":"AS-3","schema":"ack","mutation":"canonical_binding"},
+    {"name":"raw_exponent","invariant":"AS-3","schema":"raw","raw_utf8":"{\"sequence\":1E2}"},
+    {"name":"raw_duplicate_key","invariant":"AS-3","schema":"raw","raw_utf8":"{\"different\":1,\"different\":2}"},
+    {"name":"raw_utf8_bom","invariant":"AS-3","schema":"raw","raw_base64":"77u/eyJwcm9maWxlIjoiYXR1bS5hZ2VudC1zZXNzaW9uLzEifQ=="}
+  ],
+  "signing_vectors": [
+    {"name":"known_good_unicode","canonical":"{\"approved_at\":\"2026-08-09T10:00:00Z\",\"cancellable\":true,\"command\":\"printf 'xin chào'\",\"command_medium\":\"shell\",\"effect\":{\"items\":[{\"label\":\"Output\",\"value\":\"xin chào\"}],\"paths\":[]},\"effect_measured\":true,\"expires_at\":\"2026-08-09T10:10:00Z\",\"grant_id\":\"6de16989-10d8-4d16-94bf-421f2e640553\",\"protocol\":0,\"request_fingerprint\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"request_id\":\"34125847-7f5e-4052-a848-ce40cc43abdd\",\"reversible\":true,\"session_id\":\"23ecef00-3d3b-41ef-9e44-802dca41dc14\",\"session_lease_fence\":1,\"subject\":{\"installation_id\":\"f98e05c5-d0f1-476b-82c2-99199cafbb45\"}}","signing_input_sha256":"a2046097ce5ad2e7eac622cf511cce9979225ec6a720077a8604c6afe5514942","key_id":"fixture-key-1","public_key_base64url":"Dv0-UTSMdzK2InGjK0ZfmNdnX4xypjaubH6dsjg1DSY","signature":"-sWEYx3Xt_tY8uLvIUal-ZgPl5YAwbhYZw5As35F-pV1Ij9idWXeKiWYb0zrH1OXFz7UO2IQbqT0bTnfYZ_lBQ","verifies":true},
+    {"name":"domain_swapped","canonical":"{\"approved_at\":\"2026-08-09T10:00:00Z\",\"cancellable\":true,\"command\":\"printf 'xin chào'\",\"command_medium\":\"shell\",\"effect\":{\"items\":[{\"label\":\"Output\",\"value\":\"xin chào\"}],\"paths\":[]},\"effect_measured\":true,\"expires_at\":\"2026-08-09T10:10:00Z\",\"grant_id\":\"6de16989-10d8-4d16-94bf-421f2e640553\",\"protocol\":0,\"request_fingerprint\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"request_id\":\"34125847-7f5e-4052-a848-ce40cc43abdd\",\"reversible\":true,\"session_id\":\"23ecef00-3d3b-41ef-9e44-802dca41dc14\",\"session_lease_fence\":1,\"subject\":{\"installation_id\":\"f98e05c5-d0f1-476b-82c2-99199cafbb45\"}}","signing_input_sha256":"a2046097ce5ad2e7eac622cf511cce9979225ec6a720077a8604c6afe5514942","key_id":"fixture-key-1","public_key_base64url":"Dv0-UTSMdzK2InGjK0ZfmNdnX4xypjaubH6dsjg1DSY","signature":"-sWEYx3Xt_tY8uLvIUal-ZgPl5YAwbhYZw5As35F-pV1Ij9idWXeKiWYb0zrH1OXFz7UO2IQbqT0bTnfYZ_lBQ","verifies":false},
+    {"name":"tampered_canonical","canonical":"{\"command\":\"tampered\"}","signing_input_sha256":"981f306eb9556e52009de7176de5fd3b5b05ac4becb9ab66108cd82ec7c83af9","key_id":"fixture-key-1","public_key_base64url":"Dv0-UTSMdzK2InGjK0ZfmNdnX4xypjaubH6dsjg1DSY","signature":"-sWEYx3Xt_tY8uLvIUal-ZgPl5YAwbhYZw5As35F-pV1Ij9idWXeKiWYb0zrH1OXFz7UO2IQbqT0bTnfYZ_lBQ","verifies":false},
+    {"name":"wrong_signature","canonical":"{\"approved_at\":\"2026-08-09T10:00:00Z\",\"cancellable\":true,\"command\":\"printf 'xin chào'\",\"command_medium\":\"shell\",\"effect\":{\"items\":[{\"label\":\"Output\",\"value\":\"xin chào\"}],\"paths\":[]},\"effect_measured\":true,\"expires_at\":\"2026-08-09T10:10:00Z\",\"grant_id\":\"6de16989-10d8-4d16-94bf-421f2e640553\",\"protocol\":0,\"request_fingerprint\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"request_id\":\"34125847-7f5e-4052-a848-ce40cc43abdd\",\"reversible\":true,\"session_id\":\"23ecef00-3d3b-41ef-9e44-802dca41dc14\",\"session_lease_fence\":1,\"subject\":{\"installation_id\":\"f98e05c5-d0f1-476b-82c2-99199cafbb45\"}}","signing_input_sha256":"a2046097ce5ad2e7eac622cf511cce9979225ec6a720077a8604c6afe5514942","key_id":"fixture-key-1","public_key_base64url":"Dv0-UTSMdzK2InGjK0ZfmNdnX4xypjaubH6dsjg1DSY","signature":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","verifies":false}
+  ],
+  "seam": {"request_vector":"grant_request_unicode_command","ack_vector":"ack_ok_replayed","signing_vector":"known_good_unicode"}
+}

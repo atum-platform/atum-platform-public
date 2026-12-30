@@ -1,0 +1,23 @@
+{
+  "meta": {
+    "deviceServiceId": "15151515-1515-4515-8515-151515151515",
+    "signer": "device_identity",
+    "signerKeyId": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "sequence": 4,
+    "issuedAt": 1799999999000,
+    "expiresAt": 1800000015000,
+    "nonce": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "signature": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+  },
+  "erasureId": "14141414-1414-4414-8414-141414141414",
+  "deviceId": "15151515-1515-4515-8515-151515151515",
+  "eraseEpoch": 3,
+  "acknowledgedAt": 1800000000000,
+  "erasedScopes": [
+    "mac_scratch"
+  ],
+  "valuesRecorded": false,
+  "values": [
+    "opaque-cookie"
+  ]
+}

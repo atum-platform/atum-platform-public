@@ -1,0 +1,12 @@
+{
+  "empty.bin": true,
+  "utf8.bin": true,
+  "bom.bin": true,
+  "utf16le.bin": false,
+  "nul.bin": false,
+  "latin1.bin": false,
+  "surrogate.bin": false,
+  "overlong.bin": false,
+  "truncated.bin": false,
+  "out-of-range.bin": false
+}

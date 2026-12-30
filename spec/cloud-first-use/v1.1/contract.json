@@ -1,0 +1,67 @@
+{
+  "contract_id": "atum.cloud-first-use",
+  "version": "1.1",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json"
+  ],
+  "base": {
+    "contract": "atum.cloud-first-use/1",
+    "path": "spec/cloud-first-use/v1",
+    "sha256": "507c5b459e622b6f9faa786912b62fb8e7aae3cd46c0fbf31eb61a73f6fb63d2",
+    "rule": "text amendment: the shapes, messages, invariants, state machines and fixtures of /1 stay as written; A1 and A2 widen the POST /assistant request from {} to {} or {disclosureVersion}, A4 adds one optional string to the default agent's row, which the base's agent row (additional keys allowed) already admits"
+  },
+  "row": "cloud at sign-up (owner, 2026-10-19), migration 0246",
+  "outcomes": [
+    "placed",
+    "pending_trust",
+    "capacity",
+    "no_offer",
+    "consent_mismatch"
+  ],
+  "amendments": [
+    {
+      "id": "A1",
+      "sections": [
+        "§2"
+      ],
+      "change": "the POST /assistant request body is exactly {} (unchanged) or exactly {disclosureVersion}, a positive integer of at most 2147483647 and no other key; any other body is 400. The response is bootstrap.response whatever happens after provisioning"
+    },
+    {
+      "id": "A2",
+      "sections": [
+        "§2",
+        "§3"
+      ],
+      "change": "with {disclosureVersion}, after the starter grant the platform also signs the default agent up for the cloud: only an agent that is the owner's default, answers local and has never had an executor of any kind; it accepts the one open trial when the disclosure version equals the trial terms' disclosureVersion from the same status read, creates the kind cloud enrollment, writes the agent's platform definition only if none exists, lets the controller create its room, and once the enrollment is active and trusted switches the agent's answering to cloud. Every step is idempotent and none can fail provisioning; with {} nothing of this happens"
+    },
+    {
+      "id": "A3",
+      "sections": [
+        "§3"
+      ],
+      "change": "a disclosure version that differs from the one on offer accepts nothing, creates nothing and leaves the account Mac-first, outcome consent_mismatch; consent is never implied by a read or by an older request"
+    },
+    {
+      "id": "A4",
+      "sections": [
+        "§2"
+      ],
+      "change": "GET /agents: the default agent's row may carry the optional string cloud_signup, one of placed, pending_trust, capacity, no_offer, consent_mismatch, only while that agent still answers local and the platform has an answer for it; absent otherwise, and a consumer ignores a value it does not know. pending_trust means getting ready, capacity means no seat right now (retried on a later sign-in), no_offer means there is no trial to start. The answering field, not this one, says where the agent answers"
+    },
+    {
+      "id": "A5",
+      "sections": [
+        "§2"
+      ],
+      "change": "while the default agent answers local and a sign-up is waiting for the controller to trust its enrollment, every GET /agents read past a 20 second interval retries the answering switch (idempotent, expected mode local), so a client that only waits gets the cloud assistant without relaunching or re-consenting"
+    }
+  ],
+  "types": {},
+  "directions": {},
+  "messages": {},
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": []
+}

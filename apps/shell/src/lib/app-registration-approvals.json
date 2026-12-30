@@ -1,0 +1,137 @@
+{
+  "profile": "atum.app-registration-approvals/1",
+  "apps": [
+    {
+      "slug": "troly",
+      "appId": "00000000-0000-4000-8000-000000000001",
+      "versions": [
+        {
+          "appVersionId": "f5cb2490-fffb-4801-98a5-796099943378",
+          "digest": "3282892d8d2316f9eff75c2a7f1aea99ca1fd7a0a86353b2ecd9f43f7b610641",
+          "label": "registration.20260909.3282892d8d23",
+          "state": "active",
+          "record": "docs/promotions/0b76dd86b9cea39434e380fefb51494e594d198419f860f502493db69dee35ad.sha256"
+        }
+      ]
+    },
+    {
+      "slug": "moon",
+      "appId": "00000000-0000-4000-8000-000000000002",
+      "versions": [
+        {
+          "appVersionId": "dc07ed67-6ba2-4923-9e06-b3768cea1fe0",
+          "digest": "41f97cde4100e9947b3052e70d2dfbf6f8a988c2e5e87e74767b13ce80102e45",
+          "label": "moon-brand-v7+registration.41f97cde4100+declarations.20261010",
+          "state": "superseded",
+          "record": "docs/promotions/6541b384d4cf29997dd23c1ab21c77370c2fa9f529d6d8767053c4f225911bcb.sha256"
+        },
+        {
+          "appVersionId": "c6bbb214-9ce6-427c-aa09-c951805adf4d",
+          "digest": "1249229318bb020c6973b72a739b65858982a9090dd647e66650f19d6e32ee6b",
+          "label": "moon-brand-v7+registration.1249229318bb+declarations.20261017",
+          "state": "superseded",
+          "record": "docs/promotions/955558ce1a333a2d799eff70e7b22f8dc49fc63242b0e37b981445cb0d3e28fc.sha256"
+        },
+        {
+          "appVersionId": "2b7f1964-3ae8-4cb8-9718-77c1c0271f4e",
+          "digest": "1249229318bb020c6973b72a739b65858982a9090dd647e66650f19d6e32ee6b",
+          "label": "moon-brand-v7+registration.1249229318bb+panel-v2.9feb201f6df6",
+          "state": "superseded",
+          "record": "docs/promotions/97f180c0a79ec6854efaca6d97ea3729353df843ca0012dcf042f3e89dee7f63.sha256"
+        },
+        {
+          "appVersionId": "b8f05615-a78c-4392-b67a-392abe0dde08",
+          "digest": "f12aa696f6acce8c1ebf641f460687b2f760dcc4f7eb3887d35301b7d625850c",
+          "label": "moon-brand-v7+registration.f12aa696f6ac+chat-chips.20261210",
+          "state": "superseded",
+          "record": "docs/promotions/448647694f0e7e5dffa6c47bdf3cc18ace4f789bcd0c260ba3845f706f6a6be0.sha256"
+        },
+        {
+          "appVersionId": "973bc7ab-db10-46aa-a30b-a556fd34e859",
+          "digest": "7b8cd806ce8bd46d1244181c3906b5f65ed7966f3cf39bc506527ee82fc3b9c6",
+          "label": "moon-brand-v7+registration.7b8cd806ce8b+matchmaker-copy.20261210",
+          "state": "superseded",
+          "record": "docs/promotions/9b6ae2d931babafcd36e7c4f34f1fc8cd70b6b7a90817a42bd6b14e94bb8e5fc.sha256"
+        },
+        {
+          "appVersionId": "3e3e1a5d-49e3-4dda-9a6b-2bcfd1575818",
+          "digest": "777e6b97fb2578b6bb1cdbc80c7874820cc08ab3d7d067c59821046034e3ae56",
+          "label": "moon-brand-v7+registration.777e6b97fb25+readers.20261211",
+          "state": "active",
+          "record": "docs/promotions/8b176e7f2d85631889118d01c17e45419b7511db337d45dc4c657940dddc1c6d.sha256"
+        }
+      ]
+    },
+    {
+      "slug": "andy",
+      "appId": "00000000-0000-4000-8000-000000000003",
+      "versions": [
+        {
+          "appVersionId": "d6f1862e-3910-47ca-8bd3-154cd8f4863d",
+          "digest": "741c01fe6ca15809bbd4847338b5b01f5576f255a84add38c0334ce9cb8806d5",
+          "label": "cbee01b4a782091ff9fdaf2c75af2e3fc39f89d7+registration.741c01fe6ca1",
+          "state": "superseded",
+          "record": "docs/promotions/0b76dd86b9cea39434e380fefb51494e594d198419f860f502493db69dee35ad.sha256"
+        },
+        {
+          "appVersionId": "2cb189bc-6cbc-43d6-8a76-3827038ea2f4",
+          "digest": "c3a29a413b874c0dfd50debac7c8d999d615bdb4aa5e215ed9b8d7c37fae5670",
+          "label": "andy-bot-panel+registration.c3a29a413b87+readers.20261212",
+          "state": "active",
+          "record": "docs/promotions/f81a4578fa84f368bede21104f0267203fe005880edc6c1020cf0bc18ed7a464.sha256"
+        }
+      ]
+    },
+    {
+      "slug": "ben",
+      "appId": "00000000-0000-4000-8000-000000000004",
+      "versions": []
+    },
+    {
+      "slug": "taylor",
+      "appId": "00000000-0000-4000-8000-000000000005",
+      "versions": [
+        {
+          "appVersionId": "3ce1d18e-76b0-4805-b59f-74336f247381",
+          "digest": "47459f4b747ccea1ab4af7318ec442d5d9ca0ffb2e696b2d0339ec5dca529b7f",
+          "label": "taylor-v1+registration.47459f4b747c+first.20261222",
+          "state": "active",
+          "record": "docs/promotions/55b83d3882f18ea580530425908aeee46a715d158aa228fbd7134b7dd73b1b8a.sha256"
+        }
+      ]
+    },
+    {
+      "slug": "skinexa",
+      "appId": "337ead93-5add-4977-b4c9-88a6cdc531bc",
+      "versions": [
+        {
+          "appVersionId": "5314152a-a97a-4299-a9ba-f3fc728dc11c",
+          "digest": "8e9cf2655bd21486b2040e161f584d3ed325271be2b4c99211e8baf7f457136f",
+          "label": "skinexa-v1.19.1+registration.8e9cf2655bd2+declarations.20261024",
+          "state": "superseded",
+          "record": "docs/promotions/eb4247f63351be353c4df1b68697f0ca5a0262fffb550748944347379282b55c.sha256"
+        },
+        {
+          "appVersionId": "89b1ef38-2af6-44d3-be60-6b6847ad1d25",
+          "digest": "66af69f35dd690b23ec34c111e40329d97dd7594199dd2c218e894644eb48776",
+          "label": "skinexa-bot-panel+registration.66af69f35dd6+readers.20261213",
+          "state": "active",
+          "record": "docs/promotions/fdc8b99bc66d3782cb9566f345dd4abfe2049ae84516e5856fbb57269cbe6a2b.sha256"
+        }
+      ]
+    },
+    {
+      "slug": "nobitax",
+      "appId": "6cf4e8ab-b4a6-40b7-a9ac-0afda16e5a1f",
+      "versions": [
+        {
+          "appVersionId": "e3958069-8a43-4475-ab3e-884f7b18ccba",
+          "digest": "b3faae082ef644e176e70605e0b45ee6344ff8988ec3686aba706e413ad76c8e",
+          "label": "nobitax-v1+registration.b3faae082ef6+first.20261222",
+          "state": "active",
+          "record": "docs/promotions/dfb6200f3f741e909a87a9fa02571a32bfb592ff2877517aba11f465e1ae7797.sha256"
+        }
+      ]
+    }
+  ]
+}

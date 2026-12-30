@@ -1,0 +1,14 @@
+{
+  "requestId": "51200000-0000-4000-8000-000000000005",
+  "companyId": "51200000-0000-4000-8000-000000000001",
+  "audience": {
+    "kind": "conversation",
+    "conversation_id": "51200000-0000-4000-8000-000000000003"
+  },
+  "viewerAdmissionEpoch": 2,
+  "audienceGeneration": 7,
+  "name": "brief.pdf",
+  "contentType": "application/pdf",
+  "size": 1024,
+  "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+}

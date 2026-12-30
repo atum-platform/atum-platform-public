@@ -1,0 +1,39 @@
+{
+  "contract_id": "atum.cloud-execution",
+  "version": "2.2",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json"
+  ],
+  "base": {
+    "contract": "atum.cloud-execution/2.1",
+    "path": "spec/cloud-execution/v2.1",
+    "sha256": "ece15ff7a401021390346f614a39a0d7854a5e3a8ff66d1f3d8ee952e732211c",
+    "rule": "text amendment: every 2.1 type, message, invariant, state machine and fixture stays as written; A1 adds one optional key to the controller assignment, which the pack's assignment shape already admits (an unknown key is ignored, never a refusal)"
+  },
+  "dependencies": [
+    {
+      "contract": "atum.owner-location/1",
+      "path": "spec/owner-location/v1",
+      "sha256": "64c0d27dc0b202da64b8eb5ab390d50953c6f614796c8c5a36cd719b1739d70b"
+    }
+  ],
+  "row": "Owner 2026-10-27 all-knowing warm-up L3: coarse owner location",
+  "amendments": [
+    {
+      "id": "A1",
+      "sections": [
+        "§6.1",
+        "§6.2"
+      ],
+      "change": "an assignment may carry one additional optional object key ownerLocation: the owner's current coarse city, region and country, each optional, bounded at 96/96/2 characters (atum.owner-location/1). It is absent when the owner never reported, disabled the feature or has no coarse value. A consumer treats an invalid, non-object, unknown-key or over-bound value as absent and never rejects the assignment for it. The value is delivered in the per-turn context and first-learning context, never the system prompt. No other assignment field, ordering rule, poll cadence, storage step or erase step changes"
+    }
+  ],
+  "types": {},
+  "directions": {},
+  "messages": {},
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": []
+}

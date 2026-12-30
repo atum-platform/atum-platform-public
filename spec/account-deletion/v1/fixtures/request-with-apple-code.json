@@ -1,0 +1,6 @@
+{
+  "confirmation": "delete_account",
+  "reauthIdToken": "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiIwMUpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWkEifQ.c2lnbmF0dXJl",
+  "idempotencyKey": "del-2026-10-05-b",
+  "appleAuthorizationCode": "c0a1b2c3d4e5f.0.abcd.EFGH1234ijkl5678"
+}

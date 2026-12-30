@@ -1,0 +1,8 @@
+{
+  "facts": {
+    "holding": "result",
+    "source": "mail",
+    "source_state": "needs_permission"
+  },
+  "verdict": "proceed"
+}

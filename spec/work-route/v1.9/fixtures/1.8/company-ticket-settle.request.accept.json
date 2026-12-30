@@ -1,0 +1,21 @@
+{
+  "ticketId": "cb111111-1111-4111-8111-111111111111",
+  "hostReportedOutcome": "started",
+  "hostReportedAt": "2026-12-14T01:00:05Z",
+  "hostProof": {
+    "proof": {
+      "op": "company_work_ticket_settle",
+      "deviceServiceId": "c5555555-5555-4555-8555-555555555551",
+      "enrollmentEpoch": 3,
+      "designation": {
+        "id": "c3333333-3333-4333-8333-333333333333",
+        "epoch": 2
+      },
+      "linkEpoch": 12,
+      "bodySha256": "bda308b5b462e75940aae1fea739441a086f838373f5a2d3aaa5467d293080cd",
+      "nonce": "Y3dfaG9zdG9wX25vbmNlXzAw4",
+      "iat": 1797200004
+    },
+    "signature": "ckLDEU-ftmx2krk_8MIaecxLisTI5X1NoEMHj-coyouhxoZLhhlMjtphX7r8O_Tcyu9oIC5DyOEUHRiCEj2GEg"
+  }
+}

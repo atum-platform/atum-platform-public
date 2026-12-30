@@ -1,0 +1,14 @@
+{
+  "serverEnvironment": "Production",
+  "transactionEnvironment": "Sandbox",
+  "verifierEnvironment": "Sandbox",
+  "tokenOwnerAllowlisted": true,
+  "callerAllowlisted": false,
+  "source": "topup_apple_sandbox",
+  "bucket": "promo",
+  "paidMicroProtons": 0,
+  "promoMicroProtons": 100000000000,
+  "lifetimeBeforeMicroProtons": 950000000000,
+  "lifetimeAfterMicroProtons": 1050000000000,
+  "lifetimeCapMicroProtons": 1000000000000
+}

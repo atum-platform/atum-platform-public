@@ -1,0 +1,54 @@
+{
+  "contract_id": "atum.bot-api-chat-chips",
+  "version": "1.5",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "glyph-vocabulary.json"
+  ],
+  "base": {
+    "contract": "atum.bot-api-rich-presentation/1.4",
+    "path": "spec/bot-api/v1.4",
+    "sha256": "b3e8a4778cff5f4cdd1f5070e011e8d754c645d4bbcbcd5377913ae11c00e73b",
+    "rule": "document line only: chat chips (spec level atum.bot-api/1.3) have no earlier pack; their wire is @atum/protocol bot-api-chips.ts at this pack's commit, amended below; v1.4 is unchanged"
+  },
+  "row": "Agreed with Moon and Mobile 2026-12-11: server-filled chip icons from the approved registration, one glyph vocabulary for every app-declared surface, and an input-only chip lang",
+  "amendments": [
+    {
+      "id": "A1",
+      "sections": [
+        "setChatChips chip icon"
+      ],
+      "change": "icon stays optional; when a chip omits icon, the Shell fills it from the approved registration: a route chip from its atum_route.route_id, a reply chip from an optional input-only chip-id-shaped route_id naming a declared item (panel_menu or composer_actions route, ios_route variant, route starter chip target, or starter chip id; first declaration wins); the declared name is projected through glyph-vocabulary.json and an unresolved or App-Review-excluded name fills nothing (the chip keeps today's shape); an inherited icon that would push the stored payload over its byte budget is left out, so a payload sized to the budget is never refused for it; an explicit icon always wins; the reply route_id never makes the chip a route chip and is never stored or echoed"
+    },
+    {
+      "id": "A2",
+      "sections": [
+        "app-declared glyphs"
+      ],
+      "change": "one glyph vocabulary for every app-declared surface: the curated Phosphor names of spec/app-panel/v1/glyphs.json plus the platform-level, versioned alias table atum.app-glyphs/1 in glyph-vocabulary.json (the table Desktop and iOS already applied); a newly introduced registration's route and starter chip icons must resolve and must not be App-Review-excluded (checked in CI over the bundled registrations), while an already approved registration is never rejected at runtime"
+    },
+    {
+      "id": "A3",
+      "sections": [
+        "setChatChips chip lang",
+        "client chips GET labels"
+      ],
+      "change": "optional input-only lang (lowercase BCP-47 primary language subtag, ^[a-z]{2,3}$) on every chip kind; a route chip with lang and an operator-reviewed label set (chip_labels for its id, then the route's labels) shows the first valid reviewed label in lang, else in the request locale, else the other reviewed label, never app text, on every platform; without lang behaviour is unchanged; reply and url chips keep app text; lang is stored with the chip and returned only by the opt-in read matrix_app_bot_chat_chips_read(..., p_include_langs) of migration 0627, the legacy read strips it so a Shell rollback still decodes every row"
+    },
+    {
+      "id": "A4",
+      "sections": [
+        "client chips GET response"
+      ],
+      "change": "binding strict-decode compatibility: the atum.chat-chips/1 response keeps exactly its key sets (envelope profile, revision, cleared, chips; chip instance_id, id, kind, label, tone, icon, expires_at, dismissible plus text | route_id, start_param, url | url by kind); lang and the reply icon route_id are input only and never echoed, every projected reviewed label is validated per chip against the chip label rule, an invalid one is skipped for the next reviewed candidate and a route chip with none is dropped alone, and the Shell re-validates every response against the closed schema as a backstop; any new response field needs a new opt-in profile"
+    }
+  ],
+  "types": {},
+  "directions": {},
+  "messages": {},
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": []
+}

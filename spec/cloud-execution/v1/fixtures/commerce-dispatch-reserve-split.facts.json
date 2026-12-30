@@ -1,0 +1,10 @@
+{
+  "boundary": "database_transaction",
+  "result": "reserved",
+  "dispatchCommitted": true,
+  "reservationCommitted": false,
+  "grantIssued": true,
+  "financialHoldsCreated": 1,
+  "expectedFalse": false,
+  "expectedTrue": true
+}

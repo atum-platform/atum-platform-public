@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "workingDirectory": "$HERMES_FORK_PATH",
+  "environment": {
+    "HERMES_FORK_PATH": "Path to the Atum-owned Hermes downstream checkout",
+    "CSC_IDENTITY_AUTO_DISCOVERY": "false for private ad-hoc packaging"
+  },
+  "commands": {
+    "install": "npm ci",
+    "dev": "HERMES_DESKTOP_HERMES_ROOT=$HERMES_FORK_PATH npm run dev --workspace apps/desktop",
+    "typecheck": "npm run typecheck --workspace apps/desktop",
+    "testUi": "npm run test:ui --workspace apps/desktop",
+    "testElectron": "ALLOW_NO_DOCS_LOG=1 npm run test:desktop:platforms --workspace apps/desktop",
+    "build": "npm run build --workspace apps/desktop",
+    "packageAdHoc": "CSC_IDENTITY_AUTO_DISCOVERY=false npm run pack --workspace apps/desktop"
+  },
+  "notes": [
+    "ALLOW_NO_DOCS_LOG applies only to disposable Git repositories created by a Hermes Electron test on this machine.",
+    "The stock package is an Electron shell and does not yet include the relocatable Python/Hermes payload required by Atum.",
+    "Atum root package scripts are intentionally not changed by WS8a; WS0 owns command cutover."
+  ]
+}

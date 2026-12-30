@@ -1,0 +1,9 @@
+{
+  "steps": [
+    {
+      "from": "reply",
+      "to": "complete",
+      "event": "window_ended"
+    }
+  ]
+}

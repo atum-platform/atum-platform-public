@@ -1,0 +1,13 @@
+{
+  "catalogVersion": 1,
+  "environment": "sandbox",
+  "checkoutOpen": true,
+  "products": [
+    {
+      "productId": "vn.atum.protons.100k",
+      "packId": "pack_100k",
+      "paidMicroProtons": 1,
+      "bonusMicroProtons": 0
+    }
+  ]
+}

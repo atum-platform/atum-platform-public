@@ -1,0 +1,85 @@
+{
+  "vectors": [
+    {
+      "stored": null,
+      "storedSource": null,
+      "sent": "en",
+      "source": "reported",
+      "result": "en",
+      "write": true,
+      "wakesController": true
+    },
+    {
+      "stored": "en",
+      "storedSource": "reported",
+      "sent": "ja",
+      "source": "reported",
+      "result": "en",
+      "write": false,
+      "wakesController": false
+    },
+    {
+      "stored": "en",
+      "storedSource": "reported",
+      "sent": "en",
+      "source": "reported",
+      "result": "en",
+      "write": false,
+      "wakesController": false
+    },
+    {
+      "stored": "en",
+      "storedSource": "reported",
+      "sent": "ja",
+      "source": "explicit",
+      "result": "ja",
+      "write": true,
+      "wakesController": true
+    },
+    {
+      "stored": "ja",
+      "storedSource": "explicit",
+      "sent": "vi",
+      "source": "reported",
+      "result": "ja",
+      "write": false,
+      "wakesController": false
+    },
+    {
+      "stored": "ja",
+      "storedSource": "explicit",
+      "sent": "ja",
+      "source": "explicit",
+      "result": "ja",
+      "write": false,
+      "wakesController": false
+    },
+    {
+      "stored": "ja",
+      "storedSource": "explicit",
+      "sent": "zh-hant",
+      "source": "explicit",
+      "result": "zh-hant",
+      "write": true,
+      "wakesController": true
+    },
+    {
+      "stored": "en",
+      "storedSource": "reported",
+      "sent": "en",
+      "source": "explicit",
+      "result": "en",
+      "write": true,
+      "wakesController": false
+    },
+    {
+      "stored": null,
+      "storedSource": null,
+      "sent": "ja",
+      "source": "explicit",
+      "result": "ja",
+      "write": true,
+      "wakesController": true
+    }
+  ]
+}

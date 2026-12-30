@@ -1,0 +1,9 @@
+{
+  "requestId": "13000000-0000-4000-8000-000000000002",
+  "target": {
+    "kind": "email",
+    "email": "lan@example.com",
+    "locale": "vi"
+  },
+  "role": "member"
+}

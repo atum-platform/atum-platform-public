@@ -1,0 +1,9 @@
+{
+  "steps": [
+    {
+      "from": "eligible",
+      "to": "active",
+      "event": "first_admission"
+    }
+  ]
+}

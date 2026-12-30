@@ -1,0 +1,24 @@
+{
+  "steps": [
+    {
+      "from": "free",
+      "to": "held",
+      "event": "acquire"
+    },
+    {
+      "from": "held",
+      "to": "held",
+      "event": "acquire_replay"
+    },
+    {
+      "from": "held",
+      "to": "held",
+      "event": "renew"
+    },
+    {
+      "from": "held",
+      "to": "free",
+      "event": "release"
+    }
+  ]
+}

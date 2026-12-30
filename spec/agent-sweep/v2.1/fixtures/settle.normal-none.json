@@ -1,0 +1,80 @@
+{
+  "profile": "atum.agent-sweep/2.1",
+  "operation": "settle",
+  "occurrenceId": "32800000-0000-4000-8000-000000000005",
+  "leaseToken": "32800000-0000-4000-8000-000000000002",
+  "resultFingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "usage": {
+    "computeSeconds": 121,
+    "modelAttempts": 1,
+    "inputTokens": 4000,
+    "outputTokens": 70,
+    "modelMicroProtons": 234567
+  },
+  "scan": {
+    "digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "sourceSnapshotDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "cursorDeltas": {},
+    "sources": [
+      {
+        "sourceId": "app:550e8400-e29b-41d4-a716-446655440000:chat",
+        "binding": {
+          "connectionRef": "matrix_connection_owner_01",
+          "scopeRef": "room_unknown_app_01",
+          "descriptorRevision": 7,
+          "authorityRevision": 19
+        },
+        "status": "failed",
+        "evidenceIds": [],
+        "provenanceTags": [
+          "app-declared",
+          "matrix-derived"
+        ],
+        "policyTags": [
+          "owner-only"
+        ]
+      },
+      {
+        "sourceId": "google_drive",
+        "binding": {
+          "connectionRef": "google_connection_owner_01",
+          "scopeRef": "google_account_01",
+          "descriptorRevision": 3,
+          "authorityRevision": 23
+        },
+        "status": "budget_skipped",
+        "evidenceIds": [],
+        "provenanceTags": [
+          "google-derived"
+        ],
+        "policyTags": [
+          "google-limited-use-v1",
+          "owner-only"
+        ]
+      }
+    ]
+  },
+  "ownerEventWatermark": {
+    "eventId": "$warmup-owner:test",
+    "at": 1793010000000
+  },
+  "commit": {
+    "kind": "native",
+    "homeId": "32800000-0000-4000-8000-000000000012",
+    "homeEpoch": 3,
+    "executorTerm": 4,
+    "leaseId": "32800000-0000-4000-8000-000000000002"
+  },
+  "disposition": "none",
+  "outcome": "failed",
+  "findingHashes": [],
+  "outbox": null,
+  "occurrenceOutcome": {
+    "profile": "atum.occurrence-outcome/1",
+    "stage": "preflight",
+    "code": "preflight_failed",
+    "retryable": false,
+    "disposition": "failed",
+    "native": null
+  }
+}

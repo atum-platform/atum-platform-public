@@ -1,0 +1,9 @@
+{
+  "steps": [
+    {
+      "from": "claimed_full",
+      "to": "published_full",
+      "event": "publish_full"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "requestId": "81000000-0000-4000-8000-000000000005",
+  "binding": {
+    "profile": "atum.awareness-run/2",
+    "runId": "81000000-0000-4000-8000-000000000004",
+    "owner": {
+      "kind": "personal",
+      "ownerPrincipal": "81000000-0000-4000-8000-000000000001"
+    },
+    "agentPrincipal": "81000000-0000-4000-8000-000000000002",
+    "audience": {
+      "class": "private_owner",
+      "ownerPrincipal": "81000000-0000-4000-8000-000000000001"
+    },
+    "sessionId": "81000000-0000-4000-8000-000000000003",
+    "capabilityVersion": "atum.awareness/2",
+    "capabilityDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "control": {
+      "state": "on",
+      "revision": 3,
+      "policyGeneration": 4,
+      "keyGeneration": 5,
+      "serviceGeneration": 6
+    },
+    "embedding": {
+      "mode": "keyword",
+      "billable": false,
+      "fallback": "keyword"
+    }
+  },
+  "query": "Cuộc họp tháng Mười diễn ra khi nào?",
+  "limits": {
+    "maxItems": 5,
+    "maxContentBytes": 1536
+  },
+  "filters": {
+    "sourceKinds": [
+      "human_group"
+    ]
+  }
+}

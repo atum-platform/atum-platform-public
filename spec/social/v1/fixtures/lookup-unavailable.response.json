@@ -1,0 +1,11 @@
+{
+  "account_epoch": "73000000-0000-4000-8000-000000000011",
+  "projection": {
+    "availability": "unavailable",
+    "profile": null,
+    "state": "unavailable",
+    "version": 0,
+    "can_message": false,
+    "direct_thread_id": null
+  }
+}

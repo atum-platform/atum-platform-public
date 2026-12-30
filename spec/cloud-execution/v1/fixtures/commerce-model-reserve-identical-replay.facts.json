@@ -1,0 +1,17 @@
+{
+  "original": {
+    "reservationId": "33333333-3333-4333-8333-333333333333",
+    "requestKey": "gw:vector-1",
+    "alias": "default",
+    "ceilingMicroProtons": 600
+  },
+  "retry": {
+    "reservationId": "33333333-3333-4333-8333-333333333333",
+    "requestKey": "gw:vector-1",
+    "alias": "default",
+    "ceilingMicroProtons": 600
+  },
+  "outcome": "replayed",
+  "allocationsCreated": 1,
+  "genericGatewayHolds": 0
+}

@@ -1,0 +1,4409 @@
+{
+  "contract_id": "atum.cloud-execution",
+  "version": 1,
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/artifact-unknown-reconciled.sequence.json",
+    "fixtures/artifact-unknown-retried-blindly.sequence.json",
+    "fixtures/assignments.response.json",
+    "fixtures/commerce-charge-double-hold.result.json",
+    "fixtures/commerce-charge-identical-replay.facts.json",
+    "fixtures/commerce-charge-key-conflict-rejected.result.json",
+    "fixtures/commerce-charge-key-conflict.result.json",
+    "fixtures/commerce-charge-over-ceiling-denied.result.json",
+    "fixtures/commerce-charge-over-ceiling.result.json",
+    "fixtures/commerce-charge-then-settle.result.json",
+    "fixtures/commerce-charge-unbounded-denied.result.json",
+    "fixtures/commerce-charge.request.json",
+    "fixtures/commerce-charge.result.json",
+    "fixtures/commerce-concurrent-budget.facts.json",
+    "fixtures/commerce-concurrent-compute-overbook.facts.json",
+    "fixtures/commerce-concurrent-model-overbook.facts.json",
+    "fixtures/commerce-dispatch-reserve-atomic.facts.json",
+    "fixtures/commerce-dispatch-reserve-denied.facts.json",
+    "fixtures/commerce-dispatch-reserve-split.facts.json",
+    "fixtures/commerce-entitlement-none.result.json",
+    "fixtures/commerce-entitlement-trial.result.json",
+    "fixtures/commerce-model-reserve-altered-alias.facts.json",
+    "fixtures/commerce-model-reserve-identical-replay.facts.json",
+    "fixtures/commerce-model-reserve.request.json",
+    "fixtures/commerce-model-reserve.result.json",
+    "fixtures/commerce-reserve-capacity-not-money.result.json",
+    "fixtures/commerce-reserve-conflict-agentPrincipal.facts.json",
+    "fixtures/commerce-reserve-conflict-computeSeconds.facts.json",
+    "fixtures/commerce-reserve-conflict-owner.facts.json",
+    "fixtures/commerce-reserve-conflict-subject.facts.json",
+    "fixtures/commerce-reserve-denied.result.json",
+    "fixtures/commerce-reserve-first-admission.result.json",
+    "fixtures/commerce-reserve-identical-replay.facts.json",
+    "fixtures/commerce-reserve-key-conflict-rejected.result.json",
+    "fixtures/commerce-reserve-key-conflict.result.json",
+    "fixtures/commerce-reserve-paid-invalid-source.result.json",
+    "fixtures/commerce-reserve-wallet-source.result.json",
+    "fixtures/commerce-reserve.request.json",
+    "fixtures/commerce-settle-identical-replay.facts.json",
+    "fixtures/commerce-settle-key-conflict-rejected.result.json",
+    "fixtures/commerce-settle-key-conflict.result.json",
+    "fixtures/commerce-settle-with-unresolved-model.facts.json",
+    "fixtures/commerce-settle.request.json",
+    "fixtures/commerce-settle.result.json",
+    "fixtures/enrollment-agent-suspended.sequence.json",
+    "fixtures/enrollment-awaiting-trust.response.json",
+    "fixtures/enrollment-create-cloud-without-agent.request.json",
+    "fixtures/enrollment-create-forged-owner.request.json",
+    "fixtures/enrollment-create-owner-reader.request.json",
+    "fixtures/enrollment-create-reader-names-agent.request.json",
+    "fixtures/enrollment-create.request.json",
+    "fixtures/enrollment-handoff.request.json",
+    "fixtures/enrollment-leaks-access-token.response.json",
+    "fixtures/enrollment-lifecycle.sequence.json",
+    "fixtures/enrollment-list.response.json",
+    "fixtures/enrollment-owner-suspended-while-provisioning.sequence.json",
+    "fixtures/enrollment-revived-by-restore.sequence.json",
+    "fixtures/enrollment-revoked-reactivated.sequence.json",
+    "fixtures/error-capacity.response.json",
+    "fixtures/error-entitlement-required.response.json",
+    "fixtures/grant-check-active.result.json",
+    "fixtures/grant-check-authenticated-no-cache.facts.json",
+    "fixtures/grant-check-echoes-token.result.json",
+    "fixtures/grant-check-expired-refused.facts.json",
+    "fixtures/grant-check-mixed-auth-refused.facts.json",
+    "fixtures/grant-check-partial-headers-refused.facts.json",
+    "fixtures/grant-check-revoked-no-cache.result.json",
+    "fixtures/grant-check-revoked-refused.result.json",
+    "fixtures/grant-check-revoked-upstream.facts.json",
+    "fixtures/grant-check-stale-term-refused.facts.json",
+    "fixtures/grant-check-stale-term.result.json",
+    "fixtures/grant-check-stopped-refused.facts.json",
+    "fixtures/grant-check-wrong-alias-refused.facts.json",
+    "fixtures/grant-check-wrong-controller-refused.facts.json",
+    "fixtures/grant-check-wrong-credential-refused.facts.json",
+    "fixtures/handoff-check-escrow-expired.facts.json",
+    "fixtures/handoff-check-escrow-other-slot.facts.json",
+    "fixtures/handoff-check-escrow-outlives-window.facts.json",
+    "fixtures/handoff-check-escrow-renewed-fresh.facts.json",
+    "fixtures/handoff-check-escrow-renewed-window-replay.facts.json",
+    "fixtures/handoff-check-escrow-window-equality.facts.json",
+    "fixtures/handoff-check-escrow-wrong-agent.facts.json",
+    "fixtures/handoff-check-escrow-wrong-executor.facts.json",
+    "fixtures/handoff-check-escrow.facts.json",
+    "fixtures/handoff-check-not-created-here.facts.json",
+    "fixtures/handoff-check-other-device.facts.json",
+    "fixtures/handoff-check-restore.facts.json",
+    "fixtures/handoff-check-window-closed.facts.json",
+    "fixtures/identity-escrow-missing-agentUserId.to-device.json",
+    "fixtures/identity-escrow-missing-executorId.to-device.json",
+    "fixtures/identity-escrow-missing-expiresAt.to-device.json",
+    "fixtures/identity-escrow.to-device.json",
+    "fixtures/identity-escrowed.to-device.json",
+    "fixtures/identity-grant-with-session.to-device.json",
+    "fixtures/identity-grant.to-device.json",
+    "fixtures/identity-initializer.response.json",
+    "fixtures/identity-refused-recovery-unavailable.to-device.json",
+    "fixtures/identity-refused.to-device.json",
+    "fixtures/identity-request-restore.to-device.json",
+    "fixtures/identity-restore-generation.response.json",
+    "fixtures/identity-without-generation.response.json",
+    "fixtures/invocation-claim-forged-payer.request.json",
+    "fixtures/invocation-complete-stopped.request.json",
+    "fixtures/invocation-dispatch-after-stop.sequence.json",
+    "fixtures/invocation-dispatch-without-term.request.json",
+    "fixtures/invocation-dispatch.request.json",
+    "fixtures/invocation-dispatched.response.json",
+    "fixtures/invocation-grant-outlives-task.response.json",
+    "fixtures/invocation-recover-unknown.response.json",
+    "fixtures/invocation-redispatch-after-crash.sequence.json",
+    "fixtures/invocation-stop-before-dispatch.sequence.json",
+    "fixtures/invocation-stop-while-running.sequence.json",
+    "fixtures/lease-acquire.request.json",
+    "fixtures/lease-held-yield.response.json",
+    "fixtures/lease-not-preferred.response.json",
+    "fixtures/lease-release-protocol-2.request.json",
+    "fixtures/local-enroll-host-device.request.json",
+    "fixtures/occurrence-claim-window-too-long.request.json",
+    "fixtures/occurrence-claim.request.json",
+    "fixtures/occurrence-missed.sequence.json",
+    "fixtures/occurrence-run.sequence.json",
+    "fixtures/occurrence-skipped-missed.response.json",
+    "fixtures/sandbox-environment-provider-key.json",
+    "fixtures/sandbox.environment.json",
+    "fixtures/session-create.request.json",
+    "fixtures/session-rotate.request.json",
+    "fixtures/session.response.json",
+    "fixtures/stop-dispatched.response.json",
+    "fixtures/stop-names-executor.request.json",
+    "fixtures/stop-turn.request.json",
+    "fixtures/trust-trusted-without-backup.request.json",
+    "fixtures/trust-trusted.request.json",
+    "fixtures/trust.response.json"
+  ],
+  "row": "G8-01",
+  "providers": [
+    "DA",
+    "CM"
+  ],
+  "consumers": [
+    "CX",
+    "RT",
+    "AW"
+  ],
+  "routes": {
+    "owner": {
+      "native_base": "/api/matrix/v1",
+      "browser_base": "/api/matrix/web/v1",
+      "operations": {
+        "POST /cloud/enrollments": [
+          "enrollment.create.request",
+          "enrollment.response"
+        ],
+        "GET /cloud/enrollments": [
+          null,
+          "enrollment.list.response"
+        ],
+        "DELETE /cloud/enrollments/{enrollmentId}": [
+          null,
+          "enrollment.response"
+        ],
+        "POST /cloud/enrollments/{enrollmentId}/handoff": [
+          "enrollment.handoff.request",
+          "enrollment.response"
+        ],
+        "POST /cloud/stop": [
+          "stop.request",
+          "stop.response"
+        ],
+        "POST /local-hermes": [
+          "local_enroll.request",
+          "(unchanged 0132/0146 response)"
+        ]
+      }
+    },
+    "controller": {
+      "base": "/api/matrix/v1/cloud/controller",
+      "headers": {
+        "Authorization": "Bearer <credential: 32 random bytes, unpadded base64url>",
+        "X-Atum-Controller": "<controllerId: a lowercase UUID>"
+      },
+      "cursor": "opaque to the controller; DA orders changes by changeId",
+      "operations": {
+        "GET /assignments": [
+          null,
+          "assignments.response"
+        ],
+        "POST /executors/{executorId}/session": [
+          "session.request",
+          "session.response"
+        ],
+        "POST /executors/{executorId}/identity": [
+          "{}",
+          "identity.response"
+        ],
+        "POST /executors/{executorId}/trust": [
+          "trust.request",
+          "trust.response"
+        ],
+        "POST /lease": [
+          "lease.request",
+          "lease.response"
+        ],
+        "POST /invocations": [
+          "invocation.request",
+          "invocation.response"
+        ],
+        "POST /occurrences": [
+          "occurrence.request",
+          "occurrence.response"
+        ]
+      }
+    },
+    "local_occurrences": {
+      "route": "POST /api/matrix/v1/local-hermes/occurrences",
+      "shapes": [
+        "occurrence.request",
+        "occurrence.response"
+      ]
+    },
+    "gateway": {
+      "headers": {
+        "Authorization": "Bearer <controller credential>",
+        "X-Atum-Controller": "<controllerId>",
+        "X-Atum-Model-Grant": "<grants.model.token>"
+      },
+      "check": "atum.cloud_model_grant_check(p_token_digest text, p_controller uuid, p_credential_digest text) returns jsonb",
+      "result": "model_grant.check.result",
+      "accounting_path": "live grant check and per-call sub-reservation in one database transaction before upstream; charge/settle the one admission reservation, never ledger.hold",
+      "authentication_path": "select before normal auth/meter; require all controller/grant headers; reject operator/human/partial-header downgrade; no /me cache"
+    },
+    "commerce_seam": {
+      "atum.cloud_entitlement(p_owner uuid) returns jsonb": "commerce.entitlement.result",
+      "atum.cloud_admission_reserve(p_owner uuid, p_agent uuid, p_subject jsonb, p_key text, p_ceiling bigint, p_compute_seconds integer) returns jsonb": "commerce.reserve.result",
+      "atum.cloud_admission_model_reserve(p_reservation uuid, p_request_key text, p_alias text, p_ceiling bigint) returns jsonb": "commerce.model_reserve.result",
+      "atum.cloud_admission_charge(p_reservation uuid, p_request_key text, p_amount bigint) returns jsonb": "commerce.charge.result",
+      "atum.cloud_admission_settle(p_reservation uuid, p_key text, p_receipts jsonb, p_compute_seconds integer) returns jsonb": "commerce.settle.result"
+    },
+    "sandbox_environment": "sandbox.environment",
+    "to_device_event_types": {
+      "agent_identity.request": "io.atum.agent_identity.request",
+      "agent_identity.grant": "io.atum.agent_identity.grant",
+      "agent_identity.escrow": "io.atum.agent_identity.escrow",
+      "agent_identity.escrowed": "io.atum.agent_identity.escrowed",
+      "agent_identity.refused": "io.atum.agent_identity.refused"
+    }
+  },
+  "parameters": {
+    "frozen": {
+      "lease_ms": 90000,
+      "lease_renew_ms": 30000,
+      "claim_ms": 120000,
+      "session_max_s": 3600,
+      "egress_grant_max_ms": 15000,
+      "handoff_window_ms": 600000,
+      "catchup_window_min_ms": 120000,
+      "catchup_window_max_ms": 7200000
+    },
+    "measured": [
+      "preference_window_ms (60000 until S1 measures)",
+      "per-task model ceiling (S1, A7)",
+      "per-task compute seconds (S1, A7)",
+      "lease-loss-to-kill time (S1)",
+      "assignment poll interval",
+      "session rotation lead: how long before a session's expiresAt the controller rotates it (CX, S1)"
+    ]
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    },
+    "timestamp_ms": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "[0-9a-f]{64}"
+    },
+    "opaque_token": {
+      "type": "string",
+      "pattern": "[A-Za-z0-9_-]{43}"
+    },
+    "room_id": {
+      "type": "string",
+      "min": 2,
+      "max": 1024,
+      "pattern": "![!-~]+"
+    },
+    "event_id": {
+      "type": "string",
+      "min": 2,
+      "max": 1024,
+      "pattern": "[$][!-~]+"
+    },
+    "user_id": {
+      "type": "string",
+      "min": 4,
+      "max": 1024,
+      "pattern": "@[!-9;-~]+:[!-~]+"
+    },
+    "device_id": {
+      "type": "string",
+      "min": 1,
+      "max": 255,
+      "pattern": "[!-~]+"
+    },
+    "micro_protons": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "model_alias": {
+      "type": "string",
+      "min": 1,
+      "max": 40,
+      "pattern": "[a-z0-9-]+"
+    },
+    "executor_kind": {
+      "enum": [
+        "cloud",
+        "owner_reader"
+      ]
+    },
+    "enrollment_state": {
+      "enum": [
+        "provisioning",
+        "awaiting_trust",
+        "active",
+        "revoking",
+        "revoked",
+        "failed"
+      ]
+    },
+    "trust": {
+      "enum": [
+        "pending",
+        "trusted",
+        "recovery_needed"
+      ]
+    },
+    "reason": {
+      "enum": [
+        "invalid",
+        "consent_required",
+        "unsupported_kind",
+        "entitlement_required",
+        "trial_expired",
+        "trust_required",
+        "enrollment_revoked",
+        "agent_inactive",
+        "stopped",
+        "stale_term",
+        "not_preferred",
+        "not_eligible",
+        "budget_exhausted",
+        "already_dispatched",
+        "wrong_state",
+        "handoff_expired",
+        "request_conflict",
+        "capacity_unavailable"
+      ]
+    },
+    "funding": {
+      "enum": [
+        "trial",
+        "wallet"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "answered",
+        "stopped",
+        "failed",
+        "uncertain"
+      ]
+    },
+    "disclosure_version": {
+      "type": "integer",
+      "min": 1,
+      "max": 1000000
+    },
+    "enrollment": {
+      "type": "object",
+      "required": {
+        "enrollmentId": {
+          "ref": "uuid"
+        },
+        "kind": {
+          "ref": "executor_kind"
+        },
+        "executorId": {
+          "ref": "uuid"
+        },
+        "deviceId": {
+          "ref": "device_id"
+        },
+        "state": {
+          "ref": "enrollment_state"
+        },
+        "trust": {
+          "ref": "trust"
+        },
+        "disclosureVersion": {
+          "ref": "disclosure_version"
+        },
+        "createdAt": {
+          "ref": "timestamp_ms"
+        },
+        "updatedAt": {
+          "ref": "timestamp_ms"
+        }
+      },
+      "optional": {
+        "agentPrincipal": {
+          "ref": "uuid"
+        },
+        "ownerDevice": {
+          "ref": "device_id"
+        },
+        "handoffUntil": {
+          "ref": "timestamp_ms"
+        },
+        "reason": {
+          "ref": "reason"
+        }
+      }
+    },
+    "stop_target": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "turn"
+            },
+            "roomId": {
+              "ref": "room_id"
+            },
+            "eventId": {
+              "ref": "event_id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "occurrence"
+            },
+            "occurrenceId": {
+              "ref": "uuid"
+            }
+          }
+        }
+      ]
+    },
+    "assignment": {
+      "type": "object",
+      "required": {
+        "changeId": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        },
+        "executorId": {
+          "ref": "uuid"
+        },
+        "enrollmentId": {
+          "ref": "uuid"
+        },
+        "kind": {
+          "ref": "executor_kind"
+        },
+        "ownerPrincipal": {
+          "ref": "uuid"
+        },
+        "ownerUserId": {
+          "ref": "user_id"
+        },
+        "deviceId": {
+          "ref": "device_id"
+        },
+        "enrollmentState": {
+          "ref": "enrollment_state"
+        },
+        "trust": {
+          "ref": "trust"
+        },
+        "disclosureVersion": {
+          "ref": "disclosure_version"
+        }
+      },
+      "optional": {
+        "agentPrincipal": {
+          "ref": "uuid"
+        },
+        "agentUserId": {
+          "ref": "user_id"
+        },
+        "ownerDevice": {
+          "ref": "device_id"
+        },
+        "handoffUntil": {
+          "ref": "timestamp_ms"
+        }
+      }
+    },
+    "readiness": {
+      "type": "object",
+      "required": {
+        "runtimeRevision": {
+          "type": "string",
+          "min": 1,
+          "max": 64,
+          "pattern": "[A-Za-z0-9._+-]+"
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "shell",
+              "browser",
+              "files",
+              "models",
+              "schedules"
+            ]
+          },
+          "min": 0,
+          "max": 5,
+          "unique": true
+        },
+        "definitionRevision": {
+          "type": "integer",
+          "min": 0,
+          "max": 9007199254740991
+        }
+      }
+    },
+    "model_grant": {
+      "type": "object",
+      "required": {
+        "token": {
+          "ref": "opaque_token"
+        },
+        "expiresAt": {
+          "ref": "timestamp_ms"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "ref": "model_alias"
+          },
+          "min": 1,
+          "max": 8,
+          "unique": true
+        },
+        "ceilingMicroProtons": {
+          "ref": "micro_protons"
+        },
+        "funding": {
+          "ref": "funding"
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "required": {
+        "reservationId": {
+          "ref": "uuid"
+        },
+        "funding": {
+          "ref": "funding"
+        },
+        "ceilingMicroProtons": {
+          "ref": "micro_protons"
+        },
+        "computeSeconds": {
+          "type": "integer",
+          "min": 1,
+          "max": 86400
+        },
+        "firstAdmission": {
+          "type": "boolean"
+        }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "required": {
+        "computeSeconds": {
+          "type": "integer",
+          "min": 0,
+          "max": 86400
+        }
+      }
+    },
+    "grants": {
+      "type": "object",
+      "required": {
+        "model": {
+          "ref": "model_grant"
+        }
+      }
+    },
+    "commerce_key": {
+      "type": "string",
+      "min": 1,
+      "max": 512
+    },
+    "commerce_subject": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "turn"
+            },
+            "roomId": {
+              "ref": "room_id"
+            },
+            "eventId": {
+              "ref": "event_id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "occurrence"
+            },
+            "occurrenceId": {
+              "ref": "uuid"
+            }
+          }
+        }
+      ]
+    },
+    "commerce_reserve_request": {
+      "type": "object",
+      "required": {
+        "owner": {
+          "ref": "uuid"
+        },
+        "agentPrincipal": {
+          "ref": "uuid"
+        },
+        "subject": {
+          "ref": "commerce_subject"
+        },
+        "key": {
+          "ref": "commerce_key"
+        },
+        "ceilingMicroProtons": {
+          "ref": "micro_protons"
+        },
+        "computeSeconds": {
+          "type": "integer",
+          "min": 1,
+          "max": 86400
+        }
+      }
+    },
+    "commerce_model_reserve_request": {
+      "type": "object",
+      "required": {
+        "reservationId": {
+          "ref": "uuid"
+        },
+        "requestKey": {
+          "ref": "commerce_key"
+        },
+        "alias": {
+          "ref": "model_alias"
+        },
+        "ceilingMicroProtons": {
+          "ref": "micro_protons"
+        }
+      }
+    },
+    "commerce_charge_request": {
+      "type": "object",
+      "required": {
+        "reservationId": {
+          "ref": "uuid"
+        },
+        "requestKey": {
+          "ref": "commerce_key"
+        },
+        "chargedMicroProtons": {
+          "ref": "micro_protons"
+        }
+      }
+    },
+    "commerce_receipt": {
+      "type": "object",
+      "required": {
+        "requestKey": {
+          "ref": "commerce_key"
+        },
+        "chargedMicroProtons": {
+          "ref": "micro_protons"
+        }
+      }
+    },
+    "commerce_settle_request": {
+      "type": "object",
+      "required": {
+        "reservationId": {
+          "ref": "uuid"
+        },
+        "key": {
+          "ref": "commerce_key"
+        },
+        "receipts": {
+          "type": "array",
+          "items": {
+            "ref": "commerce_receipt"
+          },
+          "min": 0,
+          "max": 10000,
+          "unique": true
+        },
+        "computeSeconds": {
+          "type": "integer",
+          "min": 0,
+          "max": 86400
+        }
+      }
+    },
+    "commerce_call_receipt": {
+      "type": "object",
+      "required": {
+        "reservationId": {
+          "ref": "uuid"
+        },
+        "requestKey": {
+          "ref": "commerce_key"
+        },
+        "allocatedMicroProtons": {
+          "ref": "micro_protons"
+        },
+        "providerMaximumMicroProtons": {
+          "ref": "micro_protons"
+        },
+        "chargedMicroProtons": {
+          "ref": "micro_protons"
+        },
+        "upstreamCalls": {
+          "const": 1
+        }
+      }
+    }
+  },
+  "directions": {
+    "owner_to_platform": {
+      "description": "An owner's native or browser client to DA. The owner is the introspected principal.",
+      "forbidden_fields": [
+        "owner",
+        "ownerPrincipal",
+        "payer",
+        "principal",
+        "controllerId",
+        "enrollmentId",
+        "state",
+        "trust",
+        "capability",
+        "funding",
+        "grants",
+        "budget",
+        "createdAt",
+        "updatedAt",
+        "deviceId",
+        "accessToken",
+        "credential",
+        "recoveryKey",
+        "token",
+        "leaseToken"
+      ]
+    },
+    "platform_to_owner": {
+      "description": "DA to an owner's client.",
+      "forbidden_fields": [
+        "controllerId",
+        "accessToken",
+        "credential",
+        "recoveryKey",
+        "token",
+        "leaseToken"
+      ]
+    },
+    "platform_to_client": {
+      "description": "DA's error envelope, to any caller.",
+      "forbidden_fields": [
+        "accessToken",
+        "credential",
+        "recoveryKey",
+        "token",
+        "leaseToken"
+      ]
+    },
+    "controller_to_platform": {
+      "description": "CX's controller to DA, with the controller credential. DA derives owner and agent from the executor.",
+      "forbidden_fields": [
+        "owner",
+        "ownerPrincipal",
+        "payer",
+        "principal",
+        "agentPrincipal",
+        "controllerId",
+        "capability",
+        "funding",
+        "grants",
+        "budget",
+        "state",
+        "trust",
+        "accessToken",
+        "credential",
+        "recoveryKey",
+        "token"
+      ]
+    },
+    "platform_to_controller": {
+      "description": "DA to CX's controller.",
+      "forbidden_fields": [
+        "credential",
+        "recoveryKey"
+      ]
+    },
+    "platform_to_gateway": {
+      "description": "The result of atum.cloud_model_grant_check, read by CM's gateway.",
+      "forbidden_fields": [
+        "accessToken",
+        "credential",
+        "recoveryKey",
+        "token",
+        "leaseToken"
+      ]
+    },
+    "device_to_device": {
+      "description": "Olm-encrypted to-device content between the enrollment's ownerDevice and the executor's device.",
+      "forbidden_fields": [
+        "accessToken",
+        "credential",
+        "token",
+        "leaseToken"
+      ]
+    },
+    "commerce_to_domain": {
+      "description": "The results of CM's SQL functions, read by DA inside its transactions.",
+      "forbidden_fields": [
+        "accessToken",
+        "credential",
+        "recoveryKey",
+        "token",
+        "leaseToken"
+      ]
+    },
+    "controller_to_sandbox": {
+      "description": "The complete environment a task sandbox receives. Anything not listed is refused.",
+      "forbidden_fields": [
+        "ATUM_CONTROLLER_CREDENTIAL",
+        "MATRIX_ACCESS_TOKEN",
+        "OPENROUTER_API_KEY",
+        "OPENAI_API_KEY",
+        "ANTHROPIC_API_KEY",
+        "DATABASE_URL",
+        "SUPABASE_SERVICE_ROLE_KEY",
+        "AWS_ACCESS_KEY_ID",
+        "AWS_SECRET_ACCESS_KEY",
+        "OC_MACHINE_AUTH_API_KEY",
+        "ATUM_AGENT_RECOVERY_KEY"
+      ]
+    },
+    "owner_device_check": {
+      "description": "The facts an owner device must hold before it answers an identity handoff (README section 8).",
+      "forbidden_fields": [
+        "recoveryKey",
+        "accessToken",
+        "credential",
+        "token"
+      ]
+    },
+    "service_to_commerce": {
+      "description": "DA/gateway-derived accounting arguments, never sandbox or public request data.",
+      "forbidden_fields": [
+        "accessToken",
+        "credential",
+        "recoveryKey",
+        "token",
+        "leaseToken"
+      ]
+    },
+    "commerce_conformance": {
+      "description": "Typed test evidence vectors, not public wire messages or implementation acceptance.",
+      "forbidden_fields": [
+        "accessToken",
+        "credential",
+        "recoveryKey",
+        "token",
+        "leaseToken"
+      ]
+    }
+  },
+  "messages": {
+    "local_enroll.request": {
+      "direction": "owner_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "executorId": {
+            "ref": "uuid"
+          }
+        },
+        "optional": {
+          "agentPrincipal": {
+            "ref": "uuid"
+          },
+          "hostDevice": {
+            "ref": "device_id"
+          }
+        }
+      }
+    },
+    "enrollment.create.request": {
+      "direction": "owner_to_platform",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "requestId": {
+                "ref": "uuid"
+              },
+              "kind": {
+                "const": "cloud"
+              },
+              "agentPrincipal": {
+                "ref": "uuid"
+              },
+              "ownerDevice": {
+                "ref": "device_id"
+              },
+              "disclosureVersion": {
+                "ref": "disclosure_version"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "requestId": {
+                "ref": "uuid"
+              },
+              "kind": {
+                "const": "owner_reader"
+              },
+              "ownerDevice": {
+                "ref": "device_id"
+              },
+              "disclosureVersion": {
+                "ref": "disclosure_version"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "enrollment.handoff.request": {
+      "direction": "owner_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "ownerDevice": {
+            "ref": "device_id"
+          }
+        }
+      }
+    },
+    "enrollment.response": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "enrollment": {
+            "ref": "enrollment"
+          }
+        }
+      }
+    },
+    "enrollment.list.response": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "enrollments": {
+            "type": "array",
+            "items": {
+              "ref": "enrollment"
+            },
+            "min": 0,
+            "max": 64
+          }
+        }
+      }
+    },
+    "stop.request": {
+      "direction": "owner_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "requestId": {
+            "ref": "uuid"
+          },
+          "agentPrincipal": {
+            "ref": "uuid"
+          },
+          "target": {
+            "ref": "stop_target"
+          }
+        }
+      }
+    },
+    "stop.response": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "agentPrincipal": {
+            "ref": "uuid"
+          },
+          "target": {
+            "ref": "stop_target"
+          },
+          "state": {
+            "enum": [
+              "stopped",
+              "stop_requested",
+              "completed"
+            ]
+          },
+          "stoppedAt": {
+            "ref": "timestamp_ms"
+          }
+        }
+      }
+    },
+    "error.response": {
+      "direction": "platform_to_client",
+      "schema": {
+        "type": "object",
+        "required": {
+          "error": {
+            "enum": [
+              "matrix_400",
+              "matrix_401",
+              "matrix_403",
+              "matrix_404",
+              "matrix_409",
+              "matrix_429",
+              "matrix_503"
+            ]
+          }
+        },
+        "optional": {
+          "details": {
+            "type": "object",
+            "required": {},
+            "optional": {
+              "reason": {
+                "ref": "reason"
+              }
+            }
+          }
+        }
+      }
+    },
+    "assignments.response": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "type": "object",
+        "required": {
+          "assignments": {
+            "type": "array",
+            "items": {
+              "ref": "assignment"
+            },
+            "min": 0,
+            "max": 100
+          },
+          "cursor": {
+            "type": "string",
+            "min": 1,
+            "max": 256,
+            "pattern": "[A-Za-z0-9_-]+"
+          },
+          "pollAfterMs": {
+            "type": "integer",
+            "min": 1000,
+            "max": 60000
+          }
+        }
+      }
+    },
+    "session.request": {
+      "direction": "controller_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "operation": {
+            "enum": [
+              "create",
+              "rotate"
+            ]
+          }
+        }
+      }
+    },
+    "session.response": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "type": "object",
+        "required": {
+          "executorId": {
+            "ref": "uuid"
+          },
+          "userId": {
+            "ref": "user_id"
+          },
+          "deviceId": {
+            "ref": "device_id"
+          },
+          "accessToken": {
+            "type": "string",
+            "min": 1,
+            "max": 8192,
+            "pattern": "[!-~]+"
+          },
+          "expiresAt": {
+            "ref": "timestamp_ms"
+          }
+        }
+      }
+    },
+    "identity.response": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "type": "object",
+        "required": {
+          "executorId": {
+            "ref": "uuid"
+          },
+          "agentPrincipal": {
+            "ref": "uuid"
+          },
+          "userId": {
+            "ref": "user_id"
+          },
+          "deviceId": {
+            "ref": "device_id"
+          },
+          "initializer": {
+            "type": "boolean"
+          },
+          "generation": {
+            "type": "integer",
+            "min": 1,
+            "max": 9007199254740991
+          }
+        }
+      }
+    },
+    "trust.request": {
+      "direction": "controller_to_platform",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "report": {
+                "const": "trusted"
+              },
+              "crossSigned": {
+                "const": true
+              },
+              "backupReadable": {
+                "const": true
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "report": {
+                "const": "recovery_needed"
+              },
+              "crossSigned": {
+                "type": "boolean"
+              },
+              "backupReadable": {
+                "type": "boolean"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "trust.response": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "type": "object",
+        "required": {
+          "enrollment": {
+            "ref": "enrollment"
+          }
+        }
+      }
+    },
+    "lease.request": {
+      "direction": "controller_to_platform",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "operation": {
+                "const": "acquire"
+              },
+              "executorId": {
+                "ref": "uuid"
+              },
+              "protocol": {
+                "const": 3
+              },
+              "readiness": {
+                "ref": "readiness"
+              }
+            },
+            "optional": {
+              "leaseToken": {
+                "ref": "uuid"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "operation": {
+                "const": "release"
+              },
+              "executorId": {
+                "ref": "uuid"
+              },
+              "protocol": {
+                "const": 3
+              },
+              "leaseToken": {
+                "ref": "uuid"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "lease.response": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "held": {
+                "const": true
+              },
+              "executorId": {
+                "ref": "uuid"
+              },
+              "acquiredAt": {
+                "ref": "timestamp_ms"
+              },
+              "expiresAt": {
+                "ref": "timestamp_ms"
+              },
+              "leaseToken": {
+                "ref": "uuid"
+              },
+              "boundary": {
+                "ref": "timestamp_ms"
+              },
+              "selection": {
+                "type": "object",
+                "required": {
+                  "generation": {
+                    "type": "integer",
+                    "min": 1,
+                    "max": 9007199254740991
+                  },
+                  "reason": {
+                    "enum": [
+                      "only_eligible",
+                      "preferred_surface",
+                      "holder_retained",
+                      "fallback"
+                    ]
+                  },
+                  "yield": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "held": {
+                "const": false
+              }
+            },
+            "optional": {
+              "until": {
+                "ref": "timestamp_ms"
+              },
+              "reason": {
+                "enum": [
+                  "upgrade_required",
+                  "stale_term",
+                  "not_preferred",
+                  "not_eligible",
+                  "enrollment_revoked",
+                  "entitlement_required",
+                  "trust_required"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "invocation.request": {
+      "direction": "controller_to_platform",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "operation": {
+                "const": "claim"
+              },
+              "executorId": {
+                "ref": "uuid"
+              },
+              "roomId": {
+                "ref": "room_id"
+              },
+              "eventId": {
+                "ref": "event_id"
+              },
+              "requestHash": {
+                "ref": "sha256"
+              },
+              "senderDevice": {
+                "ref": "device_id"
+              },
+              "protocol": {
+                "const": 3
+              },
+              "admission": {
+                "const": "automatic"
+              },
+              "leaseToken": {
+                "ref": "uuid"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "operation": {
+                "const": "dispatch"
+              },
+              "executorId": {
+                "ref": "uuid"
+              },
+              "roomId": {
+                "ref": "room_id"
+              },
+              "eventId": {
+                "ref": "event_id"
+              },
+              "requestHash": {
+                "ref": "sha256"
+              },
+              "senderDevice": {
+                "ref": "device_id"
+              },
+              "protocol": {
+                "const": 3
+              },
+              "admission": {
+                "const": "automatic"
+              },
+              "leaseToken": {
+                "ref": "uuid"
+              },
+              "invocationId": {
+                "ref": "uuid"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "operation": {
+                "const": "complete"
+              },
+              "executorId": {
+                "ref": "uuid"
+              },
+              "roomId": {
+                "ref": "room_id"
+              },
+              "eventId": {
+                "ref": "event_id"
+              },
+              "requestHash": {
+                "ref": "sha256"
+              },
+              "senderDevice": {
+                "ref": "device_id"
+              },
+              "protocol": {
+                "const": 3
+              },
+              "admission": {
+                "const": "automatic"
+              },
+              "invocationId": {
+                "ref": "uuid"
+              },
+              "outcome": {
+                "ref": "outcome"
+              },
+              "usage": {
+                "ref": "usage"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "operation": {
+                "const": "published"
+              },
+              "executorId": {
+                "ref": "uuid"
+              },
+              "roomId": {
+                "ref": "room_id"
+              },
+              "eventId": {
+                "ref": "event_id"
+              },
+              "requestHash": {
+                "ref": "sha256"
+              },
+              "senderDevice": {
+                "ref": "device_id"
+              },
+              "protocol": {
+                "const": 3
+              },
+              "admission": {
+                "const": "automatic"
+              },
+              "invocationId": {
+                "ref": "uuid"
+              },
+              "publishedEvent": {
+                "ref": "event_id"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "operation": {
+                "const": "recover"
+              },
+              "executorId": {
+                "ref": "uuid"
+              },
+              "roomId": {
+                "ref": "room_id"
+              },
+              "eventId": {
+                "ref": "event_id"
+              },
+              "requestHash": {
+                "ref": "sha256"
+              },
+              "protocol": {
+                "const": 3
+              }
+            }
+          }
+        ]
+      }
+    },
+    "invocation.response": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "invocationId": {
+                "ref": "uuid"
+              },
+              "state": {
+                "enum": [
+                  "claimed",
+                  "dispatched",
+                  "completed",
+                  "stopped"
+                ]
+              },
+              "expiresAt": {
+                "ref": "timestamp_ms"
+              },
+              "owner": {
+                "ref": "uuid"
+              },
+              "payer": {
+                "ref": "uuid"
+              },
+              "capability": {
+                "const": "cloud-hermes-turn"
+              },
+              "executorId": {
+                "ref": "uuid"
+              },
+              "agentPrincipal": {
+                "ref": "uuid"
+              },
+              "agentDevice": {
+                "ref": "device_id"
+              },
+              "roomId": {
+                "ref": "room_id"
+              },
+              "eventId": {
+                "ref": "event_id"
+              },
+              "requestHash": {
+                "ref": "sha256"
+              },
+              "senderDevice": {
+                "ref": "device_id"
+              }
+            },
+            "optional": {
+              "transactionId": {
+                "ref": "uuid"
+              },
+              "publishedEvent": {
+                "ref": "event_id"
+              },
+              "stopRequested": {
+                "type": "boolean"
+              },
+              "outcome": {
+                "ref": "outcome"
+              },
+              "grants": {
+                "ref": "grants"
+              },
+              "budget": {
+                "ref": "budget"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "unknown"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "occurrence.request": {
+      "direction": "controller_to_platform",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "operation": {
+                "const": "claim"
+              },
+              "executorId": {
+                "ref": "uuid"
+              },
+              "protocol": {
+                "const": 3
+              },
+              "leaseToken": {
+                "ref": "uuid"
+              },
+              "scheduleId": {
+                "type": "string",
+                "min": 1,
+                "max": 64,
+                "pattern": "[A-Za-z0-9_-]+"
+              },
+              "occurrenceAt": {
+                "ref": "timestamp_ms"
+              },
+              "definitionDigest": {
+                "ref": "sha256"
+              },
+              "catchupWindowMs": {
+                "type": "integer",
+                "min": 120000,
+                "max": 7200000
+              },
+              "roomId": {
+                "ref": "room_id"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "operation": {
+                "const": "dispatch"
+              },
+              "executorId": {
+                "ref": "uuid"
+              },
+              "protocol": {
+                "const": 3
+              },
+              "leaseToken": {
+                "ref": "uuid"
+              },
+              "occurrenceId": {
+                "ref": "uuid"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "operation": {
+                "const": "complete"
+              },
+              "executorId": {
+                "ref": "uuid"
+              },
+              "protocol": {
+                "const": 3
+              },
+              "occurrenceId": {
+                "ref": "uuid"
+              },
+              "outcome": {
+                "ref": "outcome"
+              },
+              "usage": {
+                "ref": "usage"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "operation": {
+                "const": "published"
+              },
+              "executorId": {
+                "ref": "uuid"
+              },
+              "protocol": {
+                "const": 3
+              },
+              "occurrenceId": {
+                "ref": "uuid"
+              },
+              "publishedEvent": {
+                "ref": "event_id"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "occurrence.response": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "type": "object",
+        "required": {
+          "occurrenceId": {
+            "ref": "uuid"
+          },
+          "state": {
+            "enum": [
+              "claimed",
+              "dispatched",
+              "completed",
+              "skipped"
+            ]
+          },
+          "scheduleId": {
+            "type": "string",
+            "min": 1,
+            "max": 64,
+            "pattern": "[A-Za-z0-9_-]+"
+          },
+          "occurrenceAt": {
+            "ref": "timestamp_ms"
+          },
+          "agentPrincipal": {
+            "ref": "uuid"
+          },
+          "executorId": {
+            "ref": "uuid"
+          },
+          "roomId": {
+            "ref": "room_id"
+          },
+          "expiresAt": {
+            "ref": "timestamp_ms"
+          }
+        },
+        "optional": {
+          "skipReason": {
+            "enum": [
+              "missed",
+              "unfunded",
+              "capacity_unavailable",
+              "stopped",
+              "revoked",
+              "access_ended"
+            ]
+          },
+          "transactionId": {
+            "ref": "uuid"
+          },
+          "publishedEvent": {
+            "ref": "event_id"
+          },
+          "outcome": {
+            "ref": "outcome"
+          },
+          "grants": {
+            "ref": "grants"
+          },
+          "budget": {
+            "ref": "budget"
+          }
+        }
+      }
+    },
+    "model_grant.check.result": {
+      "direction": "platform_to_gateway",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "active"
+              },
+              "owner": {
+                "ref": "uuid"
+              },
+              "agentPrincipal": {
+                "ref": "uuid"
+              },
+              "subject": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "required": {
+                      "kind": {
+                        "const": "turn"
+                      },
+                      "roomId": {
+                        "ref": "room_id"
+                      },
+                      "eventId": {
+                        "ref": "event_id"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": {
+                      "kind": {
+                        "const": "occurrence"
+                      },
+                      "occurrenceId": {
+                        "ref": "uuid"
+                      }
+                    }
+                  }
+                ]
+              },
+              "reservationId": {
+                "ref": "uuid"
+              },
+              "funding": {
+                "ref": "funding"
+              },
+              "aliases": {
+                "type": "array",
+                "items": {
+                  "ref": "model_alias"
+                },
+                "min": 1,
+                "max": 8,
+                "unique": true
+              },
+              "ceilingMicroProtons": {
+                "ref": "micro_protons"
+              },
+              "expiresAt": {
+                "ref": "timestamp_ms"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "denied"
+              },
+              "reason": {
+                "enum": [
+                  "unknown_grant",
+                  "expired",
+                  "not_dispatched",
+                  "stop_requested",
+                  "stale_term",
+                  "revoked",
+                  "controller_mismatch",
+                  "access_ended"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "agent_identity.request": {
+      "direction": "device_to_device",
+      "schema": {
+        "type": "object",
+        "required": {
+          "v": {
+            "const": 1
+          },
+          "enrollmentId": {
+            "ref": "uuid"
+          },
+          "executorId": {
+            "ref": "uuid"
+          },
+          "agentUserId": {
+            "ref": "user_id"
+          },
+          "deviceId": {
+            "ref": "device_id"
+          },
+          "purpose": {
+            "enum": [
+              "restore",
+              "escrow"
+            ]
+          },
+          "nonce": {
+            "ref": "opaque_token"
+          },
+          "expiresAt": {
+            "ref": "timestamp_ms"
+          }
+        }
+      }
+    },
+    "agent_identity.grant": {
+      "direction": "device_to_device",
+      "schema": {
+        "type": "object",
+        "required": {
+          "v": {
+            "const": 1
+          },
+          "enrollmentId": {
+            "ref": "uuid"
+          },
+          "nonce": {
+            "ref": "opaque_token"
+          },
+          "recoveryKey": {
+            "type": "string",
+            "min": 1,
+            "max": 256,
+            "pattern": "[A-Za-z0-9 ]+"
+          }
+        }
+      }
+    },
+    "agent_identity.escrow": {
+      "direction": "device_to_device",
+      "schema": {
+        "type": "object",
+        "required": {
+          "v": {
+            "const": 1
+          },
+          "enrollmentId": {
+            "ref": "uuid"
+          },
+          "executorId": {
+            "ref": "uuid"
+          },
+          "agentUserId": {
+            "ref": "user_id"
+          },
+          "expiresAt": {
+            "ref": "timestamp_ms"
+          },
+          "nonce": {
+            "ref": "opaque_token"
+          },
+          "slot": {
+            "type": "string",
+            "min": 23,
+            "max": 1100,
+            "pattern": "io[.]atum[.]agent-recovery[.][A-Za-z0-9_-]+"
+          },
+          "recoveryKey": {
+            "type": "string",
+            "min": 1,
+            "max": 256,
+            "pattern": "[A-Za-z0-9 ]+"
+          }
+        }
+      }
+    },
+    "agent_identity.escrowed": {
+      "direction": "device_to_device",
+      "schema": {
+        "type": "object",
+        "required": {
+          "v": {
+            "const": 1
+          },
+          "enrollmentId": {
+            "ref": "uuid"
+          },
+          "nonce": {
+            "ref": "opaque_token"
+          },
+          "slot": {
+            "type": "string",
+            "min": 23,
+            "max": 1100,
+            "pattern": "io[.]atum[.]agent-recovery[.][A-Za-z0-9_-]+"
+          }
+        }
+      }
+    },
+    "agent_identity.refused": {
+      "direction": "device_to_device",
+      "schema": {
+        "type": "object",
+        "required": {
+          "v": {
+            "const": 1
+          },
+          "enrollmentId": {
+            "ref": "uuid"
+          },
+          "nonce": {
+            "ref": "opaque_token"
+          },
+          "reason": {
+            "enum": [
+              "unknown_enrollment",
+              "wrong_state",
+              "device_mismatch",
+              "expired",
+              "no_key",
+              "declined",
+              "recovery_unavailable"
+            ]
+          }
+        }
+      }
+    },
+    "commerce.entitlement.result": {
+      "direction": "commerce_to_domain",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "effective": {
+                "enum": [
+                  "trial",
+                  "paid"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "effective": {
+                "const": "none"
+              }
+            },
+            "optional": {
+              "reason": {
+                "enum": [
+                  "no_offer",
+                  "trial_not_accepted",
+                  "trial_expired",
+                  "paid_lapsed"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "commerce.reserve.result": {
+      "direction": "commerce_to_domain",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "reserved"
+              },
+              "reservationId": {
+                "ref": "uuid"
+              },
+              "funding": {
+                "ref": "funding"
+              },
+              "ceilingMicroProtons": {
+                "ref": "micro_protons"
+              },
+              "computeSeconds": {
+                "type": "integer",
+                "min": 1,
+                "max": 86400
+              },
+              "firstAdmission": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "denied"
+              },
+              "reason": {
+                "enum": [
+                  "budget_exhausted",
+                  "trial_expired",
+                  "entitlement_required"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "commerce.settle.result": {
+      "direction": "commerce_to_domain",
+      "schema": {
+        "type": "object",
+        "required": {
+          "state": {
+            "const": "settled"
+          },
+          "reservationId": {
+            "ref": "uuid"
+          },
+          "funding": {
+            "ref": "funding"
+          },
+          "chargedMicroProtons": {
+            "ref": "micro_protons"
+          },
+          "releasedMicroProtons": {
+            "ref": "micro_protons"
+          },
+          "computeSeconds": {
+            "type": "integer",
+            "min": 0,
+            "max": 86400
+          }
+        }
+      }
+    },
+    "sandbox.environment": {
+      "direction": "controller_to_sandbox",
+      "schema": {
+        "type": "object",
+        "required": {
+          "ATUM_MODEL_BASE_URL": {
+            "type": "string",
+            "min": 8,
+            "max": 255,
+            "pattern": "http://[a-z0-9.-]+(:[0-9]{1,5})?/v1"
+          },
+          "ATUM_MODEL_KEY": {
+            "ref": "opaque_token"
+          },
+          "ATUM_MODEL_ALIAS": {
+            "ref": "model_alias"
+          },
+          "ATUM_TASK_WORKSPACE": {
+            "type": "string",
+            "min": 2,
+            "max": 255,
+            "pattern": "/[A-Za-z0-9._/-]+"
+          },
+          "ATUM_TASK_DEADLINE_MS": {
+            "type": "string",
+            "min": 1,
+            "max": 16,
+            "pattern": "[0-9]+"
+          },
+          "HERMES_HOME": {
+            "type": "string",
+            "min": 2,
+            "max": 255,
+            "pattern": "/[A-Za-z0-9._/-]+"
+          },
+          "HOME": {
+            "type": "string",
+            "min": 2,
+            "max": 255,
+            "pattern": "/[A-Za-z0-9._/-]+"
+          },
+          "PATH": {
+            "type": "string",
+            "min": 1,
+            "max": 1024,
+            "pattern": "[A-Za-z0-9._/:-]+"
+          }
+        },
+        "optional": {
+          "TZ": {
+            "type": "string",
+            "min": 1,
+            "max": 64,
+            "pattern": "[A-Za-z0-9_+/-]+"
+          },
+          "LANG": {
+            "type": "string",
+            "min": 1,
+            "max": 32,
+            "pattern": "[A-Za-z0-9_.@-]+"
+          },
+          "HTTPS_PROXY": {
+            "type": "string",
+            "min": 8,
+            "max": 255,
+            "pattern": "http://[a-z0-9.-]+(:[0-9]{1,5})?"
+          },
+          "HTTP_PROXY": {
+            "type": "string",
+            "min": 8,
+            "max": 255,
+            "pattern": "http://[a-z0-9.-]+(:[0-9]{1,5})?"
+          },
+          "NO_PROXY": {
+            "type": "string",
+            "min": 1,
+            "max": 255,
+            "pattern": "[a-z0-9.,:-]+"
+          }
+        }
+      }
+    },
+    "agent_identity.owner_check_facts": {
+      "direction": "owner_device_check",
+      "schema": {
+        "type": "object",
+        "required": {
+          "createdHere": {
+            "const": true
+          },
+          "enrollment": {
+            "type": "object",
+            "required": {
+              "enrollmentId": {
+                "ref": "uuid"
+              },
+              "state": {
+                "const": "awaiting_trust"
+              },
+              "ownerDevice": {
+                "ref": "device_id"
+              },
+              "handoffUntil": {
+                "ref": "timestamp_ms"
+              },
+              "executorId": {
+                "ref": "uuid"
+              },
+              "deviceId": {
+                "ref": "device_id"
+              },
+              "agentPrincipal": {
+                "ref": "uuid"
+              }
+            }
+          },
+          "thisDevice": {
+            "ref": "device_id"
+          },
+          "roster": {
+            "type": "object",
+            "required": {
+              "agentPrincipal": {
+                "ref": "uuid"
+              },
+              "agentUserId": {
+                "ref": "user_id"
+              }
+            }
+          },
+          "expectedSlot": {
+            "type": "string",
+            "min": 23,
+            "max": 1100,
+            "pattern": "io[.]atum[.]agent-recovery[.][A-Za-z0-9_-]+"
+          },
+          "event": {
+            "type": "object",
+            "required": {
+              "encrypted": {
+                "const": true
+              },
+              "senderUser": {
+                "ref": "user_id"
+              },
+              "senderDevice": {
+                "ref": "device_id"
+              },
+              "enrollmentId": {
+                "ref": "uuid"
+              },
+              "executorId": {
+                "ref": "uuid"
+              },
+              "agentUserId": {
+                "ref": "user_id"
+              },
+              "purpose": {
+                "enum": [
+                  "restore",
+                  "escrow"
+                ]
+              },
+              "expiresAt": {
+                "ref": "timestamp_ms"
+              }
+            },
+            "optional": {
+              "slot": {
+                "type": "string",
+                "min": 23,
+                "max": 1100,
+                "pattern": "io[.]atum[.]agent-recovery[.][A-Za-z0-9_-]+"
+              }
+            }
+          },
+          "now": {
+            "ref": "timestamp_ms"
+          }
+        }
+      }
+    },
+    "commerce.reserve.request": {
+      "direction": "service_to_commerce",
+      "schema": {
+        "ref": "commerce_reserve_request"
+      }
+    },
+    "commerce.model_reserve.request": {
+      "direction": "service_to_commerce",
+      "schema": {
+        "ref": "commerce_model_reserve_request"
+      }
+    },
+    "commerce.charge.request": {
+      "direction": "service_to_commerce",
+      "schema": {
+        "ref": "commerce_charge_request"
+      }
+    },
+    "commerce.settle.request": {
+      "direction": "service_to_commerce",
+      "schema": {
+        "ref": "commerce_settle_request"
+      }
+    },
+    "commerce.model_reserve.result": {
+      "direction": "commerce_to_domain",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "reserved"
+              },
+              "reservationId": {
+                "ref": "uuid"
+              },
+              "requestKey": {
+                "ref": "commerce_key"
+              },
+              "alias": {
+                "ref": "model_alias"
+              },
+              "ceilingMicroProtons": {
+                "ref": "micro_protons"
+              },
+              "remainingMicroProtons": {
+                "ref": "micro_protons"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "denied"
+              },
+              "reason": {
+                "enum": [
+                  "budget_exhausted",
+                  "reservation_closed"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "commerce.charge.result": {
+      "direction": "commerce_to_domain",
+      "schema": {
+        "type": "object",
+        "required": {
+          "state": {
+            "const": "charged"
+          },
+          "reservationId": {
+            "ref": "uuid"
+          },
+          "requestKey": {
+            "ref": "commerce_key"
+          },
+          "chargedMicroProtons": {
+            "ref": "micro_protons"
+          },
+          "remainingMicroProtons": {
+            "ref": "micro_protons"
+          }
+        }
+      }
+    },
+    "commerce.dispatch_reserve_facts": {
+      "direction": "commerce_conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "boundary": {
+            "const": "database_transaction"
+          },
+          "result": {
+            "enum": [
+              "reserved",
+              "denied"
+            ]
+          },
+          "dispatchCommitted": {
+            "type": "boolean"
+          },
+          "reservationCommitted": {
+            "type": "boolean"
+          },
+          "grantIssued": {
+            "type": "boolean"
+          },
+          "financialHoldsCreated": {
+            "type": "integer",
+            "min": 0,
+            "max": 1
+          },
+          "expectedFalse": {
+            "const": false
+          },
+          "expectedTrue": {
+            "const": true
+          }
+        }
+      }
+    },
+    "commerce.reserve.replay_facts": {
+      "direction": "commerce_conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "original": {
+            "ref": "commerce_reserve_request"
+          },
+          "retry": {
+            "ref": "commerce_reserve_request"
+          },
+          "outcome": {
+            "enum": [
+              "replayed",
+              "request_conflict"
+            ]
+          },
+          "reservationsCreated": {
+            "const": 1
+          }
+        }
+      }
+    },
+    "commerce.charge.replay_facts": {
+      "direction": "commerce_conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "original": {
+            "ref": "commerce_charge_request"
+          },
+          "retry": {
+            "ref": "commerce_charge_request"
+          },
+          "outcome": {
+            "enum": [
+              "replayed",
+              "request_conflict"
+            ]
+          },
+          "receiptsCreated": {
+            "const": 1
+          }
+        }
+      }
+    },
+    "commerce.settle.replay_facts": {
+      "direction": "commerce_conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "original": {
+            "ref": "commerce_settle_request"
+          },
+          "retry": {
+            "ref": "commerce_settle_request"
+          },
+          "outcome": {
+            "enum": [
+              "replayed",
+              "request_conflict"
+            ]
+          },
+          "closuresCreated": {
+            "const": 1
+          }
+        }
+      }
+    },
+    "commerce.accounting_facts": {
+      "direction": "commerce_conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "reservationId": {
+            "ref": "uuid"
+          },
+          "funding": {
+            "ref": "funding"
+          },
+          "ceilingMicroProtons": {
+            "ref": "micro_protons"
+          },
+          "reservedComputeSeconds": {
+            "type": "integer",
+            "min": 1,
+            "max": 86400
+          },
+          "firstRequest": {
+            "type": "object",
+            "required": {
+              "reservationId": {
+                "ref": "uuid"
+              },
+              "requestKey": {
+                "const": "gw:vector-1"
+              },
+              "allocatedMicroProtons": {
+                "ref": "micro_protons"
+              },
+              "providerMaximumMicroProtons": {
+                "ref": "micro_protons"
+              },
+              "chargedMicroProtons": {
+                "ref": "micro_protons"
+              },
+              "upstreamCalls": {
+                "const": 1
+              }
+            }
+          },
+          "secondRequest": {
+            "type": "object",
+            "required": {
+              "reservationId": {
+                "ref": "uuid"
+              },
+              "requestKey": {
+                "const": "gw:vector-2"
+              },
+              "allocatedMicroProtons": {
+                "ref": "micro_protons"
+              },
+              "providerMaximumMicroProtons": {
+                "ref": "micro_protons"
+              },
+              "chargedMicroProtons": {
+                "ref": "micro_protons"
+              },
+              "upstreamCalls": {
+                "const": 1
+              }
+            }
+          },
+          "chargedMicroProtons": {
+            "ref": "micro_protons"
+          },
+          "releasedMicroProtons": {
+            "ref": "micro_protons"
+          },
+          "computeSeconds": {
+            "type": "integer",
+            "min": 0,
+            "max": 86400
+          },
+          "releasedComputeSeconds": {
+            "type": "integer",
+            "min": 0,
+            "max": 86400
+          },
+          "admissionFinancialHolds": {
+            "const": 1
+          },
+          "genericGatewayHolds": {
+            "const": 0
+          },
+          "settlementCount": {
+            "const": 1
+          },
+          "unresolvedModelRequests": {
+            "const": 0
+          },
+          "receiptSetClosed": {
+            "const": true
+          },
+          "availableAfterFirstMicroProtons": {
+            "ref": "micro_protons"
+          }
+        }
+      }
+    },
+    "commerce.model_denial_facts": {
+      "direction": "commerce_conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "reason": {
+            "enum": [
+              "budget_exhausted",
+              "unbounded_cost",
+              "reservation_closed"
+            ]
+          },
+          "requestedMaximumMicroProtons": {
+            "ref": "micro_protons"
+          },
+          "remainingMicroProtons": {
+            "ref": "micro_protons"
+          },
+          "upstreamCalls": {
+            "const": 0
+          },
+          "receiptsCreated": {
+            "const": 0
+          },
+          "genericGatewayHolds": {
+            "const": 0
+          }
+        }
+      }
+    },
+    "gateway.cloud_request_facts": {
+      "direction": "commerce_conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "previousRequestGrantState": {
+            "enum": [
+              "active",
+              "denied"
+            ]
+          },
+          "currentGrantState": {
+            "enum": [
+              "active",
+              "denied"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "admitted",
+              "denied"
+            ]
+          },
+          "reason": {
+            "enum": [
+              "none",
+              "revoked",
+              "expired",
+              "stale_term",
+              "stop_requested",
+              "controller_mismatch",
+              "credential_mismatch",
+              "missing_headers",
+              "mixed_auth",
+              "alias_denied",
+              "budget_exhausted"
+            ]
+          },
+          "headersAuthenticatedTogether": {
+            "type": "boolean"
+          },
+          "aliasAllowed": {
+            "type": "boolean"
+          },
+          "liveGrantChecks": {
+            "type": "integer",
+            "min": 0,
+            "max": 1
+          },
+          "normalBearerResolutions": {
+            "const": 0
+          },
+          "meCacheHits": {
+            "const": 0
+          },
+          "genericGatewayHolds": {
+            "const": 0
+          },
+          "controllerAcceptedAsOperator": {
+            "const": false
+          },
+          "upstreamCalls": {
+            "type": "integer",
+            "min": 0,
+            "max": 1
+          },
+          "callAllocationCommitted": {
+            "type": "boolean"
+          },
+          "trueValue": {
+            "const": true
+          },
+          "falseValue": {
+            "const": false
+          },
+          "one": {
+            "const": 1
+          },
+          "zero": {
+            "const": 0
+          },
+          "expectedActive": {
+            "const": "active"
+          }
+        }
+      }
+    },
+    "commerce.model_reserve.replay_facts": {
+      "direction": "commerce_conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "original": {
+            "ref": "commerce_model_reserve_request"
+          },
+          "retry": {
+            "ref": "commerce_model_reserve_request"
+          },
+          "outcome": {
+            "enum": [
+              "replayed",
+              "request_conflict"
+            ]
+          },
+          "allocationsCreated": {
+            "const": 1
+          },
+          "genericGatewayHolds": {
+            "const": 0
+          }
+        }
+      }
+    },
+    "commerce.concurrent_budget_facts": {
+      "direction": "commerce_conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "ceilingMicroProtons": {
+            "ref": "micro_protons"
+          },
+          "alreadyChargedMicroProtons": {
+            "ref": "micro_protons"
+          },
+          "firstOutstandingMicroProtons": {
+            "ref": "micro_protons"
+          },
+          "secondOutstandingMicroProtons": {
+            "ref": "micro_protons"
+          },
+          "totalCommittedMicroProtons": {
+            "ref": "micro_protons"
+          },
+          "availableComputeSeconds": {
+            "type": "integer",
+            "min": 0,
+            "max": 604800
+          },
+          "firstReservedComputeSeconds": {
+            "type": "integer",
+            "min": 0,
+            "max": 86400
+          },
+          "secondReservedComputeSeconds": {
+            "type": "integer",
+            "min": 0,
+            "max": 86400
+          },
+          "totalReservedComputeSeconds": {
+            "type": "integer",
+            "min": 0,
+            "max": 604800
+          },
+          "genericGatewayHolds": {
+            "const": 0
+          },
+          "modelAdmissionFinancialHolds": {
+            "const": 1
+          },
+          "computeTaskReservations": {
+            "const": 2
+          }
+        }
+      }
+    }
+  },
+  "invariants": [
+    {
+      "id": "invocation.grant_within_task",
+      "message": "invocation.response",
+      "op": "le",
+      "left": "grants.model.expiresAt",
+      "right": [
+        "expiresAt"
+      ]
+    },
+    {
+      "id": "invocation.grant_within_budget",
+      "message": "invocation.response",
+      "op": "le",
+      "left": "grants.model.ceilingMicroProtons",
+      "right": [
+        "budget.ceilingMicroProtons"
+      ]
+    },
+    {
+      "id": "invocation.grant_funding_matches_budget",
+      "message": "invocation.response",
+      "op": "same",
+      "left": "grants.model.funding",
+      "right": "budget.funding"
+    },
+    {
+      "id": "occurrence.grant_within_task",
+      "message": "occurrence.response",
+      "op": "le",
+      "left": "grants.model.expiresAt",
+      "right": [
+        "expiresAt"
+      ]
+    },
+    {
+      "id": "occurrence.grant_within_budget",
+      "message": "occurrence.response",
+      "op": "le",
+      "left": "grants.model.ceilingMicroProtons",
+      "right": [
+        "budget.ceilingMicroProtons"
+      ]
+    },
+    {
+      "id": "occurrence.grant_funding_matches_budget",
+      "message": "occurrence.response",
+      "op": "same",
+      "left": "grants.model.funding",
+      "right": "budget.funding"
+    },
+    {
+      "id": "handoff.enrollment_is_this_device",
+      "message": "agent_identity.owner_check_facts",
+      "op": "same",
+      "required": true,
+      "left": "enrollment.ownerDevice",
+      "right": "thisDevice"
+    },
+    {
+      "id": "handoff.roster_agent_matches",
+      "message": "agent_identity.owner_check_facts",
+      "op": "same",
+      "required": true,
+      "left": "roster.agentPrincipal",
+      "right": "enrollment.agentPrincipal"
+    },
+    {
+      "id": "handoff.event_from_agent_user",
+      "message": "agent_identity.owner_check_facts",
+      "op": "same",
+      "required": true,
+      "left": "event.senderUser",
+      "right": "roster.agentUserId"
+    },
+    {
+      "id": "handoff.event_names_agent_user",
+      "message": "agent_identity.owner_check_facts",
+      "op": "same",
+      "required": true,
+      "left": "event.agentUserId",
+      "right": "roster.agentUserId"
+    },
+    {
+      "id": "handoff.event_from_enrolled_device",
+      "message": "agent_identity.owner_check_facts",
+      "op": "same",
+      "required": true,
+      "left": "event.senderDevice",
+      "right": "enrollment.deviceId"
+    },
+    {
+      "id": "handoff.event_names_enrollment",
+      "message": "agent_identity.owner_check_facts",
+      "op": "same",
+      "required": true,
+      "left": "event.enrollmentId",
+      "right": "enrollment.enrollmentId"
+    },
+    {
+      "id": "handoff.event_names_executor",
+      "message": "agent_identity.owner_check_facts",
+      "op": "same",
+      "required": true,
+      "left": "event.executorId",
+      "right": "enrollment.executorId"
+    },
+    {
+      "id": "handoff.escrow_slot_is_the_agents",
+      "message": "agent_identity.owner_check_facts",
+      "op": "same",
+      "when": {
+        "path": "event.purpose",
+        "equals": "escrow"
+      },
+      "required": true,
+      "left": "event.slot",
+      "right": "expectedSlot"
+    },
+    {
+      "id": "handoff.request_within_window",
+      "message": "agent_identity.owner_check_facts",
+      "op": "le",
+      "required": true,
+      "left": "event.expiresAt",
+      "right": [
+        "enrollment.handoffUntil"
+      ]
+    },
+    {
+      "id": "handoff.window_open",
+      "message": "agent_identity.owner_check_facts",
+      "op": "le",
+      "required": true,
+      "left": "now",
+      "right": [
+        "enrollment.handoffUntil"
+      ],
+      "offset": -1
+    },
+    {
+      "id": "handoff.event_not_expired",
+      "message": "agent_identity.owner_check_facts",
+      "op": "le",
+      "required": true,
+      "left": "now",
+      "right": [
+        "event.expiresAt"
+      ],
+      "offset": -1
+    },
+    {
+      "id": "commerce.dispatch_reservationCommitted",
+      "message": "commerce.dispatch_reserve_facts",
+      "op": "same",
+      "left": "reservationCommitted",
+      "right": "dispatchCommitted",
+      "required": true
+    },
+    {
+      "id": "commerce.dispatch_grantIssued",
+      "message": "commerce.dispatch_reserve_facts",
+      "op": "same",
+      "left": "grantIssued",
+      "right": "dispatchCommitted",
+      "required": true
+    },
+    {
+      "id": "commerce.dispatch_hold_count",
+      "message": "commerce.dispatch_reserve_facts",
+      "op": "eq",
+      "left": "financialHoldsCreated",
+      "right": [],
+      "required": true,
+      "when": {
+        "path": "dispatchCommitted",
+        "equals": true
+      },
+      "offset": 1
+    },
+    {
+      "id": "commerce.rollback_no_hold",
+      "message": "commerce.dispatch_reserve_facts",
+      "op": "eq",
+      "left": "financialHoldsCreated",
+      "right": [],
+      "required": true,
+      "when": {
+        "path": "dispatchCommitted",
+        "equals": false
+      },
+      "offset": 0
+    },
+    {
+      "id": "commerce.denied_dispatchCommitted",
+      "message": "commerce.dispatch_reserve_facts",
+      "op": "same",
+      "left": "dispatchCommitted",
+      "right": "expectedFalse",
+      "required": true,
+      "when": {
+        "path": "result",
+        "equals": "denied"
+      }
+    },
+    {
+      "id": "commerce.reserved_dispatchCommitted",
+      "message": "commerce.dispatch_reserve_facts",
+      "op": "same",
+      "left": "dispatchCommitted",
+      "right": "expectedTrue",
+      "required": true,
+      "when": {
+        "path": "result",
+        "equals": "reserved"
+      }
+    },
+    {
+      "id": "commerce.denied_reservationCommitted",
+      "message": "commerce.dispatch_reserve_facts",
+      "op": "same",
+      "left": "reservationCommitted",
+      "right": "expectedFalse",
+      "required": true,
+      "when": {
+        "path": "result",
+        "equals": "denied"
+      }
+    },
+    {
+      "id": "commerce.reserved_reservationCommitted",
+      "message": "commerce.dispatch_reserve_facts",
+      "op": "same",
+      "left": "reservationCommitted",
+      "right": "expectedTrue",
+      "required": true,
+      "when": {
+        "path": "result",
+        "equals": "reserved"
+      }
+    },
+    {
+      "id": "commerce.denied_grantIssued",
+      "message": "commerce.dispatch_reserve_facts",
+      "op": "same",
+      "left": "grantIssued",
+      "right": "expectedFalse",
+      "required": true,
+      "when": {
+        "path": "result",
+        "equals": "denied"
+      }
+    },
+    {
+      "id": "commerce.reserved_grantIssued",
+      "message": "commerce.dispatch_reserve_facts",
+      "op": "same",
+      "left": "grantIssued",
+      "right": "expectedTrue",
+      "required": true,
+      "when": {
+        "path": "result",
+        "equals": "reserved"
+      }
+    },
+    {
+      "id": "commerce.reserve_immutable_replay",
+      "message": "commerce.reserve.replay_facts",
+      "op": "same",
+      "left": "original",
+      "right": "retry",
+      "required": true,
+      "when": {
+        "path": "outcome",
+        "equals": "replayed"
+      }
+    },
+    {
+      "id": "commerce.charge_immutable_replay",
+      "message": "commerce.charge.replay_facts",
+      "op": "same",
+      "left": "original",
+      "right": "retry",
+      "required": true,
+      "when": {
+        "path": "outcome",
+        "equals": "replayed"
+      }
+    },
+    {
+      "id": "commerce.settle_immutable_replay",
+      "message": "commerce.settle.replay_facts",
+      "op": "same",
+      "left": "original",
+      "right": "retry",
+      "required": true,
+      "when": {
+        "path": "outcome",
+        "equals": "replayed"
+      }
+    },
+    {
+      "id": "commerce.firstRequest_reservation",
+      "message": "commerce.accounting_facts",
+      "op": "same",
+      "left": "firstRequest.reservationId",
+      "right": "reservationId",
+      "required": true
+    },
+    {
+      "id": "commerce.firstRequest_providerMaximumMicroProtons_bound",
+      "message": "commerce.accounting_facts",
+      "op": "le",
+      "left": "firstRequest.providerMaximumMicroProtons",
+      "right": [
+        "firstRequest.allocatedMicroProtons"
+      ],
+      "required": true
+    },
+    {
+      "id": "commerce.firstRequest_chargedMicroProtons_bound",
+      "message": "commerce.accounting_facts",
+      "op": "le",
+      "left": "firstRequest.chargedMicroProtons",
+      "right": [
+        "firstRequest.allocatedMicroProtons"
+      ],
+      "required": true
+    },
+    {
+      "id": "commerce.secondRequest_reservation",
+      "message": "commerce.accounting_facts",
+      "op": "same",
+      "left": "secondRequest.reservationId",
+      "right": "reservationId",
+      "required": true
+    },
+    {
+      "id": "commerce.secondRequest_providerMaximumMicroProtons_bound",
+      "message": "commerce.accounting_facts",
+      "op": "le",
+      "left": "secondRequest.providerMaximumMicroProtons",
+      "right": [
+        "secondRequest.allocatedMicroProtons"
+      ],
+      "required": true
+    },
+    {
+      "id": "commerce.secondRequest_chargedMicroProtons_bound",
+      "message": "commerce.accounting_facts",
+      "op": "le",
+      "left": "secondRequest.chargedMicroProtons",
+      "right": [
+        "secondRequest.allocatedMicroProtons"
+      ],
+      "required": true
+    },
+    {
+      "id": "commerce.two_receipts_sum",
+      "message": "commerce.accounting_facts",
+      "op": "eq",
+      "left": "chargedMicroProtons",
+      "right": [
+        "firstRequest.chargedMicroProtons",
+        "secondRequest.chargedMicroProtons"
+      ],
+      "required": true
+    },
+    {
+      "id": "commerce.model_conservation",
+      "message": "commerce.accounting_facts",
+      "op": "eq",
+      "left": "ceilingMicroProtons",
+      "right": [
+        "chargedMicroProtons",
+        "releasedMicroProtons"
+      ],
+      "required": true
+    },
+    {
+      "id": "commerce.compute_conservation",
+      "message": "commerce.accounting_facts",
+      "op": "eq",
+      "left": "reservedComputeSeconds",
+      "right": [
+        "computeSeconds",
+        "releasedComputeSeconds"
+      ],
+      "required": true
+    },
+    {
+      "id": "commerce.second_call_within_remaining",
+      "message": "commerce.accounting_facts",
+      "op": "le",
+      "left": "secondRequest.allocatedMicroProtons",
+      "right": [
+        "availableAfterFirstMicroProtons"
+      ],
+      "required": true
+    },
+    {
+      "id": "commerce.remaining_after_first_charge",
+      "message": "commerce.accounting_facts",
+      "op": "eq",
+      "left": "ceilingMicroProtons",
+      "right": [
+        "firstRequest.chargedMicroProtons",
+        "availableAfterFirstMicroProtons"
+      ],
+      "required": true
+    },
+    {
+      "id": "commerce.first_allocation_within_ceiling",
+      "message": "commerce.accounting_facts",
+      "op": "le",
+      "left": "firstRequest.allocatedMicroProtons",
+      "right": [
+        "ceilingMicroProtons"
+      ],
+      "required": true
+    },
+    {
+      "id": "gateway.admitted_headersAuthenticatedTogether",
+      "message": "gateway.cloud_request_facts",
+      "op": "same",
+      "left": "headersAuthenticatedTogether",
+      "right": "trueValue",
+      "required": true,
+      "when": {
+        "path": "outcome",
+        "equals": "admitted"
+      }
+    },
+    {
+      "id": "gateway.admitted_aliasAllowed",
+      "message": "gateway.cloud_request_facts",
+      "op": "same",
+      "left": "aliasAllowed",
+      "right": "trueValue",
+      "required": true,
+      "when": {
+        "path": "outcome",
+        "equals": "admitted"
+      }
+    },
+    {
+      "id": "gateway.admitted_callAllocationCommitted",
+      "message": "gateway.cloud_request_facts",
+      "op": "same",
+      "left": "callAllocationCommitted",
+      "right": "trueValue",
+      "required": true,
+      "when": {
+        "path": "outcome",
+        "equals": "admitted"
+      }
+    },
+    {
+      "id": "gateway.admitted_liveGrantChecks",
+      "message": "gateway.cloud_request_facts",
+      "op": "eq",
+      "left": "liveGrantChecks",
+      "right": [
+        "one"
+      ],
+      "required": true,
+      "when": {
+        "path": "outcome",
+        "equals": "admitted"
+      }
+    },
+    {
+      "id": "gateway.admitted_upstreamCalls",
+      "message": "gateway.cloud_request_facts",
+      "op": "eq",
+      "left": "upstreamCalls",
+      "right": [
+        "one"
+      ],
+      "required": true,
+      "when": {
+        "path": "outcome",
+        "equals": "admitted"
+      }
+    },
+    {
+      "id": "gateway.denied_no_upstream",
+      "message": "gateway.cloud_request_facts",
+      "op": "eq",
+      "left": "upstreamCalls",
+      "right": [
+        "zero"
+      ],
+      "required": true,
+      "when": {
+        "path": "outcome",
+        "equals": "denied"
+      }
+    },
+    {
+      "id": "gateway.denied_no_allocation",
+      "message": "gateway.cloud_request_facts",
+      "op": "same",
+      "left": "callAllocationCommitted",
+      "right": "falseValue",
+      "required": true,
+      "when": {
+        "path": "outcome",
+        "equals": "denied"
+      }
+    },
+    {
+      "id": "gateway.admitted_current_grant",
+      "message": "gateway.cloud_request_facts",
+      "op": "same",
+      "left": "currentGrantState",
+      "right": "expectedActive",
+      "required": true,
+      "when": {
+        "path": "outcome",
+        "equals": "admitted"
+      }
+    },
+    {
+      "id": "gateway.every_authenticated_request_checked_live",
+      "message": "gateway.cloud_request_facts",
+      "op": "eq",
+      "left": "liveGrantChecks",
+      "right": [
+        "one"
+      ],
+      "required": true,
+      "when": {
+        "path": "headersAuthenticatedTogether",
+        "equals": true
+      }
+    },
+    {
+      "id": "commerce.model_reserve_immutable_replay",
+      "message": "commerce.model_reserve.replay_facts",
+      "op": "same",
+      "left": "original",
+      "right": "retry",
+      "required": true,
+      "when": {
+        "path": "outcome",
+        "equals": "replayed"
+      }
+    },
+    {
+      "id": "commerce.concurrent_model_sum",
+      "message": "commerce.concurrent_budget_facts",
+      "op": "eq",
+      "left": "totalCommittedMicroProtons",
+      "right": [
+        "alreadyChargedMicroProtons",
+        "firstOutstandingMicroProtons",
+        "secondOutstandingMicroProtons"
+      ],
+      "required": true
+    },
+    {
+      "id": "commerce.concurrent_model_bound",
+      "message": "commerce.concurrent_budget_facts",
+      "op": "le",
+      "left": "totalCommittedMicroProtons",
+      "right": [
+        "ceilingMicroProtons"
+      ],
+      "required": true
+    },
+    {
+      "id": "commerce.concurrent_compute_sum",
+      "message": "commerce.concurrent_budget_facts",
+      "op": "eq",
+      "left": "totalReservedComputeSeconds",
+      "right": [
+        "firstReservedComputeSeconds",
+        "secondReservedComputeSeconds"
+      ],
+      "required": true
+    },
+    {
+      "id": "commerce.concurrent_compute_bound",
+      "message": "commerce.concurrent_budget_facts",
+      "op": "le",
+      "left": "totalReservedComputeSeconds",
+      "right": [
+        "availableComputeSeconds"
+      ],
+      "required": true
+    }
+  ],
+  "state_machines": {
+    "enrollment": {
+      "states": [
+        "provisioning",
+        "awaiting_trust",
+        "active",
+        "revoking",
+        "revoked",
+        "failed"
+      ],
+      "initial": [
+        "provisioning"
+      ],
+      "terminal": [
+        "revoked",
+        "failed"
+      ],
+      "transitions": [
+        [
+          "provisioning",
+          "awaiting_trust",
+          "session_created"
+        ],
+        [
+          "provisioning",
+          "failed",
+          "provisioning_failed"
+        ],
+        [
+          "provisioning",
+          "revoking",
+          "owner_revoked"
+        ],
+        [
+          "provisioning",
+          "revoking",
+          "agent_retired"
+        ],
+        [
+          "provisioning",
+          "revoking",
+          "owner_suspended"
+        ],
+        [
+          "provisioning",
+          "revoking",
+          "agent_suspended"
+        ],
+        [
+          "awaiting_trust",
+          "active",
+          "trust_reported"
+        ],
+        [
+          "awaiting_trust",
+          "revoking",
+          "owner_revoked"
+        ],
+        [
+          "awaiting_trust",
+          "revoking",
+          "agent_retired"
+        ],
+        [
+          "awaiting_trust",
+          "revoking",
+          "owner_suspended"
+        ],
+        [
+          "awaiting_trust",
+          "revoking",
+          "agent_suspended"
+        ],
+        [
+          "active",
+          "awaiting_trust",
+          "recovery_needed"
+        ],
+        [
+          "active",
+          "revoking",
+          "owner_revoked"
+        ],
+        [
+          "active",
+          "revoking",
+          "agent_retired"
+        ],
+        [
+          "active",
+          "revoking",
+          "owner_suspended"
+        ],
+        [
+          "active",
+          "revoking",
+          "agent_suspended"
+        ],
+        [
+          "revoking",
+          "revoked",
+          "session_revoked"
+        ]
+      ]
+    },
+    "invocation": {
+      "states": [
+        "none",
+        "claimed",
+        "dispatched",
+        "completed",
+        "stopped"
+      ],
+      "initial": [
+        "none"
+      ],
+      "terminal": [
+        "stopped"
+      ],
+      "transitions": [
+        [
+          "none",
+          "claimed",
+          "claim"
+        ],
+        [
+          "none",
+          "stopped",
+          "owner_stop"
+        ],
+        [
+          "claimed",
+          "claimed",
+          "reclaim_after_expiry"
+        ],
+        [
+          "claimed",
+          "dispatched",
+          "dispatch"
+        ],
+        [
+          "claimed",
+          "stopped",
+          "owner_stop"
+        ],
+        [
+          "dispatched",
+          "dispatched",
+          "owner_stop_requested"
+        ],
+        [
+          "dispatched",
+          "completed",
+          "complete"
+        ],
+        [
+          "completed",
+          "completed",
+          "published"
+        ]
+      ]
+    },
+    "occurrence": {
+      "states": [
+        "none",
+        "claimed",
+        "dispatched",
+        "completed",
+        "skipped"
+      ],
+      "initial": [
+        "none"
+      ],
+      "terminal": [
+        "skipped"
+      ],
+      "transitions": [
+        [
+          "none",
+          "claimed",
+          "claim"
+        ],
+        [
+          "none",
+          "skipped",
+          "claim_after_window"
+        ],
+        [
+          "none",
+          "skipped",
+          "owner_stop"
+        ],
+        [
+          "claimed",
+          "claimed",
+          "reclaim_after_expiry"
+        ],
+        [
+          "claimed",
+          "dispatched",
+          "dispatch"
+        ],
+        [
+          "claimed",
+          "skipped",
+          "unfunded"
+        ],
+        [
+          "claimed",
+          "skipped",
+          "capacity_unavailable"
+        ],
+        [
+          "claimed",
+          "skipped",
+          "access_ended"
+        ],
+        [
+          "claimed",
+          "skipped",
+          "owner_stop"
+        ],
+        [
+          "claimed",
+          "skipped",
+          "revoked"
+        ],
+        [
+          "dispatched",
+          "dispatched",
+          "owner_stop_requested"
+        ],
+        [
+          "dispatched",
+          "completed",
+          "complete"
+        ],
+        [
+          "completed",
+          "completed",
+          "published"
+        ]
+      ]
+    },
+    "artifact_effect": {
+      "states": [
+        "staged",
+        "admitted",
+        "unknown",
+        "committed",
+        "published",
+        "abandoned"
+      ],
+      "initial": [
+        "staged"
+      ],
+      "terminal": [
+        "published",
+        "abandoned"
+      ],
+      "transitions": [
+        [
+          "staged",
+          "admitted",
+          "admit"
+        ],
+        [
+          "staged",
+          "abandoned",
+          "task_ended"
+        ],
+        [
+          "admitted",
+          "committed",
+          "commit_verified"
+        ],
+        [
+          "admitted",
+          "unknown",
+          "outcome_lost"
+        ],
+        [
+          "unknown",
+          "committed",
+          "reconciled"
+        ],
+        [
+          "committed",
+          "published",
+          "reply_recorded"
+        ]
+      ]
+    }
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/local-enroll-host-device.request.json",
+      "message": "local_enroll.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enrollment-create.request.json",
+      "message": "enrollment.create.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enrollment-create-owner-reader.request.json",
+      "message": "enrollment.create.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enrollment-create-forged-owner.request.json",
+      "message": "enrollment.create.request",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/enrollment-create-reader-names-agent.request.json",
+      "message": "enrollment.create.request",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/enrollment-create-cloud-without-agent.request.json",
+      "message": "enrollment.create.request",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/enrollment-handoff.request.json",
+      "message": "enrollment.handoff.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enrollment-awaiting-trust.response.json",
+      "message": "enrollment.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enrollment-leaks-access-token.response.json",
+      "message": "enrollment.response",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/enrollment-list.response.json",
+      "message": "enrollment.list.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/stop-turn.request.json",
+      "message": "stop.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/stop-dispatched.response.json",
+      "message": "stop.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/stop-names-executor.request.json",
+      "message": "stop.request",
+      "expect": "reject",
+      "violation": "unknown_field"
+    },
+    {
+      "file": "fixtures/error-entitlement-required.response.json",
+      "message": "error.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/error-capacity.response.json",
+      "message": "error.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/assignments.response.json",
+      "message": "assignments.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/session-create.request.json",
+      "message": "session.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/session-rotate.request.json",
+      "message": "session.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/session.response.json",
+      "message": "session.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/identity-initializer.response.json",
+      "message": "identity.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/identity-restore-generation.response.json",
+      "message": "identity.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/identity-without-generation.response.json",
+      "message": "identity.response",
+      "expect": "reject",
+      "violation": "missing"
+    },
+    {
+      "file": "fixtures/trust-trusted.request.json",
+      "message": "trust.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trust-trusted-without-backup.request.json",
+      "message": "trust.request",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/trust.response.json",
+      "message": "trust.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/lease-acquire.request.json",
+      "message": "lease.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/lease-release-protocol-2.request.json",
+      "message": "lease.request",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/lease-held-yield.response.json",
+      "message": "lease.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/lease-not-preferred.response.json",
+      "message": "lease.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/invocation-dispatch.request.json",
+      "message": "invocation.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/invocation-dispatch-without-term.request.json",
+      "message": "invocation.request",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/invocation-claim-forged-payer.request.json",
+      "message": "invocation.request",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/invocation-complete-stopped.request.json",
+      "message": "invocation.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/invocation-dispatched.response.json",
+      "message": "invocation.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/invocation-grant-outlives-task.response.json",
+      "message": "invocation.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/invocation-recover-unknown.response.json",
+      "message": "invocation.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/occurrence-claim.request.json",
+      "message": "occurrence.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/occurrence-claim-window-too-long.request.json",
+      "message": "occurrence.request",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/occurrence-skipped-missed.response.json",
+      "message": "occurrence.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-check-active.result.json",
+      "message": "model_grant.check.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-check-stale-term.result.json",
+      "message": "model_grant.check.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-check-echoes-token.result.json",
+      "message": "model_grant.check.result",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/identity-request-restore.to-device.json",
+      "message": "agent_identity.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/identity-grant.to-device.json",
+      "message": "agent_identity.grant",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/identity-escrow.to-device.json",
+      "message": "agent_identity.escrow",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/identity-escrowed.to-device.json",
+      "message": "agent_identity.escrowed",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/identity-refused.to-device.json",
+      "message": "agent_identity.refused",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/identity-refused-recovery-unavailable.to-device.json",
+      "message": "agent_identity.refused",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/identity-grant-with-session.to-device.json",
+      "message": "agent_identity.grant",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/commerce-entitlement-trial.result.json",
+      "message": "commerce.entitlement.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-entitlement-none.result.json",
+      "message": "commerce.entitlement.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-reserve-first-admission.result.json",
+      "message": "commerce.reserve.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-reserve-denied.result.json",
+      "message": "commerce.reserve.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-reserve-wallet-source.result.json",
+      "message": "commerce.reserve.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-settle.result.json",
+      "message": "commerce.settle.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/sandbox.environment.json",
+      "message": "sandbox.environment",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/sandbox-environment-provider-key.json",
+      "message": "sandbox.environment",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/handoff-check-restore.facts.json",
+      "message": "agent_identity.owner_check_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/handoff-check-escrow.facts.json",
+      "message": "agent_identity.owner_check_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/handoff-check-escrow-other-slot.facts.json",
+      "message": "agent_identity.owner_check_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/handoff-check-other-device.facts.json",
+      "message": "agent_identity.owner_check_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/handoff-check-not-created-here.facts.json",
+      "message": "agent_identity.owner_check_facts",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/handoff-check-window-closed.facts.json",
+      "message": "agent_identity.owner_check_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/enrollment-lifecycle.sequence.json",
+      "machine": "enrollment",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enrollment-revoked-reactivated.sequence.json",
+      "machine": "enrollment",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/enrollment-owner-suspended-while-provisioning.sequence.json",
+      "machine": "enrollment",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enrollment-agent-suspended.sequence.json",
+      "machine": "enrollment",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enrollment-revived-by-restore.sequence.json",
+      "machine": "enrollment",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/invocation-stop-before-dispatch.sequence.json",
+      "machine": "invocation",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/invocation-stop-while-running.sequence.json",
+      "machine": "invocation",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/invocation-dispatch-after-stop.sequence.json",
+      "machine": "invocation",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/invocation-redispatch-after-crash.sequence.json",
+      "machine": "invocation",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/occurrence-run.sequence.json",
+      "machine": "occurrence",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/occurrence-missed.sequence.json",
+      "machine": "occurrence",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/artifact-unknown-reconciled.sequence.json",
+      "machine": "artifact_effect",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/artifact-unknown-retried-blindly.sequence.json",
+      "machine": "artifact_effect",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/commerce-reserve.request.json",
+      "message": "commerce.reserve.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-model-reserve.request.json",
+      "message": "commerce.model_reserve.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-charge.request.json",
+      "message": "commerce.charge.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-settle.request.json",
+      "message": "commerce.settle.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-model-reserve.result.json",
+      "message": "commerce.model_reserve.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-charge.result.json",
+      "message": "commerce.charge.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-reserve-capacity-not-money.result.json",
+      "message": "commerce.reserve.result",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/commerce-dispatch-reserve-atomic.facts.json",
+      "message": "commerce.dispatch_reserve_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-dispatch-reserve-split.facts.json",
+      "message": "commerce.dispatch_reserve_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/commerce-dispatch-reserve-denied.facts.json",
+      "message": "commerce.dispatch_reserve_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-reserve-identical-replay.facts.json",
+      "message": "commerce.reserve.replay_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-reserve-key-conflict.result.json",
+      "message": "commerce.reserve.replay_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/commerce-reserve-key-conflict-rejected.result.json",
+      "message": "commerce.reserve.replay_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-charge-identical-replay.facts.json",
+      "message": "commerce.charge.replay_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-charge-key-conflict.result.json",
+      "message": "commerce.charge.replay_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/commerce-charge-key-conflict-rejected.result.json",
+      "message": "commerce.charge.replay_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-settle-identical-replay.facts.json",
+      "message": "commerce.settle.replay_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-settle-key-conflict.result.json",
+      "message": "commerce.settle.replay_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/commerce-settle-key-conflict-rejected.result.json",
+      "message": "commerce.settle.replay_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-charge-then-settle.result.json",
+      "message": "commerce.accounting_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-charge-double-hold.result.json",
+      "message": "commerce.accounting_facts",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/commerce-charge-over-ceiling.result.json",
+      "message": "commerce.accounting_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/commerce-charge-over-ceiling-denied.result.json",
+      "message": "commerce.model_denial_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-charge-unbounded-denied.result.json",
+      "message": "commerce.model_denial_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-check-authenticated-no-cache.facts.json",
+      "message": "gateway.cloud_request_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-check-revoked-no-cache.result.json",
+      "message": "gateway.cloud_request_facts",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/grant-check-revoked-refused.result.json",
+      "message": "gateway.cloud_request_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-check-mixed-auth-refused.facts.json",
+      "message": "gateway.cloud_request_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-check-partial-headers-refused.facts.json",
+      "message": "gateway.cloud_request_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-check-wrong-credential-refused.facts.json",
+      "message": "gateway.cloud_request_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-check-wrong-alias-refused.facts.json",
+      "message": "gateway.cloud_request_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-reserve-paid-invalid-source.result.json",
+      "message": "commerce.reserve.result",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/grant-check-revoked-upstream.facts.json",
+      "message": "gateway.cloud_request_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/grant-check-expired-refused.facts.json",
+      "message": "gateway.cloud_request_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-check-stale-term-refused.facts.json",
+      "message": "gateway.cloud_request_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-check-stopped-refused.facts.json",
+      "message": "gateway.cloud_request_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-check-wrong-controller-refused.facts.json",
+      "message": "gateway.cloud_request_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-reserve-conflict-owner.facts.json",
+      "message": "commerce.reserve.replay_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/commerce-reserve-conflict-agentPrincipal.facts.json",
+      "message": "commerce.reserve.replay_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/commerce-reserve-conflict-subject.facts.json",
+      "message": "commerce.reserve.replay_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/commerce-reserve-conflict-computeSeconds.facts.json",
+      "message": "commerce.reserve.replay_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/commerce-model-reserve-identical-replay.facts.json",
+      "message": "commerce.model_reserve.replay_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-model-reserve-altered-alias.facts.json",
+      "message": "commerce.model_reserve.replay_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/commerce-concurrent-budget.facts.json",
+      "message": "commerce.concurrent_budget_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/commerce-concurrent-model-overbook.facts.json",
+      "message": "commerce.concurrent_budget_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/commerce-concurrent-compute-overbook.facts.json",
+      "message": "commerce.concurrent_budget_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/commerce-settle-with-unresolved-model.facts.json",
+      "message": "commerce.accounting_facts",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/identity-escrow-missing-executorId.to-device.json",
+      "message": "agent_identity.escrow",
+      "expect": "reject",
+      "violation": "missing"
+    },
+    {
+      "file": "fixtures/identity-escrow-missing-agentUserId.to-device.json",
+      "message": "agent_identity.escrow",
+      "expect": "reject",
+      "violation": "missing"
+    },
+    {
+      "file": "fixtures/identity-escrow-missing-expiresAt.to-device.json",
+      "message": "agent_identity.escrow",
+      "expect": "reject",
+      "violation": "missing"
+    },
+    {
+      "file": "fixtures/handoff-check-escrow-wrong-agent.facts.json",
+      "message": "agent_identity.owner_check_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/handoff-check-escrow-wrong-executor.facts.json",
+      "message": "agent_identity.owner_check_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/handoff-check-escrow-expired.facts.json",
+      "message": "agent_identity.owner_check_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/handoff-check-escrow-renewed-window-replay.facts.json",
+      "message": "agent_identity.owner_check_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/handoff-check-escrow-outlives-window.facts.json",
+      "message": "agent_identity.owner_check_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/handoff-check-escrow-window-equality.facts.json",
+      "message": "agent_identity.owner_check_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/handoff-check-escrow-renewed-fresh.facts.json",
+      "message": "agent_identity.owner_check_facts",
+      "expect": "accept"
+    }
+  ]
+}

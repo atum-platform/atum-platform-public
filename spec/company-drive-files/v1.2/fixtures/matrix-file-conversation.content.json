@@ -1,0 +1,22 @@
+{
+  "msgtype": "m.file",
+  "body": "brief.pdf",
+  "info": {
+    "mimetype": "application/pdf",
+    "size": 1024
+  },
+  "io.atum.company_file": {
+    "v": 2,
+    "company_id": "51200000-0000-4000-8000-000000000001",
+    "audience": {
+      "kind": "conversation",
+      "conversation_id": "51200000-0000-4000-8000-000000000003"
+    },
+    "file_id": "51200000-0000-4000-8000-000000000004",
+    "revision": 1,
+    "name": "brief.pdf",
+    "content_type": "application/pdf",
+    "size": 1024,
+    "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "profile": "atum.agent-sweep/1.1",
+  "state": "settled",
+  "occurrenceId": "32800000-0000-4000-8000-000000000004",
+  "occurrenceKind": "warmup_nudge",
+  "outcome": "answered",
+  "disposition": "offer",
+  "receiptId": "32800000-0000-4000-8000-000000000017",
+  "settingsRevision": 1,
+  "nextDueAt": 1793017800000,
+  "publication": {
+    "state": "suppressed",
+    "reason": "owner_active"
+  },
+  "warmupNudgeIndex": 4
+}

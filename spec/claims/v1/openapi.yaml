@@ -1,0 +1,200 @@
+openapi: 3.1.0
+info:
+  title: Atum claims API
+  version: 1.0.0-provisional
+  description: >-
+    Storage-agnostic app-first account linking. Claim possession is not identity
+    proof; redemption additionally requires an authenticated active Atum member,
+    explicit consent, CSRF protection, and possession-bound browser state. All
+    success and error responses use Cache-Control: private, no-store.
+servers:
+  - url: https://{atumOrigin}
+    variables:
+      atumOrigin:
+        default: atum.example
+security: []
+paths:
+  /api/platform/identity/claims:
+    post:
+      operationId: claim.create
+      summary: Create a single-use app-account claim
+      security:
+        - appServiceCredential: []
+      description: Requires the credential scope `identity.claim.create`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./claims.schema.json#/$defs/ClaimCreateRequest
+      responses:
+        "201":
+          description: A newly created claim; the raw token is returned only here.
+          headers:
+            Cache-Control:
+              schema: { type: string, const: "private, no-store" }
+          content:
+            application/json:
+              schema:
+                $ref: ./claims.schema.json#/$defs/ClaimCreateResponse
+        "200":
+          description: >-
+            Idempotent replay metadata. The platform never persists recoverable
+            raw token material merely to replay it; the app must retain the
+            original 201 response or create a replacement claim.
+          content:
+            application/json:
+              schema:
+                $ref: ./claims.schema.json#/$defs/ClaimCreateReplayResponse
+        "400": { $ref: "#/components/responses/ClaimError" }
+        "401": { $ref: "#/components/responses/ClaimError" }
+        "403": { $ref: "#/components/responses/ClaimError" }
+        "409": { $ref: "#/components/responses/ClaimError" }
+        "426": { $ref: "#/components/responses/ClaimError" }
+        "429": { $ref: "#/components/responses/ClaimError" }
+        "503": { $ref: "#/components/responses/ClaimError" }
+  /api/identity/claims/inspect:
+    post:
+      operationId: claim.inspect
+      summary: Exchange and inspect a raw claim token at Atum
+      description: >-
+        Same-origin browser endpoint. It must remove the token from browser
+        history and bind the claim to an encrypted HttpOnly SameSite=Lax nonce
+        cookie before rendering any confirmation UI. Responses are no-store and
+        every terminal or unknown claim must collapse to one response/timing
+        class; only a live pending claim returns 200.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./claims.schema.json#/$defs/ClaimInspectRequest
+      responses:
+        "200":
+          description: Registry-owned app metadata and current claim state.
+          headers:
+            Cache-Control:
+              schema: { type: string, const: "private, no-store" }
+            Referrer-Policy:
+              schema: { type: string, const: no-referrer }
+          content:
+            application/json:
+              schema:
+                $ref: ./claims.schema.json#/$defs/ClaimInspectResponse
+        "400": { $ref: "#/components/responses/ClaimError" }
+        "404": { $ref: "#/components/responses/ClaimError" }
+        "410": { $ref: "#/components/responses/ClaimError" }
+        "426": { $ref: "#/components/responses/ClaimError" }
+        "429": { $ref: "#/components/responses/ClaimError" }
+        "503": { $ref: "#/components/responses/ClaimError" }
+  /api/identity/claims/redeem:
+    post:
+      operationId: claim.redeem
+      summary: Redeem a claim into an app-account link
+      description: >-
+        The route derives the user from the upstream-authenticated Atum session
+        and requires active membership, CSRF validation, possession-bound claim
+        state, and explicit confirmation. It never trusts a user ID, app ID, or
+        raw token supplied in this JSON body. It MUST compare body `claim_id`
+        with the claim in the encrypted possession binding established by
+        inspect and fail closed on any mismatch.
+      security:
+        - atumSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./claims.schema.json#/$defs/ClaimRedeemRequest
+      responses:
+        "200":
+          description: Redemption succeeded, including an exact same-user replay.
+          content:
+            application/json:
+              schema:
+                $ref: ./claims.schema.json#/$defs/ClaimRedeemResponse
+        "400": { $ref: "#/components/responses/ClaimError" }
+        "401": { $ref: "#/components/responses/ClaimError" }
+        "403": { $ref: "#/components/responses/ClaimError" }
+        "404": { $ref: "#/components/responses/ClaimError" }
+        "409": { $ref: "#/components/responses/ClaimError" }
+        "410": { $ref: "#/components/responses/ClaimError" }
+        "426": { $ref: "#/components/responses/ClaimError" }
+        "429": { $ref: "#/components/responses/ClaimError" }
+        "503": { $ref: "#/components/responses/ClaimError" }
+  /api/platform/identity/claims/revoke:
+    post:
+      operationId: claim.revoke
+      summary: Revoke an unredeemed claim
+      security:
+        - appServiceCredential: []
+      description: Requires the credential scope `identity.claim.revoke`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./claims.schema.json#/$defs/ClaimRevokeRequest
+      responses:
+        "200":
+          description: Claim revoked, including exact replay of the revocation.
+          content:
+            application/json:
+              schema:
+                $ref: ./claims.schema.json#/$defs/ClaimRevokeResponse
+        "400": { $ref: "#/components/responses/ClaimError" }
+        "401": { $ref: "#/components/responses/ClaimError" }
+        "403": { $ref: "#/components/responses/ClaimError" }
+        "404": { $ref: "#/components/responses/ClaimError" }
+        "409": { $ref: "#/components/responses/ClaimError" }
+        "410": { $ref: "#/components/responses/ClaimError" }
+        "426": { $ref: "#/components/responses/ClaimError" }
+        "429": { $ref: "#/components/responses/ClaimError" }
+        "503": { $ref: "#/components/responses/ClaimError" }
+webhooks:
+  claimRedeemed:
+    post:
+      operationId: claim.redeemed
+      summary: Notify the issuing app that its local account was linked
+      description: >-
+        Delivered through the platform lifecycle outbox and authenticated with
+        the registered signed lifecycle transport. The app validates the pinned
+        issuer, audience, purpose, operation, app version, expiry, and replay ID,
+        then records event_id before applying an idempotent local transition.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./claims.schema.json#/$defs/ClaimRedeemedEvent
+      responses:
+        "204":
+          description: Event accepted or previously applied with the same event ID.
+        "400": { $ref: "#/components/responses/ClaimError" }
+        "401": { $ref: "#/components/responses/ClaimError" }
+        "409": { $ref: "#/components/responses/ClaimError" }
+components:
+  securitySchemes:
+    appServiceCredential:
+      type: http
+      scheme: bearer
+      description: >-
+        Abstract scoped app-to-platform credential. The credential, not a body
+        field, identifies the caller and pins the active app version. This does
+        not imply OAuth or a public token endpoint. The operation description
+        names the required server-side credential scope.
+    atumSession:
+      type: apiKey
+      in: cookie
+      name: atum_session
+      description: Upstream-authenticated Atum session; cookie name is illustrative.
+  responses:
+    ClaimError:
+      description: Stable, non-enumerating claim error.
+      headers:
+        Cache-Control:
+          schema: { type: string, const: "private, no-store" }
+      content:
+        application/json:
+          schema:
+            $ref: ./claims.schema.json#/$defs/ErrorResponse

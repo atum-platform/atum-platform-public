@@ -1,0 +1,945 @@
+{
+  "contract_id": "atum.company-drive-files",
+  "version": "1.3",
+  "status": "frozen",
+  "protocol_release": "0.8.2",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/bytes.json",
+    "fixtures/publish.json",
+    "fixtures/published-invalid-file-company.json",
+    "fixtures/published-invalid-file-hash.json",
+    "fixtures/published-invalid-file-revision.json",
+    "fixtures/published-invalid-record-same-actor.companyId.json",
+    "fixtures/published-invalid-record-same-destination.companyId.json",
+    "fixtures/published.json",
+    "fixtures/raw-provider-url.json",
+    "fixtures/read.json",
+    "fixtures/reserve.json",
+    "fixtures/wrong-file-company.json"
+  ],
+  "providers": [
+    "Atum platform company authority"
+  ],
+  "consumers": [
+    "cloud-controller",
+    "desktop",
+    "native Hermes bridge"
+  ],
+  "base": {
+    "contract": "atum.company-drive-files/1.2",
+    "path": "spec/company-drive-files/v1.2",
+    "sha256": "6feb7318848b6337364bc92e336e43491ec52aefb312f66962f78ef3263b01ef",
+    "rule": "focused additive minor; predecessor messages and bytes unchanged"
+  },
+  "selection": {
+    "profile": "atum.company-drive-files/1.3",
+    "header": "Atum-Company-Wire",
+    "value": "1.3",
+    "unsupported": "update_required; never select by rank or fall back to personal authority"
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "min": 36,
+      "max": 36,
+      "pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+    },
+    "digest": {
+      "type": "string",
+      "min": 64,
+      "max": 64,
+      "pattern": "[0-9a-f]{64}"
+    },
+    "generation": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "room_id": {
+      "type": "string",
+      "min": 4,
+      "max": 512,
+      "pattern": "![!-9;-~]{1,255}:[!-~]{1,255}"
+    },
+    "event_id": {
+      "type": "string",
+      "min": 2,
+      "max": 512,
+      "pattern": "[$][!-~]+"
+    },
+    "bridge_context": {
+      "type": "object",
+      "required": {
+        "companyId": {
+          "ref": "uuid"
+        },
+        "agentPrincipal": {
+          "ref": "uuid"
+        },
+        "executorId": {
+          "ref": "uuid"
+        },
+        "taskId": {
+          "ref": "uuid"
+        },
+        "invocationId": {
+          "ref": "uuid"
+        },
+        "nativeSessionId": {
+          "ref": "uuid"
+        },
+        "requestId": {
+          "ref": "uuid"
+        },
+        "homeId": {
+          "ref": "uuid"
+        },
+        "audiencePartitionId": {
+          "ref": "uuid"
+        },
+        "disclosureEpoch": {
+          "ref": "generation"
+        },
+        "leaseGeneration": {
+          "ref": "generation"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "bridge_result": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "ok"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "operationId": {
+              "ref": "uuid"
+            },
+            "receiptRef": {
+              "type": "string",
+              "min": 1,
+              "max": 512
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "outcome_unknown"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "operationId": {
+              "ref": "uuid"
+            },
+            "readBack": {
+              "type": "object",
+              "required": {
+                "kind": {
+                  "const": "operation"
+                },
+                "operationId": {
+                  "ref": "uuid"
+                },
+                "receiptRef": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 512
+                }
+              },
+              "optional": {},
+              "additional": false
+            },
+            "retry": {
+              "const": "read_back_same_operation"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "enum": [
+                "authority_denied",
+                "authority_stale"
+              ]
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "retry": {
+              "const": "reauthorize"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "conflict"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "currentRevision": {
+              "ref": "generation"
+            },
+            "retry": {
+              "const": "refetch"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "enum": [
+                "invalid",
+                "not_found",
+                "rate_limited",
+                "unavailable"
+              ]
+            },
+            "requestId": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {
+            "retryAfterMs": {
+              "ref": "generation"
+            }
+          },
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "resource_unavailable"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "reason": {
+              "enum": [
+                "device_not_registered",
+                "placement_unsupported",
+                "store_not_available",
+                "app_not_connected",
+                "agent_not_available",
+                "connector_not_connected",
+                "not_applicable_run_kind"
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "destination": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "channel"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "channelId": {
+              "ref": "uuid"
+            },
+            "roomId": {
+              "ref": "room_id"
+            },
+            "threadRootEventId": {
+              "anyOf": [
+                {
+                  "ref": "event_id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "audienceGeneration": {
+              "ref": "generation"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "company"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "audienceGeneration": {
+              "ref": "generation"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "project"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "projectId": {
+              "ref": "uuid"
+            },
+            "audienceGeneration": {
+              "ref": "generation"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "conversation"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "conversationId": {
+              "ref": "uuid"
+            },
+            "roomId": {
+              "ref": "room_id"
+            },
+            "threadRootEventId": {
+              "anyOf": [
+                {
+                  "ref": "event_id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "audienceGeneration": {
+              "ref": "generation"
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "actor": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "company_service"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "agentPrincipal": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "member_delegate"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "agentPrincipal": {
+              "ref": "uuid"
+            },
+            "memberPrincipal": {
+              "ref": "uuid"
+            },
+            "membershipIncarnation": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "files_uuid": {
+      "type": "string",
+      "min": 36,
+      "max": 36,
+      "pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+    },
+    "files_revision": {
+      "type": "integer",
+      "min": 1,
+      "max": 1
+    },
+    "files_size": {
+      "type": "integer",
+      "min": 0,
+      "max": 20971520
+    },
+    "files_sha256": {
+      "type": "string",
+      "min": 64,
+      "max": 64,
+      "pattern": "[0-9a-f]{64}"
+    },
+    "files_name": {
+      "type": "string",
+      "min": 1,
+      "max": 255
+    },
+    "files_content_type": {
+      "type": "string",
+      "min": 3,
+      "max": 128,
+      "pattern": "[A-Za-z0-9!#$&^_.+-]{1,64}/[A-Za-z0-9!#$&^_.+-]{1,63}"
+    },
+    "files_channel_audience": {
+      "type": "object",
+      "required": {
+        "kind": {
+          "const": "channel"
+        },
+        "channel_id": {
+          "ref": "files_uuid"
+        },
+        "visibility": {
+          "enum": [
+            "public",
+            "private"
+          ]
+        }
+      }
+    },
+    "files_conversation_audience": {
+      "type": "object",
+      "required": {
+        "kind": {
+          "const": "conversation"
+        },
+        "conversation_id": {
+          "ref": "files_uuid"
+        }
+      }
+    },
+    "files_audience": {
+      "anyOf": [
+        {
+          "ref": "files_channel_audience"
+        },
+        {
+          "ref": "files_conversation_audience"
+        }
+      ]
+    },
+    "files_file_ref": {
+      "type": "object",
+      "required": {
+        "v": {
+          "const": 2
+        },
+        "company_id": {
+          "ref": "files_uuid"
+        },
+        "audience": {
+          "ref": "files_audience"
+        },
+        "file_id": {
+          "ref": "files_uuid"
+        },
+        "revision": {
+          "ref": "files_revision"
+        },
+        "name": {
+          "ref": "files_name"
+        },
+        "content_type": {
+          "ref": "files_content_type"
+        },
+        "size": {
+          "ref": "files_size"
+        },
+        "sha256": {
+          "ref": "files_sha256"
+        }
+      }
+    },
+    "files_command": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "operation": {
+              "const": "reserve"
+            },
+            "name": {
+              "ref": "files_name"
+            },
+            "contentType": {
+              "ref": "files_content_type"
+            },
+            "size": {
+              "ref": "files_size"
+            },
+            "sha256": {
+              "ref": "digest"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "operation": {
+              "const": "publish"
+            },
+            "file": {
+              "ref": "files_file_ref"
+            },
+            "uploadSessionId": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "operation": {
+              "const": "status"
+            },
+            "file": {
+              "ref": "files_file_ref"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "operation": {
+              "const": "download_grant"
+            },
+            "file": {
+              "ref": "files_file_ref"
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "files_request": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "context": {
+          "ref": "bridge_context"
+        },
+        "authorityId": {
+          "ref": "uuid"
+        },
+        "operationId": {
+          "ref": "uuid"
+        },
+        "command": {
+          "ref": "files_command"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "files_result": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "ok"
+            },
+            "state": {
+              "const": "reserved"
+            },
+            "operationId": {
+              "ref": "uuid"
+            },
+            "file": {
+              "ref": "files_file_ref"
+            },
+            "uploadSessionId": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "ok"
+            },
+            "state": {
+              "enum": [
+                "ready",
+                "uploading",
+                "failed"
+              ]
+            },
+            "operationId": {
+              "ref": "uuid"
+            },
+            "file": {
+              "ref": "files_file_ref"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "ok"
+            },
+            "state": {
+              "const": "published"
+            },
+            "operationId": {
+              "ref": "uuid"
+            },
+            "file": {
+              "ref": "files_file_ref"
+            },
+            "record": {
+              "ref": "files_shared_record"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "ok"
+            },
+            "state": {
+              "const": "bytes_grant"
+            },
+            "operationId": {
+              "ref": "uuid"
+            },
+            "file": {
+              "ref": "files_file_ref"
+            },
+            "grantId": {
+              "ref": "uuid"
+            },
+            "expiresAtMs": {
+              "ref": "generation"
+            },
+            "integrity": {
+              "const": "verify_size_sha256_before_materialize"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "ref": "bridge_result"
+        }
+      ]
+    },
+    "files_shared_record": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "operationId": {
+          "ref": "uuid"
+        },
+        "taskId": {
+          "ref": "uuid"
+        },
+        "companyId": {
+          "ref": "uuid"
+        },
+        "actor": {
+          "ref": "actor"
+        },
+        "destination": {
+          "ref": "destination"
+        },
+        "domain": {
+          "const": "files"
+        },
+        "objectId": {
+          "type": "string",
+          "min": 1,
+          "max": 512
+        },
+        "revision": {
+          "ref": "generation"
+        },
+        "contentSha256": {
+          "ref": "digest"
+        },
+        "retention": {
+          "const": "company_shared"
+        },
+        "pairErase": {
+          "const": "exclude"
+        },
+        "auditRetention": {
+          "const": "company"
+        },
+        "createdAtMs": {
+          "ref": "generation"
+        }
+      },
+      "optional": {},
+      "additional": false
+    }
+  },
+  "directions": {
+    "controller_to_platform": {
+      "from": "authenticated controller host",
+      "to": "platform current authority",
+      "forbidden_fields": [
+        "ownerUserId",
+        "personalWallet",
+        "renewableSegments",
+        "actor",
+        "memberPrincipal",
+        "membershipIncarnation",
+        "accessToken",
+        "modelToken"
+      ]
+    },
+    "platform_to_controller": {
+      "from": "platform current authority",
+      "to": "bound controller",
+      "forbidden_fields": [
+        "ownerUserId",
+        "personalWallet",
+        "renewableSegments",
+        "accessToken",
+        "modelToken"
+      ]
+    },
+    "conformance": {
+      "from": "conformance vector",
+      "to": "conformance validators",
+      "forbidden_fields": []
+    }
+  },
+  "messages": {
+    "agent-files.request": {
+      "direction": "controller_to_platform",
+      "schema": {
+        "ref": "files_request"
+      },
+      "runtime_schema": "CompanyAgentFilesRequestSchema"
+    },
+    "agent-files.response": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "ref": "files_result"
+      },
+      "runtime_schema": "CompanyAgentFilesResultSchema"
+    }
+  },
+  "invariants": [
+    {
+      "id": "file-company",
+      "message": "agent-files.response",
+      "op": "same",
+      "left": "file.company_id",
+      "right": "record.companyId",
+      "required": true,
+      "when": {
+        "path": "state",
+        "equals": "published"
+      }
+    },
+    {
+      "id": "file-id",
+      "message": "agent-files.response",
+      "op": "same",
+      "left": "file.file_id",
+      "right": "record.objectId",
+      "required": true,
+      "when": {
+        "path": "state",
+        "equals": "published"
+      }
+    },
+    {
+      "id": "file-revision",
+      "message": "agent-files.response",
+      "op": "same",
+      "left": "file.revision",
+      "right": "record.revision",
+      "required": true,
+      "when": {
+        "path": "state",
+        "equals": "published"
+      }
+    },
+    {
+      "id": "file-hash",
+      "message": "agent-files.response",
+      "op": "same",
+      "left": "file.sha256",
+      "right": "record.contentSha256",
+      "required": true,
+      "when": {
+        "path": "state",
+        "equals": "published"
+      }
+    },
+    {
+      "id": "record-same-actor.companyId",
+      "message": "agent-files.response",
+      "op": "same",
+      "left": "record.companyId",
+      "right": "record.actor.companyId",
+      "required": true,
+      "when": {
+        "path": "state",
+        "equals": "published"
+      }
+    },
+    {
+      "id": "record-same-destination.companyId",
+      "message": "agent-files.response",
+      "op": "same",
+      "left": "record.companyId",
+      "right": "record.destination.companyId",
+      "required": true,
+      "when": {
+        "path": "state",
+        "equals": "published"
+      }
+    }
+  ],
+  "fixtures": [
+    {
+      "file": "fixtures/bytes.json",
+      "message": "agent-files.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/publish.json",
+      "message": "agent-files.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/published-invalid-file-company.json",
+      "message": "agent-files.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/published-invalid-file-hash.json",
+      "message": "agent-files.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/published-invalid-file-revision.json",
+      "message": "agent-files.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/published-invalid-record-same-actor.companyId.json",
+      "message": "agent-files.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/published-invalid-record-same-destination.companyId.json",
+      "message": "agent-files.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/published.json",
+      "message": "agent-files.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/raw-provider-url.json",
+      "message": "agent-files.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/read.json",
+      "message": "agent-files.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/reserve.json",
+      "message": "agent-files.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/wrong-file-company.json",
+      "message": "agent-files.response",
+      "expect": "reject",
+      "violation": "invariant"
+    }
+  ],
+  "routes": [
+    "POST /api/matrix/v1/cloud/controller/company-agent/files"
+  ],
+  "migration_proposal": "0428_company_agent_knowledge_files.sql"
+}

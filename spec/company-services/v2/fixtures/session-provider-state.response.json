@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 2,
+  "executorId": "77777777-7777-4777-8777-777777777777",
+  "userId": "@team-manager:atumplatform.com",
+  "deviceId": "ATUM_TEAM_MANAGER_66666666-6666-4666-8666-666666666666",
+  "assignmentEpoch": 7,
+  "storeGeneration": 2,
+  "accessToken": "one-time-access-token",
+  "issuedAt": 2000000,
+  "expiresAt": 5600000,
+  "providerState": "active"
+}

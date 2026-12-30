@@ -1,0 +1,9 @@
+{
+  "steps": [
+    {
+      "from": "fenced",
+      "to": "completed",
+      "event": "every_step_done"
+    }
+  ]
+}

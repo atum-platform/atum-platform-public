@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "from": "received",
+      "to": "needs_support",
+      "event": "purchase_check_failed"
+    },
+    {
+      "from": "needs_support",
+      "to": "credited",
+      "event": "support_credited_to_token_owner"
+    }
+  ]
+}

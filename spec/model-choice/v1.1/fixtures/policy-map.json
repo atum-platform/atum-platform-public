@@ -1,0 +1,134 @@
+{
+  "profile": "atum.managed-model-policy/1",
+  "policyVersion": "2026-10-13.1",
+  "defaultModel": "nguyet-thuc",
+  "models": [
+    {
+      "alias": "nguyet-thuc",
+      "displayName": "OpenAI GPT-6 Luna",
+      "providerModel": "openai/gpt-6-luna",
+      "providerCanonical": "openai/gpt-6-luna-20260922",
+      "providerContextBudget": 1050000,
+      "providerOutputLimit": 128000,
+      "contextBudget": 1000000,
+      "outputBudget": 16384,
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "defaultEffort": "medium",
+      "inputUsdPerMtok": "0.20",
+      "outputUsdPerMtok": "0.75",
+      "maxTurnMicroProtons": 10317213000,
+      "supportsTools": true,
+      "inputModalities": [
+        "file",
+        "image",
+        "text"
+      ]
+    },
+    {
+      "alias": "gemini",
+      "displayName": "Google Gemini 3.8 Flash",
+      "providerModel": "google/gemini-3.8-flash",
+      "providerCanonical": "google/gemini-3.8-flash-20260902",
+      "providerContextBudget": 1048576,
+      "providerOutputLimit": 65536,
+      "contextBudget": 450000,
+      "outputBudget": 16384,
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "defaultEffort": "medium",
+      "inputUsdPerMtok": "0.75",
+      "outputUsdPerMtok": "3.75",
+      "maxTurnMicroProtons": 19388484000,
+      "supportsTools": true,
+      "inputModalities": [
+        "text",
+        "image",
+        "video",
+        "file",
+        "audio"
+      ]
+    },
+    {
+      "alias": "glm",
+      "displayName": "Z.ai GLM 5.3 Flash",
+      "providerModel": "z-ai/glm-5.3-flash",
+      "providerCanonical": "z-ai/glm-5.3-flash-20260826",
+      "providerContextBudget": 1048576,
+      "providerOutputLimit": 943718,
+      "contextBudget": 1000000,
+      "outputBudget": 16384,
+      "efforts": [
+        "low",
+        "high"
+      ],
+      "defaultEffort": "high",
+      "inputUsdPerMtok": "0.0261",
+      "outputUsdPerMtok": "0.90",
+      "maxTurnMicroProtons": 1985107500,
+      "supportsTools": true,
+      "inputModalities": [
+        "text",
+        "image",
+        "video"
+      ]
+    },
+    {
+      "alias": "muse",
+      "displayName": "Meta Muse Spark 1.3",
+      "providerModel": "meta/muse-spark-1.3",
+      "providerCanonical": "meta/muse-spark-1.3-20260902",
+      "providerContextBudget": 1048576,
+      "providerOutputLimit": 943718,
+      "contextBudget": 256000,
+      "outputBudget": 16384,
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "defaultEffort": "medium",
+      "inputUsdPerMtok": "1.25",
+      "outputUsdPerMtok": "4.25",
+      "maxTurnMicroProtons": 18936139500,
+      "supportsTools": true,
+      "inputModalities": [
+        "text",
+        "image",
+        "video",
+        "file"
+      ]
+    },
+    {
+      "alias": "sonnet",
+      "displayName": "Anthropic Claude Sonnet 5.5",
+      "providerModel": "anthropic/claude-sonnet-5.5",
+      "providerCanonical": "anthropic/claude-sonnet-5.5-20260928",
+      "providerContextBudget": 1000000,
+      "providerOutputLimit": 128000,
+      "contextBudget": 120000,
+      "outputBudget": 16384,
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "defaultEffort": "high",
+      "inputUsdPerMtok": "2.00",
+      "outputUsdPerMtok": "10.00",
+      "maxTurnMicroProtons": 19626624000,
+      "supportsTools": true,
+      "inputModalities": [
+        "text",
+        "image",
+        "file"
+      ]
+    }
+  ]
+}

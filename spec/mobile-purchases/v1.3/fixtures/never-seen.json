@@ -1,0 +1,8 @@
+{
+  "scenario": "never-seen",
+  "before": 0,
+  "delta": 0,
+  "after": 0,
+  "spendAllowed": true,
+  "state": "revoked"
+}

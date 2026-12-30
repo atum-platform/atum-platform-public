@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "manager": {
+    "executorId": "77777777-7777-4777-8777-777777777777",
+    "managerPrincipal": "88888888-8888-4888-8888-888888888888",
+    "role": "manager",
+    "managerModel": "shared_sdk_manager",
+    "capabilityProfile": "all_tools",
+    "userId": "@team-manager:atumplatform.com",
+    "deviceId": "ATUM_TEAM_MANAGER_66666666-6666-4666-8666-666666666666",
+    "assignmentEpoch": 7,
+    "assignmentState": "active",
+    "sessionState": "active",
+    "storeGeneration": 2,
+    "trust": "active",
+    "custodyGeneration": 1,
+    "providerState": "active"
+  }
+}

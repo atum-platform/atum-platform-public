@@ -1,0 +1,45 @@
+{
+  "vectors": [
+    {
+      "name": "an owner's message stops by its own event",
+      "item": {
+        "source": "matrix",
+        "roomId": "!t4Hq9xZ2pL7mK1vN:atumplatform.com",
+        "eventId": "$h7Kd2nQ9vL3pX8wR1tY6uZ0aB5cE4fG2iJ9kM3oP7sU"
+      },
+      "target": {
+        "kind": "turn",
+        "roomId": "!t4Hq9xZ2pL7mK1vN:atumplatform.com",
+        "eventId": "$h7Kd2nQ9vL3pX8wR1tY6uZ0aB5cE4fG2iJ9kM3oP7sU"
+      }
+    },
+    {
+      "name": "a follow-up stops by its synthetic event, not the owner's message it answers",
+      "item": {
+        "source": "followup",
+        "roomId": "!t4Hq9xZ2pL7mK1vN:atumplatform.com",
+        "eventId": "$h7Kd2nQ9vL3pX8wR1tY6uZ0aB5cE4fG2iJ9kM3oP7sU",
+        "parentInvocationId": "f9e4a7b6-1ca5-4d4e-9a7f-6b8c0d2e4f5a",
+        "waitDeviceServiceId": "c6b1d4e3-8f72-4a1b-8d4c-3e5f7a9b1c2d"
+      },
+      "target": {
+        "kind": "turn",
+        "roomId": "!t4Hq9xZ2pL7mK1vN:atumplatform.com",
+        "eventId": "$atum-followup-f9e4a7b6-1ca5-4d4e-9a7f-6b8c0d2e4f5a.c6b1d4e3-8f72-4a1b-8d4c-3e5f7a9b1c2d"
+      }
+    },
+    {
+      "name": "an occurrence stops by its synthetic event in the schedule's room",
+      "item": {
+        "source": "occurrence",
+        "roomId": "!t4Hq9xZ2pL7mK1vN:atumplatform.com",
+        "occurrenceId": "7b8c9d0e-1f2a-4b3c-9d4e-6f7a8b9c0d1e"
+      },
+      "target": {
+        "kind": "turn",
+        "roomId": "!t4Hq9xZ2pL7mK1vN:atumplatform.com",
+        "eventId": "$atum-occurrence-7b8c9d0e-1f2a-4b3c-9d4e-6f7a8b9c0d1e"
+      }
+    }
+  ]
+}

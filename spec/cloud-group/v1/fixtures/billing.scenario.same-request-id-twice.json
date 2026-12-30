@@ -1,0 +1,17 @@
+{
+  "facts": {
+    "invocationId": "6f1d0a52-9a3c-4b7e-8d21-0c4e5f7a9b13",
+    "abortedFull": {
+      "requestId": "req-full-0001",
+      "usedMicroProtons": 1200
+    },
+    "rerun": {
+      "requestId": "req-full-0001",
+      "usedMicroProtons": 300
+    },
+    "identicalRetries": 0
+  },
+  "expected": {
+    "chargedMicroProtons": 1500
+  }
+}

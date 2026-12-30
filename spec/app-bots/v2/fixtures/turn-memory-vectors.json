@@ -1,0 +1,217 @@
+{
+  "profile": "atum.turn-memory.conformance/2",
+  "vectors": [
+    {
+      "name": "guest authority",
+      "schema": "v2",
+      "valid": true,
+      "value": {
+        "profile": "atum.turn-memory/2",
+        "turn_id": "33333333-3333-4333-8333-333333333333",
+        "conversation_id": "8b9e181b-8923-8ff5-8fff-debaafdbda55",
+        "subject": {
+          "subject_id": "ps_SkinexaFixture_0123456789ABCDEFG",
+          "installation_id": "22222222-2222-4222-8222-222222222222",
+          "authority": "guest",
+          "locale": "vi",
+          "display_name": "Người dùng Atum"
+        },
+        "message": { "text": "Xin chào Exa", "attachments": [] },
+        "context": {
+          "channel": "atum",
+          "client": "desktop",
+          "capabilities": { "version": 1, "enabled": [] },
+          "memory": {
+            "state": "not_supplied",
+            "context_id": "44444444-4444-4444-8444-444444444444",
+            "entries": []
+          },
+          "handoff": null
+        }
+      }
+    },
+    {
+      "name": "linked authority",
+      "schema": "v2",
+      "valid": true,
+      "value": {
+        "profile": "atum.turn-memory/2",
+        "turn_id": "55555555-5555-4555-8555-555555555555",
+        "conversation_id": "84df3067-f096-8ab7-8dcb-70fa93af238b",
+        "subject": {
+          "subject_id": "ps_SkinexaFixture_0123456789ABCDEFG",
+          "installation_id": "22222222-2222-4222-8222-222222222222",
+          "authority": "linked",
+          "link_epoch": 7,
+          "locale": "en",
+          "display_name": "Atum user"
+        },
+        "message": { "text": "Hello Exa", "attachments": [] },
+        "context": {
+          "channel": "atum",
+          "client": "desktop",
+          "capabilities": { "version": 1, "enabled": [] },
+          "memory": {
+            "state": "not_supplied",
+            "context_id": "66666666-6666-4666-8666-666666666666",
+            "entries": []
+          },
+          "handoff": null
+        }
+      }
+    },
+    {
+      "name": "guest rejects a link epoch",
+      "schema": "v2",
+      "valid": false,
+      "value": {
+        "profile": "atum.turn-memory/2",
+        "turn_id": "33333333-3333-4333-8333-333333333333",
+        "conversation_id": "8b9e181b-8923-8ff5-8fff-debaafdbda55",
+        "subject": {
+          "subject_id": "ps_SkinexaFixture_0123456789ABCDEFG",
+          "installation_id": "22222222-2222-4222-8222-222222222222",
+          "authority": "guest",
+          "link_epoch": 1,
+          "locale": "vi",
+          "display_name": "Người dùng Atum"
+        },
+        "message": { "text": "Xin chào Exa", "attachments": [] },
+        "context": {
+          "channel": "atum",
+          "client": "desktop",
+          "capabilities": { "version": 1, "enabled": [] },
+          "memory": { "state": "not_supplied", "context_id": "44444444-4444-4444-8444-444444444444", "entries": [] },
+          "handoff": null
+        }
+      }
+    },
+    {
+      "name": "linked requires a positive link epoch",
+      "schema": "v2",
+      "valid": false,
+      "value": {
+        "profile": "atum.turn-memory/2",
+        "turn_id": "55555555-5555-4555-8555-555555555555",
+        "conversation_id": "84df3067-f096-8ab7-8dcb-70fa93af238b",
+        "subject": {
+          "subject_id": "ps_SkinexaFixture_0123456789ABCDEFG",
+          "installation_id": "22222222-2222-4222-8222-222222222222",
+          "authority": "linked",
+          "link_epoch": 0,
+          "locale": "en",
+          "display_name": "Atum user"
+        },
+        "message": { "text": "Hello Exa", "attachments": [] },
+        "context": {
+          "channel": "atum",
+          "client": "desktop",
+          "capabilities": { "version": 1, "enabled": [] },
+          "memory": { "state": "not_supplied", "context_id": "66666666-6666-4666-8666-666666666666", "entries": [] },
+          "handoff": null
+        }
+      }
+    },
+    {
+      "name": "linked rejects a missing link epoch",
+      "schema": "v2",
+      "valid": false,
+      "value": {
+        "profile": "atum.turn-memory/2",
+        "turn_id": "55555555-5555-4555-8555-555555555555",
+        "conversation_id": "84df3067-f096-8ab7-8dcb-70fa93af238b",
+        "subject": {
+          "subject_id": "ps_SkinexaFixture_0123456789ABCDEFG",
+          "installation_id": "22222222-2222-4222-8222-222222222222",
+          "authority": "linked",
+          "locale": "en",
+          "display_name": "Atum user"
+        },
+        "message": { "text": "Hello Exa", "attachments": [] },
+        "context": {
+          "channel": "atum",
+          "client": "desktop",
+          "capabilities": { "version": 1, "enabled": [] },
+          "memory": { "state": "not_supplied", "context_id": "66666666-6666-4666-8666-666666666666", "entries": [] },
+          "handoff": null
+        }
+      }
+    },
+    {
+      "name": "provider wire rejects platform consent evidence",
+      "schema": "v2",
+      "valid": false,
+      "value": {
+        "profile": "atum.turn-memory/2",
+        "turn_id": "33333333-3333-4333-8333-333333333333",
+        "conversation_id": "8b9e181b-8923-8ff5-8fff-debaafdbda55",
+        "guest_consent_at": "2026-10-20T03:04:05.123456Z",
+        "subject": {
+          "subject_id": "ps_SkinexaFixture_0123456789ABCDEFG",
+          "installation_id": "22222222-2222-4222-8222-222222222222",
+          "authority": "guest",
+          "locale": "vi",
+          "display_name": "Người dùng Atum"
+        },
+        "message": { "text": "Xin chào Exa", "attachments": [] },
+        "context": {
+          "channel": "atum",
+          "client": "desktop",
+          "capabilities": { "version": 1, "enabled": [] },
+          "memory": { "state": "not_supplied", "context_id": "44444444-4444-4444-8444-444444444444", "entries": [] },
+          "handoff": null
+        }
+      }
+    },
+    {
+      "name": "v1 linked regression vector",
+      "schema": "v1",
+      "valid": true,
+      "value": {
+        "profile": "atum.turn-memory/1",
+        "turn_id": "33333333-3333-4333-8333-333333333333",
+        "conversation_id": "1f85b893-22ff-8893-9627-3812bf8ae600",
+        "subject": {
+          "subject_id": "ps_SkinexaFixture_0123456789ABCDEFG",
+          "installation_id": "22222222-2222-4222-8222-222222222222",
+          "locale": "vi",
+          "display_name": "Người dùng Atum"
+        },
+        "message": { "text": "Xin chào Exa", "attachments": [] },
+        "context": {
+          "channel": "atum",
+          "client": "desktop",
+          "capabilities": { "version": 1, "enabled": [] },
+          "memory": { "state": "not_supplied", "context_id": "44444444-4444-4444-8444-444444444444", "entries": [] },
+          "handoff": null
+        }
+      }
+    },
+    {
+      "name": "v1 rejects v2 authority",
+      "schema": "v1",
+      "valid": false,
+      "value": {
+        "profile": "atum.turn-memory/1",
+        "turn_id": "33333333-3333-4333-8333-333333333333",
+        "conversation_id": "1f85b893-22ff-8893-9627-3812bf8ae600",
+        "subject": {
+          "subject_id": "ps_SkinexaFixture_0123456789ABCDEFG",
+          "installation_id": "22222222-2222-4222-8222-222222222222",
+          "authority": "linked",
+          "link_epoch": 7,
+          "locale": "vi",
+          "display_name": "Người dùng Atum"
+        },
+        "message": { "text": "Xin chào Exa", "attachments": [] },
+        "context": {
+          "channel": "atum",
+          "client": "desktop",
+          "capabilities": { "version": 1, "enabled": [] },
+          "memory": { "state": "not_supplied", "context_id": "44444444-4444-4444-8444-444444444444", "entries": [] },
+          "handoff": null
+        }
+      }
+    }
+  ]
+}

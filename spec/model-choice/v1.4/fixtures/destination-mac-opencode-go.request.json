@@ -1,0 +1,12 @@
+{
+  "profile": "atum.model-choice/1.4",
+  "requestId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  "expectedRevision": 3,
+  "policyDigest": "489e82bcce6008fd0cae824623b3e323bf7a8820a18e34bf8bab815f7999d7a0",
+  "choice": {
+    "destination": "mac:mini-a",
+    "source": "opencode_go",
+    "model": "glm-5.2",
+    "effort": "high"
+  }
+}

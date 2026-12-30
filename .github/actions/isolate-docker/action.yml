@@ -1,0 +1,37 @@
+name: Isolate Docker client configuration
+description: Isolate DOCKER_CONFIG to an empty auths config on the active local Unix Docker socket, or clean it up.
+inputs:
+  mode:
+    description: "setup or cleanup"
+    required: false
+    default: setup
+runs:
+  using: composite
+  steps:
+    - name: Set up isolated Docker client configuration
+      if: inputs.mode == 'setup'
+      shell: bash
+      run: |
+        set -euo pipefail
+        active_context="$(docker context show)"
+        docker_host="$(docker context inspect "$active_context" --format '{{.Endpoints.docker.Host}}')"
+        if [[ "$docker_host" != unix://* ]]; then
+          echo "Expected a local Unix Docker socket, got an unsupported endpoint" >&2
+          exit 1
+        fi
+        docker_config="$RUNNER_TEMP/atum-docker-config-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+        mkdir -p "$docker_config"
+        printf '{"auths":{}}\n' > "$docker_config/config.json"
+        {
+          printf 'DOCKER_CONFIG=%s\n' "$docker_config"
+          printf 'DOCKER_HOST=%s\n' "$docker_host"
+        } >> "$GITHUB_ENV"
+
+    - name: Remove isolated Docker client configuration
+      if: inputs.mode == 'cleanup'
+      shell: bash
+      run: |
+        if [[ -n "${DOCKER_CONFIG:-}" && "$DOCKER_CONFIG" == "$RUNNER_TEMP"/atum-docker-config-* ]]; then
+          rm -f "$DOCKER_CONFIG/config.json"
+          rmdir "$DOCKER_CONFIG" 2>/dev/null || true
+        fi

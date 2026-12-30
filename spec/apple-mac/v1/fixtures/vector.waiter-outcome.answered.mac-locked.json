@@ -1,0 +1,9 @@
+{
+  "facts": {
+    "kind": "write",
+    "dispatched": true,
+    "stopped": false,
+    "mac_status": "mac_locked"
+  },
+  "status": "mac_locked"
+}

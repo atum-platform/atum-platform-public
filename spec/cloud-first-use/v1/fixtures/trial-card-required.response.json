@@ -1,0 +1,21 @@
+{
+  "trial": {
+    "offerVersion": 1,
+    "status": "preparing",
+    "startableNow": true,
+    "terms": {
+      "durationMs": 604800000,
+      "cardRequired": true,
+      "autoRenew": false,
+      "disclosureVersion": 1,
+      "modelAliases": [
+        "default"
+      ],
+      "includedMicroProtons": 20000000000,
+      "includedComputeSeconds": 36000,
+      "includedStorageBytes": 1073741824,
+      "concurrentTasks": 1
+    },
+    "acceptedAt": 1790672400000
+  }
+}

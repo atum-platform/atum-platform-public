@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 5,
+  "channels": [
+    {
+      "id": "14000000-0000-4000-8000-000000000002",
+      "companyId": "14000000-0000-4000-8000-000000000001",
+      "displayName": "general",
+      "visibility": "public",
+      "topic": "Team updates",
+      "purpose": "Daily coordination",
+      "state": "active",
+      "memberCount": 3,
+      "joined": true,
+      "systemKey": "default"
+    }
+  ]
+}

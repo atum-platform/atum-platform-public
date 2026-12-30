@@ -1,0 +1,445 @@
+{
+  "contract_id": "atum.local-macos.hosted-messaging",
+  "version": 1,
+  "status": "frozen",
+  "frozen_at": "2026-08-12",
+  "scope": {
+    "client": "Atum Electron macOS desktop",
+    "base_path": "/api/desktop/v1",
+    "hosted_state_mutated_by_this_pack": false,
+    "web_product_in_scope": false,
+    "group_conversations_in_scope": false
+  },
+  "invariants": [
+    "authenticated_user_is_derived_only_from_the_verified_bearer_token",
+    "membership_is_checked_server_side_for_every_conversation_resource",
+    "client_values_never_set_server_owned_identity_provenance_status_or_timestamps",
+    "http_cursor_backfill_is_authoritative_and_realtime_is_only_a_latency_hint",
+    "a_retried_mutation_is_idempotent_or_returns_idempotency_conflict",
+    "errors_are_never_projected_as_empty_success",
+    "local_cache_and_drafts_never_authorize_hosted_writes"
+  ],
+  "auth": {
+    "scheme": "supabase_user_access_token",
+    "transport": "Authorization: Bearer <access_token>",
+    "bearer_required": true,
+    "cookies_allowed": false,
+    "renderer_token_access": "preload_request_bridge_only",
+    "token_owner": "electron_main_process",
+    "refresh_owner": "electron_main_process",
+    "service_role_reachable_from_client": false,
+    "verified_claims": ["sub", "exp", "aud"],
+    "failure_codes": ["unauthorized", "token_expired", "auth_unavailable"]
+  },
+  "wire": {
+    "content_type": "application/json; charset=utf-8",
+    "timestamps": "RFC3339_UTC",
+    "identifiers": "lowercase_UUID",
+    "cursor": "opaque_base64url_server_token",
+    "request_id_header": "x-request-id",
+    "idempotency_header": "idempotency-key",
+    "error_envelope": {
+      "required_fields": ["error.code", "error.message_key", "error.retryable", "error.request_id"],
+      "optional_fields": ["error.retry_after_ms", "error.details"]
+    }
+  },
+  "server_owned_fields": [
+    "id",
+    "sender_id",
+    "sender_type",
+    "owner_user_id",
+    "user_id",
+    "participant_ids",
+    "created_at",
+    "updated_at",
+    "edited_at",
+    "recalled_at",
+    "read_at",
+    "status",
+    "version",
+    "storage_path",
+    "storage_bucket",
+    "change_id",
+    "sync_cursor",
+    "provenance",
+    "verified"
+  ],
+  "endpoints": [
+    {
+      "operation_id": "desktopSession",
+      "method": "GET",
+      "path": "/api/desktop/v1/session",
+      "request_fields": [],
+      "success_statuses": [200],
+      "response_fields": ["user", "realtime", "server_time", "sync_cursor"]
+    },
+    {
+      "operation_id": "listConversations",
+      "method": "GET",
+      "path": "/api/desktop/v1/conversations",
+      "request_fields": ["cursor", "limit", "query"],
+      "success_statuses": [200],
+      "response_fields": ["conversations", "next_cursor", "has_more"]
+    },
+    {
+      "operation_id": "createConversation",
+      "method": "POST",
+      "path": "/api/desktop/v1/conversations",
+      "request_fields": ["contact_user_id", "specialist", "client_operation_id"],
+      "success_statuses": [200, 201],
+      "response_fields": ["conversation", "replayed"]
+    },
+    {
+      "operation_id": "listMessages",
+      "method": "GET",
+      "path": "/api/desktop/v1/conversations/{conversation_id}/messages",
+      "request_fields": ["before_cursor", "limit"],
+      "success_statuses": [200],
+      "response_fields": ["messages", "next_cursor", "has_more"]
+    },
+    {
+      "operation_id": "sendMessage",
+      "method": "POST",
+      "path": "/api/desktop/v1/conversations/{conversation_id}/messages",
+      "request_fields": ["client_message_id", "content", "locale", "reply_to_message_id", "attachment_ids"],
+      "success_statuses": [200, 201],
+      "response_fields": ["message", "replayed"]
+    },
+    {
+      "operation_id": "editMessage",
+      "method": "PATCH",
+      "path": "/api/desktop/v1/messages/{message_id}",
+      "request_fields": ["content", "expected_version", "client_operation_id"],
+      "success_statuses": [200],
+      "response_fields": ["message", "replayed"]
+    },
+    {
+      "operation_id": "recallMessage",
+      "method": "POST",
+      "path": "/api/desktop/v1/messages/{message_id}/recall",
+      "request_fields": ["expected_version", "client_operation_id"],
+      "success_statuses": [200],
+      "response_fields": ["message", "replayed"]
+    },
+    {
+      "operation_id": "forwardMessage",
+      "method": "POST",
+      "path": "/api/desktop/v1/messages/{message_id}/forward",
+      "request_fields": ["target_conversation_id", "client_message_id"],
+      "success_statuses": [200, 201],
+      "response_fields": ["message", "replayed"]
+    },
+    {
+      "operation_id": "putReaction",
+      "method": "PUT",
+      "path": "/api/desktop/v1/messages/{message_id}/reactions/{emoji}",
+      "request_fields": ["client_operation_id"],
+      "success_statuses": [200, 201],
+      "response_fields": ["reaction", "replayed"]
+    },
+    {
+      "operation_id": "deleteReaction",
+      "method": "DELETE",
+      "path": "/api/desktop/v1/messages/{message_id}/reactions/{emoji}",
+      "request_fields": ["client_operation_id"],
+      "success_statuses": [200, 204],
+      "response_fields": ["removed", "replayed"]
+    },
+    {
+      "operation_id": "markRead",
+      "method": "PUT",
+      "path": "/api/desktop/v1/conversations/{conversation_id}/read",
+      "request_fields": ["through_message_id", "client_operation_id"],
+      "success_statuses": [200],
+      "response_fields": ["read_state", "replayed"]
+    },
+    {
+      "operation_id": "setConversationState",
+      "method": "PATCH",
+      "path": "/api/desktop/v1/conversations/{conversation_id}/state",
+      "request_fields": ["archived", "muted", "pinned", "client_operation_id"],
+      "success_statuses": [200],
+      "response_fields": ["conversation_state", "replayed"]
+    },
+    {
+      "operation_id": "searchMessages",
+      "method": "GET",
+      "path": "/api/desktop/v1/search/messages",
+      "request_fields": ["q", "conversation_id", "before_cursor", "limit", "kind"],
+      "success_statuses": [200],
+      "response_fields": ["results", "next_cursor", "has_more"]
+    },
+    {
+      "operation_id": "createMediaUpload",
+      "method": "POST",
+      "path": "/api/desktop/v1/media/uploads",
+      "request_fields": ["client_attachment_id", "filename", "content_type", "byte_size", "sha256"],
+      "success_statuses": [201],
+      "response_fields": ["attachment_id", "upload_url", "upload_headers", "expires_at"]
+    },
+    {
+      "operation_id": "completeMediaUpload",
+      "method": "POST",
+      "path": "/api/desktop/v1/media/uploads/{attachment_id}/complete",
+      "request_fields": ["client_operation_id"],
+      "success_statuses": [200],
+      "response_fields": ["attachment", "replayed"]
+    },
+    {
+      "operation_id": "cancelMediaUpload",
+      "method": "DELETE",
+      "path": "/api/desktop/v1/media/uploads/{attachment_id}",
+      "request_fields": ["client_operation_id"],
+      "success_statuses": [200, 204],
+      "response_fields": ["removed", "replayed"]
+    },
+    {
+      "operation_id": "getMediaDownload",
+      "method": "GET",
+      "path": "/api/desktop/v1/media/{attachment_id}/download",
+      "request_fields": [],
+      "success_statuses": [200],
+      "response_fields": ["download_url", "expires_at", "filename", "content_type", "byte_size", "sha256"]
+    },
+    {
+      "operation_id": "backfillSync",
+      "method": "GET",
+      "path": "/api/desktop/v1/sync",
+      "request_fields": ["cursor", "limit"],
+      "success_statuses": [200],
+      "response_fields": ["changes", "next_cursor", "has_more", "server_time"]
+    }
+  ],
+  "message_contract": {
+    "client_message_id": "UUID generated once and retained across retries",
+    "idempotency_identity": ["authenticated_user_id", "conversation_id", "client_message_id"],
+    "idempotency_conflict": "same identity with different normalized request bytes returns 409 idempotency_conflict",
+    "ordering": ["created_at", "id"],
+    "backfill_order": "newest_first",
+    "canonical_message_fields": [
+      "id", "conversation_id", "sender", "content", "kind", "attachments", "reply_to_message_id",
+      "forwarded_from", "reactions", "version", "created_at", "edited_at", "recalled_at", "delivery"
+    ],
+    "edit": {
+      "sender_only": true,
+      "compare_and_swap_field": "expected_version",
+      "history_server_only": true,
+      "recalled_messages_editable": false
+    },
+    "read": {
+      "monotonic": true,
+      "input": "through_message_id",
+      "server_projection": ["last_read_message_id", "read_at"],
+      "cannot_move_backward": true
+    }
+  },
+  "sync": {
+    "authority": "GET /api/desktop/v1/sync",
+    "source": "server-authored monotonic messaging change ledger",
+    "cursor_client_decodable": false,
+    "cursor_user_bound": true,
+    "cursor_monotonic": true,
+    "initial_sync": "cursor omitted returns a bounded current snapshot followed by a continuation cursor",
+    "resume": "repeat until has_more is false before declaring synchronized",
+    "expired_cursor": "409 sync_cursor_expired with reset_required=true",
+    "dedupe_key": ["change_id"],
+    "entities": ["conversation", "participant", "message", "reaction", "read_state", "attachment"],
+    "tombstones_required": true
+  },
+  "realtime": {
+    "transport": "Supabase Realtime private broadcast",
+    "topic": "user:{authenticated_user_id}:messaging:v1",
+    "client_publish_allowed": false,
+    "event": {
+      "name": "sync_available",
+      "fields": ["cursor_hint"],
+      "contains_message_body": false
+    },
+    "gapless": false,
+    "reconnect_rule": "always invoke backfillSync from the last committed local cursor",
+    "typing": {
+      "transport": "private ephemeral broadcast",
+      "topic": "conversation:{conversation_id}:typing:v1",
+      "membership_authorized": true,
+      "persisted": false,
+      "ttl_ms": 8000,
+      "client_fields": ["active"],
+      "server_projects_actor": true
+    }
+  },
+  "local_boundary": {
+    "drafts": {
+      "authority": "local_only",
+      "key": ["account_id", "conversation_id"],
+      "hosted_sync": false,
+      "persist_on_send_failure": true,
+      "clear_only_after_server_ack": true
+    },
+    "cache": {
+      "authority": "non_authoritative_projection",
+      "writer": "electron_main_process",
+      "contains": ["server_entities", "pending_mutations", "last_committed_sync_cursor", "drafts"],
+      "must_not_contain": ["service_role_key", "raw_refresh_token_in_renderer", "authorization_decisions"],
+      "offline_startup": true,
+      "account_partitioned": true,
+      "schema_versioned": true,
+      "reset_behavior": "discard projection then full sync; retain drafts unless user explicitly discards them"
+    }
+  },
+  "media": {
+    "bucket_visibility": "private",
+    "upload_authority": "short_lived_server_minted_signed_url",
+    "download_authority": "short_lived_membership_checked_signed_url",
+    "storage_path_owner": "server",
+    "attachment_status_owner": "server",
+    "finalize_checks": ["object_exists", "byte_size", "content_type", "sha256", "authenticated_uploader"],
+    "limits": {
+      "max_file_bytes": 2147483648,
+      "max_attachments_per_message": 10,
+      "filename_max_codepoints": 255
+    },
+    "required_states": ["local", "authorizing", "uploading", "paused_offline", "verifying", "ready", "failed", "cancelled"]
+  },
+  "search": {
+    "server_authoritative": true,
+    "membership_filtered": true,
+    "minimum_query_codepoints": 2,
+    "message_content": "Postgres full-text search with a documented Vietnamese-safe configuration",
+    "filenames": "normalized trigram search",
+    "recalled_content_searchable": false,
+    "cursor_paginated": true,
+    "offline_behavior": "local cache search may return explicitly labelled partial results"
+  },
+  "state_model": {
+    "connectivity_states": ["loading", "online", "offline_cached", "reconnecting", "auth_expired", "error"],
+    "mutation_states": ["queued", "sending", "sent", "failed_retryable", "failed_terminal", "conflicted"],
+    "required_recoveries": {
+      "offline_cached": "queue idempotent mutation and retry after auth plus sync recovery",
+      "auth_expired": "main process refreshes once; on failure show sign-in recovery without deleting drafts",
+      "failed_retryable": "retain request identity and retry after backoff or explicit user action",
+      "failed_terminal": "retain draft or attachment and show localized corrective action",
+      "conflicted": "fetch authoritative entity and ask the user to retry the intended edit",
+      "sync_cursor_expired": "retain drafts and pending mutations, reset projection, perform full sync, then replay safe mutations"
+    }
+  },
+  "http_errors": {
+    "required_codes": [
+      "invalid_request", "unauthorized", "token_expired", "forbidden", "not_found", "feature_unavailable",
+      "idempotency_conflict", "version_conflict", "rate_limited", "sync_cursor_expired", "upload_invalid",
+      "payload_too_large", "temporarily_unavailable", "internal_error"
+    ],
+    "retryable_codes": ["token_expired", "rate_limited", "temporarily_unavailable"],
+    "status_map": {
+      "invalid_request": 400,
+      "unauthorized": 401,
+      "token_expired": 401,
+      "forbidden": 403,
+      "not_found": 404,
+      "feature_unavailable": 409,
+      "idempotency_conflict": 409,
+      "version_conflict": 409,
+      "sync_cursor_expired": 409,
+      "payload_too_large": 413,
+      "rate_limited": 429,
+      "temporarily_unavailable": 503
+    }
+  },
+  "schema_requirements": {
+    "baseline_max_migration": "0045",
+    "allocation": "above_current_head_unallocated",
+    "allocated_migration_number": null,
+    "additive_only": true,
+    "required_changes": [
+      {
+        "id": "message_edit_versioning",
+        "shape": "messages version, edited_at and server-only edit history with compare-and-swap mutation"
+      },
+      {
+        "id": "stable_idempotency",
+        "shape": "dedicated client_message_id/client_operation_id uniqueness bound to verified actor and normalized request fingerprint"
+      },
+      {
+        "id": "monotonic_read_cursor",
+        "shape": "participant last_read_message_id/read_at advanced by a server function and never client-authored directly"
+      },
+      {
+        "id": "messaging_change_ledger",
+        "shape": "append-only monotonic per-user change projection with tombstones and retention sufficient for cursor recovery"
+      },
+      {
+        "id": "conversation_personal_state",
+        "shape": "per-user pinned/muted/archived state without granting shared conversation mutation"
+      },
+      {
+        "id": "message_search",
+        "shape": "membership-filtered message-content and attachment-filename search indexes excluding recalled content"
+      },
+      {
+        "id": "messaging_attachments",
+        "shape": "private storage metadata, uploader, verified status, message binding, digest, size, MIME type and thumbnail derivatives"
+      },
+      {
+        "id": "realtime_watermark",
+        "shape": "database-authored private sync-available broadcasts carrying only a cursor hint"
+      }
+    ],
+    "required_security": [
+      "RLS or security-definer functions verify conversation membership",
+      "desktop routes derive actor from bearer token and use allowlisted response projections",
+      "service-role credentials never cross the hosted server boundary",
+      "storage object paths and lifecycle status are server-owned",
+      "client grants exclude provenance identity authorship status timestamps verification and ownership"
+    ]
+  },
+  "current_reuse": [
+    {
+      "source": "atum.conversations and atum.conversation_participants",
+      "reuse": "membership, direct and specialist conversation identity, read_at and archived_at foundation"
+    },
+    {
+      "source": "atum.messages plus messages_conversation_timeline_idx",
+      "reuse": "ordered history, reply and forward references, recall marker, kind/payload and realtime source"
+    },
+    {
+      "source": "atum.message_reactions",
+      "reuse": "reaction identity, RLS and realtime publication"
+    },
+    {
+      "source": "atum.contacts and ensure_direct_conversation",
+      "reuse": "contact-gated direct-message creation"
+    },
+    {
+      "source": "ensure_user_specialist_conversation and platform message routes",
+      "reuse": "Moon/Andy participant authority and app-authored message projection"
+    },
+    {
+      "source": "get_anonymous_conversation_history and list_anonymous_conversations",
+      "reuse": "tuple cursor pattern, bounded history and server allowlist projection"
+    },
+    {
+      "source": "Supabase private realtime policies and broadcast functions",
+      "reuse": "membership-authorized ephemeral delivery transport"
+    }
+  ],
+  "implementation_gaps": [
+    "all current human-facing /api/conversations and /api/messages routes authenticate cookies rather than desktop bearer tokens",
+    "the conversation roster route currently projects only anonymous conversations",
+    "there is no authoritative cross-entity sync ledger or opaque resume cursor",
+    "message edit/version history and compare-and-swap are absent",
+    "read state has a timestamp but no monotonic message cursor or desktop endpoint",
+    "reaction POST toggling is not retry-safe; desktop requires idempotent PUT and DELETE",
+    "forward currently lacks a client idempotency identity",
+    "attachments, private messaging storage, upload finalization and media download authorization are absent",
+    "message search and attachment filename search are absent",
+    "typing exists only for allowed non-anonymous client broadcast and lacks the frozen desktop projection",
+    "desktop session bootstrap, standard error envelopes, request correlation and retry-after semantics are absent",
+    "the existing realtime table/broadcast events do not provide a durable gap-recovery watermark"
+  ],
+  "fixture_manifest": [
+    {"file": "fixtures/send-message.request.json", "operation_id": "sendMessage", "direction": "request"},
+    {"file": "fixtures/send-message.response.json", "operation_id": "sendMessage", "direction": "response"},
+    {"file": "fixtures/sync.response.json", "operation_id": "backfillSync", "direction": "response"},
+    {"file": "fixtures/error.response.json", "operation_id": "editMessage", "direction": "response"},
+    {"file": "fixtures/media-upload.response.json", "operation_id": "createMediaUpload", "direction": "response"}
+  ]
+}

@@ -1,0 +1,696 @@
+{
+  "profile": "atum.legacy-registration-import/1",
+  "note": "Trusted import of the six bundled registrations as public projections (private agentSources removed). These are not public submissions and atum.app-submission/2 is not shaped to fit them. Each registration's canonical JSON hashes to manifest_digest.",
+  "source": "apps/shell/src/lib/app-registrations.json at origin/main 936bb102f",
+  "entries": [
+    {
+      "slug": "troly",
+      "state": "active",
+      "manifest_digest": "3282892d8d2316f9eff75c2a7f1aea99ca1fd7a0a86353b2ecd9f43f7b610641",
+      "registration": {
+        "appId": "00000000-0000-4000-8000-000000000001",
+        "specialist": {
+          "id": "troly",
+          "name": "Trợ lý",
+          "subtitle": null,
+          "status": "live",
+          "accent": null,
+          "verified": false,
+          "rosterOrder": 0,
+          "avatar": null,
+          "protocolCapabilities": [
+            "response.streaming",
+            "actions.confirm"
+          ],
+          "sharedMemoryCategories": [
+            "life_event",
+            "preference",
+            "fact"
+          ]
+        },
+        "ordinaryProfile": "atum.turn/1",
+        "memoryContext": "not_supplied",
+        "connection": null,
+        "surface": null,
+        "artifactAccess": "linked_subject"
+      }
+    },
+    {
+      "slug": "moon",
+      "state": "active",
+      "manifest_digest": "777e6b97fb2578b6bb1cdbc80c7874820cc08ab3d7d067c59821046034e3ae56",
+      "registration": {
+        "appId": "00000000-0000-4000-8000-000000000002",
+        "specialist": {
+          "id": "moon",
+          "name": "Moon",
+          "subtitle": {
+            "vi": "Chuyên gia chiêm tinh",
+            "en": "Astrology specialist"
+          },
+          "status": "live",
+          "accent": "#D8612F",
+          "verified": true,
+          "rosterOrder": 1,
+          "avatar": "☾",
+          "avatarSrc": "/specialists/moon-bot-v7.png",
+          "intake": {
+            "fields": [
+              {
+                "name": "preferred_name",
+                "type": "text"
+              },
+              {
+                "name": "dob",
+                "type": "date"
+              },
+              {
+                "name": "birth_time",
+                "type": "time"
+              },
+              {
+                "name": "birth_city",
+                "type": "text"
+              },
+              {
+                "name": "gender",
+                "type": "select",
+                "options": [
+                  {
+                    "value": "male",
+                    "label": {
+                      "vi": "Nam",
+                      "en": "Male"
+                    }
+                  },
+                  {
+                    "value": "female",
+                    "label": {
+                      "vi": "Nữ",
+                      "en": "Female"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "protocolCapabilities": [
+            "intake.modal",
+            "panel.artifact",
+            "panel.embed",
+            "panel.progress",
+            "response.streaming"
+          ],
+          "sharedMemoryCategories": [
+            "life_event",
+            "relationship",
+            "concern",
+            "spiritual"
+          ]
+        },
+        "ordinaryProfile": "atum.turn-memory/1",
+        "memoryContext": "not_supplied",
+        "connection": {
+          "authorizeUrl": "https://moon.atumplatform.com/atum/lien-ket"
+        },
+        "surface": {
+          "web_origin": "https://moon.atumplatform.com",
+          "panel_menu": [
+            {
+              "id": "chat",
+              "label_vi": "Chat",
+              "label_en": "Chat",
+              "icon": "message",
+              "path": "/chat"
+            },
+            {
+              "id": "library",
+              "label_vi": "Thư viện",
+              "label_en": "Library",
+              "icon": "books",
+              "path": "/thu-vien",
+              "ios_route": {
+                "id": "library-reader",
+                "path": "/reader/thu-vien"
+              }
+            },
+            {
+              "id": "readings",
+              "label_vi": "Luận giải",
+              "label_en": "Readings",
+              "icon": "book-2",
+              "path": "/readings",
+              "ios_route": {
+                "id": "readings-reader",
+                "path": "/reader/readings"
+              }
+            },
+            {
+              "id": "nhan-duyen",
+              "label_vi": "Nhân Duyên",
+              "label_en": "Matchmaker",
+              "icon": "hearts",
+              "path": "/nhan-duyen"
+            },
+            {
+              "id": "tarot",
+              "label_vi": "Tarot",
+              "label_en": "Tarot",
+              "icon": "cards",
+              "path": "/tarot",
+              "ios_route": {
+                "id": "tarot-reader",
+                "path": "/reader/tarot"
+              }
+            },
+            {
+              "id": "do-gio-sinh",
+              "label_vi": "Dò Giờ Sinh",
+              "label_en": "Birth Time Finder",
+              "icon": "clock-search",
+              "path": "/birth-time-explorer/start"
+            }
+          ],
+          "composer_actions": [
+            {
+              "id": "readings",
+              "label_vi": "Luận giải",
+              "label_en": "Readings",
+              "icon": "book-2",
+              "path": "/readings",
+              "ios_route": {
+                "id": "readings-reader",
+                "path": "/reader/readings"
+              }
+            },
+            {
+              "id": "tarot",
+              "label_vi": "Tarot",
+              "label_en": "Tarot",
+              "icon": "cards",
+              "path": "/tarot",
+              "ios_route": {
+                "id": "tarot-reader",
+                "path": "/reader/tarot"
+              }
+            },
+            {
+              "id": "nhan-duyen",
+              "label_vi": "Nhân Duyên",
+              "label_en": "Matchmaker",
+              "icon": "hearts",
+              "path": "/nhan-duyen"
+            },
+            {
+              "id": "top-up",
+              "label_vi": "Nạp tin nhắn",
+              "label_en": "Top Up Messages",
+              "icon": "coin",
+              "path": "/pricing"
+            }
+          ],
+          "chat_chips": true,
+          "ios_non_commerce_route_ids": [
+            "nhan-duyen",
+            "tarot-reader",
+            "readings-reader",
+            "library-reader"
+          ],
+          "starter_chips": [
+            {
+              "id": "starter_today",
+              "label": {
+                "vi": "Hôm nay của mình thế nào?",
+                "en": "How does my day look?"
+              },
+              "tone": "neutral",
+              "icon": "sparkle",
+              "action": {
+                "kind": "reply",
+                "text": {
+                  "vi": "Hôm nay của mình thế nào?",
+                  "en": "How does my day look today?"
+                }
+              }
+            },
+            {
+              "id": "starter_tarot",
+              "label": {
+                "vi": "Rút một lá Tarot",
+                "en": "Draw a Tarot card"
+              },
+              "tone": "neutral",
+              "icon": "cards",
+              "action": {
+                "kind": "reply",
+                "text": {
+                  "vi": "Rút giúp mình một lá Tarot nhé",
+                  "en": "Draw a Tarot card for me"
+                }
+              }
+            },
+            {
+              "id": "starter_nhan_duyen",
+              "label": {
+                "vi": "Xem Nhân Duyên",
+                "en": "Find a match"
+              },
+              "tone": "neutral",
+              "icon": "heart",
+              "action": {
+                "kind": "route",
+                "route_id": "nhan-duyen"
+              }
+            }
+          ],
+          "chip_labels": {
+            "nd_daily_box": {
+              "vi": "Mở Hộp duyên hôm nay",
+              "en": "Open today's Matchmaker box"
+            }
+          },
+          "chip_label_instance_routes": {
+            "nd_daily_box": "nhan-duyen"
+          }
+        },
+        "history": {
+          "path": "/api/atum/history",
+          "disclosureVersion": 2,
+          "sources": [
+            {
+              "id": "web",
+              "label": {
+                "vi": "Moon web",
+                "en": "Moon web"
+              }
+            },
+            {
+              "id": "telegram",
+              "label": {
+                "vi": "Telegram",
+                "en": "Telegram"
+              }
+            },
+            {
+              "id": "zalo",
+              "label": {
+                "vi": "Zalo",
+                "en": "Zalo"
+              }
+            }
+          ]
+        },
+        "artifactAccess": "linked_subject"
+      }
+    },
+    {
+      "slug": "andy",
+      "state": "active",
+      "manifest_digest": "c3a29a413b874c0dfd50debac7c8d999d615bdb4aa5e215ed9b8d7c37fae5670",
+      "registration": {
+        "appId": "00000000-0000-4000-8000-000000000003",
+        "specialist": {
+          "id": "andy",
+          "name": "Andy",
+          "subtitle": {
+            "vi": "Người đồng hành tinh thần",
+            "en": "Mental & emotional guide"
+          },
+          "status": "live",
+          "accent": "#5A9B8A",
+          "verified": true,
+          "rosterOrder": 2,
+          "avatar": "A",
+          "avatarSrc": "/specialists/andy-avatar.svg",
+          "protocolCapabilities": [
+            "response.streaming"
+          ],
+          "sharedMemoryCategories": [
+            "life_event",
+            "relationship",
+            "concern",
+            "health"
+          ],
+          "bio": {
+            "description": {
+              "vi": "Andy cùng bạn nhìn rõ điều đang diễn ra bên trong bằng một góc nhìn tâm lý, không dựa vào chiêm tinh.",
+              "en": "Andy helps you understand what is happening inside through a grounded, non-astrological lens."
+            },
+            "capabilities": [
+              {
+                "vi": "Gọi tên cảm xúc và những nhu cầu đang bị bỏ quên.",
+                "en": "Name emotions and needs that have gone unattended."
+              },
+              {
+                "vi": "Gỡ từng nút thắt trong một tình huống khó hoặc một mối quan hệ.",
+                "en": "Untangle difficult situations and relationships, one thread at a time."
+              },
+              {
+                "vi": "Đề xuất bước nhỏ, thực tế để bạn lấy lại thăng bằng.",
+                "en": "Suggest small, practical steps to regain your footing."
+              }
+            ]
+          }
+        },
+        "ordinaryProfile": "atum.turn-memory/1",
+        "memoryContext": "consented",
+        "connection": {
+          "authorizeUrl": "https://andy.atumplatform.com/atum/connect"
+        },
+        "surface": {
+          "web_origin": "https://andy.atumplatform.com",
+          "panel_menu": [
+            {
+              "id": "chat",
+              "label_vi": "Chat",
+              "label_en": "Chat",
+              "icon": "message",
+              "path": "/chat",
+              "ios_route": {
+                "id": "chat-reader",
+                "path": "/reader/chat"
+              }
+            },
+            {
+              "id": "reports",
+              "label_vi": "Báo cáo",
+              "label_en": "Reports",
+              "icon": "report",
+              "path": "/bao-cao",
+              "ios_route": {
+                "id": "reports-reader",
+                "path": "/reader/reports"
+              }
+            }
+          ],
+          "composer_actions": [
+            {
+              "id": "reports",
+              "label_vi": "Báo cáo",
+              "label_en": "Reports",
+              "icon": "report",
+              "path": "/bao-cao",
+              "ios_route": {
+                "id": "reports-reader",
+                "path": "/reader/reports"
+              }
+            }
+          ],
+          "ios_non_commerce_route_ids": [
+            "chat-reader",
+            "reports-reader"
+          ],
+          "chat_chips": true,
+          "starter_chips": [
+            {
+              "id": "starter_reports",
+              "label": {
+                "vi": "Báo cáo",
+                "en": "Reports"
+              },
+              "tone": "neutral",
+              "action": {
+                "kind": "route",
+                "route_id": "reports-reader"
+              }
+            }
+          ]
+        },
+        "artifactAccess": "action_resource"
+      }
+    },
+    {
+      "slug": "skinexa",
+      "state": "active",
+      "manifest_digest": "66af69f35dd690b23ec34c111e40329d97dd7594199dd2c218e894644eb48776",
+      "registration": {
+        "appId": "337ead93-5add-4977-b4c9-88a6cdc531bc",
+        "presentation": {
+          "name": {
+            "vi": "Skinexa",
+            "en": "Skinexa"
+          },
+          "subtitle": {
+            "vi": "Trợ lý chăm sóc da Exa",
+            "en": "Exa skincare assistant"
+          },
+          "description": {
+            "vi": "Trò chuyện với Exa về chăm sóc da. Bạn có thể bắt đầu ở chế độ khách và kết nối tài khoản Skinexa sau.",
+            "en": "Chat with Exa about skincare. Start as a guest and optionally connect a Skinexa account later."
+          },
+          "accent": "#10B3D6",
+          "affiliation": "partner",
+          "roster_default": true
+        },
+        "specialist": {
+          "id": "skinexa",
+          "name": "Skinexa",
+          "subtitle": {
+            "vi": "Trợ lý chăm sóc da Exa",
+            "en": "Exa skincare assistant"
+          },
+          "status": "live",
+          "accent": "#10B3D6",
+          "verified": true,
+          "rosterOrder": 5,
+          "avatar": null,
+          "avatarSrc": "/specialists/skinexa-logo-full-canvas.png",
+          "protocolCapabilities": [
+            "response.streaming"
+          ],
+          "sharedMemoryCategories": []
+        },
+        "ordinaryProfile": "atum.turn-memory/2",
+        "memoryContext": "not_supplied",
+        "connection": {
+          "authorizeUrl": "https://skinexa.ai/atum/connect"
+        },
+        "surface": {
+          "web_origin": "https://skinexa.ai",
+          "panel_menu": [
+            {
+              "id": "chat",
+              "label_vi": "Chat",
+              "label_en": "Chat",
+              "icon": "message",
+              "path": "/chat"
+            },
+            {
+              "id": "product-check",
+              "label_vi": "Tìm sản phẩm",
+              "label_en": "Find a product",
+              "icon": "magnifying-glass",
+              "path": "/reader/product-check"
+            },
+            {
+              "id": "beauty-knowledge",
+              "label_vi": "Kiến thức làm đẹp",
+              "label_en": "Beauty knowledge",
+              "icon": "books",
+              "path": "/reader/beauty-knowledge"
+            },
+            {
+              "id": "dna-analysis",
+              "label_vi": "Phân tích DNA",
+              "label_en": "DNA analysis",
+              "icon": "flask",
+              "path": "/reader/dna-analysis"
+            },
+            {
+              "id": "faq",
+              "label_vi": "Câu hỏi thường gặp",
+              "label_en": "FAQ",
+              "icon": "question",
+              "path": "/reader/faq"
+            }
+          ],
+          "composer_actions": [
+            {
+              "id": "product-check",
+              "label_vi": "Tìm sản phẩm",
+              "label_en": "Find a product",
+              "icon": "magnifying-glass",
+              "path": "/reader/product-check"
+            }
+          ],
+          "ios_non_commerce_route_ids": [
+            "product-check",
+            "beauty-knowledge",
+            "dna-analysis",
+            "faq"
+          ],
+          "chat_chips": true,
+          "starter_chips": [
+            {
+              "id": "routine",
+              "label": {
+                "vi": "Xây Routine",
+                "en": "Build a routine"
+              },
+              "icon": "clock",
+              "action": {
+                "kind": "reply",
+                "text": {
+                  "vi": "Bạn biết xây routine không?",
+                  "en": "Can you help me build a skincare routine?"
+                }
+              }
+            },
+            {
+              "id": "questions",
+              "label": {
+                "vi": "Hỏi đáp kiến thức",
+                "en": "Ask a question"
+              },
+              "icon": "question",
+              "action": {
+                "kind": "reply",
+                "text": {
+                  "vi": "Cho tôi hỏi cái này?",
+                  "en": "Can I ask you a skincare question?"
+                }
+              }
+            },
+            {
+              "id": "improve",
+              "label": {
+                "vi": "Cải thiện da",
+                "en": "Improve my skin"
+              },
+              "icon": "sparkle",
+              "action": {
+                "kind": "reply",
+                "text": {
+                  "vi": "Tôi muốn đẹp",
+                  "en": "I’d like to improve my skin."
+                }
+              }
+            },
+            {
+              "id": "skin_factors",
+              "label": {
+                "vi": "Yếu tố cơ địa",
+                "en": "My skin traits"
+              },
+              "icon": "flask",
+              "action": {
+                "kind": "reply",
+                "text": {
+                  "vi": "Giải thích cơ địa giúp tôi với",
+                  "en": "Can you explain what shapes my skin’s natural traits?"
+                }
+              }
+            }
+          ]
+        },
+        "history": null,
+        "artifactAccess": "linked_subject"
+      }
+    },
+    {
+      "slug": "ben",
+      "state": "unapproved_seed",
+      "manifest_digest": "8548ca57f48106c3cb56895ae480a3baa87ed7992c3d1a6486fc2901e51c36a5",
+      "registration": {
+        "appId": "00000000-0000-4000-8000-000000000004",
+        "specialist": {
+          "id": "ben",
+          "name": "Ben",
+          "subtitle": {
+            "vi": "Chuyên gia hướng nghiệp",
+            "en": "Career counselor"
+          },
+          "status": "coming_soon",
+          "accent": "#A9701C",
+          "verified": true,
+          "rosterOrder": 3,
+          "avatar": "B",
+          "protocolCapabilities": [],
+          "sharedMemoryCategories": [
+            "career",
+            "life_event",
+            "preference"
+          ],
+          "bio": {
+            "description": {
+              "vi": "Ben đọc hành trình nghề nghiệp của bạn như một câu chuyện liền mạch, để lần chuyển hướng tiếp theo có cơ sở hơn.",
+              "en": "Ben reads your work history as one connected story, so your next move has a firmer foundation."
+            },
+            "capabilities": [
+              {
+                "vi": "Hiểu lịch sử công việc và những lựa chọn đã đưa bạn đến hiện tại.",
+                "en": "Understand your work history and the choices that brought you here."
+              },
+              {
+                "vi": "Giải thích cách bạn làm việc tốt nhất và vì sao vài vai trò trước đây không hợp.",
+                "en": "Explain how you work best and why past roles did not fit."
+              },
+              {
+                "vi": "Đề xuất những hướng đi cụ thể đáng thử tiếp theo.",
+                "en": "Recommend concrete directions worth trying next."
+              }
+            ]
+          }
+        },
+        "ordinaryProfile": null,
+        "memoryContext": "not_supplied",
+        "connection": null,
+        "surface": null,
+        "artifactAccess": "linked_subject"
+      }
+    },
+    {
+      "slug": "taylor",
+      "state": "unapproved_seed",
+      "manifest_digest": "80991ec659f7c810ca7c465a7314c61491371f118ef8365e03ed602ff120225e",
+      "registration": {
+        "appId": "00000000-0000-4000-8000-000000000005",
+        "specialist": {
+          "id": "taylor",
+          "name": "Taylor",
+          "subtitle": {
+            "vi": "Chuyên gia nghiên cứu tài chính",
+            "en": "Financial research specialist"
+          },
+          "status": "coming_soon",
+          "accent": "#E8C547",
+          "verified": true,
+          "rosterOrder": 4,
+          "avatar": "T",
+          "avatarSrc": "/specialists/taylor-avatar.svg",
+          "protocolCapabilities": [],
+          "sharedMemoryCategories": [
+            "career",
+            "life_event",
+            "fact"
+          ],
+          "bio": {
+            "description": {
+              "vi": "Taylor biến báo cáo, dữ liệu và câu chuyện thị trường thành một hồ sơ nghiên cứu rõ ràng để bạn tự ra quyết định.",
+              "en": "Taylor turns filings, data, and market narratives into clear research you can use to make your own decisions."
+            },
+            "capabilities": [
+              {
+                "vi": "Đọc báo cáo tài chính và tóm tắt điều thực sự đáng chú ý.",
+                "en": "Read financial reports and surface what actually matters."
+              },
+              {
+                "vi": "So sánh doanh nghiệp, ngành và các giả định định giá.",
+                "en": "Compare companies, sectors, and valuation assumptions."
+              },
+              {
+                "vi": "Kiểm chứng một luận điểm đầu tư bằng nguồn và dữ liệu cụ thể.",
+                "en": "Test an investment thesis against concrete sources and data."
+              }
+            ]
+          }
+        },
+        "ordinaryProfile": null,
+        "memoryContext": "not_supplied",
+        "connection": null,
+        "surface": null,
+        "artifactAccess": "linked_subject"
+      }
+    }
+  ]
+}

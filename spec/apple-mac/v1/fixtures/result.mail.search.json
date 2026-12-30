@@ -1,0 +1,16 @@
+{
+  "messages": [
+    {
+      "id": "MSG-MAC-55D9E1A4",
+      "account_id": "MAIL-ACCT-LOTUS-01",
+      "mailbox": "INBOX",
+      "subject": "Revised studio floorplan",
+      "from": "linh.tran@lotus-lane.example",
+      "received_at": "2026-12-21T07:40:00+07:00",
+      "unread": true,
+      "has_attachments": true,
+      "snippet": "Attached is the revised studio floorplan for Friday's walk-through."
+    }
+  ],
+  "more": false
+}

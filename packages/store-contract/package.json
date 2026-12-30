@@ -1,0 +1,98 @@
+{
+  "name": "@atum/store-contract",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "public": ["./dist/esm/public.d.ts"],
+      "public-validators": ["./dist/esm/public-validators.d.ts"],
+      "ownership": ["./dist/esm/ownership.d.ts"],
+      "capabilities": ["./dist/esm/capabilities.d.ts"],
+      "service-assertion": ["./dist/esm/service-assertion.d.ts"]
+    }
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      },
+      "default": "./dist/cjs/index.js"
+    },
+    "./public": {
+      "import": {
+        "types": "./dist/esm/public.d.ts",
+        "default": "./dist/esm/public.js"
+      },
+      "require": {
+        "types": "./dist/cjs/public.d.ts",
+        "default": "./dist/cjs/public.js"
+      },
+      "default": "./dist/cjs/public.js"
+    },
+    "./public-validators": {
+      "import": {
+        "types": "./dist/esm/public-validators.d.ts",
+        "default": "./dist/esm/public-validators.js"
+      },
+      "require": {
+        "types": "./dist/cjs/public-validators.d.ts",
+        "default": "./dist/cjs/public-validators.js"
+      },
+      "default": "./dist/cjs/public-validators.js"
+    },
+    "./ownership": {
+      "import": {
+        "types": "./dist/esm/ownership.d.ts",
+        "default": "./dist/esm/ownership.js"
+      },
+      "require": {
+        "types": "./dist/cjs/ownership.d.ts",
+        "default": "./dist/cjs/ownership.js"
+      },
+      "default": "./dist/cjs/ownership.js"
+    },
+    "./capabilities": {
+      "import": {
+        "types": "./dist/esm/capabilities.d.ts",
+        "default": "./dist/esm/capabilities.js"
+      },
+      "require": {
+        "types": "./dist/cjs/capabilities.d.ts",
+        "default": "./dist/cjs/capabilities.js"
+      },
+      "default": "./dist/cjs/capabilities.js"
+    },
+    "./service-assertion": {
+      "import": {
+        "types": "./dist/esm/service-assertion.d.ts",
+        "default": "./dist/esm/service-assertion.js"
+      },
+      "require": {
+        "types": "./dist/cjs/service-assertion.d.ts",
+        "default": "./dist/cjs/service-assertion.js"
+      },
+      "default": "./dist/cjs/service-assertion.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json && tsc -p tsconfig.cjs.json && cp cjs-package.json dist/cjs/package.json",
+    "prepare": "pnpm run build",
+    "test": "node --experimental-strip-types --test src/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.0",
+    "typescript": "5.9.3"
+  },
+  "engines": { "node": ">=24" }
+}

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 9,
+  "collection": "channel_members",
+  "items": [
+    {
+      "memberRef": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "state": "active",
+      "admissionEpoch": 1,
+      "admissionGeneration": 1
+    }
+  ],
+  "nextCursor": null
+}

@@ -1,0 +1,39 @@
+{
+  "contract_id": "atum.cloud-execution",
+  "version": "1.5",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json"
+  ],
+  "base": {
+    "contract": "atum.cloud-execution/1.4",
+    "path": "spec/cloud-execution/v1.4",
+    "sha256": "8693dd97359b9a1943cc5c82a1fcaf667bc590c068a69bc2936950c0f02c648c",
+    "rule": "text amendment: every shape, message, invariant, state machine and fixture of /1 (through /1.4) stays as written; A1 defines the normal-settlement treatment of an allocated call whose charge is not yet recorded, and A2 defines its late callback"
+  },
+  "row": "Cloud parity P1b (owner decision P-D1 approved 2026-10-11), migration 0217",
+  "amendments": [
+    {
+      "id": "A1",
+      "sections": [
+        "§6.2"
+      ],
+      "change": "normal settlement charges every allocated model call whose charged_micro_protons is still null at that call's held ceiling before it closes the reservation; a receipt from the pre-close table may carry chargedMicroProtons:null for that call and is canonicalized to the same ceiling for comparison and the settlement fingerprint; a replay may carry either that original null or the ceiling stored after closure and matches the same fingerprint; the sum can never exceed the reservation's held ceiling"
+    },
+    {
+      "id": "A2",
+      "sections": [
+        "§6.2",
+        "§10"
+      ],
+      "change": "a model charge that arrives after this settlement is refused as {state:'denied', reason:'reservation_closed'} and cannot change the booked ceiling; the model gateway records reservation_closed as an expected closed-code callback and does not surface it as atum_cloud_accounting_unavailable"
+    }
+  ],
+  "types": {},
+  "directions": {},
+  "messages": {},
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": []
+}

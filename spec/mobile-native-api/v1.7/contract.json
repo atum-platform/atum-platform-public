@@ -1,0 +1,315 @@
+{
+  "contract_id": "atum.mobile-native-api",
+  "version": "1.7",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/company-capabilities/f3-allow-once-true.reject.json",
+    "fixtures/company-capabilities/f3-enabled-multi.accept.json",
+    "fixtures/company-capabilities/f3-flag-off-empty.accept.json",
+    "fixtures/company-capabilities/f3-leaked-work-relay.reject.json",
+    "fixtures/company-capabilities/f3-partial-lookup-failure.accept.json",
+    "fixtures/company-capabilities/f3-wrong-contract-version.reject.json",
+    "fixtures/company-capabilities/f3-wrong-schema-version.reject.json",
+    "fixtures/company-capabilities/f4-header-conflict.accept.json",
+    "fixtures/vectors/company-capabilities-f1-f4.vectors.json"
+  ],
+  "base": {
+    "contract": "atum.mobile-native-api/1.6",
+    "path": "spec/mobile-native-api/v1.6",
+    "sha256": "6bf637bf63763509eccbd5decc713bdfdf4ede5523e7c517c172dbaf8b297e59",
+    "rule": "additive amendment: /1 through /1.6 remain byte-unchanged; adds Atum-Company-Work: 1 capability profile on GET /api/matrix/v1/company-capabilities and admits Company Work teammate routes under /api/matrix/v1/companies/{companyId}/work/**"
+  },
+  "dependencies": [
+    {
+      "contract": "atum.company-work/1",
+      "path": "spec/company-work/v1",
+      "sha256": "ea76cb7fee5e2e4ba2ffccdc61c5922f15fee125c747ab65e9235985fb525ffc"
+    }
+  ],
+  "row": "REQ-SPACE-WORK-SPLIT-01 Phase 2 — Company Work Atum-Company-Work: 1 capability profile & teammate route admission",
+  "amendments": [
+    {
+      "id": "company-work-capability-profile",
+      "change": "GET /api/matrix/v1/company-capabilities with header Atum-Company-Work: 1 returns standalone { schemaVersion: 1, companies: { <companyId>: { contract: 'atum.company-work/1', entitled, enabled, allowOnce: false } } }. Combining Atum-Company-Work with Atum-Company-Invites returns 400. Without Atum-Company-Work, legacy paths F-1 and F-2 execute unchanged with zero new lookups."
+    },
+    {
+      "id": "company-work-teammate-route-admission",
+      "change": "Admits GET /work, PUT /work/settings, PATCH /work/host, DELETE /work/host, POST /work/host/abandon, POST /work/host/erase, POST /work/assertion, POST /work/tickets, GET /work/actions?thread= under /api/matrix/v1/companies/{companyId} (requiring x-atum-company-work-contract: 1) plus unauthenticated GET /api/work/company/jwks under unchanged MAS introspection, no-cookie, no-Origin, no-store, and server-derived principal rules."
+    },
+    {
+      "id": "app-review-freeze-f1-f4",
+      "change": "Freezes F-1 through F-4 comparison vectors for comparison with the frozen v1.0.12 iOS profiles."
+    }
+  ],
+  "directions": {
+    "platform_to_native_company_work": {
+      "from": "platform",
+      "to": "native_client",
+      "forbidden_fields": [
+        "work_relay",
+        "principal",
+        "actorPrincipal",
+        "pairwise_subject",
+        "installation_id"
+      ]
+    },
+    "conformance_vector": {
+      "from": "contract_pack",
+      "to": "all_homes",
+      "forbidden_fields": [
+        "work_relay",
+        "privateKey"
+      ]
+    }
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "min": 36,
+      "max": 36,
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    },
+    "sha256": {
+      "type": "string",
+      "min": 64,
+      "max": 64,
+      "pattern": "[0-9a-f]{64}"
+    },
+    "company_work_capability_entry": {
+      "type": "object",
+      "required": {
+        "contract": {
+          "const": "atum.company-work/1"
+        },
+        "entitled": {
+          "type": "boolean"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "allowOnce": {
+          "const": false
+        }
+      },
+      "optional": {},
+      "additional": false
+    }
+  },
+  "messages": {
+    "company_capabilities.work.response": {
+      "direction": "platform_to_native_company_work",
+      "schema": {
+        "type": "object",
+        "required": {
+          "schemaVersion": {
+            "const": 1
+          },
+          "companies": {
+            "type": "object",
+            "required": {},
+            "optional": {},
+            "additional": {
+              "ref": "company_work_capability_entry"
+            },
+            "additionalKeys": {
+              "ref": "uuid"
+            }
+          }
+        },
+        "optional": {},
+        "additional": false
+      }
+    },
+    "company_capabilities.conflict.response": {
+      "direction": "platform_to_native_company_work",
+      "schema": {
+        "type": "object",
+        "required": {
+          "error": {
+            "const": "company_work_invites_header_conflict"
+          }
+        },
+        "optional": {},
+        "additional": false
+      }
+    },
+    "vector.company_capabilities_f1_f4": {
+      "direction": "conformance_vector",
+      "schema": {
+        "type": "object",
+        "required": {
+          "profile": {
+            "const": "atum.mobile-native-api.company-capabilities-f1-f4/1.7"
+          },
+          "cases": {
+            "type": "array",
+            "min": 8,
+            "max": 32,
+            "items": {
+              "type": "object",
+              "required": {
+                "id": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 64,
+                  "pattern": "[A-Za-z0-9._-]{1,64}"
+                },
+                "companyWorkHeader": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "min": 1,
+                      "max": 16
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "companyInvitesHeader": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "min": 1,
+                      "max": 16
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "wireHeader": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "min": 1,
+                      "max": 16
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "flagEnabled": {
+                  "type": "boolean"
+                },
+                "memberships": {
+                  "type": "object",
+                  "required": {},
+                  "optional": {},
+                  "additional": true
+                },
+                "outcome": {
+                  "enum": [
+                    "legacy_unchanged",
+                    "company_work",
+                    "conflict_400"
+                  ]
+                },
+                "status": {
+                  "type": "integer",
+                  "min": 200,
+                  "max": 599
+                },
+                "body": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": {},
+                      "optional": {},
+                      "additional": true
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "compactJsonSha256": {
+                  "anyOf": [
+                    {
+                      "ref": "sha256"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "byteIdenticalTo": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "min": 1,
+                      "max": 64
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "optional": {},
+              "additional": false
+            }
+          }
+        },
+        "optional": {},
+        "additional": false
+      }
+    }
+  },
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": [
+    {
+      "file": "fixtures/company-capabilities/f3-allow-once-true.reject.json",
+      "message": "company_capabilities.work.response",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/company-capabilities/f3-enabled-multi.accept.json",
+      "message": "company_capabilities.work.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/company-capabilities/f3-flag-off-empty.accept.json",
+      "message": "company_capabilities.work.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/company-capabilities/f3-leaked-work-relay.reject.json",
+      "message": "company_capabilities.work.response",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/company-capabilities/f3-partial-lookup-failure.accept.json",
+      "message": "company_capabilities.work.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/company-capabilities/f3-wrong-contract-version.reject.json",
+      "message": "company_capabilities.work.response",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/company-capabilities/f3-wrong-schema-version.reject.json",
+      "message": "company_capabilities.work.response",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/company-capabilities/f4-header-conflict.accept.json",
+      "message": "company_capabilities.conflict.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/vectors/company-capabilities-f1-f4.vectors.json",
+      "message": "vector.company_capabilities_f1_f4",
+      "expect": "accept"
+    }
+  ]
+}

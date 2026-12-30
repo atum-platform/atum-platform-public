@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "from": "provisioning",
+      "to": "awaiting_trust",
+      "event": "session_created"
+    },
+    {
+      "from": "awaiting_trust",
+      "to": "revoking",
+      "event": "agent_suspended"
+    },
+    {
+      "from": "revoking",
+      "to": "revoked",
+      "event": "session_revoked"
+    }
+  ]
+}

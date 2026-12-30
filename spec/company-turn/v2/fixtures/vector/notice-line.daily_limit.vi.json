@@ -1,0 +1,7 @@
+{
+  "kind": "daily_limit",
+  "language": "vi",
+  "messageType": "m.text",
+  "body": "Đã chạm hạn mức hôm nay của công ty.",
+  "payloadDigest": "3b721f9b9bb3633fccaae96503722b4e249ce819a1a701d88730f181fbc08100"
+}

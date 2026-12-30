@@ -1,0 +1,19 @@
+{
+  "profile": "atum.agent-routines/1",
+  "assistantId": "22800000-0000-4000-8000-000000000001",
+  "assistantPrincipal": "22800000-0000-4000-8000-000000000002",
+  "serverTime": 1800000000000,
+  "legacyState": "clear",
+  "routines": [{
+    "id": "22800000-0000-4000-8000-000000000003",
+    "title": "Morning brief",
+    "instruction": "Summarize my priorities.",
+    "schedule": {"kind": "weekly", "hour": 8, "minute": 30, "weekdays": [1, 2, 3, 4, 5]},
+    "timezone": "Asia/Ho_Chi_Minh",
+    "enabled": true,
+    "notifications": true,
+    "revision": 3,
+    "nextRunAt": 1800003600000,
+    "lastRun": null
+  }]
+}

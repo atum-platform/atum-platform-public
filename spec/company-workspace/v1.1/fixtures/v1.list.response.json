@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "companies": [
+    {
+      "id": "1b190000-0000-4000-8000-000000000001",
+      "displayName": "Công ty Atum",
+      "role": "admin",
+      "authorityGeneration": 7
+    }
+  ],
+  "invitations": [
+    {
+      "id": "1b190000-0000-4000-8000-000000000002",
+      "companyId": "1b190000-0000-4000-8000-000000000006",
+      "displayName": "Another company",
+      "role": "member"
+    }
+  ]
+}

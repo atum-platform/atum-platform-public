@@ -1,0 +1,28 @@
+{
+  "contract": "atum.local-macos-messaging/2",
+  "amends": "atum.local-macos-messaging/1",
+  "artifact_contract": "atum.artifact/1",
+  "message_metadata": {
+    "resource_refs": {
+      "max_items": 16,
+      "stored_urls": false,
+      "resource_id_pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$",
+      "status": ["generating", "ready"],
+      "presentation_intent": ["open"]
+    }
+  },
+  "resolver": {
+    "method": "GET",
+    "path": "/api/desktop/v1/conversations/{conversation_id}/artifacts/{resource_id}",
+    "authentication": "desktop_bearer",
+    "authority_inputs": ["verified_user", "conversation_id", "resource_id", "revision"],
+    "server_derived": ["specialist", "app", "pairwise_subject", "installation"],
+    "forbidden_authority_inputs": ["user_id", "app_slug", "provider_url", "filesystem_path"],
+    "states": {
+      "missing": { "status": 404, "code": "not_found" },
+      "denied": { "status": 403, "code": "forbidden" },
+      "offline": { "status": 503, "code": "temporarily_unavailable" },
+      "unsupported": { "status": 409, "code": "feature_unavailable" }
+    }
+  }
+}

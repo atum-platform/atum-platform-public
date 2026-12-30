@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "from": "eligible",
+      "to": "declined",
+      "event": "decline"
+    },
+    {
+      "from": "declined",
+      "to": "preparing",
+      "event": "accept"
+    },
+    {
+      "from": "preparing",
+      "to": "active",
+      "event": "first_admission"
+    }
+  ]
+}

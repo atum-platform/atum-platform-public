@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "from": "connecting",
+      "to": "dispatched",
+      "event": "channel_ready"
+    },
+    {
+      "from": "dispatched",
+      "to": "unanswered",
+      "event": "silent_window_elapsed"
+    },
+    {
+      "from": "unanswered",
+      "to": "dispatched",
+      "event": "retry"
+    }
+  ]
+}

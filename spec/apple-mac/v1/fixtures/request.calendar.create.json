@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "id": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c04",
+  "effect_id": "11223344-5566-4778-899a-aabbccdde004",
+  "op": "calendar.create",
+  "args": {
+    "title": "Optometrist appointment",
+    "start": "2026-12-24T10:00:00+07:00",
+    "end": "2026-12-24T10:45:00+07:00",
+    "calendar_id": "CAL-LOCAL-7E91A2B3",
+    "all_day": false,
+    "location": "18 Nguyen Hue",
+    "notes": "Bring old prescription.",
+    "external_content_read_in_turn": false
+  },
+  "owner_turn_id": "$m8Rp2yW0dXf3MnS9tZa5ZqB7oVeK4iHgP6jLuCs1FxN",
+  "expires_at": 1797818465000
+}

@@ -1,0 +1,44 @@
+{
+  "vectors": [
+    {
+      "sent": "Asia/Ho_Chi_Minh",
+      "stored": null,
+      "result": true,
+      "ack": "Asia/Ho_Chi_Minh",
+      "write": true,
+      "changeIdDelta": 1
+    },
+    {
+      "sent": "Asia/Ho_Chi_Minh",
+      "stored": "Asia/Ho_Chi_Minh",
+      "result": true,
+      "ack": "Asia/Ho_Chi_Minh",
+      "write": false,
+      "changeIdDelta": 0
+    },
+    {
+      "sent": "Asia/Tokyo",
+      "stored": "Asia/Ho_Chi_Minh",
+      "result": true,
+      "ack": "Asia/Tokyo",
+      "write": true,
+      "changeIdDelta": 1
+    },
+    {
+      "sent": "Mars/Olympus",
+      "stored": "Asia/Tokyo",
+      "result": false,
+      "ack": "Asia/Tokyo",
+      "write": false,
+      "changeIdDelta": 0
+    },
+    {
+      "sent": "UTC",
+      "stored": "Asia/Tokyo",
+      "result": true,
+      "ack": "UTC",
+      "write": true,
+      "changeIdDelta": 1
+    }
+  ]
+}

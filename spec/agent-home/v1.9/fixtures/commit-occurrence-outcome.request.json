@@ -1,0 +1,36 @@
+{
+  "executorId": "2f4e6d8c-0b1a-4c3e-9d5f-7a6b8c9d0e14",
+  "operation": "commit",
+  "seq": 17,
+  "leaseToken": "6d5c4b3a-2f1e-4d0c-9b8a-7f6e5d4c3b2a",
+  "leaseGeneration": 41,
+  "outcome": "failed",
+  "usage": {
+    "computeSeconds": 38
+  },
+  "expectedGeneration": 16,
+  "home": {
+    "generation": 17,
+    "manifestKey": "v1/3f9a1c7e-5b2d-4e8f-9a1b-2c3d4e5f6a7b/7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e42/generations/17.manifest",
+    "manifestSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "sizeBytes": 1835008,
+    "imageDigest": "sha256:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "configDigest": "sha256:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+    "quiesced": true
+  },
+  "outbox": {
+    "outboxId": "5f6a7b8c-9d0e-4f1a-9b2c-4d5e6f7a8b9c",
+    "kind": "answer",
+    "bodySha256": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+    "bodyKey": "v1/3f9a1c7e-5b2d-4e8f-9a1b-2c3d4e5f6a7b/7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e42/outbox/5f6a7b8c-9d0e-4f1a-9b2c-4d5e6f7a8b9c"
+  },
+  "occurrenceId": "5f6a7b8c-9d0e-4f1a-9b2c-4d5e6f7a8b9c",
+  "occurrenceOutcome": {
+    "profile": "atum.occurrence-outcome/1",
+    "stage": "preflight",
+    "code": "tools_policy_mismatch",
+    "retryable": false,
+    "disposition": "failed",
+    "native": null
+  }
+}

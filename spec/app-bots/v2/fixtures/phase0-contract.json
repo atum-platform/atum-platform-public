@@ -1,0 +1,182 @@
+{
+  "profile": "atum.app-bots-guest-phase0/1",
+  "app": {
+    "slug": "skinexa",
+    "app_id": "337ead93-5add-4977-b4c9-88a6cdc531bc",
+    "bot_user_id": "@app-skinexa:atumplatform.com",
+    "bot_handle": "skinexa_bot",
+    "display_name": "Skinexa",
+    "assistant_name": "Exa",
+    "direct_profile": "atum.turn-memory/2",
+    "group_profile": null,
+    "guest_enabled": true,
+    "retrieval_enabled_after_conformance": true,
+    "state": "candidate_paused",
+    "canonical_origin": null,
+    "activation_blocker": "canonical origin and immutable approved app-version evidence are required"
+  },
+  "guest_intents": [
+    {
+      "profile": "atum.app-bot-guest-intent/1",
+      "action": "start_guest",
+      "app": "skinexa",
+      "disclosure_version": 1,
+      "locale": "vi"
+    },
+    {
+      "profile": "atum.app-bot-guest-intent/1",
+      "action": "resume_guest",
+      "app": "skinexa",
+      "disclosure_version": 1,
+      "locale": "vi"
+    },
+    {
+      "profile": "atum.app-bot-guest-intent/1",
+      "action": "revoke_guest",
+      "app": "skinexa"
+    }
+  ],
+  "guest_intent_transport": {
+    "start_guest": {
+      "method": "POST",
+      "path": "/api/matrix/v1/app-bots/skinexa/consent",
+      "body": { "disclosure_version": 1, "locale": "vi" },
+      "effect": "idempotently accept current disclosure and prepare the active installation in one platform transaction"
+    },
+    "resume_guest": {
+      "method": "POST",
+      "path": "/api/matrix/v1/app-bots/skinexa/consent",
+      "body": { "disclosure_version": 1, "locale": "vi" },
+      "effect": "same-version active consent preserves accepted_at; revoked or version-changed consent advances accepted_at"
+    },
+    "revoke_guest": {
+      "method": "DELETE",
+      "path": "/api/matrix/v1/app-bots/skinexa/consent",
+      "body": null,
+      "effect": "revoke consent without reviving, replacing or deleting the installation"
+    }
+  },
+  "status_projection": {
+    "profile": "atum.app-bot-status/1",
+    "field": "guest",
+    "states": {
+      "unsupported": "guest_enabled is false",
+      "start_required": "guest is enabled but current consent and G are not active; Start/Resume is required",
+      "ready": "G is true for the current active installation and consent generation",
+      "linked": "the app connection is linked; linked authority, not guest authority, applies",
+      "unavailable": "authority rows are inconsistent or temporarily unreadable"
+    },
+    "examples": [
+      { "enabled": false, "state": "unsupported" },
+      { "enabled": true, "state": "start_required" },
+      { "enabled": true, "state": "ready" },
+      { "enabled": true, "state": "linked" },
+      { "enabled": true, "state": "unavailable" }
+    ]
+  },
+  "native_authority": {
+    "artifact_columns": {
+      "authority": "guest | linked for turn-memory/2; null for existing v1 rows",
+      "guest_consent_at": "nullable PostgreSQL timestamptz; non-null exactly for guest artifacts",
+      "installation_id": "existing server-owned installation UUID",
+      "link_epoch": "null for guest; integer >= 1 for linked"
+    },
+    "predicate": "G",
+    "required": [
+      "approved active app and active approved conformance-passed version equal artifact.app_version_id",
+      "app bot guest_enabled=true and direct_profile=atum.turn-memory/2",
+      "active current-version consent accepted_at equals artifact.guest_consent_at",
+      "connection state is never_linked or unlinked",
+      "artifact installation is the same active owner/app installation and its primary subject is active"
+    ],
+    "recheck": "app_bot_turn_attempt_begin before every guest execution or retrieval",
+    "failure": "finish/refuse before provider request with needs_setup",
+    "transport": "HTTPS bearer invocation credential; envelope_sha256 is a fingerprint, not a signature",
+    "dispatch_deadline_seconds": 285
+  },
+  "browser_authority": {
+    "issue": "existing signed atum.app-launch/1 one-time launch",
+    "guest_artifact": "existing app_launch_codes row with guest_consent_at populated and link_state=shadow",
+    "cookie": {
+      "atum_managed": true,
+      "includes": ["launch_id"],
+      "maximum_ttl_seconds": 3600
+    },
+    "session_check": {
+      "method": "POST",
+      "path": "/api/platform/apps/launch/session",
+      "authentication": "existing launch.redeem bearer credential",
+      "request": { "profile": "atum.app-launch-session/1", "launch_id": "77777777-7777-4777-8777-777777777777" },
+      "authorized_response": { "profile": "atum.app-launch-session/1", "authorized": true },
+      "denied_response": { "profile": "atum.app-launch-session/1", "authorized": false },
+      "unavailable_status": 503,
+      "when": ["page load", "before every generation"],
+      "positive_cache": false
+    },
+    "public_guest_fallback": "must not inherit Atum mapping, history or quota and must not generate inside the embedded Atum surface"
+  },
+  "receipt": {
+    "identity": ["turn_id", "request_hash"],
+    "states": ["received", "charging", "started", "completed", "refused_before_execution", "outcome_unknown"],
+    "transitions": [
+      { "from": "absent", "to": "received", "condition": "insert winner; same turn_id with another hash is turn_conflict" },
+      { "from": "received", "to": "charging", "condition": "one conditional-update winner" },
+      { "from": "charging", "to": "started", "condition": "known fail-closed quota increment result is within allowance" },
+      { "from": "charging", "to": "refused_before_execution", "condition": "limit reached, quota unavailable, unknown increment or expired charging lease" },
+      { "from": "started", "to": "completed", "condition": "canonical reply durably stored" },
+      { "from": "started", "to": "outcome_unknown", "condition": "started lease expires without a durable reply" }
+    ],
+    "charging_lease_seconds": 30,
+    "duplicate_completed": "replay stored reply without generation or another quota charge",
+    "duplicate_live": "busy",
+    "expired_started": "outcome_unknown and never execute again",
+    "linked_quota": "bypass guest quota only; request receipt deduplication still applies"
+  },
+  "outcome_actions": [
+    {
+      "outcome": "guest_limit_reached",
+      "action": { "kind": "connect_account", "app": "skinexa" },
+      "auto_redispatch": false,
+      "login_remedy": true
+    },
+    {
+      "outcome": "quota_unavailable",
+      "action": { "kind": "retry_later" },
+      "auto_redispatch": false,
+      "login_remedy": false
+    },
+    {
+      "outcome": "busy",
+      "action": { "kind": "wait" },
+      "auto_redispatch": false,
+      "login_remedy": false
+    },
+    {
+      "outcome": "outcome_unknown",
+      "action": { "kind": "acknowledge_unknown" },
+      "auto_redispatch": false,
+      "login_remedy": false
+    }
+  ],
+  "lane_ownership": {
+    "X": [
+      "provider guest-user mapping keyed by app plus installation",
+      "receipt state machine and canonical completed-reply retrieval",
+      "shared fail-closed Redis quota keyed by stable Atum guest user",
+      "provider thread owner binding and guest/linked thread separation",
+      "Atum-managed browser cookie, launch/session checks and anonymous-merge guard"
+    ],
+    "P": [
+      "forward SQL migration for columns, checks, guest capability and predicates",
+      "guest-aware consent, disconnect revocation, admission, attempt and launch/session function replacements",
+      "catalog/status projection, candidate registration, provisioning and deployment templates",
+      "local disposable PostgreSQL migration and pgTAP proof only; no hosted apply or provisioning"
+    ],
+    "C": [
+      "bot-host v2 envelope construction and outcome/action handling",
+      "desktop typed catalog/actions and setup UI",
+      "guest/linked transcript boundaries and embedded-view cleanup",
+      "no generic arbitrary-bot permission and no edits to placeholder-lane files before assembly"
+    ]
+  }
+}

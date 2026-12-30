@@ -1,0 +1,13 @@
+{
+  "status": 503,
+  "headers": {
+    "cacheControl": "no-store"
+  },
+  "body": {
+    "schemaVersion": 2,
+    "error": "matrix_unavailable",
+    "details": {
+      "reason": "capacity_exceeded"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "request": {
+    "requestId": "ce111111-1111-4111-8111-111111111112",
+    "company": "c1111111-1111-4111-8111-111111111111",
+    "companyProject": "c2222222-2222-4222-8222-222222222222",
+    "deviceServiceId": "c5555555-5555-4555-8555-555555555553",
+    "enrollmentEpoch": 2,
+    "environmentId": "c7777777-7777-4777-8777-777777777777",
+    "environmentKeySha256": "ad8093d1bfb0d3f21c158744825862978fb38315910ecb38ba100df0e3098efb",
+    "workProjectId": "proj_company_01",
+    "workspaceDigest": "314bad806a3bc9cbd784813b44dad789636e62aa109db005256cd9743e1e6b3b",
+    "rootDigest": "d99f863515cfe919831e26cc8eb1bcd6b95a5b2052585b550d88e7ed1d40756e",
+    "homeId": "c4444444-4444-4444-8444-444444444444",
+    "resume": {
+      "designation": "c3333333-3333-4333-8333-333333333333"
+    },
+    "custodyAttestation": "dedicated_account_single_project",
+    "nonce": "Y3dfbm9uY2VfcmVzdW1lXzAx",
+    "iat": 1797200600
+  },
+  "signature": "RjPJ8RCpsvubvYy7rF7BMMNXKLDOqm9b5zBzfDJbD37ygK7ph18MmOPLBBliR2M9oh-47VRUhB4YGXMs9BpJRA"
+}

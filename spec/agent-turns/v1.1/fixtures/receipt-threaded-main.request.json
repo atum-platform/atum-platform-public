@@ -1,0 +1,8 @@
+{
+  "roomId": "!assistantRoomA:atum.test",
+  "eventId": "$turnEventA",
+  "receiptType": "m.read",
+  "body": {
+    "thread_id": "main"
+  }
+}

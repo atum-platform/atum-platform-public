@@ -1,0 +1,11 @@
+{
+  "dispatched": true,
+  "statusSource": "http_status_line",
+  "upstreamHttpStatus": 403,
+  "completeErrorResponse": true,
+  "errorType": "permission_denied",
+  "usage": "none",
+  "class": "definitive_no_charge",
+  "record": "zero",
+  "allocation": "released"
+}

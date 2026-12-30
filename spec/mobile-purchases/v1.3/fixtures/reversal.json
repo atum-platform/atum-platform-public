@@ -1,0 +1,8 @@
+{
+  "scenario": "reversal",
+  "before": -100,
+  "delta": 100,
+  "after": 0,
+  "spendAllowed": true,
+  "state": "credited"
+}

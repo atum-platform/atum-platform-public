@@ -1,0 +1,15 @@
+{
+  "profile": "atum.look-pack/1",
+  "name": { "en": "Wrong tone" },
+  "accent": null,
+  "chat": {
+    "background": {
+      "light": { "tone": "dark", "base": "#FFFFFF", "layers": [] },
+      "dark": null
+    },
+    "tokens": null
+  },
+  "start_card": null,
+  "regions": {}
+}
+

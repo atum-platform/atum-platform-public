@@ -1,0 +1,25 @@
+{
+  "error": {
+    "message": "atum_daily_cap_exhausted",
+    "type": "permission_error",
+    "param": null,
+    "code": "403",
+    "provider_specific_fields": {
+      "error": "atum_daily_cap_exhausted",
+      "retryable": false,
+      "details": {
+        "reason": "daily_cap_exhausted",
+        "cap": {
+          "dailyProtons": 200000,
+          "timeZone": "Asia/Ho_Chi_Minh",
+          "warningPercent": 80,
+          "counts": "atum_billed_only"
+        },
+        "spend": {
+          "day": "2026-10-21",
+          "usedProtons": 200123
+        }
+      }
+    }
+  }
+}

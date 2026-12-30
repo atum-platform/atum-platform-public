@@ -1,0 +1,55 @@
+{
+  "contract_id": "atum.matrix-device-session",
+  "version": "1",
+  "status": "frozen",
+  "method": "POST",
+  "path": "/api/matrix/v1/device-sessions/end",
+  "fixtures": [
+    {
+      "file": "fixtures/end.request.json",
+      "message": "request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/ended.response.json",
+      "message": "response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/foreign-owner.request.json",
+      "message": "request",
+      "expect": "reject"
+    },
+    {
+      "file": "fixtures/empty.request.json",
+      "message": "request",
+      "expect": "reject"
+    },
+    {
+      "file": "fixtures/multiple.request.json",
+      "message": "request",
+      "expect": "reject"
+    },
+    {
+      "file": "fixtures/long.request.json",
+      "message": "request",
+      "expect": "reject"
+    },
+    {
+      "file": "fixtures/false-success.response.json",
+      "message": "response",
+      "expect": "reject"
+    }
+  ],
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/end.request.json",
+    "fixtures/ended.response.json",
+    "fixtures/foreign-owner.request.json",
+    "fixtures/empty.request.json",
+    "fixtures/multiple.request.json",
+    "fixtures/long.request.json",
+    "fixtures/false-success.response.json"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "capturedAt": "2026-11-09T06:49:15.231139+00:00",
+  "requests": [
+    {
+      "url": "https://openrouter.ai/api/v1/models",
+      "file": "models.json",
+      "sha256": "3fd1c3ffb10030c21f5a24d19b18fb5f2ea9afbd0e7d937cbea8e4d1e3180f2e",
+      "sourceSha256": "8efd86b3155e439603f21840c91ff041ad6b6973992aca7f30ef12d0ff41d4d5"
+    },
+    {
+      "url": "https://openrouter.ai/api/v1/endpoints/zdr",
+      "file": "zdr-endpoints.json",
+      "sha256": "ada6cb42a5033918ab180d0f150b9252a669d597909adc6c56a5be92794b73e5",
+      "sourceSha256": "a13d8e6f4f901df054c9566fdeed3b1a1e9e46b849a26d59fa0ddf2e86006f64"
+    }
+  ]
+}

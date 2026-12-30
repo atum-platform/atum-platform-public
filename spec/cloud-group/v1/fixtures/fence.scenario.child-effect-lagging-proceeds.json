@@ -1,0 +1,24 @@
+{
+  "facts": {
+    "roomId": "!Gq7Lm0wXzRbT2c:atumplatform.com",
+    "eventId": "$ev1AbCdEfGhIjKl",
+    "agentUserId": "@atum-main-8c1e:atumplatform.com",
+    "encrypted": false,
+    "agentMembership": "join",
+    "ownerMembership": "join",
+    "effect": "files",
+    "invocationProfile": "full",
+    "claimEpoch": 7,
+    "audienceEpoch": 7,
+    "freshness": {
+      "source": "projected",
+      "observedStreamPosition": 5000,
+      "factsStreamPosition": 4999
+    },
+    "childRunId": "child-0001"
+  },
+  "expected": {
+    "verdict": "proceed",
+    "profile": "full"
+  }
+}

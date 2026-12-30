@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "from": "fenced",
+      "to": "in_progress",
+      "event": "outbox_started"
+    },
+    {
+      "from": "in_progress",
+      "to": "in_progress",
+      "event": "step_retried"
+    },
+    {
+      "from": "in_progress",
+      "to": "completed",
+      "event": "every_step_done"
+    }
+  ]
+}

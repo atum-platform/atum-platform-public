@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "from": "none",
+      "to": "linked",
+      "event": "connect_existing_account"
+    },
+    {
+      "from": "linked",
+      "to": "revoked",
+      "event": "consent_revoked"
+    },
+    {
+      "from": "revoked",
+      "to": "linked",
+      "event": "sign_in_again"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "scenario": "full-spend",
+  "before": 0,
+  "delta": -100,
+  "after": -100,
+  "spendAllowed": false,
+  "state": "revoked"
+}

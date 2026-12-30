@@ -1,0 +1,9 @@
+{
+  "steps": [
+    {
+      "from": "detected",
+      "to": "ready",
+      "event": "runtime_ready"
+    }
+  ]
+}

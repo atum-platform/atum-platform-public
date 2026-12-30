@@ -1,0 +1,88 @@
+{
+  "name": "origin-key-mismatch",
+  "assignment": {
+    "ownerUserId": "@owner-3f9a1c7e5b2d:atumplatform.com",
+    "agentUserId": "@agent-5e6f7a8b9c0d1e2f3a4b:atumplatform.com"
+  },
+  "message": {
+    "roomId": "!t4Hq9xZ2pL7mK1vN:atumplatform.com",
+    "eventId": "$h7Kd2nQ9vL3pX8wR1tY6uZ0aB5cE4fG2iJ9kM3oP7sU",
+    "sender": "@owner-3f9a1c7e5b2d:atumplatform.com",
+    "senderDevice": "MACBOOKQ7ZK",
+    "senderVerified": true,
+    "senderFingerprint": "aI0n6ZGXFokRaoRUNI2blPYRIkCBcXfENFad4dxrhho",
+    "originServerTs": 1791100800000,
+    "content": {
+      "msgtype": "m.text",
+      "body": "Make ~/Desktop/s1-demo/hello.txt containing today's date, open it in TextEdit.",
+      "io.atum.origin": {
+        "v": 1,
+        "dsid": "b5a0c3d2-7e61-4f0a-9c3b-2d4e6f8a0b1c",
+        "kid": "0q88utu5csSffQhNth2QEjSwueJxYaTA_B1G8t3y0JI",
+        "ee": 3,
+        "ae": 7,
+        "boot": "4E1B6C2D-8A9F-4E3B-B7C5-1D2E3F4A5B6C",
+        "n": "W_YlvsBfdmBcLLPLPUrIgA",
+        "t": 1791100798500,
+        "owner": "@owner-3f9a1c7e5b2d:atumplatform.com",
+        "agent": "@agent-5e6f7a8b9c0d1e2f3a4b:atumplatform.com",
+        "room": "!t4Hq9xZ2pL7mK1vN:atumplatform.com",
+        "dev": "MACBOOKQ7ZK",
+        "fpr": "aI0n6ZGXFokRaoRUNI2blPYRIkCBcXfENFad4dxrhho",
+        "dg": "NCOYeS6m17_xUaDshvFloZNS7Q1un1f_ScJvzLBYTkQ",
+        "sig": "b2aFUidLQnxSQCO2SuY2wHvdUxFamWskaQulp6uD6bP_BbJsud7wLFgNBFl8EToV-BWxYW0UZIzzeQ2zW3d-Pg"
+      }
+    }
+  },
+  "assertion": {
+    "v": 1,
+    "dsid": "b5a0c3d2-7e61-4f0a-9c3b-2d4e6f8a0b1c",
+    "kid": "0q88utu5csSffQhNth2QEjSwueJxYaTA_B1G8t3y0JI",
+    "ee": 3,
+    "ae": 7,
+    "boot": "4E1B6C2D-8A9F-4E3B-B7C5-1D2E3F4A5B6C",
+    "n": "W_YlvsBfdmBcLLPLPUrIgA",
+    "t": 1791100798500,
+    "owner": "@owner-3f9a1c7e5b2d:atumplatform.com",
+    "agent": "@agent-5e6f7a8b9c0d1e2f3a4b:atumplatform.com",
+    "room": "!t4Hq9xZ2pL7mK1vN:atumplatform.com",
+    "dev": "MACBOOKQ7ZK",
+    "fpr": "aI0n6ZGXFokRaoRUNI2blPYRIkCBcXfENFad4dxrhho",
+    "dg": "NCOYeS6m17_xUaDshvFloZNS7Q1un1f_ScJvzLBYTkQ",
+    "sig": "b2aFUidLQnxSQCO2SuY2wHvdUxFamWskaQulp6uD6bP_BbJsud7wLFgNBFl8EToV-BWxYW0UZIzzeQ2zW3d-Pg"
+  },
+  "registry": [
+    {
+      "deviceServiceId": "b5a0c3d2-7e61-4f0a-9c3b-2d4e6f8a0b1c",
+      "identityKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEn7MS_Ta1NcBesRiLAERvMa8mF_C4HIXDTWMQNKoAG53QotMH0l6fM9PMoM3sLL9Fss8ZWenswDiW5Fod98NpNg",
+      "identityKeyId": "rffnGV1sIeV_YF241ah2Rtdt62T-8NUOYu99JYRAF1Y",
+      "enrollmentEpoch": 3,
+      "matrixDeviceId": "MACBOOKQ7ZK",
+      "matrixFingerprint": "aI0n6ZGXFokRaoRUNI2blPYRIkCBcXfENFad4dxrhho",
+      "state": "active"
+    },
+    {
+      "deviceServiceId": "c6b1d4e3-8f72-4a1b-8d4c-3e5f7a9b1c2d",
+      "identityKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQjVU63wiflmWvfQGcrpZ_2nNjK_mwvrtTqbUQ8fVSkTz1_RCyb2FY3zROKJsO5T9yl3liwfz7e1gS9RBa1P7jQ",
+      "identityKeyId": "-2ZF-9xNLGL0VzAKcVbtRISCi2pzV65u-Ul6qt4NJ_o",
+      "enrollmentEpoch": 1,
+      "matrixDeviceId": "MINIR8XLWP",
+      "matrixFingerprint": "41W57vigScETydWqv95CQJ54SMugzyYelYQOwFMjwTg",
+      "state": "active"
+    }
+  ],
+  "seenNonces": [],
+  "facts": {
+    "contentDigest": "NCOYeS6m17_xUaDshvFloZNS7Q1un1f_ScJvzLBYTkQ",
+    "assertionHash": "TUNvyC35oZLfI8hvgm1eHy4MJPfAjRbVXUgH3CqXaLA",
+    "registryMatch": false,
+    "signatureValid": false,
+    "nonceSeen": false,
+    "trueValue": true,
+    "falseValue": false
+  },
+  "expect": {
+    "kind": "invalid",
+    "reason": "key_mismatch"
+  }
+}

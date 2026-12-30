@@ -1,0 +1,16 @@
+{
+  "facts": {
+    "channel_authenticated": true,
+    "parses": true,
+    "expires_in_ms": 55000,
+    "id_seen": false,
+    "served_for_owner_turn": 0,
+    "mac_awake": false,
+    "screen_locked": false,
+    "requires_unlocked": false,
+    "source": "calendar",
+    "source_state": "ready"
+  },
+  "verdict": "respond",
+  "status": "mac_offline"
+}

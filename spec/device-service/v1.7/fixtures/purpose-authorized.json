@@ -1,0 +1,14 @@
+[
+  {
+    "agentId": "18000000-0000-4000-8000-0000000000a1",
+    "publicKey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcH",
+    "updatedAt": 1794873600000,
+    "purpose": "shell"
+  },
+  {
+    "agentId": "18000000-0000-4000-8000-0000000000a1",
+    "publicKey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI",
+    "updatedAt": 1794873600000,
+    "purpose": "relay"
+  }
+]

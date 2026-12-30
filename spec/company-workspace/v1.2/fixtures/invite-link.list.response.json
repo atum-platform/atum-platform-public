@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 3,
+  "links": [
+    {
+      "id": "1c200000-0000-4000-8000-000000000002",
+      "role": "member",
+      "state": "active",
+      "createdAt": 1792540800,
+      "expiresAt": 1793145600,
+      "maxUses": 5,
+      "uses": 2
+    },
+    {
+      "id": "1c200000-0000-4000-8000-000000000003",
+      "role": "member",
+      "state": "exhausted",
+      "createdAt": 1792540800,
+      "expiresAt": 1793145600,
+      "maxUses": 3,
+      "uses": 3
+    },
+    {
+      "id": "1c200000-0000-4000-8000-000000000004",
+      "role": "member",
+      "state": "expired",
+      "createdAt": 1792540800,
+      "expiresAt": 1792627200,
+      "maxUses": 5,
+      "uses": 1
+    },
+    {
+      "id": "1c200000-0000-4000-8000-000000000005",
+      "role": "member",
+      "state": "revoked",
+      "createdAt": 1792540800,
+      "expiresAt": 1793145600,
+      "maxUses": 10,
+      "uses": 0
+    }
+  ]
+}

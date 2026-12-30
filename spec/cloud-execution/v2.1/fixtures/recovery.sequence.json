@@ -1,0 +1,24 @@
+{
+  "steps": [
+    {
+      "from": "detected",
+      "to": "fenced",
+      "event": "epochs_advanced"
+    },
+    {
+      "from": "fenced",
+      "to": "mount_verified",
+      "event": "mount_verified"
+    },
+    {
+      "from": "mount_verified",
+      "to": "jobs_reconciled",
+      "event": "jobs_reconciled"
+    },
+    {
+      "from": "jobs_reconciled",
+      "to": "ready",
+      "event": "runtime_ready"
+    }
+  ]
+}

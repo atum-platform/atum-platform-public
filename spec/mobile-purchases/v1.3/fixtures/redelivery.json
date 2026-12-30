@@ -1,0 +1,8 @@
+{
+  "scenario": "redelivery",
+  "before": -40,
+  "delta": 0,
+  "after": -40,
+  "spendAllowed": false,
+  "state": "revoked"
+}

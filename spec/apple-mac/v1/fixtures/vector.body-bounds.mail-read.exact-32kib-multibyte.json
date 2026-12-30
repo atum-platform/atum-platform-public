@@ -1,0 +1,7 @@
+{
+  "op": "mail.read",
+  "code_points": 10924,
+  "utf8_bytes": 32768,
+  "outcome": "ok",
+  "truncated": false
+}

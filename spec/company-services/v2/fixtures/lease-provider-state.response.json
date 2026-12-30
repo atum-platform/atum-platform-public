@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 2,
+  "held": true,
+  "executorId": "77777777-7777-4777-8777-777777777777",
+  "holderId": "99999999-9999-4999-8999-999999999999",
+  "leaseToken": "lease_token_0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+  "leaseGeneration": 3,
+  "assignmentEpoch": 7,
+  "acquiredAt": 1000000,
+  "expiresAt": 1090000,
+  "providerState": "active"
+}

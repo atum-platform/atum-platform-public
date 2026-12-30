@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "from": "new",
+      "to": "unknown",
+      "event": "begin"
+    },
+    {
+      "from": "unknown",
+      "to": "unknown",
+      "event": "replay_begin_false"
+    },
+    {
+      "from": "unknown",
+      "to": "bound",
+      "event": "bind_verified_room"
+    }
+  ]
+}

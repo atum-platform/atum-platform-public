@@ -1,0 +1,7 @@
+{
+  "kind": "daily_limit",
+  "language": "en",
+  "messageType": "m.text",
+  "body": "Today’s company limit has been reached.",
+  "payloadDigest": "a330580553e23008b25bde65ca5b3f151603149b2bb6e9a49440f74677d1649b"
+}

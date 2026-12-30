@@ -1,0 +1,69 @@
+{
+  "contract_id": "atum.cloud-execution",
+  "version": "1.2",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json"
+  ],
+  "base": {
+    "contract": "atum.cloud-execution/1.1",
+    "path": "spec/cloud-execution/v1.1",
+    "sha256": "3a09ffd2f8b32d1bb8a5da16de8a9a1a0d65edde1ecd60b452007c9af136ab87",
+    "rule": "text amendment: the shapes, messages, invariants, state machines and fixtures of /1 (through /1.1) stay as written; A1 and A3 say which trust.request bodies the platform accepts for each enrollment kind, which the request itself cannot carry; A5 and A6 add two controller routes whose bodies are given in text"
+  },
+  "row": "0.20 shave-down §2d (owner decision D1, 2026-10-09; owner, 2026-10-10), migration 0212; A5 and A6: agents edit their own instructions (owner, 2026-10-10), migration 0213",
+  "amendments": [
+    {
+      "id": "A1",
+      "sections": [
+        "§4.2",
+        "§8"
+      ],
+      "change": "for kind cloud a trusted report accepts any boolean crossSigned and backupReadable and needs no live hand-off window; it still needs the agent's first Matrix session (awaiting_trust or active), otherwise 403 wrong_state"
+    },
+    {
+      "id": "A2",
+      "sections": [
+        "§5",
+        "§6.1"
+      ],
+      "change": "for kind cloud, trust='trusted' no longer means cross-signing, a readable key backup or key custody held by the controller; eligibility stays 'active and trusted', and a controller never withholds lease renewal or a tick from a trusted agent for missing custody"
+    },
+    {
+      "id": "A3",
+      "sections": [
+        "§4.2",
+        "§8"
+      ],
+      "change": "for kind owner_reader nothing here changes the trusted rule: it still needs crossSigned and backupReadable both true, and the trust.request variant and reject fixture that say so now describe the owner reader only"
+    },
+    {
+      "id": "A4",
+      "sections": [
+        "§3.4"
+      ],
+      "change": "the hand-off is unchanged (provisioning or awaiting_trust only); a cloud agent needs none, and a recovery_needed report moves it back to awaiting_trust, where the hand-off reopens"
+    },
+    {
+      "id": "A5",
+      "sections": [
+        "§4.2"
+      ],
+      "change": "new route GET /executors/{id}/definition (controller credential, no query or body): the bound agent's platform definition as exactly {executorId, agentPrincipal, definitionRevision, definition|null} from one snapshot; 403 for a credential that does not hold a live cloud executor, 404 {error:missing} for a retired or missing assistant, 400 {error:invalid} for a malformed request"
+    },
+    {
+      "id": "A6",
+      "sections": [
+        "§4.2"
+      ],
+      "change": "new route PUT /executors/{id}/definition/instructions with exactly {expectedDefinitionRevision, soul}: the agent saves its own instructions (definition.soul, non-empty after trim, at most 65536 UTF-8 bytes) through the owner card's write; only the soul and definitionRevision change, a replay is a no-op, 409 {error:revision_conflict, definitionRevision} when the card moved first, otherwise A5's envelope and errors"
+    }
+  ],
+  "types": {},
+  "directions": {},
+  "messages": {},
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": []
+}

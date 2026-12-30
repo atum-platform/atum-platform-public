@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "from": "on",
+      "to": "off",
+      "event": "off"
+    },
+    {
+      "from": "off",
+      "to": "on",
+      "event": "on"
+    },
+    {
+      "from": "on",
+      "to": "forgotten",
+      "event": "terminal_erase"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "roomId": "!assistantRoomA:atum.test",
+  "eventId": "$turnEventA",
+  "receiptType": "m.read.private",
+  "body": {}
+}

@@ -1,0 +1,25 @@
+{
+  "thread": "thr_company_01",
+  "run": "run_cw_01",
+  "origin": {
+    "kind": "ticket",
+    "ticketId": "cb111111-1111-4111-8111-111111111111"
+  },
+  "ceilingMicroProtons": 500000,
+  "hostProof": {
+    "proof": {
+      "op": "company_work_run_open",
+      "deviceServiceId": "c5555555-5555-4555-8555-555555555551",
+      "enrollmentEpoch": 3,
+      "designation": {
+        "id": "c3333333-3333-4333-8333-333333333333",
+        "epoch": 2
+      },
+      "linkEpoch": 12,
+      "bodySha256": "3c8babf5813d1f10a0dbb34495badd170e2b60d1acd62a60a98147e1625535ef",
+      "nonce": "Y3dfaG9zdG9wX25vbmNlXzAw5",
+      "iat": 1797200005
+    },
+    "signature": "zqItUiSj2EH7VscjN4aa-QW4bNmlbbKzGjIZEjCns_8V0qh40iWath6sNFLpoRXeYpaTEqDm4XLMDdM5yhKpng"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "steps": [
+    {
+      "from": "queued",
+      "to": "taken",
+      "event": "take"
+    },
+    {
+      "from": "taken",
+      "to": "queued",
+      "event": "requeue"
+    },
+    {
+      "from": "queued",
+      "to": "taken",
+      "event": "take"
+    },
+    {
+      "from": "taken",
+      "to": "queued",
+      "event": "requeue"
+    },
+    {
+      "from": "queued",
+      "to": "taken",
+      "event": "take"
+    },
+    {
+      "from": "taken",
+      "to": "done",
+      "event": "commit"
+    }
+  ]
+}

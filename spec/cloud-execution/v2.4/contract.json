@@ -1,0 +1,45 @@
+{
+  "contract_id": "atum.cloud-execution",
+  "version": "2.4",
+  "status": "frozen",
+  "base": {
+    "contract": "atum.cloud-execution/2.3",
+    "sha256": "36d251935a8f38d01b5e7b90495aba699b77fb00b1e7bceac96b639ebf8a6a04"
+  },
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/activity.activity.json",
+    "fixtures/activity.completed.json",
+    "fixtures/activity.running.json",
+    "fixtures/activity.turn.json",
+    "fixtures/activity.unavailable.json"
+  ],
+  "fixtures": [
+    {
+      "file": "fixtures/activity.activity.json",
+      "message": "activity",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/activity.turn.json",
+      "message": "turn",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/activity.running.json",
+      "message": "terminal",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/activity.completed.json",
+      "message": "terminal",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/activity.unavailable.json",
+      "message": "unavailable",
+      "expect": "accept"
+    }
+  ]
+}

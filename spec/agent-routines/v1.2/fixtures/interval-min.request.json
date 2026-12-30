@@ -1,0 +1,13 @@
+{
+  "operation": "create",
+  "requestId": "22800000-0000-4000-8000-000000000031",
+  "title": "Hourly",
+  "instruction": "Check the queue.",
+  "schedule": {
+    "kind": "interval",
+    "everyHours": 1
+  },
+  "timezone": "UTC",
+  "enabled": true,
+  "notifications": true
+}

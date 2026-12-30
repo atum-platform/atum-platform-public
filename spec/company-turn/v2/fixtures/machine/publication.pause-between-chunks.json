@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "from": "pending",
+      "to": "reply",
+      "event": "settle_from_reserving_execution_with_answer"
+    },
+    {
+      "from": "reply",
+      "to": "cancelled",
+      "event": "publication_authority_lost"
+    }
+  ]
+}

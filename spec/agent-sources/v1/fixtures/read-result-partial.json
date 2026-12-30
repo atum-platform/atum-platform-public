@@ -1,0 +1,31 @@
+{
+  "profile": "atum.agent-sources/1",
+  "requestId": "10000000-0000-4000-8000-000000000003",
+  "sourceId": "app:550e8400-e29b-41d4-a716-446655440000:chat",
+  "binding": {
+    "connectionRef": "matrix_connection_owner_01",
+    "scopeRef": "room_unknown_app_01",
+    "descriptorRevision": 7,
+    "authorityRevision": 19
+  },
+  "status": "partial",
+  "evidence": [
+    {
+      "profile": "atum.followup-sweep-evidence/2",
+      "evidenceId": "src:dW5rbm93bi1yb29tLWV2ZW50LTE",
+      "sourceId": "app:550e8400-e29b-41d4-a716-446655440000:chat",
+      "observedAt": 1793242800000,
+      "objectRef": "event_01",
+      "anchor": "event_01",
+      "dueAt": null,
+      "content": "An owner-visible event from an integration unknown to product code.",
+      "provenanceTags": [
+        "app-declared",
+        "matrix-derived"
+      ],
+      "policyTags": [
+        "owner-only"
+      ]
+    }
+  ]
+}

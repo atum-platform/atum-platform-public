@@ -1,0 +1,17 @@
+{
+  "operation": "work_desktop_peer_host_clear",
+  "contract": "1.1",
+  "deviceServiceId": "06740000-0000-4000-8000-000000000002",
+  "proof": {
+    "payload": {
+      "operation": "work_desktop_peer_host_set",
+      "owner": "06740000-0000-4000-8000-000000000001",
+      "deviceServiceId": "06740000-0000-4000-8000-000000000002",
+      "enrollmentEpoch": 4,
+      "bodyDigest": "c68b584cf231f5dcc1a45bf3c36037cc283aa7a6845e3693708f9376cdda716e",
+      "nonce": "vector-nonce-000000000001",
+      "expiresAt": 1800000060
+    },
+    "signature": "osMwmFPwSOx4aQqzx58ITchxJQ4oLI0r5BFWD7opAJkdpxGYZzGxWYKtlwLmb4P_h5VLxoeDPrpkDlGtQEqbmg"
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "contract_id": "atum.mobile-push",
+  "version": "1.1",
+  "status": "frozen",
+  "base": {
+    "contract": "atum.mobile-push/1",
+    "path": "spec/mobile-push/v1",
+    "sha256": "1766e34a028e7dd1393812c3c62d792905b876f58215704af53f13ec10ff4184",
+    "rule": "Focused configuration amendment: require convert_device_token_to_hex=false in apns_app for both Atum app IDs. All other v1 shapes, rules, routes, privacy restrictions and pusher lifecycle remain in force unchanged."
+  },
+  "amendments": [
+    {
+      "id": "hex-device-token",
+      "change": "The iPhone registers the APNs device token as lowercase hex. Disable Sygnal v0.17.0 base64-to-hex conversion so NotificationRequest.device_token retains that exact string."
+    }
+  ],
+  "types": {
+    "apns_app": {
+      "type": "object",
+      "required": {
+        "type": {
+          "const": "apns"
+        },
+        "keyfile": {
+          "type": "string",
+          "min": 2,
+          "max": 255,
+          "pattern": "/[!-~]+"
+        },
+        "key_id": {
+          "type": "string",
+          "min": 10,
+          "max": 10,
+          "pattern": "[A-Z0-9]{10}"
+        },
+        "team_id": {
+          "const": "7D5FC62RXD"
+        },
+        "topic": {
+          "const": "com.atum.mobile"
+        },
+        "convert_device_token_to_hex": {
+          "const": false
+        }
+      },
+      "optional": {
+        "push_type": {
+          "const": "alert"
+        },
+        "platform": {
+          "enum": [
+            "production",
+            "sandbox"
+          ]
+        }
+      }
+    }
+  },
+  "directions": {
+    "configuration": {
+      "description": "The gateway's app configuration, as HO deploys it.",
+      "forbidden_fields": [
+        "certfile",
+        "private_key",
+        "key",
+        "password",
+        "accessToken",
+        "refreshToken",
+        "token",
+        "credential",
+        "password",
+        "leaseToken",
+        "recoveryKey"
+      ]
+    }
+  },
+  "messages": {
+    "sygnal.apps": {
+      "direction": "configuration",
+      "schema": {
+        "type": "object",
+        "required": {
+          "com.atum.mobile.ios.prod": {
+            "ref": "apns_app"
+          },
+          "com.atum.mobile.ios.dev": {
+            "ref": "apns_app"
+          }
+        }
+      }
+    }
+  },
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": [
+    {
+      "file": "fixtures/sygnal-apps.config.json",
+      "message": "sygnal.apps",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/sygnal-apps-inline-key.config.json",
+      "message": "sygnal.apps",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/sygnal-apps-wrong-team.config.json",
+      "message": "sygnal.apps",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/sygnal-apps-prod-conversion-enabled.config.json",
+      "message": "sygnal.apps",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/sygnal-apps-prod-conversion-missing.config.json",
+      "message": "sygnal.apps",
+      "expect": "reject",
+      "violation": "missing"
+    },
+    {
+      "file": "fixtures/sygnal-apps-prod-conversion-zero.config.json",
+      "message": "sygnal.apps",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/sygnal-apps-prod-conversion-string.config.json",
+      "message": "sygnal.apps",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/sygnal-apps-dev-conversion-enabled.config.json",
+      "message": "sygnal.apps",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/sygnal-apps-dev-conversion-missing.config.json",
+      "message": "sygnal.apps",
+      "expect": "reject",
+      "violation": "missing"
+    },
+    {
+      "file": "fixtures/sygnal-apps-dev-conversion-zero.config.json",
+      "message": "sygnal.apps",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/sygnal-apps-dev-conversion-string.config.json",
+      "message": "sygnal.apps",
+      "expect": "reject",
+      "violation": "const"
+    }
+  ],
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/sygnal-apps-dev-conversion-enabled.config.json",
+    "fixtures/sygnal-apps-dev-conversion-missing.config.json",
+    "fixtures/sygnal-apps-dev-conversion-string.config.json",
+    "fixtures/sygnal-apps-dev-conversion-zero.config.json",
+    "fixtures/sygnal-apps-inline-key.config.json",
+    "fixtures/sygnal-apps-prod-conversion-enabled.config.json",
+    "fixtures/sygnal-apps-prod-conversion-missing.config.json",
+    "fixtures/sygnal-apps-prod-conversion-string.config.json",
+    "fixtures/sygnal-apps-prod-conversion-zero.config.json",
+    "fixtures/sygnal-apps-wrong-team.config.json",
+    "fixtures/sygnal-apps.config.json"
+  ]
+}

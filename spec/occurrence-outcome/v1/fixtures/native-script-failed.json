@@ -1,0 +1,11 @@
+{
+  "profile": "atum.occurrence-outcome/1",
+  "stage": "script",
+  "code": "script_failed",
+  "retryable": true,
+  "disposition": "failed",
+  "native": {
+    "jobId": "sys_followup_sweep_v1",
+    "executionId": "exec_01"
+  }
+}

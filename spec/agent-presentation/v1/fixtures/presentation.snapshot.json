@@ -1,0 +1,16 @@
+{
+  "profile": "atum.agent-presentation/1",
+  "assistant_id": "22700000-0000-4000-8000-000000000001",
+  "assistant_principal": "22700000-0000-4000-8000-000000000002",
+  "title": null,
+  "mark": {
+    "shape": "spark",
+    "color": "violet"
+  },
+  "default_mark": {
+    "shape": "circle",
+    "color": "blue"
+  },
+  "avatar_url": null,
+  "identity_revision": 7
+}

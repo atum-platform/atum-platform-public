@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "revision": "cloud_compute@20261102.1",
+  "category": "cloud_compute",
+  "unit": "slot_second",
+  "supplierMicroUsd": 128800,
+  "perUnits": 3600,
+  "usdVndRate": 27000,
+  "markupBps": 10000,
+  "effectiveFrom": "2026-11-01T17:00:00Z"
+}

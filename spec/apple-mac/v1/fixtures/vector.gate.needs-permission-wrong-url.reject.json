@@ -1,0 +1,17 @@
+{
+  "facts": {
+    "channel_authenticated": true,
+    "parses": true,
+    "expires_in_ms": 55000,
+    "id_seen": false,
+    "served_for_owner_turn": 0,
+    "mac_awake": true,
+    "screen_locked": false,
+    "requires_unlocked": false,
+    "source": "calendar",
+    "source_state": "needs_permission"
+  },
+  "verdict": "respond",
+  "status": "needs_permission",
+  "settings_url": "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation"
+}

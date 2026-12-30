@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "displayName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[^\\p{Cc}]+$"
+    },
+    "role": {
+      "type": "string",
+      "const": "chief_of_staff"
+    },
+    "handle": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "profileRevision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "avatarMxc": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^mxc:\\/\\/[^/\\s]+\\/[^/\\s]+$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 16000
+    },
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "pair": {
+      "type": "object",
+      "properties": {
+        "companyPrincipal": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "memberPrincipal": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "membershipIncarnation": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        }
+      },
+      "required": [
+        "companyPrincipal",
+        "memberPrincipal",
+        "membershipIncarnation"
+      ],
+      "additionalProperties": false
+    },
+    "nameInherited": {
+      "type": "boolean"
+    },
+    "memberNotes": {
+      "type": "string",
+      "maxLength": 16000
+    }
+  },
+  "required": [
+    "displayName",
+    "role",
+    "handle",
+    "profileRevision",
+    "avatarMxc",
+    "notes",
+    "schemaVersion",
+    "pair",
+    "nameInherited",
+    "memberNotes"
+  ],
+  "additionalProperties": false
+}

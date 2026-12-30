@@ -1,0 +1,89 @@
+{
+  "profile": "atum.audience-one.turn-memory/1",
+  "stage": "S1c",
+  "protocol_release": "0.7.6",
+  "wire": {"profile":"atum.turn-memory/1","encoding":"canonical JSON from v4"},
+  "authorities": {
+    "provider_request": "host serializes only authorized current-Turn context",
+    "host_decision": "server-owned and forbidden on the provider channel",
+    "presentation_hints": ["subject.locale", "subject.display_name"]
+  },
+  "limits": {"entries":8,"canonical_entry_bytes":16384,"categories":["life_event","relationship","concern","health"]},
+  "invariants": {
+    "TM-1": "subject_id is opaque and pairwise; a raw Atum user UUID never crosses the provider boundary",
+    "TM-2": "health and concern entries are server-classified sensitive",
+    "TM-3": "not_supplied is byte-equivalent for every absence or denial cause after correlation normalization",
+    "TM-4": "host outcome truth never crosses the provider envelope",
+    "TM-5": "external memory is bounded current-Turn context and carries no persistence authority"
+  },
+  "positive_vectors": [
+    {
+      "name": "turn_supplied_health",
+      "channel": "turn_request",
+      "value": {
+        "profile": "atum.turn-memory/1",
+        "turn_id": "34125847-7f5e-4052-a848-ce40cc43abdd",
+        "conversation_id": "f98e05c5-d0f1-476b-82c2-99199cafbb45",
+        "subject": {"subject_id":"ps_andy_01J4M2X7Q9","installation_id":"a9fca0df-8f12-4a14-a82a-e68bfdd7e701","locale":"vi-VN","display_name":"Minh"},
+        "message": {"text":"Giúp tôi chuẩn bị.","attachments":[]},
+        "context": {"channel":"atum","client":"web","capabilities":{"version":1,"enabled":[]},"memory":{"state":"supplied","context_id":"6de16989-10d8-4d16-94bf-421f2e640553","entries":[{"entry_id":"23ecef00-3d3b-41ef-9e44-802dca41dc14","content":"Tôi có lịch khám tim vào thứ Ba tới.","category":"health","sensitivity":"sensitive","source":{"specialist":"moon","kind":"user_stated","date":"2026-08-09"},"grant_version":3}]},"handoff":null}
+      }
+    },
+    {
+      "name": "turn_supplied_concern",
+      "channel": "turn_request",
+      "value": {
+        "profile": "atum.turn-memory/1",
+        "turn_id": "6f0904bc-d934-4b4a-950f-68b115227c78",
+        "conversation_id": "f98e05c5-d0f1-476b-82c2-99199cafbb45",
+        "subject": {"subject_id":"ps_andy_01J4M2X7Q9","installation_id":"a9fca0df-8f12-4a14-a82a-e68bfdd7e701","locale":"en-US","display_name":"Minh"},
+        "message": {"text":"Help me think this through.","attachments":[]},
+        "context": {"channel":"atum","client":"web","capabilities":{"version":1,"enabled":[]},"memory":{"state":"supplied","context_id":"7a8cb7fb-9f3d-4542-96d2-0ff20c9cc1a8","entries":[{"entry_id":"56d9ddf2-6d55-4428-821c-d52f7d5c2944","content":"I am worried about the upcoming move.","category":"concern","sensitivity":"sensitive","source":{"specialist":"moon","kind":"user_stated","date":"2026-08-09"},"grant_version":4}]},"handoff":null}
+      }
+    },
+    {
+      "name": "turn_not_supplied",
+      "channel": "turn_request",
+      "value": {
+        "profile": "atum.turn-memory/1",
+        "turn_id": "34125847-7f5e-4052-a848-ce40cc43abdd",
+        "conversation_id": "f98e05c5-d0f1-476b-82c2-99199cafbb45",
+        "subject": {"subject_id":"ps_andy_01J4M2X7Q9","installation_id":"a9fca0df-8f12-4a14-a82a-e68bfdd7e701","locale":"vi-VN","display_name":"Minh"},
+        "message": {"text":"Giúp tôi chuẩn bị.","attachments":[]},
+        "context": {"channel":"atum","client":"web","capabilities":{"version":1,"enabled":[]},"memory":{"state":"not_supplied","context_id":"6de16989-10d8-4d16-94bf-421f2e640553","entries":[]},"handoff":null}
+      }
+    },
+    {
+      "name": "host_decision_supplied",
+      "channel": "host_decision",
+      "value": {"turn_id":"34125847-7f5e-4052-a848-ce40cc43abdd","app_id":"6f0904bc-d934-4b4a-950f-68b115227c78","outcome":"supplied","attempted":true,"selected_entry_ids":["23ecef00-3d3b-41ef-9e44-802dca41dc14"],"grant_versions":[3],"recorded_at":"2026-08-09T10:00:00Z"}
+    }
+  ],
+  "privacy_vectors": [
+    {"cause":"granted_empty","value":{"state":"not_supplied","context_id":"6de16989-10d8-4d16-94bf-421f2e640553","entries":[]}},
+    {"cause":"no_active_grant","value":{"state":"not_supplied","context_id":"6de16989-10d8-4d16-94bf-421f2e640553","entries":[]}},
+    {"cause":"prior_revocation","value":{"state":"not_supplied","context_id":"6de16989-10d8-4d16-94bf-421f2e640553","entries":[]}},
+    {"cause":"excluded_category","value":{"state":"not_supplied","context_id":"6de16989-10d8-4d16-94bf-421f2e640553","entries":[]}},
+    {"cause":"sensitivity_above_ceiling","value":{"state":"not_supplied","context_id":"6de16989-10d8-4d16-94bf-421f2e640553","entries":[]}},
+    {"cause":"nonexistent_data","value":{"state":"not_supplied","context_id":"6de16989-10d8-4d16-94bf-421f2e640553","entries":[]}}
+  ],
+  "negative_vectors": [
+    {"name":"raw_uuid_subject","base":"turn_not_supplied","mutation":"subject_id","value":"34125847-7f5e-4052-a848-ce40cc43abdd"},
+    {"name":"career_category","base":"turn_supplied_health","mutation":"category","value":"career"},
+    {"name":"health_normal","base":"turn_supplied_health","mutation":"sensitivity","value":"normal"},
+    {"name":"concern_normal","base":"turn_supplied_concern","mutation":"sensitivity","value":"normal"},
+    {"name":"not_supplied_reason","base":"turn_not_supplied","mutation":"memory_add","field":"reason","value":"revoked"},
+    {"name":"not_supplied_entry","base":"turn_not_supplied","mutation":"copy_entry"},
+    {"name":"supplied_empty","base":"turn_supplied_health","mutation":"entries_empty"},
+    {"name":"duplicate_entry_id","base":"turn_supplied_health","mutation":"entries_repeat","count":2},
+    {"name":"nine_entries","base":"turn_supplied_health","mutation":"entries_distinct","count":9},
+    {"name":"memory_over_16k","base":"turn_supplied_health","mutation":"large_entries"},
+    {"name":"provider_outcome_oracle","base":"turn_not_supplied","mutation":"memory_add","field":"outcome","value":"revoked"},
+    {"name":"wrong_profile","base":"turn_not_supplied","mutation":"profile","value":"atum.turn-memory/0"},
+    {"name":"host_alignment","base":"host_decision_supplied","mutation":"grant_versions_empty"},
+    {"name":"host_bad_timestamp","base":"host_decision_supplied","mutation":"recorded_at","value":"2026-08-09"},
+    {"name":"host_truth_on_provider","base":"turn_not_supplied","mutation":"context_add","field":"host_memory_decision"},
+    {"name":"fractional_grant_version","base":"turn_supplied_health","mutation":"raw_fractional"}
+  ],
+  "seam": {"provider_vectors":["turn_supplied_health","turn_supplied_concern","turn_not_supplied"],"host_vectors":["host_decision_supplied"]}
+}

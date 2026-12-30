@@ -1,0 +1,101 @@
+{
+  "protocol": "atum.bot-api/1.1",
+  "text_update": {
+    "update_id": 9007199254740990,
+    "message": {
+      "message_id": 41,
+      "date": 1792994400,
+      "chat": { "id": 281474976710901, "type": "private", "first_name": "Ada", "username": "u_Q7wX2mN9kL4pR8sT" },
+      "from": { "id": 281474976710901, "is_bot": false, "first_name": "Ada", "username": "u_Q7wX2mN9kL4pR8sT", "language_code": "en" },
+      "text": "hello"
+    }
+  },
+  "photo_update": {
+    "update_id": 9007199254740991,
+    "message": {
+      "message_id": 42,
+      "date": 1792994401,
+      "chat": { "id": 281474976710901, "type": "private", "first_name": "Ada" },
+      "from": { "id": 281474976710901, "is_bot": false, "first_name": "Ada" },
+      "photo": [{ "file_id": "file_Q7wX2mN9kL4pR8sT", "file_unique_id": "fu_A1bC3dE5fG7hJ9kL", "width": 800, "height": 600, "file_size": 123456 }],
+      "caption": "receipt"
+    }
+  },
+  "same_person_different_apps": [
+    { "app_id": "22222222-2222-4222-8222-222222222222", "person_id": 281474976710901, "username": "u_Q7wX2mN9kL4pR8sT", "file_unique_id": "fu_A1bC3dE5fG7hJ9kL" },
+    { "app_id": "55555555-5555-4555-8555-555555555555", "person_id": 3981207712450011, "username": "u_Z3vB6nM8cX1aS5dF", "file_unique_id": "fu_P9oI7uY5tR3eW1qA" }
+  ],
+  "method_requests": {
+    "sendMessage": { "chat_id": "281474976710901", "text": "*Ready*", "parse_mode": "Markdown", "reply_markup": { "inline_keyboard": [[{ "text": "Sign in", "url": "https://moon.example/sign-in#continue" }]] } },
+    "sendPhoto": { "chat_id": 281474976710901, "photo": "https://cdn.example/photo.jpg", "caption": "Report", "parse_mode": "HTML" },
+    "setWebhook": { "url": "https://moon.example/api/webhook", "secret_token": "secret_token_1", "allowed_updates": ["message"], "max_connections": 8 },
+    "deleteWebhook": { "drop_pending_updates": false },
+    "getFile": { "file_id": "file_Q7wX2mN9kL4pR8sT" },
+    "sendChatAction": { "chat_id": 281474976710901, "action": "typing" }
+  },
+  "file": { "file_id": "file_Q7wX2mN9kL4pR8sT", "file_unique_id": "fu_A1bC3dE5fG7hJ9kL", "file_size": 123456, "file_path": "media/abc/photo.jpg" },
+  "ingress_admit": { "protocol": "atum.bot-api/1.1", "operation": "atum.bot_api_ingress_admit", "app_id": "22222222-2222-4222-8222-222222222222", "source_transport": "client_sync", "room_ref": "room-internal", "event_ref": "event-internal", "source_kind": "message", "admitted_room_ref": "room-internal", "draft": { "sender_principal_ref": "11111111-1111-4111-8111-111111111111", "display_name": "Ada", "timestamp": 1792994400, "kind": "text", "text": "hello" } },
+  "ingress_photo_admit": { "protocol": "atum.bot-api/1.1", "operation": "atum.bot_api_ingress_admit", "app_id": "22222222-2222-4222-8222-222222222222", "source_transport": "client_sync", "room_ref": "room-internal", "event_ref": "event-photo", "source_kind": "message", "admitted_room_ref": "room-internal", "draft": { "sender_principal_ref": "11111111-1111-4111-8111-111111111111", "display_name": "Ada", "timestamp": 1792994400, "kind": "photo", "caption": "hello", "photo": [{ "object_ref": "bot-api-ingress/22222222-2222-4222-8222-222222222222/0123456789abcdef.jpg", "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", "mime": "image/jpeg", "width": 10, "height": 10, "size": 100 }] } },
+  "webhook_info_read": { "operation": "atum.bot_api_webhook_info", "app_id": "22222222-2222-4222-8222-222222222222" },
+  "chat_resolve": { "operation": "atum.bot_api_chat_resolve", "app_id": "22222222-2222-4222-8222-222222222222", "chat_id": 281474976710901 },
+  "webhook_claim": { "delivery_id": "66666666-6666-4666-8666-666666666666", "app_id": "22222222-2222-4222-8222-222222222222", "bot_id": "33333333-3333-4333-8333-333333333333", "chat_id": 281474976710901, "update_id": 103, "config_epoch": 7, "lease_owner": "host-a", "lease_fence": 19, "lease_expires_at": "2026-10-26T14:00:30.000Z", "attempt": 4, "endpoint": "https://moon.example/api/webhook", "allowed_hosts": ["moon.example"], "secret_token": "secret_token_1", "exact_body": "{\"update_id\":103}", "exact_body_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+  "outbound_reserve": { "operation": "atum.bot_api_outbound_reserve", "app_id": "22222222-2222-4222-8222-222222222222", "bot_id": "33333333-3333-4333-8333-333333333333", "chat_id": 281474976710901, "room_ref": "room-internal", "method": "sendMessage", "request": { "chat_id": 281474976710901, "text": "hello" }, "request_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "idempotency_key": "103:0", "device_generation": 3 },
+  "outbound_photo_reserve": { "operation": "atum.bot_api_outbound_reserve", "app_id": "22222222-2222-4222-8222-222222222222", "bot_id": "33333333-3333-4333-8333-333333333333", "chat_id": 281474976710901, "room_ref": "room-internal", "method": "sendPhoto", "request": { "chat_id": 281474976710901, "photo_sizes": [{ "object_ref": "bot-api-objects/photo.jpg", "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "mime": "image/jpeg", "width": 10, "height": 10, "size": 100 }] }, "request_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "idempotency_key": "103:1", "device_generation": 3 },
+  "outbound_claim": { "operation": "atum.bot_api_outbound_claim", "app_id": "22222222-2222-4222-8222-222222222222", "owner": "host-a", "limit": 25 },
+  "outbound_idempotency_lookup": { "operation": "atum.bot_api_outbound_idempotency_lookup", "app_id": "22222222-2222-4222-8222-222222222222", "idempotency_key": "103:0", "request_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" },
+  "host_bridge": {
+    "ingress_photo_upload_request": { "mime": "image/jpeg", "size": 4, "sha256": "32461d5bd1773012acef0ba15636752949bd7c2ce50f9172159d9f56cf0dd9af" },
+    "ingress_photo_upload_response": { "upload_url": "https://project.supabase.co/storage/v1/object/upload/sign/atum-messaging-v1/bot-api-ingress/22222222-2222-4222-8222-222222222222/1792995000_4_32461d5bd1773012acef0ba15636752949bd7c2ce50f9172159d9f56cf0dd9af_0123456789abcdefghijklmnopqrstuv.jpg?token=signed", "object_ref": "bot-api-ingress/22222222-2222-4222-8222-222222222222/1792995000_4_32461d5bd1773012acef0ba15636752949bd7c2ce50f9172159d9f56cf0dd9af_0123456789abcdefghijklmnopqrstuv.jpg", "expires_at": "2026-10-26T06:10:00.000Z" },
+    "ingress_admit": { "room_ref": "room-internal", "event_ref": "event-photo", "source_kind": "message", "admitted_room_ref": "room-internal", "draft": { "sender_principal_ref": "11111111-1111-4111-8111-111111111111", "display_name": "Ada", "timestamp": 1792994400, "kind": "photo", "caption": "hello" }, "photo": [{ "object_ref": "bot-api-ingress/22222222-2222-4222-8222-222222222222/1792995000_4_32461d5bd1773012acef0ba15636752949bd7c2ce50f9172159d9f56cf0dd9af_0123456789abcdefghijklmnopqrstuv.jpg", "mime": "image/jpeg", "width": 1, "height": 1, "size": 4, "sha256": "32461d5bd1773012acef0ba15636752949bd7c2ce50f9172159d9f56cf0dd9af" }] },
+    "webhook_claim": { "owner": "host-a", "limit": 8 },
+    "webhook_complete": { "delivery_id": "66666666-6666-4666-8666-666666666666", "lease_owner": "host-a", "lease_fence": 19, "config_epoch": 7, "outcome": "accepted", "http_status": 204 },
+    "outbound_claim": { "owner": "host-a", "limit": 25 },
+    "outbound_complete": { "bot_id": "33333333-3333-4333-8333-333333333333", "outbound_id": "77777777-7777-4777-8777-777777777777", "lease_owner": "host-a", "lease_fence": 19, "outcome": "confirmed", "matrix_event_ref": "$event" },
+    "outbound_photo": { "url": "https://project.supabase.co/storage/v1/object/sign/atum-messaging-v1/bot-api-objects/photo.jpg?token=signed", "mime_type": "image/jpeg", "file_ref": "mref_0123456789abcdef", "width": 10, "height": 10, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "size": 100 }
+  },
+  "media_resolve_path": { "operation": "atum.bot_api_media_resolve_path", "file_path": "media/abc/photo.jpg" },
+  "failed_token_rate_limit": { "operation": "atum.bot_api_failed_token_ratelimit_check", "bucket": "failed_token_key", "subject": "ABCDEFGHIJKL", "cost": 1 },
+  "matrix_metadata": { "version": "io.atum.bot_api/1", "bot_id": "33333333-3333-4333-8333-333333333333", "public_message_id": 43, "keyboard": [[{ "label": "Sign in", "kind": "url", "url": "https://moon.example/sign-in#continue" }]], "fallback_text": "Sign in: https://moon.example/sign-in#continue" },
+  "parse_mode_cases": [
+    { "mode": "HTML", "input": "<b>bold</b>", "body": "bold", "formatted_body": "<strong>bold</strong>" },
+    { "mode": "HTML", "input": "<i>italic</i>", "body": "italic", "formatted_body": "<em>italic</em>" },
+    { "mode": "HTML", "input": "<u>under</u>", "body": "under", "formatted_body": "<u>under</u>" },
+    { "mode": "HTML", "input": "<s>strike</s>", "body": "strike", "formatted_body": "<del>strike</del>" },
+    { "mode": "HTML", "input": "<tg-spoiler>otp</tg-spoiler>", "body": "otp", "formatted_body": "<span data-mx-spoiler>otp</span>" },
+    { "mode": "HTML", "input": "<blockquote>quote</blockquote>", "body": "quote", "formatted_body": "<blockquote>quote</blockquote>" },
+    { "mode": "HTML", "input": "<code>123456</code>", "body": "123456", "formatted_body": "<code>123456</code>" },
+    { "mode": "HTML", "input": "<pre>report</pre>", "body": "report", "formatted_body": "<pre>report</pre>" },
+    { "mode": "HTML", "input": "<a href=\"https://moon.example/r#today\">report</a>", "body": "report", "formatted_body": "<a href=\"https://moon.example/r#today\">report</a>" },
+    { "mode": "HTML", "input": "<a href=\"http://example.test\">local</a>", "body": "local", "formatted_body": "<a href=\"http://example.test\">local</a>" },
+    { "mode": "HTML", "input": "<a href=\"mailto:support@example.com\">email</a>", "body": "email", "formatted_body": "<a href=\"mailto:support@example.com\">email</a>" },
+    { "mode": "Markdown", "input": "*bold*", "body": "bold", "formatted_body": "<strong>bold</strong>" },
+    { "mode": "Markdown", "input": "_italic_", "body": "italic", "formatted_body": "<em>italic</em>" },
+    { "mode": "Markdown", "input": "`123456`", "body": "123456", "formatted_body": "<code>123456</code>" },
+    { "mode": "Markdown", "input": "[report](https://moon.example/r)", "body": "report", "formatted_body": "<a href=\"https://moon.example/r\">report</a>" },
+    { "mode": "Markdown", "input": "https://moon.example/a\\_b", "body": "https://moon.example/a_b", "formatted_body": "https://moon.example/a_b" },
+    { "mode": "MarkdownV2", "input": "*bold*", "body": "bold", "formatted_body": "<strong>bold</strong>" },
+    { "mode": "MarkdownV2", "input": "__under__", "body": "under", "formatted_body": "<u>under</u>" },
+    { "mode": "MarkdownV2", "input": "~strike~", "body": "strike", "formatted_body": "<del>strike</del>" },
+    { "mode": "MarkdownV2", "input": "||secret||", "body": "secret", "formatted_body": "<span data-mx-spoiler>secret</span>" },
+    { "mode": "MarkdownV2", "input": "> quote", "body": "quote", "formatted_body": "<blockquote>quote</blockquote>" },
+    { "mode": "MarkdownV2", "input": "[OTP](https://andy.example/otp)", "body": "OTP", "formatted_body": "<a href=\"https://andy.example/otp\">OTP</a>" },
+    { "mode": "MarkdownV2", "input": "bad_unescaped", "error": "Bad Request: can't parse entities" },
+    { "mode": "HTML", "input": "<a href=\"tg://user?id=1\">x</a>", "error": "Bad Request: can't parse entities" }
+  ],
+  "negative_http": [
+    { "name": "auth_before_unknown_method", "request": { "token": "bad", "method": "doesNotExist", "content_type": "application/json", "body": {} }, "status": 401, "description": "Unauthorized" },
+    { "name": "non_json", "request": { "token": "valid", "method": "sendMessage", "content_type": "text/plain", "body": "x" }, "status": 400, "description": "Bad Request: invalid JSON" },
+    { "name": "unknown_field", "request": { "token": "valid", "method": "sendMessage", "content_type": "application/json", "body": { "chat_id": 1, "text": "x", "surprise": true } }, "status": 400, "description": "Bad Request: unsupported_parameter: surprise" },
+    { "name": "unknown_method", "request": { "token": "valid", "method": "editMessageText", "content_type": "application/json", "body": {} }, "status": 400, "description": "Bad Request: unsupported_method: editMessageText" },
+    { "name": "callback_cut", "request": { "token": "valid", "method": "answerCallbackQuery", "content_type": "application/json", "body": {} }, "status": 400, "description": "Bad Request: unsupported_method: answerCallbackQuery" },
+    { "name": "string_chat", "request": { "token": "valid", "method": "sendMessage", "content_type": "application/json", "body": { "chat_id": "not-a-number", "text": "x" } }, "status": 400, "description": "Bad Request: chat not found" }
+  ],
+  "value_pattern_leaks": [
+    { "value": "hello @alice:matrix.example", "leak": true },
+    { "value": "room !abc:matrix.example", "leak": true },
+    { "value": "event $event:matrix.example", "leak": true },
+    { "value": "mxc://matrix.example/media", "leak": true },
+    { "value": "ordinary customer text", "leak": false }
+  ],
+  "forbidden_public_payload": { "update_id": 104, "message": { "matrix_room_id": "!private:example", "memory": "must never leave Atum", "room_history": [] } }
+}

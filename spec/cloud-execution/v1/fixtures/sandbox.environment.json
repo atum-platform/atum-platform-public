@@ -1,0 +1,15 @@
+{
+  "ATUM_MODEL_BASE_URL": "http://broker.internal:8080/v1",
+  "ATUM_MODEL_KEY": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "ATUM_MODEL_ALIAS": "default",
+  "ATUM_TASK_WORKSPACE": "/task/workspace",
+  "ATUM_TASK_DEADLINE_MS": "1790674200000",
+  "HERMES_HOME": "/task/hermes-home",
+  "HOME": "/task/home",
+  "PATH": "/usr/local/bin:/usr/bin:/bin",
+  "TZ": "Asia/Ho_Chi_Minh",
+  "LANG": "C.UTF-8",
+  "HTTPS_PROXY": "http://egress.internal:3128",
+  "HTTP_PROXY": "http://egress.internal:3128",
+  "NO_PROXY": "broker.internal"
+}

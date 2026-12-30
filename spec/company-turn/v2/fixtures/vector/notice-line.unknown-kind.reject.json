@@ -1,0 +1,7 @@
+{
+  "kind": "policy_refused",
+  "language": "en",
+  "messageType": "m.text",
+  "body": "Still working on another request. Try again shortly.",
+  "payloadDigest": "e947f35eb01adf1282e7818522bfc8de3293c84af1063df7545e8c89db603fd8"
+}

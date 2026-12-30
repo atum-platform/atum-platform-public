@@ -1,0 +1,12 @@
+{
+  "operation": "dispatch",
+  "executorId": "2f4e6d8c-0b1a-4c3e-9d5f-7a6b8c9d0e14",
+  "roomId": "!kQeGvMzTnYhPwRsLdAcF:atumplatform.com",
+  "eventId": "$Xb3hQ9vTzM2kLw7pNcR4sYd8fGj1aE6uV0oIxKqHnB5",
+  "requestHash": "4e1b9c0a7d3f5e2b8c6a1d9f0e4b7c3a5d8f2e6b1c9a0d7f3e5b8c2a6d1f4e9b",
+  "senderDevice": "OWNERPHONE7Q",
+  "protocol": 3,
+  "admission": "automatic",
+  "leaseToken": "1d3f5b7c-9e1a-4c3e-8a5c-7e9b1d3f5a8a",
+  "invocationId": "9f1b3d5f-7a9c-4e1b-9c3e-5f7a9d1b3c9b"
+}

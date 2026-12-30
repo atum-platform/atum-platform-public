@@ -1,0 +1,19 @@
+{
+  "facts": {
+    "roomId": "!Gq7Lm0wXzRbT2c:atumplatform.com",
+    "members": [
+      {
+        "userId": "@atum-9d1c-linh:atumplatform.com",
+        "membership": "invite",
+        "kind": "other_agent"
+      }
+    ],
+    "audienceComplete": true
+  },
+  "expected": {
+    "profile": "reply_only",
+    "others": 1,
+    "roomMode": "shared",
+    "audienceComplete": true
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "vectors": [
+    {
+      "name": "job.start Ed25519",
+      "algorithm": "Ed25519",
+      "publicKey": "MCowBQYDK2VwAyEAGdzbW5NSmW5vD-4W7nPy6RRUsTuKjEZl3F60Nb4ywTA",
+      "message": "job.start",
+      "signedBytesUtf8": "atum.device-service.v3\u0000job.start\u0000{\"authorityExpiresAt\":1800000020000,\"authorityGrantId\":\"12121212-1212-4212-8212-121212121212\",\"binding\":{\"agentPrincipal\":\"11111111-1111-4111-8111-111111111111\",\"computerId\":\"22222222-2222-4222-8222-222222222222\",\"ownerUserId\":\"@owner:atum.example\"},\"capabilityRevision\":5,\"checkpointable\":true,\"epochs\":{\"attachmentEpoch\":7,\"enrollmentEpoch\":2,\"runtimeEpoch\":4},\"jobId\":\"66666666-6666-4666-8666-666666666666\",\"meta\":{\"commandId\":\"55555555-5555-4555-8555-555555555555\",\"expiresAt\":1800000015000,\"issuedAt\":1800000000000,\"nonce\":\"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC\",\"requestId\":\"44444444-4444-4444-8444-444444444444\",\"sequence\":12,\"signer\":\"platform_controller\",\"signerKeyId\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"},\"restartPolicy\":\"recover_if_checkpointable\"}",
+      "signature": "GB13_26_r0e663bhkiB__4Cd7v5xMpP7_r3MCaLIM__9nbAlwY37zbvT6RHbTyMDKj-6YkMuxpSzO41JYxzNAg",
+      "valid": true
+    },
+    {
+      "name": "job.start damaged Ed25519",
+      "algorithm": "Ed25519",
+      "publicKey": "MCowBQYDK2VwAyEAGdzbW5NSmW5vD-4W7nPy6RRUsTuKjEZl3F60Nb4ywTA",
+      "message": "job.start",
+      "signedBytesUtf8": "atum.device-service.v3\u0000job.start\u0000{\"authorityExpiresAt\":1800000020000,\"authorityGrantId\":\"12121212-1212-4212-8212-121212121212\",\"binding\":{\"agentPrincipal\":\"11111111-1111-4111-8111-111111111111\",\"computerId\":\"22222222-2222-4222-8222-222222222222\",\"ownerUserId\":\"@owner:atum.example\"},\"capabilityRevision\":5,\"checkpointable\":true,\"epochs\":{\"attachmentEpoch\":7,\"enrollmentEpoch\":2,\"runtimeEpoch\":4},\"jobId\":\"66666666-6666-4666-8666-666666666666\",\"meta\":{\"commandId\":\"55555555-5555-4555-8555-555555555555\",\"expiresAt\":1800000015000,\"issuedAt\":1800000000000,\"nonce\":\"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC\",\"requestId\":\"44444444-4444-4444-8444-444444444444\",\"sequence\":12,\"signer\":\"platform_controller\",\"signerKeyId\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"},\"restartPolicy\":\"recover_if_checkpointable\"}",
+      "signature": "GB13_26_r0e663bhkiB__4Cd7v5xMpP7_r3MCaLIM__9nbAlwY37zbvT6RHbTyMDKj-6YkMuxpSzO41JYxzNAw",
+      "valid": false
+    },
+    {
+      "name": "job.start ECDSA P-256",
+      "algorithm": "ECDSA_P256",
+      "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE25sEI4UBfyjtXP0moseOgYgXWpSrsO5WLcC_L0OYSNmAh1P50IZVhCBE90e3sVf6ELHV8FJJZgmKhIvOAj11uw",
+      "message": "job.start",
+      "signedBytesUtf8": "atum.device-service.v3\u0000job.start\u0000{\"authorityExpiresAt\":1800000020000,\"authorityGrantId\":\"12121212-1212-4212-8212-121212121212\",\"binding\":{\"agentPrincipal\":\"11111111-1111-4111-8111-111111111111\",\"computerId\":\"22222222-2222-4222-8222-222222222222\",\"ownerUserId\":\"@owner:atum.example\"},\"capabilityRevision\":5,\"checkpointable\":true,\"epochs\":{\"attachmentEpoch\":7,\"enrollmentEpoch\":2,\"runtimeEpoch\":4},\"jobId\":\"66666666-6666-4666-8666-666666666666\",\"meta\":{\"commandId\":\"55555555-5555-4555-8555-555555555555\",\"expiresAt\":1800000015000,\"issuedAt\":1800000000000,\"nonce\":\"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC\",\"requestId\":\"44444444-4444-4444-8444-444444444444\",\"sequence\":12,\"signer\":\"platform_controller\",\"signerKeyId\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"},\"restartPolicy\":\"recover_if_checkpointable\"}",
+      "signature": "FWVv_9nqQTIMeqtOOLpFgsRC9pPi_LCnSk1VOB_zpwfMQsYO7xl0laLP9FDl210KXhBm1z5VDUNmYUB5dP5VBQ",
+      "valid": true
+    }
+  ]
+}

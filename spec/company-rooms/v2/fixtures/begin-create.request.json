@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "companyId": "11111111-1111-4111-8111-111111111111",
+  "projectId": "22222222-2222-4222-8222-222222222222",
+  "input": {
+    "operation": "begin-create",
+    "attemptId": "33333333-3333-4333-8333-333333333333",
+    "provisioningGeneration": 1,
+    "authorityGeneration": 4,
+    "audienceEpoch": 3,
+    "managerAssignmentEpoch": 2,
+    "holderId": "99999999-9999-4999-8999-999999999999",
+    "leaseToken": "lease_token_0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+  }
+}

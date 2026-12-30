@@ -1,0 +1,11 @@
+{
+  "dispatched": true,
+  "statusSource": "http_status_line",
+  "upstreamHttpStatus": 400,
+  "completeErrorResponse": true,
+  "errorType": "context_length_exceeded",
+  "usage": "none",
+  "class": "definitive_no_charge",
+  "record": "zero",
+  "allocation": "released"
+}

@@ -1,0 +1,150 @@
+{
+  "start": "s1000_0_0_0_0_0_0_0_0_0",
+  "end": "t300-45_0_0_0_0_0_0_0_0_0",
+  "chunk": [
+    {
+      "type": "m.room.message",
+      "sender": "@minh:atumplatform.com",
+      "origin_server_ts": 1791999970000,
+      "event_id": "$m6",
+      "content": {
+        "msgtype": "m.text",
+        "body": "Ok, mình mang theo."
+      },
+      "unsigned": {
+        "age": 1000
+      }
+    },
+    {
+      "type": "m.room.message",
+      "sender": "@linh:atumplatform.com",
+      "origin_server_ts": 1791999955000,
+      "event_id": "$m5-edit",
+      "content": {
+        "msgtype": "m.text",
+        "body": "* Hợp đồng bản mới",
+        "m.new_content": {
+          "msgtype": "m.text",
+          "body": "Hợp đồng bản mới"
+        },
+        "m.relates_to": {
+          "rel_type": "m.replace",
+          "event_id": "$m4"
+        }
+      },
+      "unsigned": {}
+    },
+    {
+      "type": "m.room.message",
+      "sender": "@linh:atumplatform.com",
+      "origin_server_ts": 1791999950000,
+      "event_id": "$m4",
+      "content": {
+        "msgtype": "m.text",
+        "body": "Hợp đồng bản cũ"
+      },
+      "unsigned": {
+        "m.relations": {
+          "m.replace": {
+            "type": "m.room.message",
+            "sender": "@linh:atumplatform.com",
+            "event_id": "$m5-edit",
+            "origin_server_ts": 1791999955000,
+            "content": {
+              "msgtype": "m.text",
+              "body": "* Hợp đồng bản mới",
+              "m.new_content": {
+                "msgtype": "m.text",
+                "body": "Hợp đồng bản mới"
+              },
+              "m.relates_to": {
+                "rel_type": "m.replace",
+                "event_id": "$m4"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "m.room.message",
+      "sender": "@linh:atumplatform.com",
+      "origin_server_ts": 1791999945000,
+      "event_id": "$m3",
+      "content": {
+        "msgtype": "m.image",
+        "body": "Bản scan",
+        "filename": "scan-001.jpg",
+        "url": "mxc://atumplatform.com/scan"
+      },
+      "unsigned": {}
+    },
+    {
+      "type": "m.room.message",
+      "sender": "@minh:atumplatform.com",
+      "origin_server_ts": 1791999942000,
+      "event_id": "$mx",
+      "content": {},
+      "unsigned": {
+        "redacted_because": {
+          "type": "m.room.redaction"
+        }
+      }
+    },
+    {
+      "type": "m.room.message",
+      "sender": "@minh:atumplatform.com",
+      "origin_server_ts": 1791999941000,
+      "event_id": "$m2",
+      "content": {
+        "msgtype": "m.text",
+        "body": "> <@linh:atumplatform.com> Mai họp lúc 9 giờ nhé\n\nĐược, 9 giờ ở văn phòng à?",
+        "m.relates_to": {
+          "m.in_reply_to": {
+            "event_id": "$m1"
+          }
+        }
+      },
+      "unsigned": {}
+    },
+    {
+      "type": "m.room.message",
+      "sender": "@linh:atumplatform.com",
+      "origin_server_ts": 1791999940000,
+      "event_id": "$m1",
+      "content": {
+        "msgtype": "m.text",
+        "body": "Mai họp lúc 9 giờ nhé"
+      },
+      "unsigned": {
+        "age": 1000
+      }
+    }
+  ],
+  "state": [
+    {
+      "type": "m.room.member",
+      "state_key": "@linh:atumplatform.com",
+      "sender": "@linh:atumplatform.com",
+      "origin_server_ts": 1791913600000,
+      "event_id": "$mlinh0",
+      "content": {
+        "membership": "join",
+        "displayname": "Linh"
+      },
+      "unsigned": {}
+    },
+    {
+      "type": "m.room.member",
+      "state_key": "@minh:atumplatform.com",
+      "sender": "@minh:atumplatform.com",
+      "origin_server_ts": 1791913600000,
+      "event_id": "$mminh0",
+      "content": {
+        "membership": "join",
+        "displayname": "Minh"
+      },
+      "unsigned": {}
+    }
+  ]
+}

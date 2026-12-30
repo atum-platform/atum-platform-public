@@ -1,0 +1,11 @@
+{
+  "operation": "heartbeat",
+  "executorId": "2f4e6d8c-0b1a-4c3e-9d5f-7a6b8c9d0e14",
+  "roomId": "!claim:atumplatform.com",
+  "eventId": "$turn",
+  "requestHash": "abababababababababababababababababababababababababababababababab",
+  "senderDevice": "OWNERPHONE",
+  "invocationId": "f9e4a7b6-1ca5-4d4e-9a7f-6b8c0d2e4f5a",
+  "protocol": 2,
+  "admission": "interactive"
+}

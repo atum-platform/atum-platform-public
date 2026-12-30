@@ -1,0 +1,47 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": false
+  },
+  "regions": [
+    "sin1"
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/app-lifecycle",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/app-launch",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/agent-home-publications",
+      "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/cron/company-email-invitations",
+      "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/cron/app-submission-cleanup",
+      "schedule": "23 * * * *"
+    },
+    {
+      "path": "/api/cron/bot-api-storage",
+      "schedule": "17 3 * * *"
+    },
+    {
+      "path": "/api/cron/mac-routes",
+      "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/cron/apple-reconciliation",
+      "schedule": "41 2 * * *"
+    },
+    {
+      "path": "/api/cron/company-s2-session-withdrawal",
+      "schedule": "* * * * *"
+    }
+  ]
+}

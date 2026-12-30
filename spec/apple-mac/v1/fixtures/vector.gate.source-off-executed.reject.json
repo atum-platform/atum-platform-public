@@ -1,0 +1,15 @@
+{
+  "facts": {
+    "channel_authenticated": true,
+    "parses": true,
+    "expires_in_ms": 55000,
+    "id_seen": false,
+    "served_for_owner_turn": 0,
+    "mac_awake": true,
+    "screen_locked": false,
+    "requires_unlocked": false,
+    "source": "notes",
+    "source_state": "off"
+  },
+  "verdict": "execute"
+}

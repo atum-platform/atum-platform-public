@@ -1,0 +1,22 @@
+{
+  "result": "committed",
+  "dependencyCheck": {
+    "at": 1791100830000,
+    "changed": []
+  },
+  "outputs": [
+    {
+      "path": "brief.md",
+      "state": "placed",
+      "placed": {
+        "resource": {
+          "storage": "1284d238-aa14-4f9e-bd3f-1b1f29a95df0",
+          "space": "9b5f2c71-0e8d-4a3c-8f21-6c4e2a1b3d5f",
+          "opaque": "L2FnZW50cy9UL2JyaWVmLm1k"
+        },
+        "etag": "\"etag-brief-1\""
+      },
+      "siblingPath": null
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "dispatched": true,
+  "statusSource": "body_error_code",
+  "upstreamHttpStatus": 200,
+  "completeErrorResponse": true,
+  "errorType": "rate_limit_exceeded",
+  "usage": "none",
+  "class": "ambiguous",
+  "record": "nothing",
+  "allocation": "unresolved"
+}

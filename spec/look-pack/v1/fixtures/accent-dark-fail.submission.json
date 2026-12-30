@@ -1,0 +1,9 @@
+{
+  "profile": "atum.look-pack/1",
+  "name": { "en": "Skinexa without fallback" },
+  "accent": { "light": "#691AA5", "dark": null },
+  "chat": null,
+  "start_card": null,
+  "regions": {}
+}
+

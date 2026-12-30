@@ -1,0 +1,12 @@
+{
+  "executorId": "2f4e6d8c-0b1a-4c3e-9d5f-7a6b8c9d0e14",
+  "operation": "requeue",
+  "seq": 15,
+  "leaseToken": "6d5c4b3a-2f1e-4d0c-9b8a-7f6e5d4c3b2a",
+  "invocationId": "f9e4a7b6-1ca5-4d4e-9a7f-6b8c0d2e4f5a",
+  "effect": "read_only",
+  "tools": [
+    "read_file",
+    "web_search"
+  ]
+}

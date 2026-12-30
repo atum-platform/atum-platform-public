@@ -1,0 +1,16 @@
+FROM node:24-bookworm-slim@sha256:3638d9a6fe4030bd716be989438248074489337ba3275657f93595428be4fc03 AS build
+
+WORKDIR /workspace
+RUN corepack enable && corepack prepare pnpm@10.28.2 --activate
+COPY . .
+RUN pnpm install --frozen-lockfile --filter @atum/execution-request-authority... \
+  && pnpm --filter @atum/execution-request-authority... build \
+  && pnpm --filter @atum/execution-request-authority deploy --legacy --prod /authority
+
+FROM node:24-bookworm-slim@sha256:3638d9a6fe4030bd716be989438248074489337ba3275657f93595428be4fc03
+
+ENV NODE_ENV=production
+WORKDIR /authority
+COPY --from=build --chown=node:node /authority ./
+USER node
+CMD ["node", "dist/launch-server.js"]

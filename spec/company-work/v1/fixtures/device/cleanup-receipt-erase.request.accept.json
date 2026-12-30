@@ -1,0 +1,13 @@
+{
+  "receipt": {
+    "claimId": "cf222222-2222-4222-8222-222222222222",
+    "homeId": "c4444444-4444-4444-8444-444444444444",
+    "designation": "c3333333-3333-4333-8333-333333333333",
+    "transition": 3,
+    "kind": "erase",
+    "result": "erased",
+    "digest": "6cf037f079b820ee049b61b9e4d8c495bacb1b0882b1d3389e3647c66c6b8fa5",
+    "iat": 1797202010
+  },
+  "signature": "DzWi_5uxCslhjrOlm35tRsCqVIURHuvMdURoJcCOUtHLu7vjX4jX7qpxQopXZ_40QGJdve1iA-5fKex2kwvnTg"
+}

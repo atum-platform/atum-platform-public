@@ -1,0 +1,9 @@
+{
+  "steps": [
+    {
+      "from": "connecting",
+      "to": "stopped",
+      "event": "stop"
+    }
+  ]
+}

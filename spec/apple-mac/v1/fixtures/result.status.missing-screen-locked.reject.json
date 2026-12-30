@@ -1,0 +1,8 @@
+{
+  "calendar": "ready",
+  "reminders": "ready",
+  "contacts": "off",
+  "notes": "app_not_running",
+  "mail": "needs_permission",
+  "mac_awake": true
+}

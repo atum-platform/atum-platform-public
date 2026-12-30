@@ -1,0 +1,10 @@
+{
+  "profile": "atum.provider-connections/1",
+  "requestId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  "provider": "opencode_go",
+  "owner": "11111111-1111-4111-8111-111111111111",
+  "credential": {
+    "kind": "api_key",
+    "value": "synthetic-opencode-go-key"
+  }
+}

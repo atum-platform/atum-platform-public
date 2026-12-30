@@ -1,0 +1,9 @@
+{
+  "steps": [
+    {
+      "from": "none",
+      "to": "revoked",
+      "event": "consent_revoked"
+    }
+  ]
+}

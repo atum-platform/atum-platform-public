@@ -1,0 +1,18 @@
+{
+  "profile": "atum.followup-sweep-evidence/2",
+  "evidenceIds": [
+    "src:dW5rbm93bi1yb29tLWV2ZW50LTE"
+  ],
+  "sourceIds": [
+    "app:550e8400-e29b-41d4-a716-446655440000:chat"
+  ],
+  "provenanceTags": [
+    "app-declared",
+    "google-derived",
+    "matrix-derived"
+  ],
+  "policyTags": [
+    "google-limited-use-v1",
+    "owner-only"
+  ]
+}

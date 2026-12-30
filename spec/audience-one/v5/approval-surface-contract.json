@@ -1,0 +1,62 @@
+{
+  "profile": "atum.audience-one.approval-surface/1",
+  "stage": "S1b",
+  "protocol_release": "0.7.5",
+  "derives_from": {"profile":"atum.audience-one.agent-session/1","sha256":"be0f01f5eaf74e2f0093d59f043ca20a594f1f79b3a1afcfd6e7058e4c835ca2"},
+  "wire": {"profile":"atum.approval-surface/1","encoding":"canonical JSON from v4"},
+  "channels": {
+    "local_approval": {"principals":["Hermes Python","signed Swift helper"],"transport":"subprocess stdin","evidence":["command","independently computed response command_sha256"],"trust_root":"process ancestry and code signing; no server signature"},
+    "grant_approval": {"principals":["server","browser"],"evidence":["v4 signed grant_request.command","v4 signed grant_request.effect"]},
+    "proposal_approval": {"principals":["server","browser"],"evidence":[],"behavior":"fail closed: an ordinary 0029 proposal has no command at proposal time"}
+  },
+  "local_approval_request": {
+    "required":["profile","version","job_id","summary","command","context_sources","locale"],
+    "context_source_required":["source_app_id","recorded_at"],
+    "command_utf8_bytes":[1,65536],
+    "locales":["vi-VN","en-US"]
+  },
+  "local_approval_response": {"required":["decision","command_sha256"],"decisions":["approve_once","deny"]},
+  "primary_slot": {"selector":"computed effect -> command -> unverifiable","ineligible":["summary","label","effect.statement"]},
+  "invariants": {
+    "AP-1":"command is complete and never truncated; the helper independently returns its command digest for caller comparison",
+    "AP-2":"context provenance uses server recorded_at and source_app_id; source_date is forbidden",
+    "AP-3":"summary and all model-authored prose are primary-slot-ineligible",
+    "AP-4":"no path, host handle, or selection_ref authority field crosses an approval envelope",
+    "AP-5":"every shared copy entry has non-empty Vietnamese and English"
+  },
+  "copy": [
+    {"key":"approval.command_heading","vi":"Câu lệnh sẽ chạy","en":"The command that will run","surface":"shared","announcement":false,"parameters":[]},
+    {"key":"approval.command_note","vi":"Nguyên văn, không cắt bớt. Kéo trong khung để xem hết.","en":"Word for word, not shortened. Scroll inside the box to see all of it.","surface":"shared","announcement":false,"parameters":[]},
+    {"key":"approval.unverifiable_title_machine","vi":"Atum không thể cho bạn xem câu lệnh sẽ chạy","en":"Atum cannot show you the command that will run","surface":"shared","announcement":true,"parameters":[]},
+    {"key":"approval.unverifiable_title_other","vi":"Atum không thể cho bạn xem chính xác việc sẽ xảy ra","en":"Atum cannot show you exactly what will happen","surface":"shared","announcement":true,"parameters":[]},
+    {"key":"approval.unverifiable_why_machine","vi":"{app} mới chỉ xin phép bắt đầu một việc trên máy Mac của bạn. Câu lệnh cụ thể được viết sau đó, ngay trên máy, nên màn hình này không có gì để bạn đối chiếu.","en":"{app} has only asked to start a task on your Mac. The exact command is written afterwards, on the Mac itself, so this screen has nothing for you to check it against.","surface":"shared","announcement":false,"parameters":["app"]},
+    {"key":"approval.unverifiable_why_other","vi":"{app} chỉ gửi cho Atum phần mô tả, không gửi nội dung thật của việc sắp làm, nên màn hình này không có gì để bạn đối chiếu.","en":"{app} sends Atum a description of the task, not the actual content of it, so this screen has nothing for you to check it against.","surface":"shared","announcement":false,"parameters":["app"]},
+    {"key":"approval.unavailable","vi":"Bạn không thể cho phép yêu cầu này trên trình duyệt vì Atum chưa có bằng chứng gắn với chính việc sẽ chạy.","en":"You cannot approve this request in the browser because Atum has no evidence bound to the work that would run.","surface":"shared","announcement":true,"parameters":[]},
+    {"key":"approval.unverifiable_next","vi":"Chọn Từ chối. Chỉ thử lại sau khi Atum có thể hiển thị câu lệnh nguyên văn hoặc tác động đã đo đạc và gắn với việc thực thi.","en":"Choose Decline. Retry only after Atum can show the verbatim command or a measured effect bound to execution.","surface":"shared","announcement":false,"parameters":[]},
+    {"key":"approval.app_claim","vi":"{app} mô tả việc này là","en":"{app} describes this as","surface":"shared","announcement":false,"parameters":["app"]},
+    {"key":"approval.app_claim_note","vi":"Đây là mô tả do ứng dụng tự viết. Atum không kiểm chứng được nội dung này.","en":"This description is written by the app itself. Atum cannot verify it.","surface":"shared","announcement":false,"parameters":[]},
+    {"key":"approval.companion_command_label","vi":"Biểu diễn chính xác của lệnh sẽ chạy","en":"Exact representation of the command that will run","surface":"shared","announcement":false,"parameters":[]},
+    {"key":"approval.deny","vi":"Từ chối","en":"Deny","surface":"shared","announcement":false,"parameters":[]},
+    {"key":"approval.approve_once","vi":"Cho phép một lần","en":"Approve once","surface":"shared","announcement":false,"parameters":[]}
+  ],
+  "positive_vectors": [
+    {"name":"local_approval_unicode","channel":"local_approval_request","value":{"profile":"atum.approval-surface/1","version":1,"job_id":"job-01","summary":"In lời chào","command":"printf 'xin chào Việt Nam'","context_sources":[{"source_app_id":"23ecef00-3d3b-41ef-9e44-802dca41dc14","recorded_at":"2026-08-09T10:00:00Z"}],"locale":"vi-VN"}},
+    {"name":"local_approval_response","channel":"local_approval_response","value":{"decision":"approve_once","command_sha256":"db56a446ecc956413865a52d64f849124deee6be9d82d4fc2e1592d83494ac25"}},
+    {"name":"grant_approval_evidence","channel":"grant_approval","value":{"primary":"computed_effect","command":"printf 'xin chào'","effect":{"items":[{"label":"Output","value":"xin chào"}],"paths":[]},"signed_by":"v4.grant_request"}},
+    {"name":"proposal_approval_refusal","channel":"proposal_approval","value":{"primary":"unverifiable","approval_available":false,"reason_key":"approval.unavailable"}}
+  ],
+  "negative_vectors": [
+    {"name":"response_digest_mismatch","mutation":"response_digest_mismatch"},
+    {"name":"command_65537_bytes","mutation":"command_bytes","count":65537},
+    {"name":"context_source_date_forbidden","mutation":"context_add","field":"source_date"},
+    {"name":"context_source_app_id_invalid","mutation":"bad_source_app_id"},
+    {"name":"local_path_field_forbidden","mutation":"add","field":"path"},
+    {"name":"host_handle_field_forbidden","mutation":"add","field":"handle"},
+    {"name":"selection_ref_field_forbidden","mutation":"add","field":"selection_ref"},
+    {"name":"copy_empty_english","mutation":"empty_copy_en"},
+    {"name":"grant_approval_primary_mislabelled","mutation":"primary_mislabelled"},
+    {"name":"context_source_recorded_at_malformed","mutation":"invalid_timestamp"},
+    {"name":"local_approval_fractional_version","mutation":"fractional_version"}
+  ],
+  "seam": {"request_vector":"local_approval_unicode","command_digest_vector":"local_approval_unicode"}
+}

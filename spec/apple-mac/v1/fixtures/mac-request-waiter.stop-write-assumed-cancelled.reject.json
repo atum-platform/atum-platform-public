@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "from": "connecting",
+      "to": "dispatched",
+      "event": "channel_ready"
+    },
+    {
+      "from": "dispatched",
+      "to": "cancelling",
+      "event": "stop_write"
+    },
+    {
+      "from": "cancelling",
+      "to": "stopped",
+      "event": "assume_cancelled"
+    }
+  ]
+}

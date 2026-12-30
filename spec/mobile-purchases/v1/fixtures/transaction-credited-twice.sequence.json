@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "from": "received",
+      "to": "credited",
+      "event": "verified_and_credited"
+    },
+    {
+      "from": "credited",
+      "to": "credited",
+      "event": "verified_and_credited"
+    }
+  ]
+}

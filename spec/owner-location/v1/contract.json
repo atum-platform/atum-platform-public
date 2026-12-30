@@ -1,0 +1,350 @@
+{
+  "contract_id": "atum.owner-location",
+  "version": 1,
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/assignment-absent.json",
+    "fixtures/assignment-country-only.json",
+    "fixtures/assignment-extra-key.json",
+    "fixtures/assignment-invalid-city.json",
+    "fixtures/assignment-reported.json",
+    "fixtures/report.vectors.json",
+    "fixtures/request-city-too-long.response.json",
+    "fixtures/request-country-only.response.json",
+    "fixtures/request-edge.response.json",
+    "fixtures/request-invalid-country.response.json",
+    "fixtures/request-missing.response.json",
+    "fixtures/response-ack-invalid.response.json",
+    "fixtures/response-ack.response.json",
+    "fixtures/response-no-ack.response.json",
+    "fixtures/view-extra.response.json",
+    "fixtures/view-not-a-boolean.response.json",
+    "fixtures/view-off.response.json",
+    "fixtures/view-on.response.json"
+  ],
+  "row": "Owner 2026-10-27 all-knowing warm-up L3: coarse owner location",
+  "providers": [
+    "Shell GET /api/matrix/v1/agents (native; edge geo headers)",
+    "Shell GET/PUT /api/matrix/v1/owner-location (native; the owner's view and switch)",
+    "atum.owner_location_report (migration 0333, service_role only)"
+  ],
+  "consumers": [
+    "cloud-controller",
+    "desktop"
+  ],
+  "parameters": {
+    "report_timeout_ms": 1000,
+    "city_max_length": 96,
+    "region_max_length": 96
+  },
+  "types": {
+    "city": {
+      "type": "string",
+      "min": 1,
+      "max": 96,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "region": {
+      "type": "string",
+      "min": 1,
+      "max": 96,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "country": {
+      "type": "string",
+      "min": 2,
+      "max": 2,
+      "pattern": "^[A-Z]{2}$"
+    },
+    "location_source": {
+      "enum": [
+        "edge",
+        "zone"
+      ]
+    },
+    "owner_location": {
+      "type": "object",
+      "required": {},
+      "optional": {
+        "city": {
+          "ref": "city"
+        },
+        "region": {
+          "ref": "region"
+        },
+        "country": {
+          "ref": "country"
+        }
+      }
+    },
+    "location_view": {
+      "type": "object",
+      "required": {
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "optional": {
+        "city": {
+          "ref": "city"
+        },
+        "region": {
+          "ref": "region"
+        },
+        "country": {
+          "ref": "country"
+        }
+      }
+    },
+    "location_report_vector": {
+      "type": "object",
+      "required": {
+        "city": {
+          "anyOf": [
+            {
+              "ref": "city"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "region": {
+          "anyOf": [
+            {
+              "ref": "region"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "country": {
+          "anyOf": [
+            {
+              "ref": "country"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "ref": "location_source"
+        },
+        "stored": {
+          "type": "boolean"
+        },
+        "result": {
+          "type": "boolean"
+        },
+        "write": {
+          "type": "boolean"
+        },
+        "changeIdDelta": {
+          "type": "integer",
+          "min": 0,
+          "max": 1
+        }
+      }
+    }
+  },
+  "directions": {
+    "edge_to_platform": {
+      "description": "The platform edge's geo headers on an authenticated native request; the owner is introspected, never named.",
+      "forbidden_fields": [
+        "owner",
+        "principal",
+        "subject",
+        "latitude",
+        "longitude",
+        "ip"
+      ]
+    },
+    "platform_to_owner": {
+      "description": "The owner's own Settings view and the roster ack; only the caller's own coarse value, never another person's.",
+      "forbidden_fields": [
+        "owner",
+        "principal",
+        "subject",
+        "latitude",
+        "longitude",
+        "ip"
+      ]
+    },
+    "conformance": {
+      "description": "Synthetic assignment fragments and report vectors; never wire or storage.",
+      "forbidden_fields": []
+    }
+  },
+  "messages": {
+    "location.request.headers": {
+      "direction": "edge_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {},
+        "optional": {
+          "x-vercel-ip-city": {
+            "ref": "city"
+          },
+          "x-vercel-ip-country-region": {
+            "ref": "region"
+          },
+          "x-vercel-ip-country": {
+            "ref": "country"
+          }
+        }
+      }
+    },
+    "location.response.headers": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {},
+        "optional": {
+          "Atum-Location-Ack": {
+            "ref": "location_source"
+          }
+        }
+      }
+    },
+    "location.assignment": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {},
+        "optional": {
+          "ownerLocation": {
+            "ref": "owner_location"
+          }
+        },
+        "additional": true
+      }
+    },
+    "location.view": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "ref": "location_view"
+      }
+    },
+    "location.report.vectors": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "vectors": {
+            "type": "array",
+            "items": {
+              "ref": "location_report_vector"
+            },
+            "min": 5,
+            "max": 12
+          }
+        }
+      }
+    }
+  },
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": [
+    {
+      "file": "fixtures/request-edge.response.json",
+      "message": "location.request.headers",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-country-only.response.json",
+      "message": "location.request.headers",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-missing.response.json",
+      "message": "location.request.headers",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-invalid-country.response.json",
+      "message": "location.request.headers",
+      "expect": "reject",
+      "violation": "pattern"
+    },
+    {
+      "file": "fixtures/request-city-too-long.response.json",
+      "message": "location.request.headers",
+      "expect": "reject",
+      "violation": "bound"
+    },
+    {
+      "file": "fixtures/response-ack.response.json",
+      "message": "location.response.headers",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/response-no-ack.response.json",
+      "message": "location.response.headers",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/response-ack-invalid.response.json",
+      "message": "location.response.headers",
+      "expect": "reject",
+      "violation": "enum"
+    },
+    {
+      "file": "fixtures/assignment-absent.json",
+      "message": "location.assignment",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/assignment-reported.json",
+      "message": "location.assignment",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/assignment-country-only.json",
+      "message": "location.assignment",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/assignment-invalid-city.json",
+      "message": "location.assignment",
+      "expect": "reject",
+      "violation": "bound"
+    },
+    {
+      "file": "fixtures/assignment-extra-key.json",
+      "message": "location.assignment",
+      "expect": "reject",
+      "violation": "unknown_field"
+    },
+    {
+      "file": "fixtures/view-on.response.json",
+      "message": "location.view",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/view-off.response.json",
+      "message": "location.view",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/view-not-a-boolean.response.json",
+      "message": "location.view",
+      "expect": "reject",
+      "violation": "type"
+    },
+    {
+      "file": "fixtures/view-extra.response.json",
+      "message": "location.view",
+      "expect": "reject",
+      "violation": "unknown_field"
+    },
+    {
+      "file": "fixtures/report.vectors.json",
+      "message": "location.report.vectors",
+      "expect": "accept"
+    }
+  ]
+}

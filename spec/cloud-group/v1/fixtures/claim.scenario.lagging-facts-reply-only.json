@@ -1,0 +1,55 @@
+{
+  "facts": {
+    "roomId": "!Gq7Lm0wXzRbT2c:atumplatform.com",
+    "eventId": "$ev1AbCdEfGhIjKl",
+    "agentUserId": "@atum-main-8c1e:atumplatform.com",
+    "encrypted": false,
+    "agentMembership": "join",
+    "ownerMembership": "join",
+    "senderKind": "owner",
+    "senderVerified": true,
+    "eventKind": "text",
+    "mentionsAgent": true,
+    "mentionsOtherOwnAgent": false,
+    "mentionsRoom": false,
+    "replyTarget": "none",
+    "eventAlreadyInvoked": false,
+    "members": [],
+    "audienceComplete": true,
+    "audienceEpoch": 7,
+    "freshness": {
+      "source": "projected",
+      "observedStreamPosition": 5000,
+      "factsStreamPosition": 4999
+    }
+  },
+  "expected": {
+    "admitted": true,
+    "addressedBy": "mention",
+    "profile": "reply_only",
+    "flags": {
+      "shared_room": true,
+      "reply_only": true,
+      "pet_surface": false
+    },
+    "capabilities": {
+      "memoryRead": false,
+      "memoryWrite": false,
+      "files": false,
+      "terminal": false,
+      "code": false,
+      "web": false,
+      "browser": false,
+      "google": false,
+      "devices": false,
+      "sessionSearch": false,
+      "ownerChats": false,
+      "skills": false,
+      "cron": false,
+      "mcp": false,
+      "messaging": false,
+      "delegation": false
+    },
+    "claimEpoch": 7
+  }
+}

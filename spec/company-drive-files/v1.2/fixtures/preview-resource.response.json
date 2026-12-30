@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 2,
+  "fileId": "51200000-0000-4000-8000-000000000004",
+  "previewId": "51200000-0000-4000-8000-000000000006",
+  "contentType": "image/png",
+  "size": 2048,
+  "scopeDigest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "audienceGeneration": 4,
+  "viewerAdmissionEpoch": 2,
+  "resource": "provider/path"
+}

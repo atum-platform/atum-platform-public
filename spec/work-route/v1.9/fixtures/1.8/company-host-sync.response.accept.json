@@ -1,0 +1,20 @@
+{
+  "designation": {
+    "id": "c3333333-3333-4333-8333-333333333333",
+    "epoch": 2,
+    "state": "active",
+    "suspendReason": null
+  },
+  "agen": 5,
+  "switchRevision": 3,
+  "fundingState": "available",
+  "changes": [
+    {
+      "seq": 8,
+      "kind": "member_erased",
+      "memberRef": "mref_bob_company_work_test_0000000000000002",
+      "at": "2026-12-14T00:59:55Z"
+    }
+  ],
+  "serverTime": 1797200002
+}

@@ -1,0 +1,14 @@
+{
+  "profile": "atum.agent-sweep/2",
+  "operation": "release",
+  "occurrenceId": "32800000-0000-4000-8000-000000000004",
+  "leaseToken": "32800000-0000-4000-8000-000000000002",
+  "reason": "invalid_result",
+  "usage": {
+    "computeSeconds": 121,
+    "modelAttempts": 1,
+    "inputTokens": 2000,
+    "outputTokens": 12,
+    "modelMicroProtons": 4000
+  }
+}

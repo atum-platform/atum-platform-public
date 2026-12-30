@@ -1,0 +1,1 @@
+{"profile":"atum.company-ai/1.1","decision":"claimed","claimId":"75000000-0000-4000-8000-000000000041","companyId":"75000000-0000-4000-8000-000000000001","channelId":"75000000-0000-4000-8000-000000000010","roomId":"!company:atum.example","afterEventId":"$prior:atum.example","maxEvents":20,"maxCharacters":8000,"settingRevision":1,"expiresAtMs":1792000120000}

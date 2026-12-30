@@ -1,0 +1,6 @@
+{
+  "op": "mail.read",
+  "status": "mac_locked",
+  "marks_turn_dirty": false,
+  "framing_banner": null
+}

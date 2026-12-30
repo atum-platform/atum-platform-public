@@ -1,0 +1,118 @@
+[
+  {
+    "alias": "nguyet-thuc",
+    "retention": "provider_policy",
+    "noTraining": true,
+    "providerOnly": []
+  },
+  {
+    "alias": "nhat-thuc",
+    "retention": "provider_policy",
+    "noTraining": true,
+    "providerOnly": []
+  },
+  {
+    "alias": "gemini",
+    "retention": "safety_retention",
+    "noTraining": true,
+    "providerOnly": [
+      "google-vertex/global",
+      "google-vertex/global/flex",
+      "google-vertex/us"
+    ]
+  },
+  {
+    "alias": "glm",
+    "retention": "zero_data_retention",
+    "noTraining": true,
+    "providerOnly": [
+      "relace/fp4"
+    ]
+  },
+  {
+    "alias": "sonnet",
+    "retention": "zero_data_retention",
+    "noTraining": true,
+    "providerOnly": [
+      "amazon-bedrock",
+      "google-vertex/global"
+    ]
+  },
+  {
+    "alias": "opus",
+    "retention": "zero_data_retention",
+    "noTraining": true,
+    "providerOnly": [
+      "amazon-bedrock",
+      "google-vertex/global"
+    ]
+  },
+  {
+    "alias": "gemini-pro",
+    "retention": "safety_retention",
+    "noTraining": true,
+    "providerOnly": [
+      "google-vertex/global",
+      "google-vertex/global/flex"
+    ]
+  },
+  {
+    "alias": "grok",
+    "retention": "zero_data_retention",
+    "noTraining": true,
+    "providerOnly": [
+      "amazon-bedrock/global"
+    ]
+  },
+  {
+    "alias": "deepseek",
+    "retention": "zero_data_retention",
+    "noTraining": true,
+    "providerOnly": [
+      "relace/fp4"
+    ]
+  },
+  {
+    "alias": "kimi",
+    "retention": "zero_data_retention",
+    "noTraining": true,
+    "providerOnly": [
+      "akashml/fp4",
+      "deepinfra/bf16",
+      "digitalocean",
+      "fireworks",
+      "inference-net/mxfp4",
+      "inference-net/mxfp4/us",
+      "modal/mxfp4",
+      "moonshotai/mxfp4",
+      "parasail/fp4",
+      "phala",
+      "phala/us",
+      "primalabs/mxfp4",
+      "relace/fp4",
+      "sail-research/fp4",
+      "sail-research/fp4/us",
+      "together",
+      "wafer/mxfp4",
+      "wafer/us"
+    ]
+  },
+  {
+    "alias": "qwen",
+    "retention": "zero_data_retention",
+    "noTraining": true,
+    "providerOnly": [
+      "novita",
+      "siliconflow/fp8",
+      "venice"
+    ]
+  },
+  {
+    "alias": "glm-plus",
+    "retention": "zero_data_retention",
+    "noTraining": true,
+    "providerOnly": [
+      "z-ai/fp8"
+    ]
+  }
+]

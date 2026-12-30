@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "from": "requested",
+      "to": "erasing",
+      "event": "admitted"
+    },
+    {
+      "from": "erasing",
+      "to": "erased",
+      "event": "all_steps_erased"
+    }
+  ]
+}

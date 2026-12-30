@@ -1,0 +1,15 @@
+{
+  "companyId": "15000000-0000-4000-8000-000000000001",
+  "kind": "dm",
+  "participants": [
+    {
+      "memberRef": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+      "admissionEpoch": 2
+    },
+    {
+      "memberRef": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI",
+      "admissionEpoch": 1
+    }
+  ],
+  "participantSetDigest": "c19fc23766eb707d81a0e9577882d9b41caa782844a0d04e9edba58dd0a54dbe"
+}

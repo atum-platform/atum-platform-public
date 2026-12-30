@@ -1,0 +1,8 @@
+{
+  "roomId": "!assistantRoomA:atum.test",
+  "userId": "@agent-a:atum.test",
+  "body": {
+    "typing": true,
+    "timeout": 120000
+  }
+}

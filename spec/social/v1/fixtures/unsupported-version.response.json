@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "feature_unavailable",
+    "message_key": "messaging.error.feature_unavailable",
+    "retryable": false,
+    "request_id": "req_social_version_fixture",
+    "details": {
+      "minimum_supported": 1,
+      "maximum_supported": 1
+    }
+  }
+}

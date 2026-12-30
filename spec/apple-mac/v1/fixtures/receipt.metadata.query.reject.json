@@ -1,0 +1,6 @@
+{
+  "op": "contacts.search",
+  "source": "contacts",
+  "status": "ok",
+  "query": "Linh"
+}

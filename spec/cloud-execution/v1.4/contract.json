@@ -1,0 +1,62 @@
+{
+  "contract_id": "atum.cloud-execution",
+  "version": "1.4",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json"
+  ],
+  "base": {
+    "contract": "atum.cloud-execution/1.3",
+    "path": "spec/cloud-execution/v1.3",
+    "sha256": "3e2b8927061a32a3ac6655a63c30e3c051028e11e7dd256378dd57a940296ad1",
+    "rule": "text amendment: the shapes, messages, invariants, state machines and fixtures of /1 (through /1.3) stay as written; A2 and A4 add one denial reason (busy) to commerce.reserve.result and to the dispatch route, given in text"
+  },
+  "row": "Cloud limits audit (owner, 2026-10-10: no unnecessary constraints on agents), migration 0215",
+  "amendments": [
+    {
+      "id": "A1",
+      "sections": [
+        "§6.2",
+        "§12"
+      ],
+      "change": "the admission's concurrent-task bound (atum.cloud_trial_offers.concurrent_tasks, shown as cloud-first-use/1 trial.terms.concurrentTasks) counts one agent's open reservations, not the owner's; money stays bounded by the full holds and host capacity by the controller; the disclosed wording says per assistant before this ships"
+    },
+    {
+      "id": "A2",
+      "sections": [
+        "§6.2"
+      ],
+      "change": "commerce.reserve.result may also be {state:'denied', reason:'busy'}: refused only because of the owner's other open reservations (this agent is at its bound; or the active trial would fund it once they close, and then the wallet is not tried; or, the trial unable to fund it even then, the opted-in wallet would); 'once they close' counts what they hold uncharged, at best; budget_exhausted now means not fundable even in that best case"
+    },
+    {
+      "id": "A3",
+      "sections": [
+        "§6.2"
+      ],
+      "change": "busy is never stored: an identical retry under the same key is evaluated again instead of replaying it, holds nothing and starts no preparing trial; stored results replay as before"
+    },
+    {
+      "id": "A4",
+      "sections": [
+        "§6.1",
+        "§10"
+      ],
+      "change": "a busy dispatch answers 429 {error:'matrix_429', details:{reason:'busy'}} with Retry-After: 15; nothing is reserved or dispatched and the invocation stays claimed; the controller waits and claims and dispatches again, and never reports it as unfunded"
+    },
+    {
+      "id": "A5",
+      "sections": [
+        "§9",
+        "§11"
+      ],
+      "change": "an occurrence whose admission is busy is not skipped: its dispatch answers 429 busy and rolls back, the occurrence stays claimed, and the term that claimed it may dispatch its own claim after the claim's 120 s while it holds the lease, until the catch-up window ends; past the window that dispatch records skipped: missed"
+    }
+  ],
+  "types": {},
+  "directions": {},
+  "messages": {},
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": []
+}

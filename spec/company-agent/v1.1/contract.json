@@ -1,0 +1,850 @@
+{
+  "contract_id": "atum.company-agent",
+  "version": "1.1",
+  "status": "frozen",
+  "protocol_release": "0.8.2",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/authorize.json",
+    "fixtures/cross-company.json",
+    "fixtures/delegate.json",
+    "fixtures/hidden-private-transcript.json",
+    "fixtures/pair-erases-shared.json",
+    "fixtures/receipt-absent.json",
+    "fixtures/receipt-cross-company.json",
+    "fixtures/receipt-found.json",
+    "fixtures/receipt-query.json",
+    "fixtures/receipt-wrong-operation.json",
+    "fixtures/record-cross-company.json",
+    "fixtures/record-cross-destination.json",
+    "fixtures/record.json",
+    "fixtures/service.json",
+    "fixtures/wrong-agent.json",
+    "fixtures/wrong-destination.json"
+  ],
+  "providers": [
+    "Atum platform company authority"
+  ],
+  "consumers": [
+    "cloud-controller",
+    "desktop",
+    "native Hermes bridge"
+  ],
+  "base": {
+    "contract": "atum.company-agent/1",
+    "path": "spec/company-agent/v1",
+    "sha256": "6d4e07e3acc3401d0a58c28f10df08a834a84401c44aa7c2f9d93b983c34c2ce",
+    "rule": "focused additive minor; predecessor messages and bytes unchanged"
+  },
+  "selection": {
+    "profile": "atum.company-agent/1.1",
+    "header": "Atum-Company-Wire",
+    "value": "1.1",
+    "unsupported": "update_required; never select by rank or fall back to personal authority"
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "min": 36,
+      "max": 36,
+      "pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+    },
+    "digest": {
+      "type": "string",
+      "min": 64,
+      "max": 64,
+      "pattern": "[0-9a-f]{64}"
+    },
+    "generation": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "room_id": {
+      "type": "string",
+      "min": 4,
+      "max": 512,
+      "pattern": "![!-9;-~]{1,255}:[!-~]{1,255}"
+    },
+    "event_id": {
+      "type": "string",
+      "min": 2,
+      "max": 512,
+      "pattern": "[$][!-~]+"
+    },
+    "bridge_context": {
+      "type": "object",
+      "required": {
+        "companyId": {
+          "ref": "uuid"
+        },
+        "agentPrincipal": {
+          "ref": "uuid"
+        },
+        "executorId": {
+          "ref": "uuid"
+        },
+        "taskId": {
+          "ref": "uuid"
+        },
+        "invocationId": {
+          "ref": "uuid"
+        },
+        "nativeSessionId": {
+          "ref": "uuid"
+        },
+        "requestId": {
+          "ref": "uuid"
+        },
+        "homeId": {
+          "ref": "uuid"
+        },
+        "audiencePartitionId": {
+          "ref": "uuid"
+        },
+        "disclosureEpoch": {
+          "ref": "generation"
+        },
+        "leaseGeneration": {
+          "ref": "generation"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "bridge_result": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "ok"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "operationId": {
+              "ref": "uuid"
+            },
+            "receiptRef": {
+              "type": "string",
+              "min": 1,
+              "max": 512
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "outcome_unknown"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "operationId": {
+              "ref": "uuid"
+            },
+            "readBack": {
+              "type": "object",
+              "required": {
+                "kind": {
+                  "const": "operation"
+                },
+                "operationId": {
+                  "ref": "uuid"
+                },
+                "receiptRef": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 512
+                }
+              },
+              "optional": {},
+              "additional": false
+            },
+            "retry": {
+              "const": "read_back_same_operation"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "enum": [
+                "authority_denied",
+                "authority_stale"
+              ]
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "retry": {
+              "const": "reauthorize"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "conflict"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "currentRevision": {
+              "ref": "generation"
+            },
+            "retry": {
+              "const": "refetch"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "enum": [
+                "invalid",
+                "not_found",
+                "rate_limited",
+                "unavailable"
+              ]
+            },
+            "requestId": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {
+            "retryAfterMs": {
+              "ref": "generation"
+            }
+          },
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "resource_unavailable"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "reason": {
+              "enum": [
+                "device_not_registered",
+                "placement_unsupported",
+                "store_not_available",
+                "app_not_connected",
+                "agent_not_available",
+                "connector_not_connected",
+                "not_applicable_run_kind"
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "domain": {
+      "enum": [
+        "board",
+        "chats",
+        "files",
+        "brain",
+        "directory",
+        "routines",
+        "agent_tasks",
+        "computer"
+      ]
+    },
+    "destination": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "channel"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "channelId": {
+              "ref": "uuid"
+            },
+            "roomId": {
+              "ref": "room_id"
+            },
+            "threadRootEventId": {
+              "anyOf": [
+                {
+                  "ref": "event_id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "audienceGeneration": {
+              "ref": "generation"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "company"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "audienceGeneration": {
+              "ref": "generation"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "project"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "projectId": {
+              "ref": "uuid"
+            },
+            "audienceGeneration": {
+              "ref": "generation"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "conversation"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "conversationId": {
+              "ref": "uuid"
+            },
+            "roomId": {
+              "ref": "room_id"
+            },
+            "threadRootEventId": {
+              "anyOf": [
+                {
+                  "ref": "event_id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "audienceGeneration": {
+              "ref": "generation"
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "actor": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "company_service"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "agentPrincipal": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "member_delegate"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "agentPrincipal": {
+              "ref": "uuid"
+            },
+            "memberPrincipal": {
+              "ref": "uuid"
+            },
+            "membershipIncarnation": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "authority_request": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "operation": {
+          "const": "authorize"
+        },
+        "context": {
+          "ref": "bridge_context"
+        },
+        "domain": {
+          "ref": "domain"
+        },
+        "destination": {
+          "ref": "destination"
+        },
+        "access": {
+          "enum": [
+            "read",
+            "write"
+          ]
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "authority": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "authorityId": {
+          "ref": "uuid"
+        },
+        "context": {
+          "ref": "bridge_context"
+        },
+        "actor": {
+          "ref": "actor"
+        },
+        "domain": {
+          "ref": "domain"
+        },
+        "destination": {
+          "ref": "destination"
+        },
+        "access": {
+          "enum": [
+            "read",
+            "write"
+          ]
+        },
+        "authorityGeneration": {
+          "ref": "generation"
+        },
+        "expiresAtMs": {
+          "ref": "generation"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "shared_record": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "operationId": {
+          "ref": "uuid"
+        },
+        "taskId": {
+          "ref": "uuid"
+        },
+        "companyId": {
+          "ref": "uuid"
+        },
+        "actor": {
+          "ref": "actor"
+        },
+        "destination": {
+          "ref": "destination"
+        },
+        "domain": {
+          "enum": [
+            "board",
+            "chats",
+            "files",
+            "brain"
+          ]
+        },
+        "objectId": {
+          "type": "string",
+          "min": 1,
+          "max": 512
+        },
+        "revision": {
+          "ref": "generation"
+        },
+        "contentSha256": {
+          "ref": "digest"
+        },
+        "retention": {
+          "const": "company_shared"
+        },
+        "pairErase": {
+          "const": "exclude"
+        },
+        "auditRetention": {
+          "const": "company"
+        },
+        "createdAtMs": {
+          "ref": "generation"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "receipt_query": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "context": {
+          "ref": "bridge_context"
+        },
+        "authorityId": {
+          "ref": "uuid"
+        },
+        "operationId": {
+          "ref": "uuid"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "receipt_result": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "found"
+            },
+            "operationId": {
+              "ref": "uuid"
+            },
+            "record": {
+              "ref": "shared_record"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "absent"
+            },
+            "operationId": {
+              "ref": "uuid"
+            },
+            "absence": {
+              "const": "authoritatively_proven"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "ref": "bridge_result"
+        }
+      ]
+    }
+  },
+  "directions": {
+    "controller_to_platform": {
+      "from": "authenticated controller host",
+      "to": "platform current authority",
+      "forbidden_fields": [
+        "ownerUserId",
+        "personalWallet",
+        "renewableSegments",
+        "actor",
+        "memberPrincipal",
+        "membershipIncarnation",
+        "accessToken",
+        "modelToken"
+      ]
+    },
+    "platform_to_controller": {
+      "from": "platform current authority",
+      "to": "bound controller",
+      "forbidden_fields": [
+        "ownerUserId",
+        "personalWallet",
+        "renewableSegments",
+        "accessToken",
+        "modelToken"
+      ]
+    },
+    "conformance": {
+      "from": "conformance vector",
+      "to": "conformance validators",
+      "forbidden_fields": []
+    }
+  },
+  "messages": {
+    "authority.request": {
+      "direction": "controller_to_platform",
+      "schema": {
+        "ref": "authority_request"
+      },
+      "runtime_schema": "CompanyAgentAuthorityRequestSchema"
+    },
+    "authority.response": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "ref": "authority"
+      },
+      "runtime_schema": "CompanyAgentAuthoritySchema"
+    },
+    "shared.record": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "ref": "shared_record"
+      },
+      "runtime_schema": "CompanyAgentSharedRecordSchema"
+    },
+    "receipt.request": {
+      "direction": "controller_to_platform",
+      "schema": {
+        "ref": "receipt_query"
+      },
+      "runtime_schema": "CompanyAgentReceiptRequestSchema"
+    },
+    "receipt.response": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "ref": "receipt_result"
+      },
+      "runtime_schema": "CompanyAgentReceiptResultSchema"
+    }
+  },
+  "invariants": [
+    {
+      "id": "authority.response-company",
+      "message": "authority.response",
+      "op": "same",
+      "left": "context.companyId",
+      "right": "actor.companyId",
+      "required": true
+    },
+    {
+      "id": "authority.response-destination",
+      "message": "authority.response",
+      "op": "same",
+      "left": "context.companyId",
+      "right": "destination.companyId",
+      "required": true
+    },
+    {
+      "id": "authority.response-agent",
+      "message": "authority.response",
+      "op": "same",
+      "left": "context.agentPrincipal",
+      "right": "actor.agentPrincipal",
+      "required": true
+    },
+    {
+      "id": "authorize-company",
+      "message": "authority.request",
+      "op": "same",
+      "left": "context.companyId",
+      "right": "destination.companyId",
+      "required": true
+    },
+    {
+      "id": "record-company",
+      "message": "shared.record",
+      "op": "same",
+      "left": "companyId",
+      "right": "actor.companyId",
+      "required": true
+    },
+    {
+      "id": "record-destination",
+      "message": "shared.record",
+      "op": "same",
+      "left": "companyId",
+      "right": "destination.companyId",
+      "required": true
+    },
+    {
+      "id": "receipt-operation",
+      "message": "receipt.response",
+      "op": "same",
+      "left": "operationId",
+      "right": "record.operationId",
+      "required": true,
+      "when": {
+        "path": "code",
+        "equals": "found"
+      }
+    },
+    {
+      "id": "record-same-actor.companyId",
+      "message": "receipt.response",
+      "op": "same",
+      "left": "record.companyId",
+      "right": "record.actor.companyId",
+      "required": true,
+      "when": {
+        "path": "code",
+        "equals": "found"
+      }
+    },
+    {
+      "id": "record-same-destination.companyId",
+      "message": "receipt.response",
+      "op": "same",
+      "left": "record.companyId",
+      "right": "record.destination.companyId",
+      "required": true,
+      "when": {
+        "path": "code",
+        "equals": "found"
+      }
+    }
+  ],
+  "fixtures": [
+    {
+      "file": "fixtures/authorize.json",
+      "message": "authority.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/cross-company.json",
+      "message": "authority.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/delegate.json",
+      "message": "authority.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/hidden-private-transcript.json",
+      "message": "shared.record",
+      "expect": "reject",
+      "violation": "unknown_field"
+    },
+    {
+      "file": "fixtures/pair-erases-shared.json",
+      "message": "shared.record",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/receipt-absent.json",
+      "message": "receipt.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/receipt-cross-company.json",
+      "message": "receipt.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/receipt-found.json",
+      "message": "receipt.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/receipt-query.json",
+      "message": "receipt.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/receipt-wrong-operation.json",
+      "message": "receipt.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/record-cross-company.json",
+      "message": "shared.record",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/record-cross-destination.json",
+      "message": "shared.record",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/record.json",
+      "message": "shared.record",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/service.json",
+      "message": "authority.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/wrong-agent.json",
+      "message": "authority.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/wrong-destination.json",
+      "message": "authority.response",
+      "expect": "reject",
+      "violation": "invariant"
+    }
+  ],
+  "routes": [
+    "POST /api/matrix/v1/cloud/controller/company-agent/authority",
+    "POST /api/matrix/v1/cloud/controller/company-agent/operations/result"
+  ],
+  "migration_proposal": "0425_company_agent_authority.sql"
+}

@@ -1,0 +1,49 @@
+{
+  "profile": "atum.look-pack/1",
+  "name": {
+    "vi": "Moon",
+    "en": "Moon"
+  },
+  "accent": null,
+  "chat": null,
+  "start_card": null,
+  "regions": {},
+  "panel": {
+    "background": null,
+    "chrome": {
+      "light": {
+        "tone": "light",
+        "base": "#FFFFFF",
+        "layers": []
+      },
+      "dark": {
+        "tone": "dark",
+        "base": "#0E1D60",
+        "layers": [
+          {
+            "asset": {
+              "file": "web-lattice-navy@1440.webp"
+            },
+            "fit": "cover",
+            "tile_px": null,
+            "position": "center",
+            "opacity": 0.3
+          },
+          {
+            "asset": {
+              "file": "web-lattice-navy@1440.webp"
+            },
+            "fit": "cover",
+            "tile_px": null,
+            "position": "center",
+            "opacity": 0.3
+          }
+        ]
+      }
+    },
+    "page_base": {
+      "light": "#F7F6F2",
+      "dark": "#F7F6F2"
+    }
+  }
+}

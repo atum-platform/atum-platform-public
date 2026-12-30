@@ -1,0 +1,57 @@
+{
+  "profile": "atum.app-bot.derivation-vectors/2",
+  "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "canonical_guest_consent_at": "2026-10-20T03:04:05.123456Z",
+  "vectors": [
+    {
+      "name": "Moon linked v1 conversation bytes remain unchanged",
+      "authority": "linked_v1",
+      "message": "atum.app-bot.dm/1\n00000000-0000-4000-8000-000000000002\n11111111-1111-4111-8111-111111111111",
+      "conversation_id": "e8b89362-5089-8825-bab2-fae827cbc662"
+    },
+    {
+      "name": "Andy linked v1 conversation bytes remain unchanged",
+      "authority": "linked_v1",
+      "message": "atum.app-bot.dm/1\n00000000-0000-4000-8000-000000000003\n11111111-1111-4111-8111-111111111111",
+      "conversation_id": "326dafb0-dd59-8932-b7c8-943c97d69c78"
+    },
+    {
+      "name": "synthetic linked v1 bytes remain unchanged",
+      "authority": "linked_v1",
+      "message": "atum.app-bot.dm/1\n337ead93-5add-4977-b4c9-88a6cdc531bc\n11111111-1111-4111-8111-111111111111",
+      "conversation_id": "1f85b893-22ff-8893-9627-3812bf8ae600"
+    },
+    {
+      "name": "guest binds installation and consent microseconds",
+      "authority": "guest",
+      "message": "atum.app-bot.dm-guest/2\n337ead93-5add-4977-b4c9-88a6cdc531bc\n11111111-1111-4111-8111-111111111111\n22222222-2222-4222-8222-222222222222\n2026-10-20T03:04:05.123456Z",
+      "conversation_id": "8b9e181b-8923-8ff5-8fff-debaafdbda55"
+    },
+    {
+      "name": "linked v2 binds installation and epoch",
+      "authority": "linked",
+      "message": "atum.app-bot.dm-linked/2\n337ead93-5add-4977-b4c9-88a6cdc531bc\n11111111-1111-4111-8111-111111111111\n22222222-2222-4222-8222-222222222222\n7",
+      "conversation_id": "84df3067-f096-8ab7-8dcb-70fa93af238b"
+    }
+  ],
+  "fingerprints": [
+    {
+      "name": "linked v1 metadata bytes remain unchanged",
+      "profile": "atum.turn-memory/1",
+      "canonical_json": "{\"context\":{\"capabilities\":{\"enabled\":[],\"version\":1},\"channel\":\"atum\",\"client\":\"desktop\",\"handoff\":null,\"memory\":{\"context_id\":\"44444444-4444-4444-8444-444444444444\",\"entries\":[],\"state\":\"not_supplied\"}},\"conversation_id\":\"1f85b893-22ff-8893-9627-3812bf8ae600\",\"message\":{\"attachments\":[]},\"profile\":\"atum.turn-memory/1\",\"subject\":{\"display_name\":\"Người dùng Atum\",\"installation_id\":\"22222222-2222-4222-8222-222222222222\",\"locale\":\"vi\",\"subject_id\":\"ps_SkinexaFixture_0123456789ABCDEFG\"},\"turn_id\":\"33333333-3333-4333-8333-333333333333\"}",
+      "sha256": "3debf23b9c7e7ab21f644f49a2a22001e815b3f89ef88cba69c8f05f5ce40875"
+    },
+    {
+      "name": "guest v2 metadata fingerprint",
+      "profile": "atum.turn-memory/2",
+      "canonical_json": "{\"context\":{\"capabilities\":{\"enabled\":[],\"version\":1},\"channel\":\"atum\",\"client\":\"desktop\",\"handoff\":null,\"memory\":{\"context_id\":\"44444444-4444-4444-8444-444444444444\",\"entries\":[],\"state\":\"not_supplied\"}},\"conversation_id\":\"8b9e181b-8923-8ff5-8fff-debaafdbda55\",\"message\":{\"attachments\":[]},\"profile\":\"atum.turn-memory/2\",\"subject\":{\"authority\":\"guest\",\"display_name\":\"Người dùng Atum\",\"installation_id\":\"22222222-2222-4222-8222-222222222222\",\"locale\":\"vi\",\"subject_id\":\"ps_SkinexaFixture_0123456789ABCDEFG\"},\"turn_id\":\"33333333-3333-4333-8333-333333333333\"}",
+      "sha256": "01cd5690cdea1273d60e0f275214eb12247df739c698b6c74ec2a47a2f4a0c0a"
+    },
+    {
+      "name": "linked v2 metadata fingerprint",
+      "profile": "atum.turn-memory/2",
+      "canonical_json": "{\"context\":{\"capabilities\":{\"enabled\":[],\"version\":1},\"channel\":\"atum\",\"client\":\"desktop\",\"handoff\":null,\"memory\":{\"context_id\":\"44444444-4444-4444-8444-444444444444\",\"entries\":[],\"state\":\"not_supplied\"}},\"conversation_id\":\"84df3067-f096-8ab7-8dcb-70fa93af238b\",\"message\":{\"attachments\":[]},\"profile\":\"atum.turn-memory/2\",\"subject\":{\"authority\":\"linked\",\"display_name\":\"Người dùng Atum\",\"installation_id\":\"22222222-2222-4222-8222-222222222222\",\"link_epoch\":7,\"locale\":\"vi\",\"subject_id\":\"ps_SkinexaFixture_0123456789ABCDEFG\"},\"turn_id\":\"33333333-3333-4333-8333-333333333333\"}",
+      "sha256": "36d62fadd93bb45b757c22dd092b4d74d865c3427517fd4c83a8cd2cdf080488"
+    }
+  ]
+}

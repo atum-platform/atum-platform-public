@@ -1,0 +1,749 @@
+{
+  "schemaVersion": 2,
+  "companyId": "14100000-0000-4000-8000-000000000001",
+  "channelId": "14100000-0000-4000-8000-000000000002",
+  "companyGeneration": 9,
+  "channelGeneration": 7,
+  "planGeneration": 11,
+  "desiredRecipients": [
+    {
+      "memberRef": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+      "admissionEpoch": 1,
+      "admissionGeneration": 1,
+      "principal": "14100000-0000-4000-8000-00000000000a",
+      "userId": "@u0:matrix.atum.app"
+    },
+    {
+      "memberRef": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI",
+      "admissionEpoch": 1,
+      "admissionGeneration": 2,
+      "principal": "14100000-0000-4000-8000-00000000000b",
+      "userId": "@u1:matrix.atum.app"
+    },
+    {
+      "memberRef": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM",
+      "admissionEpoch": 1,
+      "admissionGeneration": 3,
+      "principal": "14100000-0000-4000-8000-00000000000c",
+      "userId": "@u2:matrix.atum.app"
+    },
+    {
+      "memberRef": "BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ",
+      "admissionEpoch": 1,
+      "admissionGeneration": 4,
+      "principal": "14100000-0000-4000-8000-00000000000d",
+      "userId": "@u3:matrix.atum.app"
+    },
+    {
+      "memberRef": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+      "admissionEpoch": 1,
+      "admissionGeneration": 5,
+      "principal": "14100000-0000-4000-8000-00000000000e",
+      "userId": "@u4:matrix.atum.app"
+    },
+    {
+      "memberRef": "BgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgY",
+      "admissionEpoch": 1,
+      "admissionGeneration": 6,
+      "principal": "14100000-0000-4000-8000-00000000000f",
+      "userId": "@u5:matrix.atum.app"
+    },
+    {
+      "memberRef": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+      "admissionEpoch": 1,
+      "admissionGeneration": 7,
+      "principal": "14100000-0000-4000-8000-000000000010",
+      "userId": "@u6:matrix.atum.app"
+    },
+    {
+      "memberRef": "CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg",
+      "admissionEpoch": 1,
+      "admissionGeneration": 8,
+      "principal": "14100000-0000-4000-8000-000000000011",
+      "userId": "@u7:matrix.atum.app"
+    },
+    {
+      "memberRef": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk",
+      "admissionEpoch": 1,
+      "admissionGeneration": 9,
+      "principal": "14100000-0000-4000-8000-000000000012",
+      "userId": "@u8:matrix.atum.app"
+    },
+    {
+      "memberRef": "CgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+      "admissionEpoch": 1,
+      "admissionGeneration": 10,
+      "principal": "14100000-0000-4000-8000-000000000013",
+      "userId": "@u9:matrix.atum.app"
+    },
+    {
+      "memberRef": "CwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCws",
+      "admissionEpoch": 1,
+      "admissionGeneration": 11,
+      "principal": "14100000-0000-4000-8000-000000000014",
+      "userId": "@u10:matrix.atum.app"
+    },
+    {
+      "memberRef": "DAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAw",
+      "admissionEpoch": 1,
+      "admissionGeneration": 12,
+      "principal": "14100000-0000-4000-8000-000000000015",
+      "userId": "@u11:matrix.atum.app"
+    },
+    {
+      "memberRef": "DQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0",
+      "admissionEpoch": 1,
+      "admissionGeneration": 13,
+      "principal": "14100000-0000-4000-8000-000000000016",
+      "userId": "@u12:matrix.atum.app"
+    },
+    {
+      "memberRef": "Dg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4",
+      "admissionEpoch": 1,
+      "admissionGeneration": 14,
+      "principal": "14100000-0000-4000-8000-000000000017",
+      "userId": "@u13:matrix.atum.app"
+    },
+    {
+      "memberRef": "Dw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8",
+      "admissionEpoch": 1,
+      "admissionGeneration": 15,
+      "principal": "14100000-0000-4000-8000-000000000018",
+      "userId": "@u14:matrix.atum.app"
+    },
+    {
+      "memberRef": "EBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBA",
+      "admissionEpoch": 1,
+      "admissionGeneration": 16,
+      "principal": "14100000-0000-4000-8000-000000000019",
+      "userId": "@u15:matrix.atum.app"
+    },
+    {
+      "memberRef": "ERERERERERERERERERERERERERERERERERERERERERE",
+      "admissionEpoch": 1,
+      "admissionGeneration": 17,
+      "principal": "14100000-0000-4000-8000-00000000001a",
+      "userId": "@u16:matrix.atum.app"
+    },
+    {
+      "memberRef": "EhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhI",
+      "admissionEpoch": 1,
+      "admissionGeneration": 18,
+      "principal": "14100000-0000-4000-8000-00000000001b",
+      "userId": "@u17:matrix.atum.app"
+    },
+    {
+      "memberRef": "ExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExM",
+      "admissionEpoch": 1,
+      "admissionGeneration": 19,
+      "principal": "14100000-0000-4000-8000-00000000001c",
+      "userId": "@u18:matrix.atum.app"
+    },
+    {
+      "memberRef": "FBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ",
+      "admissionEpoch": 1,
+      "admissionGeneration": 20,
+      "principal": "14100000-0000-4000-8000-00000000001d",
+      "userId": "@u19:matrix.atum.app"
+    },
+    {
+      "memberRef": "FRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU",
+      "admissionEpoch": 1,
+      "admissionGeneration": 21,
+      "principal": "14100000-0000-4000-8000-00000000001e",
+      "userId": "@u20:matrix.atum.app"
+    },
+    {
+      "memberRef": "FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhY",
+      "admissionEpoch": 1,
+      "admissionGeneration": 22,
+      "principal": "14100000-0000-4000-8000-00000000001f",
+      "userId": "@u21:matrix.atum.app"
+    },
+    {
+      "memberRef": "FxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxc",
+      "admissionEpoch": 1,
+      "admissionGeneration": 23,
+      "principal": "14100000-0000-4000-8000-000000000020",
+      "userId": "@u22:matrix.atum.app"
+    },
+    {
+      "memberRef": "GBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBg",
+      "admissionEpoch": 1,
+      "admissionGeneration": 24,
+      "principal": "14100000-0000-4000-8000-000000000021",
+      "userId": "@u23:matrix.atum.app"
+    },
+    {
+      "memberRef": "GRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRk",
+      "admissionEpoch": 1,
+      "admissionGeneration": 25,
+      "principal": "14100000-0000-4000-8000-000000000022",
+      "userId": "@u24:matrix.atum.app"
+    },
+    {
+      "memberRef": "GhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGho",
+      "admissionEpoch": 1,
+      "admissionGeneration": 26,
+      "principal": "14100000-0000-4000-8000-000000000023",
+      "userId": "@u25:matrix.atum.app"
+    },
+    {
+      "memberRef": "GxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxs",
+      "admissionEpoch": 1,
+      "admissionGeneration": 27,
+      "principal": "14100000-0000-4000-8000-000000000024",
+      "userId": "@u26:matrix.atum.app"
+    },
+    {
+      "memberRef": "HBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBw",
+      "admissionEpoch": 1,
+      "admissionGeneration": 28,
+      "principal": "14100000-0000-4000-8000-000000000025",
+      "userId": "@u27:matrix.atum.app"
+    },
+    {
+      "memberRef": "HR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0",
+      "admissionEpoch": 1,
+      "admissionGeneration": 29,
+      "principal": "14100000-0000-4000-8000-000000000026",
+      "userId": "@u28:matrix.atum.app"
+    },
+    {
+      "memberRef": "Hh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4",
+      "admissionEpoch": 1,
+      "admissionGeneration": 30,
+      "principal": "14100000-0000-4000-8000-000000000027",
+      "userId": "@u29:matrix.atum.app"
+    },
+    {
+      "memberRef": "Hx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8",
+      "admissionEpoch": 1,
+      "admissionGeneration": 31,
+      "principal": "14100000-0000-4000-8000-000000000028",
+      "userId": "@u30:matrix.atum.app"
+    },
+    {
+      "memberRef": "ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA",
+      "admissionEpoch": 1,
+      "admissionGeneration": 32,
+      "principal": "14100000-0000-4000-8000-000000000029",
+      "userId": "@u31:matrix.atum.app"
+    },
+    {
+      "memberRef": "ISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISE",
+      "admissionEpoch": 1,
+      "admissionGeneration": 33,
+      "principal": "14100000-0000-4000-8000-00000000002a",
+      "userId": "@u32:matrix.atum.app"
+    },
+    {
+      "memberRef": "IiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiI",
+      "admissionEpoch": 1,
+      "admissionGeneration": 34,
+      "principal": "14100000-0000-4000-8000-00000000002b",
+      "userId": "@u33:matrix.atum.app"
+    },
+    {
+      "memberRef": "IyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyM",
+      "admissionEpoch": 1,
+      "admissionGeneration": 35,
+      "principal": "14100000-0000-4000-8000-00000000002c",
+      "userId": "@u34:matrix.atum.app"
+    },
+    {
+      "memberRef": "JCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQ",
+      "admissionEpoch": 1,
+      "admissionGeneration": 36,
+      "principal": "14100000-0000-4000-8000-00000000002d",
+      "userId": "@u35:matrix.atum.app"
+    },
+    {
+      "memberRef": "JSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSU",
+      "admissionEpoch": 1,
+      "admissionGeneration": 37,
+      "principal": "14100000-0000-4000-8000-00000000002e",
+      "userId": "@u36:matrix.atum.app"
+    },
+    {
+      "memberRef": "JiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiY",
+      "admissionEpoch": 1,
+      "admissionGeneration": 38,
+      "principal": "14100000-0000-4000-8000-00000000002f",
+      "userId": "@u37:matrix.atum.app"
+    },
+    {
+      "memberRef": "JycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJyc",
+      "admissionEpoch": 1,
+      "admissionGeneration": 39,
+      "principal": "14100000-0000-4000-8000-000000000030",
+      "userId": "@u38:matrix.atum.app"
+    },
+    {
+      "memberRef": "KCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCg",
+      "admissionEpoch": 1,
+      "admissionGeneration": 40,
+      "principal": "14100000-0000-4000-8000-000000000031",
+      "userId": "@u39:matrix.atum.app"
+    },
+    {
+      "memberRef": "KSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSk",
+      "admissionEpoch": 1,
+      "admissionGeneration": 41,
+      "principal": "14100000-0000-4000-8000-000000000032",
+      "userId": "@u40:matrix.atum.app"
+    },
+    {
+      "memberRef": "KioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKio",
+      "admissionEpoch": 1,
+      "admissionGeneration": 42,
+      "principal": "14100000-0000-4000-8000-000000000033",
+      "userId": "@u41:matrix.atum.app"
+    },
+    {
+      "memberRef": "KysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKys",
+      "admissionEpoch": 1,
+      "admissionGeneration": 43,
+      "principal": "14100000-0000-4000-8000-000000000034",
+      "userId": "@u42:matrix.atum.app"
+    },
+    {
+      "memberRef": "LCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCw",
+      "admissionEpoch": 1,
+      "admissionGeneration": 44,
+      "principal": "14100000-0000-4000-8000-000000000035",
+      "userId": "@u43:matrix.atum.app"
+    },
+    {
+      "memberRef": "LS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0",
+      "admissionEpoch": 1,
+      "admissionGeneration": 45,
+      "principal": "14100000-0000-4000-8000-000000000036",
+      "userId": "@u44:matrix.atum.app"
+    },
+    {
+      "memberRef": "Li4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4",
+      "admissionEpoch": 1,
+      "admissionGeneration": 46,
+      "principal": "14100000-0000-4000-8000-000000000037",
+      "userId": "@u45:matrix.atum.app"
+    },
+    {
+      "memberRef": "Ly8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8",
+      "admissionEpoch": 1,
+      "admissionGeneration": 47,
+      "principal": "14100000-0000-4000-8000-000000000038",
+      "userId": "@u46:matrix.atum.app"
+    },
+    {
+      "memberRef": "MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA",
+      "admissionEpoch": 1,
+      "admissionGeneration": 48,
+      "principal": "14100000-0000-4000-8000-000000000039",
+      "userId": "@u47:matrix.atum.app"
+    },
+    {
+      "memberRef": "MTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTE",
+      "admissionEpoch": 1,
+      "admissionGeneration": 49,
+      "principal": "14100000-0000-4000-8000-00000000003a",
+      "userId": "@u48:matrix.atum.app"
+    },
+    {
+      "memberRef": "MjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjI",
+      "admissionEpoch": 1,
+      "admissionGeneration": 50,
+      "principal": "14100000-0000-4000-8000-00000000003b",
+      "userId": "@u49:matrix.atum.app"
+    },
+    {
+      "memberRef": "MzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzM",
+      "admissionEpoch": 1,
+      "admissionGeneration": 51,
+      "principal": "14100000-0000-4000-8000-00000000003c",
+      "userId": "@u50:matrix.atum.app"
+    },
+    {
+      "memberRef": "NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ",
+      "admissionEpoch": 1,
+      "admissionGeneration": 52,
+      "principal": "14100000-0000-4000-8000-00000000003d",
+      "userId": "@u51:matrix.atum.app"
+    },
+    {
+      "memberRef": "NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU",
+      "admissionEpoch": 1,
+      "admissionGeneration": 53,
+      "principal": "14100000-0000-4000-8000-00000000003e",
+      "userId": "@u52:matrix.atum.app"
+    },
+    {
+      "memberRef": "NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY",
+      "admissionEpoch": 1,
+      "admissionGeneration": 54,
+      "principal": "14100000-0000-4000-8000-00000000003f",
+      "userId": "@u53:matrix.atum.app"
+    },
+    {
+      "memberRef": "Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc",
+      "admissionEpoch": 1,
+      "admissionGeneration": 55,
+      "principal": "14100000-0000-4000-8000-000000000040",
+      "userId": "@u54:matrix.atum.app"
+    },
+    {
+      "memberRef": "ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg",
+      "admissionEpoch": 1,
+      "admissionGeneration": 56,
+      "principal": "14100000-0000-4000-8000-000000000041",
+      "userId": "@u55:matrix.atum.app"
+    },
+    {
+      "memberRef": "OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk",
+      "admissionEpoch": 1,
+      "admissionGeneration": 57,
+      "principal": "14100000-0000-4000-8000-000000000042",
+      "userId": "@u56:matrix.atum.app"
+    },
+    {
+      "memberRef": "Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo",
+      "admissionEpoch": 1,
+      "admissionGeneration": 58,
+      "principal": "14100000-0000-4000-8000-000000000043",
+      "userId": "@u57:matrix.atum.app"
+    },
+    {
+      "memberRef": "Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs",
+      "admissionEpoch": 1,
+      "admissionGeneration": 59,
+      "principal": "14100000-0000-4000-8000-000000000044",
+      "userId": "@u58:matrix.atum.app"
+    },
+    {
+      "memberRef": "PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw",
+      "admissionEpoch": 1,
+      "admissionGeneration": 60,
+      "principal": "14100000-0000-4000-8000-000000000045",
+      "userId": "@u59:matrix.atum.app"
+    },
+    {
+      "memberRef": "PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0",
+      "admissionEpoch": 1,
+      "admissionGeneration": 61,
+      "principal": "14100000-0000-4000-8000-000000000046",
+      "userId": "@u60:matrix.atum.app"
+    },
+    {
+      "memberRef": "Pj4-Pj4-Pj4-Pj4-Pj4-Pj4-Pj4-Pj4-Pj4-Pj4-Pj4",
+      "admissionEpoch": 1,
+      "admissionGeneration": 62,
+      "principal": "14100000-0000-4000-8000-000000000047",
+      "userId": "@u61:matrix.atum.app"
+    },
+    {
+      "memberRef": "Pz8_Pz8_Pz8_Pz8_Pz8_Pz8_Pz8_Pz8_Pz8_Pz8_Pz8",
+      "admissionEpoch": 1,
+      "admissionGeneration": 63,
+      "principal": "14100000-0000-4000-8000-000000000048",
+      "userId": "@u62:matrix.atum.app"
+    },
+    {
+      "memberRef": "QEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEA",
+      "admissionEpoch": 1,
+      "admissionGeneration": 64,
+      "principal": "14100000-0000-4000-8000-000000000049",
+      "userId": "@u63:matrix.atum.app"
+    },
+    {
+      "memberRef": "QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUE",
+      "admissionEpoch": 1,
+      "admissionGeneration": 65,
+      "principal": "14100000-0000-4000-8000-00000000004a",
+      "userId": "@u64:matrix.atum.app"
+    },
+    {
+      "memberRef": "QkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkI",
+      "admissionEpoch": 1,
+      "admissionGeneration": 66,
+      "principal": "14100000-0000-4000-8000-00000000004b",
+      "userId": "@u65:matrix.atum.app"
+    },
+    {
+      "memberRef": "Q0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0M",
+      "admissionEpoch": 1,
+      "admissionGeneration": 67,
+      "principal": "14100000-0000-4000-8000-00000000004c",
+      "userId": "@u66:matrix.atum.app"
+    },
+    {
+      "memberRef": "REREREREREREREREREREREREREREREREREREREREREQ",
+      "admissionEpoch": 1,
+      "admissionGeneration": 68,
+      "principal": "14100000-0000-4000-8000-00000000004d",
+      "userId": "@u67:matrix.atum.app"
+    },
+    {
+      "memberRef": "RUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUU",
+      "admissionEpoch": 1,
+      "admissionGeneration": 69,
+      "principal": "14100000-0000-4000-8000-00000000004e",
+      "userId": "@u68:matrix.atum.app"
+    },
+    {
+      "memberRef": "RkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkY",
+      "admissionEpoch": 1,
+      "admissionGeneration": 70,
+      "principal": "14100000-0000-4000-8000-00000000004f",
+      "userId": "@u69:matrix.atum.app"
+    },
+    {
+      "memberRef": "R0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0c",
+      "admissionEpoch": 1,
+      "admissionGeneration": 71,
+      "principal": "14100000-0000-4000-8000-000000000050",
+      "userId": "@u70:matrix.atum.app"
+    },
+    {
+      "memberRef": "SEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEg",
+      "admissionEpoch": 1,
+      "admissionGeneration": 72,
+      "principal": "14100000-0000-4000-8000-000000000051",
+      "userId": "@u71:matrix.atum.app"
+    },
+    {
+      "memberRef": "SUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUk",
+      "admissionEpoch": 1,
+      "admissionGeneration": 73,
+      "principal": "14100000-0000-4000-8000-000000000052",
+      "userId": "@u72:matrix.atum.app"
+    },
+    {
+      "memberRef": "SkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSko",
+      "admissionEpoch": 1,
+      "admissionGeneration": 74,
+      "principal": "14100000-0000-4000-8000-000000000053",
+      "userId": "@u73:matrix.atum.app"
+    },
+    {
+      "memberRef": "S0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0s",
+      "admissionEpoch": 1,
+      "admissionGeneration": 75,
+      "principal": "14100000-0000-4000-8000-000000000054",
+      "userId": "@u74:matrix.atum.app"
+    },
+    {
+      "memberRef": "TExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTEw",
+      "admissionEpoch": 1,
+      "admissionGeneration": 76,
+      "principal": "14100000-0000-4000-8000-000000000055",
+      "userId": "@u75:matrix.atum.app"
+    },
+    {
+      "memberRef": "TU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU0",
+      "admissionEpoch": 1,
+      "admissionGeneration": 77,
+      "principal": "14100000-0000-4000-8000-000000000056",
+      "userId": "@u76:matrix.atum.app"
+    },
+    {
+      "memberRef": "Tk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk4",
+      "admissionEpoch": 1,
+      "admissionGeneration": 78,
+      "principal": "14100000-0000-4000-8000-000000000057",
+      "userId": "@u77:matrix.atum.app"
+    },
+    {
+      "memberRef": "T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT08",
+      "admissionEpoch": 1,
+      "admissionGeneration": 79,
+      "principal": "14100000-0000-4000-8000-000000000058",
+      "userId": "@u78:matrix.atum.app"
+    },
+    {
+      "memberRef": "UFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFA",
+      "admissionEpoch": 1,
+      "admissionGeneration": 80,
+      "principal": "14100000-0000-4000-8000-000000000059",
+      "userId": "@u79:matrix.atum.app"
+    },
+    {
+      "memberRef": "UVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVE",
+      "admissionEpoch": 1,
+      "admissionGeneration": 81,
+      "principal": "14100000-0000-4000-8000-00000000005a",
+      "userId": "@u80:matrix.atum.app"
+    },
+    {
+      "memberRef": "UlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlI",
+      "admissionEpoch": 1,
+      "admissionGeneration": 82,
+      "principal": "14100000-0000-4000-8000-00000000005b",
+      "userId": "@u81:matrix.atum.app"
+    },
+    {
+      "memberRef": "U1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1M",
+      "admissionEpoch": 1,
+      "admissionGeneration": 83,
+      "principal": "14100000-0000-4000-8000-00000000005c",
+      "userId": "@u82:matrix.atum.app"
+    },
+    {
+      "memberRef": "VFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFQ",
+      "admissionEpoch": 1,
+      "admissionGeneration": 84,
+      "principal": "14100000-0000-4000-8000-00000000005d",
+      "userId": "@u83:matrix.atum.app"
+    },
+    {
+      "memberRef": "VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU",
+      "admissionEpoch": 1,
+      "admissionGeneration": 85,
+      "principal": "14100000-0000-4000-8000-00000000005e",
+      "userId": "@u84:matrix.atum.app"
+    },
+    {
+      "memberRef": "VlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlY",
+      "admissionEpoch": 1,
+      "admissionGeneration": 86,
+      "principal": "14100000-0000-4000-8000-00000000005f",
+      "userId": "@u85:matrix.atum.app"
+    },
+    {
+      "memberRef": "V1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1c",
+      "admissionEpoch": 1,
+      "admissionGeneration": 87,
+      "principal": "14100000-0000-4000-8000-000000000060",
+      "userId": "@u86:matrix.atum.app"
+    },
+    {
+      "memberRef": "WFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFg",
+      "admissionEpoch": 1,
+      "admissionGeneration": 88,
+      "principal": "14100000-0000-4000-8000-000000000061",
+      "userId": "@u87:matrix.atum.app"
+    },
+    {
+      "memberRef": "WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVk",
+      "admissionEpoch": 1,
+      "admissionGeneration": 89,
+      "principal": "14100000-0000-4000-8000-000000000062",
+      "userId": "@u88:matrix.atum.app"
+    },
+    {
+      "memberRef": "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo",
+      "admissionEpoch": 1,
+      "admissionGeneration": 90,
+      "principal": "14100000-0000-4000-8000-000000000063",
+      "userId": "@u89:matrix.atum.app"
+    },
+    {
+      "memberRef": "W1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1s",
+      "admissionEpoch": 1,
+      "admissionGeneration": 91,
+      "principal": "14100000-0000-4000-8000-000000000064",
+      "userId": "@u90:matrix.atum.app"
+    },
+    {
+      "memberRef": "XFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFw",
+      "admissionEpoch": 1,
+      "admissionGeneration": 92,
+      "principal": "14100000-0000-4000-8000-000000000065",
+      "userId": "@u91:matrix.atum.app"
+    },
+    {
+      "memberRef": "XV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV0",
+      "admissionEpoch": 1,
+      "admissionGeneration": 93,
+      "principal": "14100000-0000-4000-8000-000000000066",
+      "userId": "@u92:matrix.atum.app"
+    },
+    {
+      "memberRef": "Xl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl4",
+      "admissionEpoch": 1,
+      "admissionGeneration": 94,
+      "principal": "14100000-0000-4000-8000-000000000067",
+      "userId": "@u93:matrix.atum.app"
+    },
+    {
+      "memberRef": "X19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX18",
+      "admissionEpoch": 1,
+      "admissionGeneration": 95,
+      "principal": "14100000-0000-4000-8000-000000000068",
+      "userId": "@u94:matrix.atum.app"
+    },
+    {
+      "memberRef": "YGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGA",
+      "admissionEpoch": 1,
+      "admissionGeneration": 96,
+      "principal": "14100000-0000-4000-8000-000000000069",
+      "userId": "@u95:matrix.atum.app"
+    },
+    {
+      "memberRef": "YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWE",
+      "admissionEpoch": 1,
+      "admissionGeneration": 97,
+      "principal": "14100000-0000-4000-8000-00000000006a",
+      "userId": "@u96:matrix.atum.app"
+    },
+    {
+      "memberRef": "YmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmI",
+      "admissionEpoch": 1,
+      "admissionGeneration": 98,
+      "principal": "14100000-0000-4000-8000-00000000006b",
+      "userId": "@u97:matrix.atum.app"
+    },
+    {
+      "memberRef": "Y2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2M",
+      "admissionEpoch": 1,
+      "admissionGeneration": 99,
+      "principal": "14100000-0000-4000-8000-00000000006c",
+      "userId": "@u98:matrix.atum.app"
+    },
+    {
+      "memberRef": "ZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQ",
+      "admissionEpoch": 1,
+      "admissionGeneration": 100,
+      "principal": "14100000-0000-4000-8000-00000000006d",
+      "userId": "@u99:matrix.atum.app"
+    },
+    {
+      "memberRef": "ZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWU",
+      "admissionEpoch": 1,
+      "admissionGeneration": 101,
+      "principal": "14100000-0000-4000-8000-00000000006e",
+      "userId": "@u100:matrix.atum.app"
+    }
+  ],
+  "exclusions": [
+    {
+      "memberRef": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI",
+      "admissionEpoch": 1,
+      "reason": "removed",
+      "principal": "14100000-0000-4000-8000-000000000004",
+      "userId": "@user2:matrix.atum.app"
+    }
+  ],
+  "unresolvedAdmissions": [
+    {
+      "memberRef": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM",
+      "admissionEpoch": 1,
+      "reason": "missing_matrix_mapping"
+    }
+  ],
+  "possibleGrants": [
+    {
+      "memberRef": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI",
+      "admissionEpoch": 1,
+      "principal": "14100000-0000-4000-8000-000000000004",
+      "userId": "@user2:matrix.atum.app",
+      "source": "uncertain"
+    }
+  ],
+  "action": "reconcile",
+  "metadata": {
+    "displayName": "general",
+    "topic": "Updates",
+    "posting": "enabled",
+    "metadataRevision": 3
+  }
+}

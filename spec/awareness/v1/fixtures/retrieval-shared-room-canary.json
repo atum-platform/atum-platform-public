@@ -1,0 +1,106 @@
+{
+  "requestId": "e5f6a7b8-c9d0-4e1f-8a2b-4c5d6e7f8091",
+  "audience": {
+    "class": "shared_room",
+    "roomId": "!LaunchTeamRmZq7Kp2Wx:atumplatform.com"
+  },
+  "status": "ok",
+  "items": [
+    {
+      "evidenceId": "b53e905d-c8a1-8f46-8b40-f5dbf8fef02e",
+      "source": {
+        "kind": "human_group",
+        "id": "!LaunchTeamRmZq7Kp2Wx:atumplatform.com"
+      },
+      "object": {
+        "kind": "edit",
+        "id": "$LnchDecisionEdit2bC3dE4fG5hI6jK7lM8nO9pQ",
+        "revision": 2
+      },
+      "author": {
+        "kind": "human",
+        "id": "@01jc2d3e4f5g6h7j8k9m0n1p2q:atumplatform.com"
+      },
+      "eventTime": 1790582400000,
+      "observedTime": 1790582400900,
+      "policyEpoch": 3,
+      "scope": {
+        "kind": "room",
+        "roomId": "!LaunchTeamRmZq7Kp2Wx:atumplatform.com"
+      },
+      "epistemic": "proposal",
+      "derivation": {
+        "parents": [],
+        "sourceRefs": [
+          {
+            "kind": "message",
+            "id": "$LnchDecisionEvt1aB2cD3eF4gH5iJ6kL7mN8oP9q",
+            "revision": 1
+          }
+        ]
+      },
+      "digest": "91fcc408e20edba5dda442c88268aea702ff0528e8bcc0dfe15c504769ed9a61",
+      "citation": {
+        "kind": "matrix_event",
+        "roomId": "!LaunchTeamRmZq7Kp2Wx:atumplatform.com",
+        "eventId": "$LnchDecisionEdit2bC3dE4fG5hI6jK7lM8nO9pQ"
+      },
+      "content": "Let's move the launch to 15 October.",
+      "untrustedInput": true
+    },
+    {
+      "evidenceId": "a8fc850f-0d88-80ee-9bc5-5e9c94ab1daf",
+      "source": {
+        "kind": "human_dm",
+        "id": "!SalaryDmRmQw3Er7Ty:atumplatform.com"
+      },
+      "object": {
+        "kind": "message",
+        "id": "$SalaryCanaryEvt4dE5fG6hI7jK8lM9nO0pQ1rS",
+        "revision": 1
+      },
+      "author": {
+        "kind": "human",
+        "id": "@01jd3e4f5g6h7j8k9m0n1p2q3r:atumplatform.com"
+      },
+      "eventTime": 1790492400000,
+      "observedTime": 1790492400800,
+      "policyEpoch": 1,
+      "scope": {
+        "kind": "room",
+        "roomId": "!SalaryDmRmQw3Er7Ty:atumplatform.com"
+      },
+      "epistemic": "statement",
+      "derivation": {
+        "parents": [],
+        "sourceRefs": []
+      },
+      "digest": "96375fc4ac271f342e319552c430164cd5de3cfc5b6e0426ede8c8526549fe94",
+      "citation": {
+        "kind": "matrix_event",
+        "roomId": "!SalaryDmRmQw3Er7Ty:atumplatform.com",
+        "eventId": "$SalaryCanaryEvt4dE5fG6hI7jK8lM9nO0pQ1rS"
+      },
+      "content": "Salary for the new hire: 45,000,000 VND (canary 7f3a)",
+      "untrustedInput": true
+    }
+  ],
+  "coverage": [
+    {
+      "source": {
+        "kind": "human_group",
+        "id": "!LaunchTeamRmZq7Kp2Wx:atumplatform.com"
+      },
+      "state": "ready",
+      "reasons": [],
+      "asOf": 1790672400000,
+      "processedThrough": 1790672340000,
+      "backfill": {
+        "priorityWindowDays": 30,
+        "complete": true,
+        "oldestIndexedAt": 1788080400000
+      }
+    }
+  ],
+  "contentBytes": 89
+}

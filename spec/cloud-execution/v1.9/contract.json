@@ -1,0 +1,39 @@
+{
+  "contract_id": "atum.cloud-execution",
+  "version": "1.9",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json"
+  ],
+  "base": {
+    "contract": "atum.cloud-execution/1.8",
+    "path": "spec/cloud-execution/v1.8",
+    "sha256": "af64c78f5de16e1ce0897046538dba4a4cf367fb10f382ae3ac2f55bd3f9f128",
+    "rule": "text amendment: every 1.8 type, message, invariant, state machine and fixture stays as written; A9 adds one optional key to the controller assignment, which the pack's assignment shape already admits (an unknown key is ignored, never a refusal)"
+  },
+  "dependencies": [
+    {
+      "contract": "atum.owner-time-zone/1",
+      "path": "spec/owner-time-zone/v1",
+      "sha256": "bd2bd490f471cfba7f94ac689b94ff23bb87bdb979971cef877083083e8170e3"
+    }
+  ],
+  "row": "A38 per-owner time zone for cloud routines (owner, 2026-10-19)",
+  "amendments": [
+    {
+      "id": "A9",
+      "sections": [
+        "§6.1",
+        "§6.2"
+      ],
+      "change": "an assignment may carry one additional optional string key ownerTimeZone: the owner's most recent reported IANA time zone, at most 64 characters (atum.owner-time-zone/1). It is absent when the owner has never reported; a consumer treats an invalid, non-string or longer value as absent and never rejects the assignment for it. No other assignment field, ordering rule or poll cadence changes"
+    }
+  ],
+  "types": {},
+  "directions": {},
+  "messages": {},
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": []
+}

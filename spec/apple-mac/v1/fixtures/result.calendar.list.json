@@ -1,0 +1,22 @@
+{
+  "calendars": [
+    {
+      "id": "CAL-LOCAL-7E91A2B3",
+      "name": "On My Mac",
+      "type": "local",
+      "subscribed": false,
+      "writable": true,
+      "is_default": true,
+      "verified_personal": true
+    },
+    {
+      "id": "CAL-ICLOUD-4D82F0C1",
+      "name": "Home (iCloud)",
+      "type": "caldav",
+      "subscribed": false,
+      "writable": true,
+      "is_default": false,
+      "verified_personal": false
+    }
+  ]
+}

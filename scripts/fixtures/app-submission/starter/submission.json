@@ -1,0 +1,162 @@
+{
+  "profile": "atum.app-submission/1",
+  "declared_origin": "https://starter.atum-app.example",
+  "surface": {
+    "panel_menu": [
+      {
+        "id": "chat",
+        "label_vi": "Trò chuyện",
+        "label_en": "Chat",
+        "icon": "chat-circle",
+        "path": "/chat"
+      },
+      {
+        "id": "library",
+        "label_vi": "Thư viện",
+        "label_en": "Library",
+        "icon": "book-open-text",
+        "path": "/library",
+        "ios_route": {
+          "id": "library-reader",
+          "path": "/reader/library"
+        }
+      },
+      {
+        "id": "account",
+        "label_vi": "Tài khoản",
+        "label_en": "Account",
+        "icon": "user-circle",
+        "path": "/account"
+      },
+      {
+        "id": "settings",
+        "label_vi": "Cài đặt",
+        "label_en": "Settings",
+        "icon": "gear",
+        "path": "/settings"
+      }
+    ],
+    "composer_actions": [
+      {
+        "id": "library",
+        "label_vi": "Thư viện",
+        "label_en": "Library",
+        "icon": "book-open-text",
+        "path": "/library",
+        "ios_route": {
+          "id": "library-reader",
+          "path": "/reader/library"
+        }
+      }
+    ],
+    "chat_chips": true,
+    "ios_non_commerce_route_ids": [
+      "chat",
+      "library-reader",
+      "account",
+      "settings"
+    ],
+    "starter_chips": [
+      {
+        "id": "open_library",
+        "label": {
+          "vi": "Mở thư viện",
+          "en": "Open library"
+        },
+        "icon": "book-open-text",
+        "action": {
+          "kind": "route",
+          "route_id": "library-reader"
+        }
+      }
+    ],
+    "manage": {
+      "account_route_id": "account",
+      "settings_route_id": "settings"
+    }
+  },
+  "about": {
+    "developer_name": "Starter Studio",
+    "website_url": "https://starter.atum-app.example/",
+    "privacy_url": "https://starter.atum-app.example/privacy",
+    "terms_url": "https://starter.atum-app.example/terms",
+    "support_url": "https://starter.atum-app.example/support"
+  },
+  "manage": {
+    "profile": "atum.app-manage/1",
+    "account_route_id": "account",
+    "settings_route_id": "settings"
+  },
+  "launch": {
+    "profile": "atum.app-launch/2",
+    "path": "/atum/launch",
+    "session_route_ids": [
+      "chat",
+      "library",
+      "library-reader",
+      "account",
+      "settings"
+    ]
+  },
+  "panel": {
+    "profile": "atum.app-panel/1",
+    "default_page": "account",
+    "pages": [
+      {
+        "route_id": "account",
+        "glyph": "user-circle"
+      },
+      {
+        "route_id": "settings",
+        "glyph": "gear"
+      }
+    ]
+  },
+  "look": {
+    "submission": {
+      "profile": "atum.look-pack/1",
+      "name": {
+        "en": "Starter",
+        "vi": "Khởi đầu"
+      },
+      "accent": {
+        "light": "#1D625D",
+        "dark": "#68D4C8"
+      },
+      "chat": {
+        "background": {
+          "light": {
+            "tone": "light",
+            "base": "#F1F5F4",
+            "layers": [
+              {
+                "asset": {
+                  "file": "ground.svg"
+                },
+                "fit": "tile",
+                "tile_px": 64,
+                "position": "center",
+                "opacity": 0.25
+              }
+            ]
+          },
+          "dark": {
+            "tone": "dark",
+            "base": "#172421",
+            "layers": []
+          }
+        },
+        "tokens": null
+      },
+      "start_card": null,
+      "regions": {}
+    },
+    "assets": [
+      {
+        "file": "ground.svg",
+        "sha256": "2c10a23ef1c66844f145320e6e9746d67cf52d2c0ab471d73b2823441e1c4aed",
+        "bytes": 193
+      }
+    ]
+  }
+}

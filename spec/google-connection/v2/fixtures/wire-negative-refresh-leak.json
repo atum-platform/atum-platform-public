@@ -1,0 +1,28 @@
+{
+  "vectors": [
+    {
+      "wire": "shell_token_response",
+      "refreshToken": "present",
+      "clientSecret": "absent",
+      "accessToken": "one_hour_bearer"
+    },
+    {
+      "wire": "controller_hydrate_header",
+      "refreshToken": "absent",
+      "clientSecret": "placeholder_only",
+      "accessToken": "one_hour_bearer"
+    },
+    {
+      "wire": "home_export",
+      "refreshToken": "absent",
+      "clientSecret": "absent",
+      "accessToken": "absent"
+    },
+    {
+      "wire": "model_context",
+      "refreshToken": "absent",
+      "clientSecret": "absent",
+      "accessToken": "absent"
+    }
+  ]
+}

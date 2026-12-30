@@ -1,0 +1,61 @@
+{
+  "name": "@atum-platform/specialist-protocol",
+  "version": "0.1.0",
+  "description": "Atum specialist app turn schemas and SSE adapter helpers",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "adapter": ["./dist/esm/adapter.d.ts"]
+    }
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      },
+      "default": "./dist/cjs/index.js"
+    },
+    "./adapter": {
+      "import": {
+        "types": "./dist/esm/adapter.d.ts",
+        "default": "./dist/esm/adapter.js"
+      },
+      "require": {
+        "types": "./dist/cjs/adapter.d.ts",
+        "default": "./dist/cjs/adapter.js"
+      },
+      "default": "./dist/cjs/adapter.js"
+    }
+  },
+  "files": ["dist", "README.md", "LICENSE", "NOTICE"],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json && tsc -p tsconfig.cjs.json && cp cjs-package.json dist/cjs/package.json",
+    "prepack": "npm run build",
+    "prepare": "pnpm run build",
+    "test": "vitest run"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "dependencies": {
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.0",
+    "typescript": "5.9.3",
+    "vitest": "4.0.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

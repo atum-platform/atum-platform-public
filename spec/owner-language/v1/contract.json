@@ -1,0 +1,291 @@
+{
+  "contract_id": "atum.owner-language",
+  "version": 1,
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/assignment-invalid.json",
+    "fixtures/assignment-reported.json",
+    "fixtures/assignment-unreported.json",
+    "fixtures/report.vectors.json",
+    "fixtures/request-header-bad-source.json",
+    "fixtures/request-header-empty.json",
+    "fixtures/request-header-en.json",
+    "fixtures/request-header-extra.json",
+    "fixtures/request-header-ja.json",
+    "fixtures/request-header-mixed-case.json",
+    "fixtures/request-header-no-source.json",
+    "fixtures/request-header-region.json",
+    "fixtures/request-header-reported.json",
+    "fixtures/request-header-unsupported.json",
+    "fixtures/request-header-vi.json",
+    "fixtures/request-header-zh-hant.json",
+    "fixtures/request-header-zh.json",
+    "fixtures/response-ack-unsupported.json",
+    "fixtures/response-ack.json",
+    "fixtures/response-no-ack.json"
+  ],
+  "row": "Owner direction 2026-11-10: some language text is hard coded; the cloud controller words fallback bodies in the owner's language (LOCALE-HARDCODED-1110)",
+  "providers": [
+    "Shell GET /api/matrix/v1/agents (native)",
+    "atum.owner_language_report (migration 0441, service_role only)"
+  ],
+  "consumers": [
+    "desktop",
+    "mobile",
+    "cloud controller (assignment field)"
+  ],
+  "parameters": {
+    "report_timeout_ms": 1000
+  },
+  "types": {
+    "owner_language": {
+      "enum": [
+        "en",
+        "vi",
+        "ja",
+        "zh",
+        "zh-hant"
+      ]
+    },
+    "owner_language_source": {
+      "enum": [
+        "explicit",
+        "reported"
+      ]
+    },
+    "language_report_vector": {
+      "type": "object",
+      "required": {
+        "stored": {
+          "anyOf": [
+            {
+              "ref": "owner_language"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "storedSource": {
+          "anyOf": [
+            {
+              "ref": "owner_language_source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sent": {
+          "ref": "owner_language"
+        },
+        "source": {
+          "ref": "owner_language_source"
+        },
+        "result": {
+          "ref": "owner_language"
+        },
+        "write": {
+          "type": "boolean"
+        },
+        "wakesController": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "directions": {
+    "owner_to_platform": {
+      "description": "The authenticated native client's roster read; the owner is introspected, never named.",
+      "forbidden_fields": [
+        "owner",
+        "principal",
+        "subject"
+      ]
+    },
+    "platform_to_owner": {
+      "description": "Response headers only; the ack echoes the language now stored for the caller and nothing else.",
+      "forbidden_fields": [
+        "owner",
+        "principal",
+        "subject"
+      ]
+    },
+    "conformance": {
+      "description": "Synthetic report vectors and assignment fragments; never wire or storage.",
+      "forbidden_fields": []
+    }
+  },
+  "messages": {
+    "language.request.headers": {
+      "direction": "owner_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "Atum-Language": {
+            "ref": "owner_language"
+          },
+          "Atum-Language-Source": {
+            "ref": "owner_language_source"
+          }
+        }
+      }
+    },
+    "language.response.headers": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {},
+        "optional": {
+          "Atum-Language-Ack": {
+            "ref": "owner_language"
+          }
+        }
+      }
+    },
+    "language.report.vectors": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "vectors": {
+            "type": "array",
+            "items": {
+              "ref": "language_report_vector"
+            },
+            "min": 8,
+            "max": 16
+          }
+        }
+      }
+    },
+    "language.assignment": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {},
+        "optional": {
+          "ownerLanguage": {
+            "ref": "owner_language"
+          }
+        },
+        "additional": true
+      }
+    }
+  },
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": [
+    {
+      "file": "fixtures/request-header-en.json",
+      "message": "language.request.headers",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-header-vi.json",
+      "message": "language.request.headers",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-header-ja.json",
+      "message": "language.request.headers",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-header-zh.json",
+      "message": "language.request.headers",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-header-zh-hant.json",
+      "message": "language.request.headers",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-header-reported.json",
+      "message": "language.request.headers",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-header-mixed-case.json",
+      "message": "language.request.headers",
+      "expect": "reject",
+      "violation": "enum"
+    },
+    {
+      "file": "fixtures/request-header-region.json",
+      "message": "language.request.headers",
+      "expect": "reject",
+      "violation": "enum"
+    },
+    {
+      "file": "fixtures/request-header-unsupported.json",
+      "message": "language.request.headers",
+      "expect": "reject",
+      "violation": "enum"
+    },
+    {
+      "file": "fixtures/request-header-empty.json",
+      "message": "language.request.headers",
+      "expect": "reject",
+      "violation": "enum"
+    },
+    {
+      "file": "fixtures/request-header-bad-source.json",
+      "message": "language.request.headers",
+      "expect": "reject",
+      "violation": "enum"
+    },
+    {
+      "file": "fixtures/request-header-no-source.json",
+      "message": "language.request.headers",
+      "expect": "reject",
+      "violation": "missing"
+    },
+    {
+      "file": "fixtures/request-header-extra.json",
+      "message": "language.request.headers",
+      "expect": "reject",
+      "violation": "unknown_field"
+    },
+    {
+      "file": "fixtures/response-ack.json",
+      "message": "language.response.headers",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/response-no-ack.json",
+      "message": "language.response.headers",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/response-ack-unsupported.json",
+      "message": "language.response.headers",
+      "expect": "reject",
+      "violation": "enum"
+    },
+    {
+      "file": "fixtures/report.vectors.json",
+      "message": "language.report.vectors",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/assignment-unreported.json",
+      "message": "language.assignment",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/assignment-reported.json",
+      "message": "language.assignment",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/assignment-invalid.json",
+      "message": "language.assignment",
+      "expect": "reject",
+      "violation": "enum"
+    }
+  ]
+}

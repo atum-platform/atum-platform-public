@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "issuer": "https://auth.atumplatform.com/",
+  "signup": "open",
+  "methods": [
+    {
+      "id": "email"
+    },
+    {
+      "id": "email"
+    }
+  ]
+}

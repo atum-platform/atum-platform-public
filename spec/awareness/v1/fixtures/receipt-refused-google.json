@@ -1,0 +1,15 @@
+{
+  "operationId": "0f1e2d3c-4b5a-4968-8776-000000000009",
+  "source": {
+    "kind": "assistant_chat",
+    "id": "!AssistantRmGm8Vd2Kf:atumplatform.com",
+    "agentPrincipal": "7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e42"
+  },
+  "object": {
+    "kind": "message",
+    "id": "$InboxSummaryEvt6fG7hI8jK9lM0nO1pQ2rS3t",
+    "revision": 1
+  },
+  "state": "refused",
+  "reason": "google_derived"
+}

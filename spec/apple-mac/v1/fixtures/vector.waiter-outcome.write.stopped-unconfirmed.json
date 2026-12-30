@@ -1,0 +1,9 @@
+{
+  "facts": {
+    "kind": "write",
+    "dispatched": true,
+    "stopped": true,
+    "mac_status": null
+  },
+  "status": "outcome_unknown"
+}

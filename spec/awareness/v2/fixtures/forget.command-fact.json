@@ -1,0 +1,10 @@
+{
+  "profile": "atum.awareness-control/2",
+  "requestId": "81000000-0000-4000-8000-000000000005",
+  "expectedRevision": 3,
+  "action": "forget",
+  "target": {
+    "kind": "fact",
+    "evidenceId": "b53e905d-c8a1-8f46-8b40-f5dbf8fef02e"
+  }
+}

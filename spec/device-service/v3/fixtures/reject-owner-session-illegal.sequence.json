@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "from": "closed",
+      "to": "watching",
+      "event": "watch_opened"
+    },
+    {
+      "from": "watching",
+      "to": "closed",
+      "event": "control_released"
+    }
+  ]
+}

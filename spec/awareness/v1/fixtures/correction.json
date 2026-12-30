@@ -1,0 +1,22 @@
+{
+  "operationId": "0f1e2d3c-4b5a-4968-8776-00000000001e",
+  "correctionId": "2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f",
+  "target": {
+    "kind": "evidence",
+    "evidenceId": "b53e905d-c8a1-8f46-8b40-f5dbf8fef02e"
+  },
+  "statement": "The launch is on 16 October, not 15.",
+  "statedBy": "owner",
+  "statedAt": 1790676000000,
+  "statementRef": {
+    "source": {
+      "kind": "assistant_chat",
+      "id": "!OwnerAssistantRmUv6Xw9:atumplatform.com"
+    },
+    "object": {
+      "kind": "message",
+      "id": "$OwnerSaysSixteenthEvt5eF6gH7iJ8kL9mN0oP1q",
+      "revision": 1
+    }
+  }
+}

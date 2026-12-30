@@ -1,0 +1,1351 @@
+{
+  "contract_id": "atum.company-board",
+  "version": "1.2",
+  "status": "frozen",
+  "protocol_release": "0.8.2",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/accept.json",
+    "fixtures/applied.json",
+    "fixtures/archive.json",
+    "fixtures/borrow-attachment.request.json",
+    "fixtures/borrow-checklist.request.json",
+    "fixtures/borrow-patch-priority.request.json",
+    "fixtures/borrow-undo.request.json",
+    "fixtures/create.json",
+    "fixtures/done.json",
+    "fixtures/forged-actor.json",
+    "fixtures/wrong-card-revision.json",
+    "fixtures/wrong-operation-id.json",
+    "fixtures/wrong-record-domain.json"
+  ],
+  "providers": [
+    "Atum platform company authority"
+  ],
+  "consumers": [
+    "cloud-controller",
+    "desktop",
+    "native Hermes bridge"
+  ],
+  "base": {
+    "contract": "atum.company-board/1.1",
+    "path": "spec/company-board/v1.1",
+    "sha256": "e270eab0023476f32a08e958df7d179222e731bdc9bbf7e2eed9d2e5bf5f9e9b",
+    "rule": "focused additive minor; predecessor messages and bytes unchanged"
+  },
+  "selection": {
+    "profile": "atum.company-board/1.2",
+    "header": "Atum-Company-Wire",
+    "value": "1.2",
+    "unsupported": "update_required; never select by rank or fall back to personal authority"
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "min": 36,
+      "max": 36,
+      "pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+    },
+    "digest": {
+      "type": "string",
+      "min": 64,
+      "max": 64,
+      "pattern": "[0-9a-f]{64}"
+    },
+    "generation": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "room_id": {
+      "type": "string",
+      "min": 4,
+      "max": 512,
+      "pattern": "![!-9;-~]{1,255}:[!-~]{1,255}"
+    },
+    "event_id": {
+      "type": "string",
+      "min": 2,
+      "max": 512,
+      "pattern": "[$][!-~]+"
+    },
+    "bridge_context": {
+      "type": "object",
+      "required": {
+        "companyId": {
+          "ref": "uuid"
+        },
+        "agentPrincipal": {
+          "ref": "uuid"
+        },
+        "executorId": {
+          "ref": "uuid"
+        },
+        "taskId": {
+          "ref": "uuid"
+        },
+        "invocationId": {
+          "ref": "uuid"
+        },
+        "nativeSessionId": {
+          "ref": "uuid"
+        },
+        "requestId": {
+          "ref": "uuid"
+        },
+        "homeId": {
+          "ref": "uuid"
+        },
+        "audiencePartitionId": {
+          "ref": "uuid"
+        },
+        "disclosureEpoch": {
+          "ref": "generation"
+        },
+        "leaseGeneration": {
+          "ref": "generation"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "bridge_result": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "ok"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "operationId": {
+              "ref": "uuid"
+            },
+            "receiptRef": {
+              "type": "string",
+              "min": 1,
+              "max": 512
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "outcome_unknown"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "operationId": {
+              "ref": "uuid"
+            },
+            "readBack": {
+              "type": "object",
+              "required": {
+                "kind": {
+                  "const": "operation"
+                },
+                "operationId": {
+                  "ref": "uuid"
+                },
+                "receiptRef": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 512
+                }
+              },
+              "optional": {},
+              "additional": false
+            },
+            "retry": {
+              "const": "read_back_same_operation"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "enum": [
+                "authority_denied",
+                "authority_stale"
+              ]
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "retry": {
+              "const": "reauthorize"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "conflict"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "currentRevision": {
+              "ref": "generation"
+            },
+            "retry": {
+              "const": "refetch"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "enum": [
+                "invalid",
+                "not_found",
+                "rate_limited",
+                "unavailable"
+              ]
+            },
+            "requestId": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {
+            "retryAfterMs": {
+              "ref": "generation"
+            }
+          },
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "resource_unavailable"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "reason": {
+              "enum": [
+                "device_not_registered",
+                "placement_unsupported",
+                "store_not_available",
+                "app_not_connected",
+                "agent_not_available",
+                "connector_not_connected",
+                "not_applicable_run_kind"
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "destination": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "channel"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "channelId": {
+              "ref": "uuid"
+            },
+            "roomId": {
+              "ref": "room_id"
+            },
+            "threadRootEventId": {
+              "anyOf": [
+                {
+                  "ref": "event_id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "audienceGeneration": {
+              "ref": "generation"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "company"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "audienceGeneration": {
+              "ref": "generation"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "project"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "projectId": {
+              "ref": "uuid"
+            },
+            "audienceGeneration": {
+              "ref": "generation"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "conversation"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "conversationId": {
+              "ref": "uuid"
+            },
+            "roomId": {
+              "ref": "room_id"
+            },
+            "threadRootEventId": {
+              "anyOf": [
+                {
+                  "ref": "event_id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "audienceGeneration": {
+              "ref": "generation"
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "actor": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "company_service"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "agentPrincipal": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "member_delegate"
+            },
+            "companyId": {
+              "ref": "uuid"
+            },
+            "agentPrincipal": {
+              "ref": "uuid"
+            },
+            "memberPrincipal": {
+              "ref": "uuid"
+            },
+            "membershipIncarnation": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "board_uuid": {
+      "type": "string",
+      "min": 36,
+      "max": 36,
+      "pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+    },
+    "board_generation": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "board_timestamp": {
+      "type": "string",
+      "min": 20,
+      "max": 40,
+      "pattern": "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,9})?Z"
+    },
+    "board_member_ref": {
+      "type": "string",
+      "min": 43,
+      "max": 43,
+      "pattern": "[A-Za-z0-9_-]{43}"
+    },
+    "board_digest": {
+      "type": "string",
+      "min": 64,
+      "max": 64,
+      "pattern": "[0-9a-f]{64}"
+    },
+    "board_title": {
+      "type": "string",
+      "min": 1,
+      "max": 160
+    },
+    "board_description": {
+      "type": "string",
+      "min": 1,
+      "max": 2000
+    },
+    "board_priority": {
+      "enum": [
+        "low",
+        "normal",
+        "high",
+        "urgent"
+      ]
+    },
+    "board_column": {
+      "enum": [
+        "suggested",
+        "to_do",
+        "in_progress",
+        "blocked",
+        "done"
+      ]
+    },
+    "board_due_date": {
+      "type": "object",
+      "required": {
+        "kind": {
+          "const": "date"
+        },
+        "date": {
+          "type": "string",
+          "min": 10,
+          "max": 10,
+          "pattern": "[0-9]{4}-[0-9]{2}-[0-9]{2}"
+        },
+        "timeZone": {
+          "type": "string",
+          "min": 3,
+          "max": 64
+        },
+        "originalText": {
+          "type": "string",
+          "min": 1,
+          "max": 160
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "board_due_instant": {
+      "type": "object",
+      "required": {
+        "kind": {
+          "const": "instant"
+        },
+        "at": {
+          "ref": "board_timestamp"
+        },
+        "timeZone": {
+          "type": "string",
+          "min": 3,
+          "max": 64
+        },
+        "originalText": {
+          "type": "string",
+          "min": 1,
+          "max": 160
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "board_due": {
+      "anyOf": [
+        {
+          "ref": "board_due_date"
+        },
+        {
+          "ref": "board_due_instant"
+        }
+      ]
+    },
+    "board_file_ref_v1": {
+      "type": "object",
+      "required": {
+        "v": {
+          "const": 1
+        },
+        "company_id": {
+          "ref": "board_uuid"
+        },
+        "channel_id": {
+          "ref": "board_uuid"
+        },
+        "file_id": {
+          "ref": "board_uuid"
+        },
+        "revision": {
+          "const": 1
+        },
+        "name": {
+          "type": "string",
+          "min": 1,
+          "max": 255
+        },
+        "content_type": {
+          "type": "string",
+          "min": 3,
+          "max": 128
+        },
+        "size": {
+          "type": "integer",
+          "min": 0,
+          "max": 20971520
+        },
+        "sha256": {
+          "ref": "board_digest"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "board_file_ref_v2": {
+      "type": "object",
+      "required": {
+        "v": {
+          "const": 2
+        },
+        "company_id": {
+          "ref": "board_uuid"
+        },
+        "audience": {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "channel"
+            },
+            "channel_id": {
+              "ref": "board_uuid"
+            },
+            "visibility": {
+              "enum": [
+                "public",
+                "private"
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        "file_id": {
+          "ref": "board_uuid"
+        },
+        "revision": {
+          "const": 1
+        },
+        "name": {
+          "type": "string",
+          "min": 1,
+          "max": 255
+        },
+        "content_type": {
+          "type": "string",
+          "min": 3,
+          "max": 128
+        },
+        "size": {
+          "type": "integer",
+          "min": 0,
+          "max": 20971520
+        },
+        "sha256": {
+          "ref": "board_digest"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "board_file_ref": {
+      "anyOf": [
+        {
+          "ref": "board_file_ref_v1"
+        },
+        {
+          "ref": "board_file_ref_v2"
+        }
+      ]
+    },
+    "board_checklist_draft_item": {
+      "type": "object",
+      "required": {
+        "itemId": {
+          "ref": "board_uuid"
+        },
+        "text": {
+          "type": "string",
+          "min": 1,
+          "max": 240
+        },
+        "order": {
+          "type": "integer",
+          "min": 0,
+          "max": 49
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "board_patch": {
+      "type": "object",
+      "required": {},
+      "optional": {
+        "title": {
+          "ref": "board_title"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "ref": "board_description"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "owners": {
+          "type": "array",
+          "items": {
+            "ref": "board_member_ref"
+          },
+          "min": 0,
+          "max": 20,
+          "unique": true
+        },
+        "primaryOwner": {
+          "anyOf": [
+            {
+              "ref": "board_member_ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "participants": {
+          "type": "array",
+          "items": {
+            "ref": "board_member_ref"
+          },
+          "min": 0,
+          "max": 100,
+          "unique": true
+        },
+        "due": {
+          "anyOf": [
+            {
+              "ref": "board_due"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "ref": "board_column"
+        },
+        "projectId": {
+          "anyOf": [
+            {
+              "ref": "board_uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "priority": {
+          "ref": "board_priority"
+        }
+      },
+      "additional": false
+    },
+    "board_create_command": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "requestId": {
+          "ref": "board_uuid"
+        },
+        "operation": {
+          "const": "create"
+        },
+        "cardId": {
+          "ref": "board_uuid"
+        },
+        "title": {
+          "ref": "board_title"
+        }
+      },
+      "optional": {
+        "description": {
+          "anyOf": [
+            {
+              "ref": "board_description"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "projectId": {
+          "anyOf": [
+            {
+              "ref": "board_uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "priority": {
+          "ref": "board_priority"
+        },
+        "checklist": {
+          "type": "array",
+          "items": {
+            "ref": "board_checklist_draft_item"
+          },
+          "min": 0,
+          "max": 50,
+          "unique": true
+        }
+      },
+      "additional": false
+    },
+    "board_patch_command": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "requestId": {
+          "ref": "board_uuid"
+        },
+        "operation": {
+          "const": "patch"
+        },
+        "cardId": {
+          "ref": "board_uuid"
+        },
+        "expectedCardRevision": {
+          "ref": "board_generation"
+        },
+        "patch": {
+          "ref": "board_patch"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "board_checklist_update_patch": {
+      "type": "object",
+      "required": {},
+      "optional": {
+        "text": {
+          "type": "string",
+          "min": 1,
+          "max": 240
+        },
+        "done": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "integer",
+          "min": 0,
+          "max": 49
+        }
+      },
+      "additional": false
+    },
+    "board_checklist_mutation": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "action": {
+              "const": "add"
+            },
+            "item": {
+              "ref": "board_checklist_draft_item"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "action": {
+              "const": "update"
+            },
+            "itemId": {
+              "ref": "board_uuid"
+            },
+            "patch": {
+              "ref": "board_checklist_update_patch"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "action": {
+              "const": "remove"
+            },
+            "itemId": {
+              "ref": "board_uuid"
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "board_checklist_command": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "requestId": {
+          "ref": "board_uuid"
+        },
+        "operation": {
+          "const": "checklist"
+        },
+        "cardId": {
+          "ref": "board_uuid"
+        },
+        "expectedCardRevision": {
+          "ref": "board_generation"
+        },
+        "mutation": {
+          "ref": "board_checklist_mutation"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "board_attachment_mutation": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "action": {
+              "const": "add"
+            },
+            "file": {
+              "ref": "board_file_ref"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "action": {
+              "const": "remove"
+            },
+            "attachmentId": {
+              "ref": "board_uuid"
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "board_attachment_command": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "requestId": {
+          "ref": "board_uuid"
+        },
+        "operation": {
+          "const": "attachment"
+        },
+        "cardId": {
+          "ref": "board_uuid"
+        },
+        "expectedCardRevision": {
+          "ref": "board_generation"
+        },
+        "mutation": {
+          "ref": "board_attachment_mutation"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "board_accept_command": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "requestId": {
+          "ref": "board_uuid"
+        },
+        "operation": {
+          "const": "accept"
+        },
+        "cardId": {
+          "ref": "board_uuid"
+        },
+        "expectedCardRevision": {
+          "ref": "board_generation"
+        },
+        "status": {
+          "enum": [
+            "to_do",
+            "in_progress",
+            "blocked"
+          ]
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "board_archive_command": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "requestId": {
+          "ref": "board_uuid"
+        },
+        "operation": {
+          "const": "archive"
+        },
+        "cardId": {
+          "ref": "board_uuid"
+        },
+        "expectedCardRevision": {
+          "ref": "board_generation"
+        },
+        "archived": {
+          "type": "boolean"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "board_undo_command": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "requestId": {
+          "ref": "board_uuid"
+        },
+        "operation": {
+          "const": "undo"
+        },
+        "cardId": {
+          "ref": "board_uuid"
+        },
+        "expectedCardRevision": {
+          "ref": "board_generation"
+        },
+        "targetEventId": {
+          "ref": "board_uuid"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "board_command": {
+      "anyOf": [
+        {
+          "ref": "board_create_command"
+        },
+        {
+          "ref": "board_patch_command"
+        },
+        {
+          "ref": "board_checklist_command"
+        },
+        {
+          "ref": "board_attachment_command"
+        },
+        {
+          "ref": "board_accept_command"
+        },
+        {
+          "ref": "board_archive_command"
+        },
+        {
+          "ref": "board_undo_command"
+        }
+      ]
+    },
+    "board_agent_command": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "service_actor"
+        },
+        "context": {
+          "ref": "bridge_context"
+        },
+        "authorityId": {
+          "ref": "uuid"
+        },
+        "operationId": {
+          "ref": "uuid"
+        },
+        "command": {
+          "ref": "board_command"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "board_agent_result": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "ok"
+            },
+            "operationId": {
+              "ref": "uuid"
+            },
+            "cardId": {
+              "ref": "uuid"
+            },
+            "cardRevision": {
+              "ref": "generation"
+            },
+            "boardRevision": {
+              "ref": "generation"
+            },
+            "record": {
+              "ref": "board_shared_record"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "ref": "bridge_result"
+        }
+      ]
+    },
+    "board_shared_record": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "operationId": {
+          "ref": "uuid"
+        },
+        "taskId": {
+          "ref": "uuid"
+        },
+        "companyId": {
+          "ref": "uuid"
+        },
+        "actor": {
+          "ref": "actor"
+        },
+        "destination": {
+          "ref": "destination"
+        },
+        "domain": {
+          "const": "board"
+        },
+        "objectId": {
+          "type": "string",
+          "min": 1,
+          "max": 512
+        },
+        "revision": {
+          "ref": "generation"
+        },
+        "contentSha256": {
+          "ref": "digest"
+        },
+        "retention": {
+          "const": "company_shared"
+        },
+        "pairErase": {
+          "const": "exclude"
+        },
+        "auditRetention": {
+          "const": "company"
+        },
+        "createdAtMs": {
+          "ref": "generation"
+        }
+      },
+      "optional": {},
+      "additional": false
+    }
+  },
+  "directions": {
+    "controller_to_platform": {
+      "from": "authenticated controller host",
+      "to": "platform current authority",
+      "forbidden_fields": [
+        "ownerUserId",
+        "personalWallet",
+        "renewableSegments",
+        "actor",
+        "memberPrincipal",
+        "membershipIncarnation",
+        "accessToken",
+        "modelToken"
+      ]
+    },
+    "platform_to_controller": {
+      "from": "platform current authority",
+      "to": "bound controller",
+      "forbidden_fields": [
+        "ownerUserId",
+        "personalWallet",
+        "renewableSegments",
+        "accessToken",
+        "modelToken"
+      ]
+    },
+    "conformance": {
+      "from": "conformance vector",
+      "to": "conformance validators",
+      "forbidden_fields": []
+    }
+  },
+  "messages": {
+    "agent-command.request": {
+      "direction": "controller_to_platform",
+      "schema": {
+        "ref": "board_agent_command"
+      },
+      "runtime_schema": "CompanyBoardAgentCommandSchema"
+    },
+    "agent-command.response": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "ref": "board_agent_result"
+      },
+      "runtime_schema": "CompanyBoardAgentResultSchema"
+    }
+  },
+  "invariants": [
+    {
+      "id": "board-operation",
+      "message": "agent-command.request",
+      "op": "same",
+      "left": "operationId",
+      "right": "command.requestId",
+      "required": true
+    },
+    {
+      "id": "board-record-operation",
+      "message": "agent-command.response",
+      "op": "same",
+      "left": "operationId",
+      "right": "record.operationId",
+      "required": true,
+      "when": {
+        "path": "code",
+        "equals": "ok"
+      }
+    },
+    {
+      "id": "board-record-revision",
+      "message": "agent-command.response",
+      "op": "same",
+      "left": "cardRevision",
+      "right": "record.revision",
+      "required": true,
+      "when": {
+        "path": "code",
+        "equals": "ok"
+      }
+    },
+    {
+      "id": "board-record-id",
+      "message": "agent-command.response",
+      "op": "same",
+      "left": "cardId",
+      "right": "record.objectId",
+      "required": true,
+      "when": {
+        "path": "code",
+        "equals": "ok"
+      }
+    },
+    {
+      "id": "record-same-actor.companyId",
+      "message": "agent-command.response",
+      "op": "same",
+      "left": "record.companyId",
+      "right": "record.actor.companyId",
+      "required": true,
+      "when": {
+        "path": "code",
+        "equals": "ok"
+      }
+    },
+    {
+      "id": "record-same-destination.companyId",
+      "message": "agent-command.response",
+      "op": "same",
+      "left": "record.companyId",
+      "right": "record.destination.companyId",
+      "required": true,
+      "when": {
+        "path": "code",
+        "equals": "ok"
+      }
+    }
+  ],
+  "fixtures": [
+    {
+      "file": "fixtures/accept.json",
+      "message": "agent-command.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/applied.json",
+      "message": "agent-command.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/archive.json",
+      "message": "agent-command.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/borrow-attachment.request.json",
+      "message": "agent-command.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/borrow-checklist.request.json",
+      "message": "agent-command.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/borrow-patch-priority.request.json",
+      "message": "agent-command.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/borrow-undo.request.json",
+      "message": "agent-command.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/create.json",
+      "message": "agent-command.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/done.json",
+      "message": "agent-command.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/forged-actor.json",
+      "message": "agent-command.request",
+      "expect": "reject",
+      "violation": "unknown_field"
+    },
+    {
+      "file": "fixtures/wrong-card-revision.json",
+      "message": "agent-command.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/wrong-operation-id.json",
+      "message": "agent-command.request",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/wrong-record-domain.json",
+      "message": "agent-command.response",
+      "expect": "reject",
+      "violation": "variant"
+    }
+  ],
+  "routes": [
+    "POST /api/matrix/v1/cloud/controller/company-board/commands"
+  ],
+  "migration_proposal": "0426_company_board_agent_commands.sql"
+}

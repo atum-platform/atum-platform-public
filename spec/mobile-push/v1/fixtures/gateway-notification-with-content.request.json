@@ -1,0 +1,33 @@
+{
+  "notification": {
+    "event_id": "$encryptedEventA",
+    "room_id": "!assistantRoomA:atum.test",
+    "counts": {
+      "unread": 3
+    },
+    "prio": "high",
+    "devices": [
+      {
+        "app_id": "com.atum.mobile.ios.prod",
+        "pushkey": "a3f1c9e2b7d4058f6e1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f70",
+        "pushkey_ts": 1791190000,
+        "data": {
+          "format": "event_id_only",
+          "default_payload": {
+            "aps": {
+              "mutable-content": 1,
+              "alert": {
+                "loc-key": "ATUM_NEW_MESSAGE"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "type": "m.room.encrypted",
+    "sender": "@someone:atum.test",
+    "content": {
+      "algorithm": "m.megolm.v1.aes-sha2"
+    }
+  }
+}

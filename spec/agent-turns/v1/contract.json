@@ -1,0 +1,671 @@
+{
+  "contract_id": "atum.agent-turns",
+  "version": 1,
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/answer-in-thread.content.json",
+    "fixtures/answer-local-turn.content.json",
+    "fixtures/answer-with-proposed-status.content.json",
+    "fixtures/answer-without-result.content.json",
+    "fixtures/answer.content.json",
+    "fixtures/client-answered.sequence.json",
+    "fixtures/client-late-answer.sequence.json",
+    "fixtures/client-not-answered-is-failed.sequence.json",
+    "fixtures/client-notice-as-answer.sequence.json",
+    "fixtures/client-stopped.sequence.json",
+    "fixtures/ledger-answered.sequence.json",
+    "fixtures/ledger-dispatch-after-stop.sequence.json",
+    "fixtures/ledger-stop-before-claim.sequence.json",
+    "fixtures/ledger-stop-while-dispatched.sequence.json",
+    "fixtures/readiness-offline.entry.json",
+    "fixtures/readiness-ready-local.entry.json",
+    "fixtures/readiness-unknown-state.entry.json",
+    "fixtures/status-notice-as-outcome.content.json",
+    "fixtures/status-notice.content.json",
+    "fixtures/turn-state-completed.response.json",
+    "fixtures/turn-state-dispatched.response.json",
+    "fixtures/turn-state-leaks-executor.response.json",
+    "fixtures/turn-state-names-owner.request.json",
+    "fixtures/turn-state.request.json"
+  ],
+  "row": "iPhone plan §9.1 contract c",
+  "providers": [
+    "DA",
+    "CX",
+    "RT",
+    "CM"
+  ],
+  "consumers": [
+    "iOS",
+    "web",
+    "a Mac that is not executing"
+  ],
+  "routes": {
+    "native_base": "/api/matrix/v1",
+    "operations": {
+      "GET /agents": [
+        null,
+        "entries gain agents.readiness_entry (proposed)"
+      ],
+      "GET /turns": [
+        "turn.state.request (query)",
+        "turn.state.response (proposed)"
+      ],
+      "POST /cloud/stop": [
+        "atum.cloud-execution/1 stop.request",
+        "atum.cloud-execution/1 stop.response"
+      ]
+    }
+  },
+  "proposals": {
+    "rule_2_status": "io.atum.result.status (agent-home status_code) needs CX and RT agreement; clients never expect it until then",
+    "rule_3_readiness": "agents.readiness_entry, flag-independent",
+    "rule_4_turns": "GET /turns (O3)",
+    "rule_5_reachability": "ungate POST /cloud/stop for kind turn (O4)"
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    },
+    "timestamp_ms": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "room_id": {
+      "type": "string",
+      "min": 2,
+      "max": 1024,
+      "pattern": "![!-~]+"
+    },
+    "event_id": {
+      "type": "string",
+      "min": 2,
+      "max": 1024,
+      "pattern": "[$][!-~]+"
+    },
+    "turn_id": {
+      "type": "string",
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+    },
+    "transaction": {
+      "type": "string",
+      "min": 1,
+      "max": 255,
+      "pattern": "[!-~]+"
+    },
+    "readiness_state": {
+      "enum": [
+        "ready",
+        "starting",
+        "busy",
+        "offline",
+        "recovery_needed"
+      ]
+    },
+    "executor_kind": {
+      "enum": [
+        "local",
+        "cloud"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "answered",
+        "stopped",
+        "failed",
+        "uncertain"
+      ]
+    },
+    "turn_state": {
+      "enum": [
+        "recorded",
+        "claimed",
+        "dispatched",
+        "stop_requested",
+        "stopped",
+        "completed"
+      ]
+    },
+    "status_code": {
+      "enum": [
+        "stopped",
+        "failed",
+        "deadline",
+        "couldnt_confirm",
+        "unfunded",
+        "trial_expired",
+        "queue_full",
+        "memory_not_saved",
+        "couldnt_verify_mac",
+        "resuming_on_device",
+        "attachment_unsupported",
+        "thread_unsupported",
+        "saved_to_drive",
+        "saved_as_copy",
+        "save_unconfirmed"
+      ]
+    },
+    "reply_relation": {
+      "type": "object",
+      "required": {
+        "m.in_reply_to": {
+          "type": "object",
+          "required": {
+            "event_id": {
+              "ref": "event_id"
+            }
+          }
+        }
+      }
+    }
+  },
+  "directions": {
+    "agent_answer_to_room": {
+      "description": "The agent's answer, as a rich reply in its encrypted room.",
+      "forbidden_fields": [
+        "leaseToken",
+        "accessToken",
+        "token",
+        "credential"
+      ]
+    },
+    "agent_status_to_room": {
+      "description": "The agent's status line about a message. It is never an outcome, so it never carries io.atum.result.",
+      "forbidden_fields": [
+        "io.atum.result",
+        "leaseToken",
+        "accessToken",
+        "token",
+        "credential"
+      ]
+    },
+    "owner_to_platform": {
+      "description": "The owner's client to DA.",
+      "forbidden_fields": [
+        "owner",
+        "principal",
+        "ownerPrincipal",
+        "accessToken",
+        "refreshToken",
+        "token",
+        "credential",
+        "password",
+        "leaseToken",
+        "recoveryKey"
+      ]
+    },
+    "platform_to_owner": {
+      "description": "DA to the owner's client: no prompt content and no executor identity beyond its kind.",
+      "forbidden_fields": [
+        "prompt",
+        "body",
+        "text",
+        "executorId",
+        "controllerId",
+        "hostDevice",
+        "deviceId",
+        "accessToken",
+        "refreshToken",
+        "token",
+        "credential",
+        "password",
+        "leaseToken",
+        "recoveryKey"
+      ]
+    }
+  },
+  "messages": {
+    "turn.answer_content": {
+      "direction": "agent_answer_to_room",
+      "schema": {
+        "type": "object",
+        "required": {
+          "msgtype": {
+            "const": "m.text"
+          },
+          "body": {
+            "type": "string",
+            "min": 1,
+            "max": 65536
+          },
+          "m.relates_to": {
+            "ref": "reply_relation"
+          },
+          "io.atum.result": {
+            "type": "object",
+            "required": {
+              "invocation": {
+                "ref": "uuid"
+              },
+              "transaction": {
+                "ref": "transaction"
+              }
+            },
+            "optional": {
+              "status": {
+                "ref": "status_code"
+              }
+            }
+          }
+        },
+        "optional": {
+          "io.atum.turn": {
+            "ref": "turn_id"
+          }
+        },
+        "additional": true
+      }
+    },
+    "turn.status_notice_content": {
+      "direction": "agent_status_to_room",
+      "schema": {
+        "type": "object",
+        "required": {
+          "msgtype": {
+            "const": "m.notice"
+          },
+          "body": {
+            "type": "string",
+            "min": 1,
+            "max": 1000
+          },
+          "m.relates_to": {
+            "ref": "reply_relation"
+          }
+        },
+        "additional": true
+      }
+    },
+    "agents.readiness_entry": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "principal": {
+            "ref": "uuid"
+          },
+          "readiness": {
+            "type": "object",
+            "required": {
+              "state": {
+                "ref": "readiness_state"
+              },
+              "executorKind": {
+                "anyOf": [
+                  {
+                    "ref": "executor_kind"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "observedAt": {
+                "ref": "timestamp_ms"
+              }
+            }
+          }
+        },
+        "additional": true
+      }
+    },
+    "turn.state.request": {
+      "direction": "owner_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "agentPrincipal": {
+            "ref": "uuid"
+          },
+          "roomId": {
+            "ref": "room_id"
+          },
+          "eventId": {
+            "ref": "event_id"
+          }
+        }
+      }
+    },
+    "turn.state.response": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "state": {
+            "ref": "turn_state"
+          },
+          "updatedAt": {
+            "ref": "timestamp_ms"
+          }
+        },
+        "optional": {
+          "outcome": {
+            "ref": "outcome"
+          },
+          "executorKind": {
+            "ref": "executor_kind"
+          },
+          "transactionId": {
+            "ref": "transaction"
+          }
+        }
+      }
+    }
+  },
+  "invariants": [],
+  "state_machines": {
+    "turn_ledger": {
+      "states": [
+        "recorded",
+        "claimed",
+        "dispatched",
+        "stop_requested",
+        "stopped",
+        "completed"
+      ],
+      "initial": [
+        "recorded"
+      ],
+      "terminal": [
+        "stopped",
+        "completed"
+      ],
+      "transitions": [
+        [
+          "recorded",
+          "claimed",
+          "claim"
+        ],
+        [
+          "recorded",
+          "stopped",
+          "stop_before_claim"
+        ],
+        [
+          "claimed",
+          "recorded",
+          "claim_expired"
+        ],
+        [
+          "claimed",
+          "dispatched",
+          "dispatch"
+        ],
+        [
+          "claimed",
+          "stopped",
+          "stop_before_dispatch"
+        ],
+        [
+          "dispatched",
+          "completed",
+          "complete"
+        ],
+        [
+          "dispatched",
+          "stop_requested",
+          "stop"
+        ],
+        [
+          "stop_requested",
+          "completed",
+          "holder_recorded_outcome"
+        ]
+      ]
+    },
+    "client_turn": {
+      "states": [
+        "sent",
+        "working",
+        "status_shown",
+        "stopping",
+        "not_answered",
+        "answered",
+        "stopped",
+        "failed",
+        "uncertain"
+      ],
+      "initial": [
+        "sent"
+      ],
+      "terminal": [
+        "answered",
+        "stopped",
+        "failed",
+        "uncertain"
+      ],
+      "transitions": [
+        [
+          "sent",
+          "working",
+          "turn_state_claimed_or_dispatched"
+        ],
+        [
+          "sent",
+          "status_shown",
+          "status_notice_reply"
+        ],
+        [
+          "working",
+          "status_shown",
+          "status_notice_reply"
+        ],
+        [
+          "status_shown",
+          "status_shown",
+          "status_notice_reply"
+        ],
+        [
+          "sent",
+          "answered",
+          "answer_reply"
+        ],
+        [
+          "working",
+          "answered",
+          "answer_reply"
+        ],
+        [
+          "status_shown",
+          "answered",
+          "answer_reply"
+        ],
+        [
+          "not_answered",
+          "answered",
+          "late_answer_reply"
+        ],
+        [
+          "sent",
+          "stopping",
+          "stop_sent"
+        ],
+        [
+          "working",
+          "stopping",
+          "stop_sent"
+        ],
+        [
+          "status_shown",
+          "stopping",
+          "stop_sent"
+        ],
+        [
+          "stopping",
+          "stopped",
+          "stop_result_or_outcome_stopped"
+        ],
+        [
+          "stopping",
+          "answered",
+          "completed_before_stop"
+        ],
+        [
+          "sent",
+          "not_answered",
+          "m1_bound_elapsed"
+        ],
+        [
+          "status_shown",
+          "not_answered",
+          "m1_bound_elapsed"
+        ],
+        [
+          "sent",
+          "failed",
+          "outcome_failed"
+        ],
+        [
+          "working",
+          "failed",
+          "outcome_failed"
+        ],
+        [
+          "sent",
+          "uncertain",
+          "outcome_uncertain"
+        ],
+        [
+          "working",
+          "uncertain",
+          "outcome_uncertain"
+        ]
+      ]
+    }
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/answer.content.json",
+      "message": "turn.answer_content",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/answer-local-turn.content.json",
+      "message": "turn.answer_content",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/answer-with-proposed-status.content.json",
+      "message": "turn.answer_content",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/answer-in-thread.content.json",
+      "message": "turn.answer_content",
+      "expect": "reject",
+      "violation": "unknown_field"
+    },
+    {
+      "file": "fixtures/answer-without-result.content.json",
+      "message": "turn.answer_content",
+      "expect": "reject",
+      "violation": "missing"
+    },
+    {
+      "file": "fixtures/status-notice.content.json",
+      "message": "turn.status_notice_content",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/status-notice-as-outcome.content.json",
+      "message": "turn.status_notice_content",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/readiness-ready-local.entry.json",
+      "message": "agents.readiness_entry",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/readiness-offline.entry.json",
+      "message": "agents.readiness_entry",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/readiness-unknown-state.entry.json",
+      "message": "agents.readiness_entry",
+      "expect": "reject",
+      "violation": "enum"
+    },
+    {
+      "file": "fixtures/turn-state.request.json",
+      "message": "turn.state.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn-state-names-owner.request.json",
+      "message": "turn.state.request",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/turn-state-dispatched.response.json",
+      "message": "turn.state.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn-state-completed.response.json",
+      "message": "turn.state.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn-state-leaks-executor.response.json",
+      "message": "turn.state.response",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/ledger-answered.sequence.json",
+      "machine": "turn_ledger",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/ledger-stop-before-claim.sequence.json",
+      "machine": "turn_ledger",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/ledger-stop-while-dispatched.sequence.json",
+      "machine": "turn_ledger",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/ledger-dispatch-after-stop.sequence.json",
+      "machine": "turn_ledger",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/client-answered.sequence.json",
+      "machine": "client_turn",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/client-late-answer.sequence.json",
+      "machine": "client_turn",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/client-stopped.sequence.json",
+      "machine": "client_turn",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/client-notice-as-answer.sequence.json",
+      "machine": "client_turn",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/client-not-answered-is-failed.sequence.json",
+      "machine": "client_turn",
+      "expect": "reject",
+      "violation": "transition"
+    }
+  ]
+}

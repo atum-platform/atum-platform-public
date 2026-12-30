@@ -1,0 +1,11 @@
+{
+  "profile": "atum.agent-sweep/1",
+  "state": "settled",
+  "occurrenceId": "31600000-0000-4000-8000-000000000005",
+  "outcome": "answered",
+  "disposition": "silent",
+  "receiptId": "31600000-0000-4000-8000-000000000010",
+  "settingsRevision": 1,
+  "nextDueAt": 1793024400000,
+  "publication": { "state": "none" }
+}

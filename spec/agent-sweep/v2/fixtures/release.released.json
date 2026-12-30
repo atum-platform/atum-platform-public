@@ -1,0 +1,9 @@
+{
+  "profile": "atum.agent-sweep/2",
+  "decision": "released",
+  "occurrenceId": "32800000-0000-4000-8000-000000000004",
+  "occurrenceKind": "warmup_nudge",
+  "warmupNudgeIndex": 1,
+  "releaseCount": 1,
+  "retryAt": 1793017920000
+}

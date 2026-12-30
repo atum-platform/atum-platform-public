@@ -1,0 +1,831 @@
+{
+  "contract_id": "atum.scheduled-jobs",
+  "version": 1,
+  "status": "frozen",
+  "protocol_release": "0.7.67",
+  "row": "Owner 2026-11-01 scheduling N3: lossless Hermes v0.22.5 job definitions with an inactive platform projection",
+  "upstream": {
+    "repository": "NousResearch/hermes-agent",
+    "version": "v0.22.5",
+    "branch": "integrate/hermes-v0.22.5",
+    "schema": "cron/jobs.py create_job and stored schedule fields"
+  },
+  "compatibility": {
+    "rule": "additive controller routes; existing routine CRUD, occurrence claims and scheduler authority are unchanged",
+    "clock": "executionGeneration zero and clockState projection_only cannot arm or fire a second clock"
+  },
+  "directions": {
+    "provider_to_controller": {
+      "forbidden_fields": [
+        "*credential*",
+        "*password*",
+        "*secret*",
+        "*token*",
+        "apiKey",
+        "api_key"
+      ]
+    },
+    "controller_to_provider": {
+      "forbidden_fields": [
+        "owner",
+        "ownerPrincipal",
+        "assistantId",
+        "agentPrincipal",
+        "*credential*",
+        "*password*",
+        "*secret*",
+        "*token*",
+        "apiKey",
+        "api_key"
+      ]
+    }
+  },
+  "routes": {
+    "native_base": "/api/matrix/v1/cloud/controller",
+    "operations": {
+      "GET /executors/{executorId}/jobs": [
+        null,
+        "controller-jobs.snapshot"
+      ],
+      "POST /executors/{executorId}/jobs/resolve": [
+        "controller-job.resolve",
+        "controller-job.definition"
+      ]
+    }
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "[a-f0-9]{64}"
+    },
+    "job_id": {
+      "type": "string",
+      "min": 1,
+      "max": 64,
+      "pattern": "[A-Za-z0-9][A-Za-z0-9_-]*"
+    },
+    "instant": {
+      "type": "string",
+      "min": 20,
+      "max": 40
+    },
+    "display": {
+      "type": "string",
+      "min": 1,
+      "max": 160
+    },
+    "hour": {
+      "type": "integer",
+      "min": 0,
+      "max": 23
+    },
+    "minute": {
+      "type": "integer",
+      "min": 0,
+      "max": 59
+    },
+    "millis": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "nullable_millis": {
+      "anyOf": [
+        {
+          "ref": "millis"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "schedule": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "once"
+            },
+            "run_at": {
+              "ref": "instant"
+            },
+            "display": {
+              "ref": "display"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "interval"
+            },
+            "minutes": {
+              "type": "integer",
+              "min": 1,
+              "max": 525600
+            },
+            "display": {
+              "ref": "display"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "cron"
+            },
+            "expr": {
+              "type": "string",
+              "min": 9,
+              "max": 160
+            },
+            "display": {
+              "ref": "display"
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "routine_schedule": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "once"
+            },
+            "runAt": {
+              "ref": "instant"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "daily"
+            },
+            "hour": {
+              "ref": "hour"
+            },
+            "minute": {
+              "ref": "minute"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "weekly"
+            },
+            "hour": {
+              "ref": "hour"
+            },
+            "minute": {
+              "ref": "minute"
+            },
+            "weekdays": {
+              "type": "array",
+              "min": 1,
+              "max": 7,
+              "unique": true,
+              "items": {
+                "type": "integer",
+                "min": 1,
+                "max": 7
+              }
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "monthly"
+            },
+            "day": {
+              "type": "integer",
+              "min": 1,
+              "max": 28
+            },
+            "hour": {
+              "ref": "hour"
+            },
+            "minute": {
+              "ref": "minute"
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "native_definition": {
+      "type": "object",
+      "required": {
+        "id": {
+          "ref": "job_id"
+        },
+        "name": {
+          "type": "string",
+          "min": 1,
+          "max": 120
+        },
+        "prompt": {
+          "type": "string",
+          "min": 1,
+          "max": 20000
+        },
+        "skills": {
+          "type": "array",
+          "min": 0,
+          "max": 32,
+          "unique": true,
+          "items": {
+            "type": "string",
+            "min": 1,
+            "max": 128
+          }
+        },
+        "skill": {
+          "anyOf": [
+            {
+              "type": "string",
+              "min": 1,
+              "max": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string",
+              "min": 1,
+              "max": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string",
+              "min": 1,
+              "max": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "base_url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "min": 1,
+              "max": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "script": {
+          "anyOf": [
+            {
+              "type": "string",
+              "min": 1,
+              "max": 65536
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "no_agent": {
+          "type": "boolean"
+        },
+        "monitor_script": {
+          "anyOf": [
+            {
+              "type": "string",
+              "min": 1,
+              "max": 65536
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "monitor_url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "min": 1,
+              "max": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "context_from": {
+          "anyOf": [
+            {
+              "type": "array",
+              "min": 0,
+              "max": 32,
+              "unique": true,
+              "items": {
+                "ref": "job_id"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "schedule": {
+          "ref": "schedule"
+        },
+        "schedule_display": {
+          "ref": "display"
+        },
+        "repeat": {
+          "type": "object",
+          "required": {
+            "times": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "min": 1,
+                  "max": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "completed": {
+              "const": 0
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        "deliver": {
+          "const": "origin"
+        },
+        "origin": {
+          "type": "object",
+          "required": {
+            "platform": {
+              "const": "atum"
+            },
+            "kind": {
+              "const": "managed_job"
+            },
+            "job_id": {
+              "ref": "job_id"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        "enabled_toolsets": {
+          "anyOf": [
+            {
+              "type": "array",
+              "min": 0,
+              "max": 64,
+              "unique": true,
+              "items": {
+                "type": "string",
+                "min": 1,
+                "max": 128
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "workdir": {
+          "anyOf": [
+            {
+              "type": "string",
+              "min": 1,
+              "max": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attach_to_session": {
+          "const": false
+        },
+        "reasoning_effort": {
+          "anyOf": [
+            {
+              "enum": [
+                "none",
+                "minimal",
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max",
+                "ultra"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "failure_deliver": {
+          "anyOf": [
+            {
+              "type": "string",
+              "min": 1,
+              "max": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "interpreter": {
+          "anyOf": [
+            {
+              "type": "string",
+              "min": 1,
+              "max": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "atum_extension": {
+      "type": "object",
+      "required": {
+        "profile": {
+          "const": "atum.managed-job-extension/1"
+        },
+        "source": {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "routine"
+            },
+            "routineId": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        "creator": {
+          "type": "object",
+          "required": {
+            "kind": {
+              "enum": [
+                "user",
+                "system",
+                "import"
+              ]
+            },
+            "templateKey": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "min": 1,
+                  "max": 32
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "originalHomeJobId": {
+              "anyOf": [
+                {
+                  "ref": "job_id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        "routine": {
+          "type": "object",
+          "required": {
+            "schedule": {
+              "ref": "routine_schedule"
+            },
+            "timezone": {
+              "type": "string",
+              "min": 1,
+              "max": 64
+            },
+            "notifications": {
+              "type": "boolean"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        "execution": {
+          "type": "object",
+          "required": {
+            "class": {
+              "const": "agent_turn"
+            },
+            "budgetClass": {
+              "const": "scheduled_occurrence"
+            },
+            "audiencePolicyRef": {
+              "const": "agent-room/current"
+            },
+            "sourcePolicyRef": {
+              "const": "agent-runtime/current"
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "definition": {
+      "type": "object",
+      "required": {
+        "jobId": {
+          "ref": "job_id"
+        },
+        "definitionRevision": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        },
+        "definitionDigest": {
+          "ref": "sha256"
+        },
+        "nativeDefinition": {
+          "ref": "native_definition"
+        },
+        "atumExtension": {
+          "ref": "atum_extension"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "runtime": {
+      "type": "object",
+      "required": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "state": {
+          "enum": [
+            "scheduled",
+            "paused",
+            "completed"
+          ]
+        },
+        "scheduledNextRunAt": {
+          "ref": "nullable_millis"
+        },
+        "manualRunAt": {
+          "ref": "nullable_millis"
+        },
+        "nextOccurrenceAt": {
+          "ref": "nullable_millis"
+        },
+        "nextTrigger": {
+          "anyOf": [
+            {
+              "enum": [
+                "scheduled",
+                "manual"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "job": {
+      "type": "object",
+      "required": {
+        "jobId": {
+          "ref": "job_id"
+        },
+        "definitionRevision": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        },
+        "definitionDigest": {
+          "ref": "sha256"
+        },
+        "nativeDefinition": {
+          "ref": "native_definition"
+        },
+        "atumExtension": {
+          "ref": "atum_extension"
+        },
+        "executionGeneration": {
+          "const": 0
+        },
+        "clockState": {
+          "const": "projection_only"
+        },
+        "runtime": {
+          "ref": "runtime"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "snapshot": {
+      "type": "object",
+      "required": {
+        "profile": {
+          "const": "atum.controller-jobs/1"
+        },
+        "agentPrincipal": {
+          "ref": "uuid"
+        },
+        "legacyState": {
+          "enum": [
+            "unknown",
+            "clear",
+            "present"
+          ]
+        },
+        "jobs": {
+          "type": "array",
+          "min": 0,
+          "max": 64,
+          "unique": true,
+          "items": {
+            "ref": "job"
+          }
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "resolve_request": {
+      "type": "object",
+      "required": {
+        "profile": {
+          "const": "atum.controller-job-resolve/1"
+        },
+        "jobId": {
+          "ref": "job_id"
+        },
+        "definitionRevision": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        },
+        "definitionDigest": {
+          "ref": "sha256"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "definition_response": {
+      "type": "object",
+      "required": {
+        "profile": {
+          "const": "atum.controller-job-definition/1"
+        },
+        "agentPrincipal": {
+          "ref": "uuid"
+        },
+        "jobId": {
+          "ref": "job_id"
+        },
+        "definitionRevision": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        },
+        "definitionDigest": {
+          "ref": "sha256"
+        },
+        "nativeDefinition": {
+          "ref": "native_definition"
+        },
+        "atumExtension": {
+          "ref": "atum_extension"
+        }
+      },
+      "optional": {},
+      "additional": false
+    }
+  },
+  "messages": {
+    "controller-jobs.snapshot": {
+      "direction": "provider_to_controller",
+      "schema": {
+        "ref": "snapshot"
+      }
+    },
+    "controller-job.resolve": {
+      "direction": "controller_to_provider",
+      "schema": {
+        "ref": "resolve_request"
+      }
+    },
+    "controller-job.definition": {
+      "direction": "provider_to_controller",
+      "schema": {
+        "ref": "definition_response"
+      }
+    }
+  },
+  "semantics": {
+    "identity": "jobId equals nativeDefinition.id and nativeDefinition.origin.job_id",
+    "nextOccurrence": "nextOccurrenceAt is the earlier non-null scheduledNextRunAt/manualRunAt; ties are manual",
+    "schedule": "the original routine schedule and IANA timezone remain in atumExtension while the native schedule uses Hermes cron/once/interval fields",
+    "manualRun": "a manual request does not alter scheduledNextRunAt or definitionRevision"
+  },
+  "invariants": [],
+  "fixtures": [
+    {
+      "file": "fixtures/controller-jobs.snapshot.json",
+      "message": "controller-jobs.snapshot",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/controller-job-resolve.request.json",
+      "message": "controller-job.resolve",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/controller-job-definition.response.json",
+      "message": "controller-job.definition",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/controller-jobs-armed-rejected.snapshot.json",
+      "message": "controller-jobs.snapshot",
+      "expect": "reject",
+      "violation": "const"
+    }
+  ],
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/controller-job-definition.response.json",
+    "fixtures/controller-job-resolve.request.json",
+    "fixtures/controller-jobs-armed-rejected.snapshot.json",
+    "fixtures/controller-jobs.snapshot.json"
+  ]
+}

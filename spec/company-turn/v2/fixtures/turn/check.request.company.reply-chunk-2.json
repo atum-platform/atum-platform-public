@@ -1,0 +1,12 @@
+{
+  "room": "!u0DefaultChannel:example.invalid",
+  "event": "$u0ChannelMention000000000000000000000000001",
+  "phase": "check",
+  "request": {
+    "capabilityDigest": "5ab4957f129646d893c001168ff83b8c87eb3aa89e663c1d9d1f9fda02314691",
+    "kind": "reply",
+    "chunkIndex": 2,
+    "chunkCount": 3,
+    "payloadDigest": "a08704b3bd41610358c870e1b9dd9e13a80d0dea4ffd220c727b8092d0fffb4c"
+  }
+}

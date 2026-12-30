@@ -1,0 +1,47 @@
+{
+  "contract_id": "atum.mobile-native-api",
+  "version": "1.2",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json"
+  ],
+  "base": {
+    "contract": "atum.mobile-native-api/1.1",
+    "path": "spec/mobile-native-api/v1.1",
+    "sha256": "aa7c9df2c736bbb0e34ccfcba4de5b5e26a4048bd3b7857c866479dbc11432ef",
+    "rule": "text amendment: the wire, shapes and fixtures of /1 and /1.1 stay as written; the two rows above are specified by atum.cloud-first-use/1.1"
+  },
+  "dependencies": [
+    {
+      "contract": "atum.cloud-first-use/1.1",
+      "path": "spec/cloud-first-use/v1.1",
+      "sha256": "fc4af91bbb833b821ffce90120b69e56740109fa75ee12544bbbbec3b86276c9"
+    }
+  ],
+  "row": "cloud at sign-up (owner, 2026-10-19)",
+  "amendments": [
+    {
+      "id": "cloud-signup-request",
+      "sections": [
+        "§2",
+        "routes"
+      ],
+      "change": "POST /assistant request: {} or {disclosureVersion} (atum.cloud-first-use/1.1 A1); the response is still atum.cloud-first-use/1 bootstrap.response. A phone that sends {} gets today's behaviour"
+    },
+    {
+      "id": "cloud-signup-outcome",
+      "sections": [
+        "§2",
+        "routes"
+      ],
+      "change": "GET /agents: the default agent's row may carry the optional string cloud_signup (atum.cloud-first-use/1.1 A4); agent_entry already allows additional keys, and a phone ignores a value it does not know"
+    }
+  ],
+  "types": {},
+  "directions": {},
+  "messages": {},
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": []
+}

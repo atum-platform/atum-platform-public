@@ -1,0 +1,9 @@
+{
+  "facts": {
+    "holding": "result",
+    "source": "mail",
+    "source_state": "app_not_running"
+  },
+  "verdict": "refuse",
+  "status": "app_unavailable"
+}

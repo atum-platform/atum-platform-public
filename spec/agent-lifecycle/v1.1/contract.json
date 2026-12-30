@@ -1,0 +1,67 @@
+{
+  "contract_id": "atum.agent-lifecycle",
+  "version": "1.1",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json"
+  ],
+  "base": {
+    "contract": "atum.agent-lifecycle/1",
+    "path": "spec/agent-lifecycle/v1",
+    "sha256": "3c736237454f993c750f4666e6f270de59121e1201d56f09ae33557cabedde96",
+    "rule": "text amendment: the routes, shapes, messages, invariants and fixtures of /1 stay as written; A1 widens POST /agents from two keys to two or three, A3 adds one optional string to its response, which the agent entry (additional keys allowed) already admits"
+  },
+  "row": "agents created later (owner, 2026-10-19), slice C2",
+  "placements": [
+    "placed",
+    "pending_trust",
+    "capacity",
+    "no_access",
+    "consent_mismatch"
+  ],
+  "ownerDevice": "atum-agent-create",
+  "amendments": [
+    {
+      "id": "A1",
+      "sections": [
+        "routes"
+      ],
+      "change": "POST /agents (create another agent, 0146): the request body is exactly {requestId, displayName} (unchanged) or exactly {requestId, displayName, disclosureVersion}, a positive integer of at most 2147483647 and no other key; any other body is 400"
+    },
+    {
+      "id": "A2",
+      "sections": [
+        "routes"
+      ],
+      "change": "with disclosureVersion, while the cloud is on and the lifecycle capability of /1 says available and its disclosureVersion equals the request's, the platform runs /1's own composition under the request's UUID with owner device atum-agent-create before it answers: identity, default definition, cloud enrollment, controller-made room, and the answering switch once the controller has made the enrollment active and trusted. Creating an agent never starts a trial; an account without trial or paid access is Mac-run. Without disclosureVersion, with the cloud off, or for the browser adapter, none of this happens"
+    },
+    {
+      "id": "A3",
+      "sections": [
+        "routes"
+      ],
+      "change": "the response is the existing agent entry and may add the optional string cloud_placement, one of placed, pending_trust, capacity, no_access, consent_mismatch. placed and pending_trust: the platform owns where this agent answers and a client sets up no local executor, room or definition for it. capacity, no_access and consent_mismatch: the agent was made exactly as today and answers on the Mac; the value says why. The field is absent when disclosureVersion is absent, the cloud is off, or there is nothing honest to say; a consumer ignores a value it does not know"
+    },
+    {
+      "id": "A4",
+      "sections": [
+        "routes"
+      ],
+      "change": "POST /agents stays idempotent per requestId: a repeat resumes /1's lifecycle for that UUID and answers the same agent with the placement it has reached, whatever capacity or access look like by then. A refusal after the agent exists leaves a Mac-run agent with no enrollment, never a cloud enrollment without its agent"
+    },
+    {
+      "id": "A5",
+      "sections": [
+        "routes"
+      ],
+      "change": "GET /agents: rows are unchanged. While an agent placed this way still answers local, every read past a 20 second interval retries the answering switch once the controller has trusted its enrollment (idempotent, expected mode local), so a client that only waits sees answering become cloud"
+    }
+  ],
+  "types": {},
+  "directions": {},
+  "messages": {},
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": []
+}

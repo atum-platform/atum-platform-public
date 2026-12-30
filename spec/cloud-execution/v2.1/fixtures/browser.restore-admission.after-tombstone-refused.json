@@ -1,0 +1,19 @@
+{
+  "input": {
+    "now": 1800000000000,
+    "eraseState": "complete",
+    "retainedSessionPresent": true,
+    "recoveryAvailable": true,
+    "lastUsedAt": 1792224000000,
+    "serverRevoked": true,
+    "retainedSites": [
+      "github.com",
+      "google.com"
+    ],
+    "removedSites": []
+  },
+  "expect": {
+    "outcome": "refused",
+    "reason": "tombstoned"
+  }
+}

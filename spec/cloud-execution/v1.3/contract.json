@@ -1,0 +1,40 @@
+{
+  "contract_id": "atum.cloud-execution",
+  "version": "1.3",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json"
+  ],
+  "base": {
+    "contract": "atum.cloud-execution/1.2",
+    "path": "spec/cloud-execution/v1.2",
+    "sha256": "736125daf475fd63d1b7fd50257a748d89fb4082de67645ead6daa68cfa79716",
+    "rule": "text amendment: the shapes, messages, invariants, state machines and fixtures of /1 (through /1.2) stay as written; A1 adds one optional readiness key to lease.request and A2 one derived field to the owner's enrollment, both given in text and both already served by migration 0209"
+  },
+  "row": "one conversation per agent (Plan 7, migration 0209, 2026-10-08); recorded after the 0.20 controller rollback of 2026-10-11",
+  "amendments": [
+    {
+      "id": "A1",
+      "sections": [
+        "§4.2",
+        "§5"
+      ],
+      "change": "lease.request: an acquire's readiness may also carry agentConversation, whose only accepted value is the JSON boolean true (the controller runs the agent as one conversation, atum.agent-conversation/1); absent keeps the base meaning; false, null, a string, a number or any other readiness key is 400 {error:invalid}, at the Shell and in SQL alike; runtime-revision matching still reads only runtimeRevision, capabilities and definitionRevision; release is unchanged"
+    },
+    {
+      "id": "A2",
+      "sections": [
+        "§3.1",
+        "§3.2"
+      ],
+      "change": "enrollment.response and enrollment.list.response: every enrollment carries conversationReady, a boolean the platform derives and a client never sends; true only for a cloud enrollment that is active and trusted whose executor holds the agent's unexpired lease and whose latest lease attempt, made in that lease term, carried agentConversation true; false for an owner reader and for every absent, stale, released or mismatched case"
+    }
+  ],
+  "types": {},
+  "directions": {},
+  "messages": {},
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": []
+}

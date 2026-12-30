@@ -1,0 +1,233 @@
+{
+  "profile": "atum.protected-media-fixture/1",
+  "cases": [
+    {
+      "request": {
+        "owner": "11111111-1111-4111-8111-111111111111",
+        "agent": "33333333-3333-4333-8333-333333333333",
+        "generation": 1,
+        "media": "image"
+      },
+      "response": {
+        "contract_version": "atum.s2.host-bridge/1.0.0",
+        "data": {
+          "provider": "openrouter",
+          "model": "image",
+          "providerModel": "google/gemini-3.1-flash-image",
+          "inputModalities": [
+            "text",
+            "image"
+          ],
+          "outputModalities": [
+            "text",
+            "image"
+          ],
+          "mediaModels": {
+            "image": "image",
+            "video": "gemini",
+            "video_generate": "video-gen"
+          },
+          "mediaPolicy": {
+            "profile": "atum.managed-media-policy/1",
+            "policyVersion": "2026-11-17.2",
+            "mediaModels": {
+              "image": "image",
+              "video": "gemini",
+              "video_generate": "video-gen"
+            },
+            "models": [
+              {
+                "alias": "image",
+                "providerModel": "google/gemini-3.1-flash-image",
+                "inputModalities": [
+                  "text",
+                  "image"
+                ],
+                "outputModalities": [
+                  "text",
+                  "image"
+                ]
+              },
+              {
+                "alias": "gemini",
+                "providerModel": "google/gemini-3.8-flash",
+                "inputModalities": [
+                  "text",
+                  "image",
+                  "video",
+                  "file",
+                  "audio"
+                ],
+                "outputModalities": [
+                  "text"
+                ]
+              },
+              {
+                "alias": "video-gen",
+                "providerModel": "minimax/hailuo-3-max",
+                "inputModalities": [
+                  "text",
+                  "image"
+                ],
+                "outputModalities": [
+                  "video"
+                ]
+              }
+            ],
+            "protectedRouting": {
+              "image": [
+                "google-vertex/global"
+              ],
+              "gemini": [
+                "google-vertex/global"
+              ]
+            }
+          },
+          "protected": true,
+          "google_latched": true,
+          "providerRouting": {
+            "zdr": true,
+            "data_collection": "deny",
+            "allow_fallbacks": false,
+            "only": [
+              "google-vertex/global"
+            ]
+          }
+        }
+      },
+      "status": 200
+    },
+    {
+      "request": {
+        "owner": "11111111-1111-4111-8111-111111111111",
+        "agent": "33333333-3333-4333-8333-333333333333",
+        "generation": 1,
+        "media": "video"
+      },
+      "response": {
+        "contract_version": "atum.s2.host-bridge/1.0.0",
+        "data": {
+          "provider": "openrouter",
+          "model": "gemini",
+          "providerModel": "google/gemini-3.8-flash",
+          "inputModalities": [
+            "text",
+            "image",
+            "video",
+            "file",
+            "audio"
+          ],
+          "outputModalities": [
+            "text"
+          ],
+          "mediaModels": {
+            "image": "image",
+            "video": "gemini",
+            "video_generate": "video-gen"
+          },
+          "mediaPolicy": {
+            "profile": "atum.managed-media-policy/1",
+            "policyVersion": "2026-11-17.2",
+            "mediaModels": {
+              "image": "image",
+              "video": "gemini",
+              "video_generate": "video-gen"
+            },
+            "models": [
+              {
+                "alias": "image",
+                "providerModel": "google/gemini-3.1-flash-image",
+                "inputModalities": [
+                  "text",
+                  "image"
+                ],
+                "outputModalities": [
+                  "text",
+                  "image"
+                ]
+              },
+              {
+                "alias": "gemini",
+                "providerModel": "google/gemini-3.8-flash",
+                "inputModalities": [
+                  "text",
+                  "image",
+                  "video",
+                  "file",
+                  "audio"
+                ],
+                "outputModalities": [
+                  "text"
+                ]
+              },
+              {
+                "alias": "video-gen",
+                "providerModel": "minimax/hailuo-3-max",
+                "inputModalities": [
+                  "text",
+                  "image"
+                ],
+                "outputModalities": [
+                  "video"
+                ]
+              }
+            ],
+            "protectedRouting": {
+              "image": [
+                "google-vertex/global"
+              ],
+              "gemini": [
+                "google-vertex/global"
+              ]
+            }
+          },
+          "protected": true,
+          "google_latched": true,
+          "providerRouting": {
+            "zdr": true,
+            "data_collection": "deny",
+            "allow_fallbacks": false,
+            "only": [
+              "google-vertex/global"
+            ]
+          }
+        }
+      },
+      "status": 200
+    },
+    {
+      "request": {
+        "owner": "11111111-1111-4111-8111-111111111111",
+        "agent": "33333333-3333-4333-8333-333333333333",
+        "generation": 1,
+        "media": "video_generate"
+      },
+      "response": {
+        "contract_version": "atum.s2.host-bridge/1.0.0",
+        "error": {
+          "kind": "refused",
+          "code": "media_protected_refused",
+          "retryable": false
+        }
+      },
+      "status": 403
+    },
+    {
+      "request": {
+        "owner": "11111111-1111-4111-8111-111111111111",
+        "agent": "33333333-3333-4333-8333-333333333333",
+        "generation": 1,
+        "media": "image"
+      },
+      "response": {
+        "contract_version": "atum.s2.host-bridge/1.0.0",
+        "error": {
+          "kind": "refused",
+          "code": "google_route_unavailable",
+          "retryable": false
+        }
+      },
+      "status": 403
+    }
+  ]
+}

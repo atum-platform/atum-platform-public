@@ -1,0 +1,58 @@
+{
+  "profile": "atum.managed-media-policy/1",
+  "policyVersion": "2026-11-17.3",
+  "mediaModels": {
+    "image": "image",
+    "video": "gemini",
+    "video_generate": "video-gen"
+  },
+  "models": [
+    {
+      "alias": "image",
+      "providerModel": "google/gemini-3.1-flash-image",
+      "inputModalities": [
+        "text",
+        "image"
+      ],
+      "outputModalities": [
+        "text",
+        "image"
+      ]
+    },
+    {
+      "alias": "gemini",
+      "providerModel": "google/gemini-3.8-flash",
+      "inputModalities": [
+        "text",
+        "image",
+        "video",
+        "file",
+        "audio"
+      ],
+      "outputModalities": [
+        "text"
+      ]
+    },
+    {
+      "alias": "video-gen",
+      "providerModel": "minimax/hailuo-3-max",
+      "inputModalities": [
+        "text",
+        "image"
+      ],
+      "outputModalities": [
+        "video"
+      ]
+    }
+  ],
+  "protectedRouting": {
+    "image": [
+      "google-vertex/global",
+      "google-vertex/us"
+    ],
+    "gemini": [
+      "google-vertex/global",
+      "google-vertex/us"
+    ]
+  }
+}

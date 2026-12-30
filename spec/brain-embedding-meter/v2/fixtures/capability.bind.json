@@ -1,0 +1,13 @@
+{
+  "owner": "10000000-0262-4000-8000-000000000001",
+  "capabilitySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "operationKey": "index:fixture:1",
+  "controlRevision": 1,
+  "purpose": "index",
+  "sourceIdentity": "source:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "sourceRevision": "revision:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "expectedPayloadSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "payerClass": "account",
+  "approvedCeilingMicroProtons": 500000000,
+  "expiresAt": 1792500000000
+}

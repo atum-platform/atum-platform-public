@@ -1,0 +1,16 @@
+{
+  "transactionId": "2000000123456789",
+  "state": "credited",
+  "finish": true,
+  "credited": {
+    "paidMicroProtons": 0,
+    "bonusMicroProtons": 100000000000
+  },
+  "balances": {
+    "available": 100000000000,
+    "paid": 0,
+    "earned": 0,
+    "promo": 100000000000,
+    "held": 0
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "from": "staged",
+      "to": "admitted",
+      "event": "admit"
+    },
+    {
+      "from": "admitted",
+      "to": "unknown",
+      "event": "outcome_lost"
+    },
+    {
+      "from": "unknown",
+      "to": "admitted",
+      "event": "admit"
+    }
+  ]
+}

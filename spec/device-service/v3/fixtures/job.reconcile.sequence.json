@@ -1,0 +1,29 @@
+{
+  "steps": [
+    {
+      "from": "running",
+      "to": "interrupted",
+      "event": "runtime_lost"
+    },
+    {
+      "from": "interrupted",
+      "to": "uncertain",
+      "event": "effect_unknown"
+    },
+    {
+      "from": "uncertain",
+      "to": "waiting_authority",
+      "event": "reconciled_no_effect"
+    },
+    {
+      "from": "waiting_authority",
+      "to": "running",
+      "event": "fresh_grant"
+    },
+    {
+      "from": "running",
+      "to": "completed",
+      "event": "completed"
+    }
+  ]
+}

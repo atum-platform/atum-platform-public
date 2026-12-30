@@ -1,0 +1,33 @@
+{
+  "request": {
+    "v": 1,
+    "id": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c12",
+    "op": "notes.search",
+    "args": {
+      "query": "packing",
+      "folder_id": "NOTE-FOLDER-DEFAULT-01",
+      "limit": 10
+    },
+    "owner_turn_id": "$m8Rp2yW0dXf3MnS9tZa5ZqB7oVeK4iHgP6jLuCs1FxN",
+    "expires_at": 1797818465000
+  },
+  "response": {
+    "v": 1,
+    "id": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c12",
+    "status": "ok",
+    "result": {
+      "notes": [
+        {
+          "id": "NOTE-MAC-88A1F0C2",
+          "title": "Da Nang trip packing list",
+          "folder": "Notes",
+          "folder_id": "NOTE-FOLDER-DEFAULT-01",
+          "updated_at": "2026-12-21T08:15:00+07:00",
+          "locked": false,
+          "snippet": "Passport and visa copy, USB-C travel adapter..."
+        }
+      ],
+      "more": false
+    }
+  }
+}

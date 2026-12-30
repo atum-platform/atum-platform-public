@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "from": "running",
+      "to": "interrupted",
+      "event": "runtime_lost"
+    },
+    {
+      "from": "interrupted",
+      "to": "recovering",
+      "event": "restart_allowed"
+    },
+    {
+      "from": "recovering",
+      "to": "running",
+      "event": "checkpoint_restored"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "profile": "atum.match/1",
+  "hmac_vectors": [
+    {
+      "name": "email fingerprint",
+      "key_base64url": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "kind": "email",
+      "normalized": "owner@example.test",
+      "expected": "f4nAmPtxHh4aBObHZ_xo6BqFKuwfRs21FbN4xlPdgc8"
+    },
+    {
+      "name": "phone fingerprint",
+      "key_base64url": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "kind": "phone",
+      "normalized": "+84912345678",
+      "expected": "3Xv1XloRPYEabe9QpolUmxVeDYwpYt5fGW7M2eLoGsk"
+    }
+  ],
+  "schema_vectors": [
+    {
+      "name": "valid request with both identifier kinds",
+      "schema": "ProbeRequest",
+      "valid": true,
+      "value": {
+        "profile": "atum.match/1",
+        "request_id": "50000000-0000-4000-8000-000000000001",
+        "key_version": 1,
+        "identifiers": [
+          { "kind": "email", "value": "f4nAmPtxHh4aBObHZ_xo6BqFKuwfRs21FbN4xlPdgc8" },
+          { "kind": "phone", "value": "3Xv1XloRPYEabe9QpolUmxVeDYwpYt5fGW7M2eLoGsk" }
+        ]
+      }
+    },
+    {
+      "name": "request rejects raw email",
+      "schema": "ProbeRequest",
+      "valid": false,
+      "value": {
+        "profile": "atum.match/1",
+        "request_id": "50000000-0000-4000-8000-000000000001",
+        "key_version": 1,
+        "identifiers": [{ "kind": "email", "value": "owner@example.test" }]
+      }
+    },
+    {
+      "name": "request rejects duplicate identifier kind",
+      "schema": "ProbeRequest",
+      "valid": false,
+      "runtime_rule": "unique_identifier_kinds",
+      "value": {
+        "profile": "atum.match/1",
+        "request_id": "50000000-0000-4000-8000-000000000001",
+        "key_version": 1,
+        "identifiers": [
+          { "kind": "email", "value": "f4nAmPtxHh4aBObHZ_xo6BqFKuwfRs21FbN4xlPdgc8" },
+          { "kind": "email", "value": "3Xv1XloRPYEabe9QpolUmxVeDYwpYt5fGW7M2eLoGsk" }
+        ]
+      }
+    },
+    {
+      "name": "valid matched response",
+      "schema": "ProbeResponse",
+      "valid": true,
+      "value": {
+        "profile": "atum.match/1",
+        "request_id": "50000000-0000-4000-8000-000000000001",
+        "matched": true
+      }
+    },
+    {
+      "name": "response rejects provider identity",
+      "schema": "ProbeResponse",
+      "valid": false,
+      "value": {
+        "profile": "atum.match/1",
+        "request_id": "50000000-0000-4000-8000-000000000001",
+        "matched": true,
+        "moon_user_id": "50000000-0000-4000-8000-000000000099"
+      }
+    },
+    {
+      "name": "valid ambiguous error",
+      "schema": "ProbeError",
+      "valid": true,
+      "value": {
+        "profile": "atum.match/1",
+        "request_id": "50000000-0000-4000-8000-000000000001",
+        "error": "match_ambiguous"
+      }
+    },
+    {
+      "name": "error rejects unknown vocabulary",
+      "schema": "ProbeError",
+      "valid": false,
+      "value": {
+        "profile": "atum.match/1",
+        "request_id": "50000000-0000-4000-8000-000000000001",
+        "error": "not_found"
+      }
+    }
+  ]
+}

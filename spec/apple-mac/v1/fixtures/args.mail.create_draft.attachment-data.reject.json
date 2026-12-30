@@ -1,0 +1,14 @@
+{
+  "to": [
+    "linh.tran@lotus-lane.example"
+  ],
+  "cc": [
+    "ops@lotus-lane.example"
+  ],
+  "subject": "Re: Revised studio floorplan",
+  "body": "Hi Linh,\n\nThanks for sending the revised floorplan. Friday at 10:00 works on my side.\n\nBest,\nMinh",
+  "account_id": "MAIL-ACCT-LOTUS-01",
+  "reply_to_message_id": "MSG-MAC-55D9E1A4",
+  "external_content_read_in_turn": false,
+  "attachment_data": "JVBERi0xLjQ="
+}

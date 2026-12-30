@@ -1,0 +1,13 @@
+{
+  "plans": [
+    { "plan": "codex", "status": "unavailable", "models": [] },
+    {
+      "plan": "claude",
+      "status": "selectable",
+      "models": [
+        { "id": "claude-opus-5-5", "displayName": "Claude Opus 5.5" }
+      ]
+    },
+    { "plan": "antigravity", "status": "connect", "models": [] }
+  ]
+}

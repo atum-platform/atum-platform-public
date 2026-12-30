@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://protocol.atum.invalid/claims/v1/claims.schema.json",
+  "title": "Atum claims v1 provisional wire contract",
+  "$defs": {
+    "Profile": {
+      "const": "atum.claims/1"
+    },
+    "Uuid": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "DateTime": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "OpaqueDigest": {
+      "type": "string",
+      "description": "Exactly 32 bytes of app-owned keyed or randomly mapped pseudonym material encoded as unpadded base64url; an unsalted digest of a predictable local ID is non-conformant.",
+      "pattern": "^[A-Za-z0-9_-]{43}$"
+    },
+    "PairwiseSubject": {
+      "type": "string",
+      "description": "Atum-minted opaque app-specific subject: the ps_ prefix followed by exactly 32 bytes encoded as unpadded base64url. It is not a UUID or an Atum user identifier.",
+      "pattern": "^ps_[A-Za-z0-9_-]{43}$"
+    },
+    "ClaimToken": {
+      "type": "string",
+      "description": "At least 256 bits of entropy encoded as unpadded base64url.",
+      "pattern": "^[A-Za-z0-9_-]{43,128}$"
+    },
+    "IdempotencyKey": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "ClaimStatus": {
+      "type": "string",
+      "enum": ["pending", "redeemed", "expired", "revoked", "superseded"]
+    },
+    "ClaimCreateRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "external_account_ref_hash", "idempotency_key", "ttl_seconds", "return_uri"],
+      "properties": {
+        "profile": { "$ref": "#/$defs/Profile" },
+        "external_account_ref_hash": { "$ref": "#/$defs/OpaqueDigest" },
+        "idempotency_key": { "$ref": "#/$defs/IdempotencyKey" },
+        "ttl_seconds": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 900
+        },
+        "return_uri": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2048,
+          "pattern": "^https://[^?#]+(?:\\?[^#]*)?$",
+          "description": "Must exactly match an allowlisted URI for the authenticated app version, including the complete query string when present. Fragments are forbidden."
+        }
+      }
+    },
+    "ClaimCreateResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "claim_id", "claim_token", "status", "expires_at", "redemption_uri"],
+      "properties": {
+        "profile": { "$ref": "#/$defs/Profile" },
+        "claim_id": { "$ref": "#/$defs/Uuid" },
+        "claim_token": { "$ref": "#/$defs/ClaimToken" },
+        "status": { "const": "pending" },
+        "expires_at": { "$ref": "#/$defs/DateTime" },
+        "redemption_uri": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 4096,
+          "pattern": "^https://[^?#]+$",
+          "description": "Clean allowlisted Atum redemption URI. The app appends '#' plus the exact claim_token immediately before navigation."
+        }
+      }
+    },
+    "ClaimCreateReplayResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "claim_id", "expires_at", "token_returned"],
+      "properties": {
+        "profile": { "$ref": "#/$defs/Profile" },
+        "claim_id": { "$ref": "#/$defs/Uuid" },
+        "expires_at": { "$ref": "#/$defs/DateTime" },
+        "token_returned": {
+          "const": false,
+          "description": "Raw token material is never returned after the original successful response."
+        }
+      }
+    },
+    "ClaimInspectRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "claim_token"],
+      "properties": {
+        "profile": { "$ref": "#/$defs/Profile" },
+        "claim_token": { "$ref": "#/$defs/ClaimToken" }
+      }
+    },
+    "ClaimInspectResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "claim_id", "status", "expires_at", "app"],
+      "properties": {
+        "profile": { "$ref": "#/$defs/Profile" },
+        "claim_id": { "$ref": "#/$defs/Uuid" },
+        "status": {
+          "const": "pending",
+          "description": "Pre-authentication inspection exposes only a live pending claim; every terminal or unknown state is collapsed to the same failure class."
+        },
+        "expires_at": { "$ref": "#/$defs/DateTime" },
+        "app": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["slug", "display_name"],
+          "properties": {
+            "slug": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 63,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "display_name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          "description": "Server-owned registry metadata; never copied from claim.create input."
+        }
+      }
+    },
+    "ClaimRedeemRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "claim_id", "confirmation", "idempotency_key"],
+      "properties": {
+        "profile": { "$ref": "#/$defs/Profile" },
+        "claim_id": { "$ref": "#/$defs/Uuid" },
+        "confirmation": { "const": true },
+        "idempotency_key": { "$ref": "#/$defs/IdempotencyKey" }
+      },
+      "description": "The user and possession-bound redemption state come from authenticated server context."
+    },
+    "ClaimRedeemResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "claim_id", "status", "installation_id", "redeemed_at"],
+      "properties": {
+        "profile": { "$ref": "#/$defs/Profile" },
+        "claim_id": { "$ref": "#/$defs/Uuid" },
+        "status": { "const": "redeemed" },
+        "installation_id": { "$ref": "#/$defs/Uuid" },
+        "redeemed_at": { "$ref": "#/$defs/DateTime" }
+      }
+    },
+    "ClaimRevokeRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "claim_id", "idempotency_key", "reason"],
+      "properties": {
+        "profile": { "$ref": "#/$defs/Profile" },
+        "claim_id": { "$ref": "#/$defs/Uuid" },
+        "idempotency_key": { "$ref": "#/$defs/IdempotencyKey" },
+        "reason": {
+          "type": "string",
+          "enum": ["user_cancelled", "account_closed", "suspected_compromise"]
+        }
+      }
+    },
+    "ClaimRevokeResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "claim_id", "status", "revoked_at"],
+      "properties": {
+        "profile": { "$ref": "#/$defs/Profile" },
+        "claim_id": { "$ref": "#/$defs/Uuid" },
+        "status": { "const": "revoked" },
+        "revoked_at": { "$ref": "#/$defs/DateTime" }
+      }
+    },
+    "ClaimRedeemedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "event_id", "type", "occurred_at", "app_id", "app_version_id", "data"],
+      "properties": {
+        "profile": { "$ref": "#/$defs/Profile" },
+        "event_id": { "$ref": "#/$defs/Uuid" },
+        "type": { "const": "claim.redeemed" },
+        "occurred_at": { "$ref": "#/$defs/DateTime" },
+        "app_id": { "$ref": "#/$defs/Uuid" },
+        "app_version_id": { "$ref": "#/$defs/Uuid" },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["claim_id", "installation_id", "pairwise_subject", "external_account_ref_hash"],
+          "properties": {
+            "claim_id": { "$ref": "#/$defs/Uuid" },
+            "installation_id": { "$ref": "#/$defs/Uuid" },
+            "pairwise_subject": { "$ref": "#/$defs/PairwiseSubject" },
+            "external_account_ref_hash": { "$ref": "#/$defs/OpaqueDigest" }
+          }
+        }
+      }
+    },
+    "ErrorCode": {
+      "type": "string",
+      "enum": [
+        "invalid_request",
+        "unauthorized",
+        "insufficient_scope",
+        "unsupported_claim_profile",
+        "app_claims_disabled",
+        "return_uri_not_allowed",
+        "claim_not_found",
+        "claim_not_pending",
+        "claim_expired",
+        "claim_revoked",
+        "claim_superseded",
+        "claim_already_redeemed",
+        "link_conflict",
+        "membership_inactive",
+        "rate_limited",
+        "idempotency_conflict",
+        "temporarily_unavailable"
+      ]
+    },
+    "ErrorResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "error", "message", "retryable", "request_id"],
+      "properties": {
+        "profile": { "$ref": "#/$defs/Profile" },
+        "error": { "$ref": "#/$defs/ErrorCode" },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "retryable": { "type": "boolean" },
+        "request_id": { "$ref": "#/$defs/Uuid" }
+      }
+    }
+  }
+}

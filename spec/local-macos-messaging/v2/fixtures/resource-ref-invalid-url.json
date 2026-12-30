@@ -1,0 +1,7 @@
+{
+  "kind": "artifact",
+  "resource_id": "https://moon.example/chart/42",
+  "type": "document",
+  "title": "Lá số",
+  "status": "ready"
+}

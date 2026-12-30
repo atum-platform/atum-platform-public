@@ -1,0 +1,5 @@
+{
+  "operation": "work_relay_priority_set",
+  "expectedRevision": 3,
+  "deviceOrder": []
+}

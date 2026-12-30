@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "from": "asleep",
+      "to": "waking",
+      "event": "wake_requested"
+    },
+    {
+      "from": "waking",
+      "to": "awake",
+      "event": "supervisor_ready"
+    },
+    {
+      "from": "awake",
+      "to": "awake",
+      "event": "host_lost"
+    }
+  ]
+}

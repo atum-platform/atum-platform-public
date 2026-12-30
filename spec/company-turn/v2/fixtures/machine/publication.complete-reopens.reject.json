@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "from": "pending",
+      "to": "reply",
+      "event": "settle_from_reserving_execution_with_answer"
+    },
+    {
+      "from": "reply",
+      "to": "complete",
+      "event": "window_ended"
+    },
+    {
+      "from": "complete",
+      "to": "reply",
+      "event": "settle_from_reserving_execution_with_answer"
+    }
+  ]
+}

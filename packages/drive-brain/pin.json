@@ -1,0 +1,29 @@
+{
+  "schema": "atum.local-brain.pin/1",
+  "gbrain": {
+    "upstream": "https://github.com/garrytan/gbrain",
+    "licence": "MIT",
+    "tag": "v0.60.843.0",
+    "commit": "dc6d6dab2a7ccd97541ad1d6acbb9e7fb59795b5",
+    "releasedAt": "2026-12-13T03:04:24Z",
+    "assets": {
+      "darwin-arm64": {
+        "name": "gbrain-darwin-arm64",
+        "url": "https://github.com/garrytan/gbrain/releases/download/v0.60.843.0/gbrain-darwin-arm64",
+        "size": 304591970,
+        "sha256": "26f978d7e8b89527a5e2671ec3547143d7fe8427dca1dc15f544b3011f2b0670"
+      },
+      "linux-x64": {
+        "name": "gbrain-linux-x64",
+        "url": "https://github.com/garrytan/gbrain/releases/download/v0.60.843.0/gbrain-linux-x64",
+        "size": 322865328,
+        "sha256": "09eaa317b4f633f16fed83ef6453db4af276de33a66c1363a3ccd5c594bef93f"
+      }
+    }
+  },
+  "pglite": {
+    "licence": "Apache-2.0",
+    "version": "0.4.3",
+    "via": "embedded in the pinned GBrain binary"
+  }
+}

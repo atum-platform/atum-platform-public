@@ -1,0 +1,14 @@
+{
+  "message": "owner.home.move.preflight-request",
+  "meta": {
+    "requestId": "44444444-4444-4444-8444-444444444444",
+    "surface": "phone",
+    "authenticatedChannel": "phone"
+  },
+  "authenticated": {
+    "ownerUserId": "@owner:atum.example",
+    "surface": "phone",
+    "nowPlatform": 1800000000000
+  },
+  "resolvedKey": null
+}

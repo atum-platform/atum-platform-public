@@ -1,0 +1,35 @@
+[
+  {
+    "header": null,
+    "profile": "atum.app-launch/1",
+    "embed": null
+  },
+  {
+    "header": "atum.app-launch/1",
+    "profile": "atum.app-launch/1",
+    "embed": null
+  },
+  {
+    "header": "atum.app-launch/2",
+    "profile": "atum.app-launch/2",
+    "embed": {
+      "profile": "atum.panel/1",
+      "chrome": "host"
+    }
+  },
+  {
+    "header": "2",
+    "profile": "atum.app-launch/1",
+    "embed": null
+  },
+  {
+    "header": "atum.app-launch/3",
+    "profile": "atum.app-launch/1",
+    "embed": null
+  },
+  {
+    "header": "atum.app-launch/2, atum.app-launch/1",
+    "profile": "atum.app-launch/1",
+    "embed": null
+  }
+]

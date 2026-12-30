@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "from": "connecting",
+      "to": "dispatched",
+      "event": "channel_ready"
+    },
+    {
+      "from": "dispatched",
+      "to": "stopped",
+      "event": "stop_read"
+    }
+  ]
+}

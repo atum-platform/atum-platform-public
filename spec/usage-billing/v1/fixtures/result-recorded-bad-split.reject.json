@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "state": "recorded",
+  "line": {
+    "v": 1,
+    "lineId": "39300000-0000-4000-8000-000000000201",
+    "idempotencyKey": "usage:agent_home_storage:39300000-0000-4000-8000-000000000001:2026-11-02",
+    "payerKind": "personal",
+    "payer": "39300000-0000-4000-8000-000000000001",
+    "category": "agent_home_storage",
+    "unit": "byte_hour",
+    "quantity": 12884901888,
+    "usageStart": "2026-11-01T17:00:00Z",
+    "usageEnd": "2026-11-02T17:00:00Z",
+    "sourceReference": "agent_home:39300000-0000-4000-8000-000000000003",
+    "rateRevision": "agent_home_storage@20261102.1",
+    "funding": "wallet",
+    "state": "charged",
+    "costMicroProtons": 11095890,
+    "chargedMicroProtons": 11095890,
+    "coveredMicroProtons": 0,
+    "shortfallMicroProtons": 0,
+    "split": {
+      "promo": 5000001,
+      "earned": 0,
+      "paid": 6095890
+    },
+    "operation": "39300000-0000-4000-8000-000000000101",
+    "reversal": null,
+    "recordedAt": "2026-11-02T17:05:00.000000Z"
+  }
+}

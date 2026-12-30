@@ -1,0 +1,17 @@
+{
+  "profile": "atum.skinexa-lane-c-fixture/1",
+  "consume": [
+    "turn-memory-vectors.json",
+    "phase0-contract.json#guest_intents",
+    "phase0-contract.json#status_projection",
+    "phase0-contract.json#outcome_actions"
+  ],
+  "supported_authority": ["guest", "linked"],
+  "guest_limit_action": { "kind": "connect_account", "app": "skinexa" },
+  "quota_unavailable_login_remedy": false,
+  "null_attempt_refusal": { "state": "refused", "outcome": "needs_setup" },
+  "context_boundary": "guest restart, link and relink each select a new conversation; no transcript replay into provider context",
+  "view_cleanup": "existing per-app revokeApp partition cleanup",
+  "groups": false,
+  "attachments": false
+}

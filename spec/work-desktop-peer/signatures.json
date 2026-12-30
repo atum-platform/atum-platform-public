@@ -1,0 +1,10 @@
+{
+  "identityKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEsYMXrhy5ZTtHy5veb78Hu4L97-xWRazhDxNrPQxFo1ZSRyfI7WN2Wkt1nNVmrpV5JXFPq5Q9ZPOkn3XxPmjNWQ",
+  "signatures": {
+    "host-set": "OeQ77X1ovjcR4R_e4Q3aeKDlKnUpYoRndPFAjv85vZvrKfPtGVRjyhlzdpFRZtwviEAhwIqvGnM1Og7E3bXfxA",
+    "host-clear": "osMwmFPwSOx4aQqzx58ITchxJQ4oLI0r5BFWD7opAJkdpxGYZzGxWYKtlwLmb4P_h5VLxoeDPrpkDlGtQEqbmg",
+    "assertion-mint": "25C0JVyRyGH0Y4u4G03hNzd_h6sJMQfkSmTD5ZYapeK3Oz1Ouny0I5g18kP9k2aPAR98tgfOmH87fyHUL2QYkg",
+    "check-desktop": "eIr-YOFvGy4wAx8fwtf3ybLvnLEEP1XC-fzSBWHzFrPaghvjoM4TYWJzWV5UjSapGGogpWYtD6CYj0IvT-AZWw",
+    "check-mobile": "qRan4lNzpsk90NiHE2r4rfVyQHcqeFbozxJQ6oHpm6HSQ94dkAaxa2lgLqFpMrjctrwqlDYRE5lDVxNWlE4a5A"
+  }
+}

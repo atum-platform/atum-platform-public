@@ -1,0 +1,532 @@
+{
+  "contract_id": "atum.company-cos-profile",
+  "version": "1.1",
+  "status": "frozen",
+  "protocol_release": "0.10.0",
+  "migration": "0432_company_cos_profiles.sql",
+  "types": {
+    "CompanyAIProfileViewSchema": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "companyId": {
+          "type": "string"
+        },
+        "agent": {
+          "type": "object",
+          "required": {
+            "principal": {
+              "type": "string"
+            },
+            "userId": {
+              "type": "string",
+              "min": 4,
+              "max": 512
+            },
+            "displayName": {
+              "type": "string",
+              "min": 1,
+              "max": 128
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "revision": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        },
+        "state": {
+          "enum": [
+            "preparing",
+            "ready",
+            "paused",
+            "attention"
+          ]
+        },
+        "canManage": {
+          "type": "boolean"
+        },
+        "canEditProfile": {
+          "type": "boolean"
+        },
+        "displayName": {
+          "type": "string",
+          "min": 1,
+          "max": 128
+        },
+        "role": {
+          "const": "chief_of_staff"
+        },
+        "handle": {
+          "anyOf": [
+            {
+              "type": "string",
+              "min": 1,
+              "max": 255
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "profileRevision": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        },
+        "avatarMxc": {
+          "anyOf": [
+            {
+              "type": "string",
+              "max": 1024
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "max": 16000
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "CompanyPrivateCosProfileViewSchema": {
+      "type": "object",
+      "required": {
+        "displayName": {
+          "type": "string",
+          "min": 1,
+          "max": 128
+        },
+        "role": {
+          "const": "chief_of_staff"
+        },
+        "handle": {
+          "anyOf": [
+            {
+              "type": "string",
+              "min": 1,
+              "max": 255
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "profileRevision": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        },
+        "avatarMxc": {
+          "anyOf": [
+            {
+              "type": "string",
+              "max": 1024
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "max": 16000
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "pair": {
+          "type": "object",
+          "required": {
+            "companyPrincipal": {
+              "type": "string",
+              "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+            },
+            "memberPrincipal": {
+              "type": "string",
+              "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+            },
+            "membershipIncarnation": {
+              "type": "string",
+              "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        "nameInherited": {
+          "type": "boolean"
+        },
+        "memberNotes": {
+          "type": "string",
+          "max": 16000
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "CompanyAIProfileWriteRequestSchema": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+            },
+            "expectedRevision": {
+              "type": "integer",
+              "min": 1,
+              "max": 9007199254740991
+            },
+            "displayName": {
+              "type": "string",
+              "min": 1,
+              "max": 80
+            }
+          },
+          "optional": {
+            "notes": {
+              "type": "string",
+              "max": 16000
+            },
+            "avatarMxc": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "max": 1024
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+            },
+            "expectedRevision": {
+              "type": "integer",
+              "min": 1,
+              "max": 9007199254740991
+            },
+            "notes": {
+              "type": "string",
+              "max": 16000
+            }
+          },
+          "optional": {
+            "displayName": {
+              "type": "string",
+              "min": 1,
+              "max": 80
+            },
+            "avatarMxc": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "max": 1024
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+            },
+            "expectedRevision": {
+              "type": "integer",
+              "min": 1,
+              "max": 9007199254740991
+            },
+            "avatarMxc": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "max": 1024
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "optional": {
+            "displayName": {
+              "type": "string",
+              "min": 1,
+              "max": 80
+            },
+            "notes": {
+              "type": "string",
+              "max": 16000
+            }
+          },
+          "additional": false
+        }
+      ]
+    },
+    "CompanyPrivateCosProfileWriteRequestSchema": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+            },
+            "expectedRevision": {
+              "type": "integer",
+              "min": 1,
+              "max": 9007199254740991
+            },
+            "membershipIncarnation": {
+              "type": "string",
+              "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+            },
+            "nameOverride": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "min": 1,
+                  "max": 80
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "optional": {
+            "memberNotes": {
+              "type": "string",
+              "max": 16000
+            }
+          },
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+            },
+            "expectedRevision": {
+              "type": "integer",
+              "min": 1,
+              "max": 9007199254740991
+            },
+            "membershipIncarnation": {
+              "type": "string",
+              "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+            },
+            "memberNotes": {
+              "type": "string",
+              "max": 16000
+            }
+          },
+          "optional": {
+            "nameOverride": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "min": 1,
+                  "max": 80
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additional": false
+        }
+      ]
+    },
+    "legacyView": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "companyId": {
+          "type": "string"
+        },
+        "agent": {
+          "type": "object",
+          "required": {
+            "principal": {
+              "type": "string"
+            },
+            "userId": {
+              "type": "string",
+              "min": 4,
+              "max": 512
+            },
+            "displayName": {
+              "const": "Chief of Staff"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "revision": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        },
+        "state": {
+          "enum": [
+            "preparing",
+            "ready",
+            "paused",
+            "attention"
+          ]
+        },
+        "canManage": {
+          "type": "boolean"
+        }
+      },
+      "optional": {},
+      "additional": false
+    }
+  },
+  "directions": {
+    "native_to_shell": {
+      "forbidden_fields": [
+        "actor",
+        "owner",
+        "memberPrincipal",
+        "companyId"
+      ]
+    },
+    "shell_to_native": {
+      "forbidden_fields": []
+    }
+  },
+  "messages": {
+    "CompanyAIProfileViewSchema": {
+      "direction": "shell_to_native",
+      "schema": {
+        "ref": "CompanyAIProfileViewSchema"
+      }
+    },
+    "CompanyPrivateCosProfileViewSchema": {
+      "direction": "shell_to_native",
+      "schema": {
+        "ref": "CompanyPrivateCosProfileViewSchema"
+      }
+    },
+    "CompanyAIProfileWriteRequestSchema": {
+      "direction": "native_to_shell",
+      "schema": {
+        "ref": "CompanyAIProfileWriteRequestSchema"
+      }
+    },
+    "CompanyPrivateCosProfileWriteRequestSchema": {
+      "direction": "native_to_shell",
+      "schema": {
+        "ref": "CompanyPrivateCosProfileWriteRequestSchema"
+      }
+    },
+    "legacyView": {
+      "direction": "shell_to_native",
+      "schema": {
+        "ref": "legacyView"
+      }
+    }
+  },
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": [
+    {
+      "file": "fixtures/CompanyAIProfileViewSchema.json",
+      "message": "CompanyAIProfileViewSchema",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/CompanyPrivateCosProfileViewSchema.json",
+      "message": "CompanyPrivateCosProfileViewSchema",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/CompanyAIProfileWriteRequestSchema.json",
+      "message": "CompanyAIProfileWriteRequestSchema",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/CompanyPrivateCosProfileWriteRequestSchema.json",
+      "message": "CompanyPrivateCosProfileWriteRequestSchema",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/legacy-company-view.json",
+      "message": "legacyView",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/company-write-forged-actor.json",
+      "message": "CompanyAIProfileWriteRequestSchema",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    }
+  ],
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/CompanyAIProfileViewSchema.json",
+    "fixtures/CompanyAIProfileWriteRequestSchema.json",
+    "fixtures/CompanyPrivateCosProfileViewSchema.json",
+    "fixtures/CompanyPrivateCosProfileWriteRequestSchema.json",
+    "fixtures/company-write-forged-actor.json",
+    "fixtures/legacy-company-view.json",
+    "mobile/CompanyAIProfileViewSchema.json",
+    "mobile/CompanyAIProfileWriteRequestSchema.json",
+    "mobile/CompanyPrivateCosProfileViewSchema.json",
+    "mobile/CompanyPrivateCosProfileWriteRequestSchema.json"
+  ]
+}

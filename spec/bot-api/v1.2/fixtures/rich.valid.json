@@ -1,0 +1,8 @@
+{
+  "version": "io.atum.bot_api.rich/1",
+  "bot_id": "33333333-3333-4333-8333-333333333333",
+  "public_message_id": 42,
+  "notify": "silent",
+  "push_preview": "Summary ready",
+  "layout": "stack"
+}

@@ -1,0 +1,21 @@
+{
+  "companyRole": "company-cos",
+  "model": "nguyet-thuc",
+  "ownerRoom": "!u0DefaultChannel:example.invalid",
+  "companyDefinition": {
+    "revision": 7,
+    "displayName": "Example Assistant",
+    "companyName": "Example Co",
+    "instructions": "Answer briefly. Cite the handbook."
+  },
+  "homeIdentity": {
+    "company": "0a000000-0000-4000-8000-00000000c001",
+    "agent": "0a000000-0000-4000-8000-00000000a001",
+    "role": "company-cos",
+    "audienceKind": "company",
+    "audienceId": "0a000000-0000-4000-8000-00000000c001",
+    "room": "!u0DefaultChannel:example.invalid"
+  },
+  "contextEpoch": 0,
+  "definitionRevision": 7
+}

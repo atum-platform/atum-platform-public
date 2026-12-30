@@ -1,0 +1,34 @@
+{
+  "facts": {
+    "roomId": "!Gq7Lm0wXzRbT2c:atumplatform.com",
+    "eventId": "$ev1AbCdEfGhIjKl",
+    "agentUserId": "@atum-main-8c1e:atumplatform.com",
+    "encrypted": false,
+    "agentMembership": "join",
+    "ownerMembership": "join",
+    "profileClaimed": "full",
+    "profileUsed": "full",
+    "members": [
+      {
+        "userId": "@linh:atumplatform.com",
+        "membership": "join",
+        "kind": "human"
+      }
+    ],
+    "audienceComplete": true,
+    "claimEpoch": 7,
+    "audienceEpoch": 8,
+    "freshness": {
+      "source": "authoritative"
+    }
+  },
+  "expected": {
+    "verdict": "withhold",
+    "reason": "profile_downgraded",
+    "rerun": "reply_only",
+    "profileClaimed": "full",
+    "profileUsed": "full",
+    "profileAtPublish": "reply_only",
+    "tainted": true
+  }
+}

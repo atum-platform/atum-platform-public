@@ -1,0 +1,34 @@
+{
+  "original": {
+    "reservationId": "33333333-3333-4333-8333-333333333333",
+    "key": "settle:vector",
+    "receipts": [
+      {
+        "requestKey": "gw:vector-1",
+        "chargedMicroProtons": 300
+      },
+      {
+        "requestKey": "gw:vector-2",
+        "chargedMicroProtons": 400
+      }
+    ],
+    "computeSeconds": 120
+  },
+  "retry": {
+    "reservationId": "33333333-3333-4333-8333-333333333333",
+    "key": "settle:vector",
+    "receipts": [
+      {
+        "requestKey": "gw:vector-1",
+        "chargedMicroProtons": 301
+      },
+      {
+        "requestKey": "gw:vector-2",
+        "chargedMicroProtons": 400
+      }
+    ],
+    "computeSeconds": 120
+  },
+  "outcome": "request_conflict",
+  "closuresCreated": 1
+}

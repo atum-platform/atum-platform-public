@@ -1,0 +1,17 @@
+{
+  "profile": "atum.agent-sweep/1.1",
+  "operation": "claim",
+  "requestId": "32800000-0000-4000-8000-000000000011",
+  "leaseToken": "32800000-0000-4000-8000-000000000002",
+  "activity": {
+    "lastOwnerEvent": {
+      "eventId": "$warmup-owner:test",
+      "at": 1793010000000
+    },
+    "lastDialogueAt": null,
+    "busy": false,
+    "pendingWork": false,
+    "pendingApproval": false,
+    "typing": false
+  }
+}

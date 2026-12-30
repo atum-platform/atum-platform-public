@@ -1,0 +1,21 @@
+{
+  "original": {
+    "owner": "11111111-1111-4111-8111-111111111111",
+    "offerVersion": 1,
+    "actor": "support:test-operator",
+    "reason": "runtime_failure",
+    "faultEvidenceId": "44444444-4444-4444-8444-444444444444",
+    "key": "trial-extension:vector"
+  },
+  "retry": {
+    "owner": "11111111-1111-4111-8111-111111111111",
+    "offerVersion": 1,
+    "actor": "support:test-operator",
+    "reason": "control_plane_failure",
+    "faultEvidenceId": "44444444-4444-4444-8444-444444444444",
+    "key": "trial-extension:vector"
+  },
+  "outcome": "replayed",
+  "extensionCount": 1,
+  "grantCount": 1
+}

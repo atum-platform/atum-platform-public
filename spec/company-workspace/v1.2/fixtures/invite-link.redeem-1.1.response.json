@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 2,
+  "companyId": "1c200000-0000-4000-8000-000000000001",
+  "memberRef": "JDle0Nv3KQ9BfNKq-IM-sAoOQ1_ueYtjQz8llt4Y1Dc",
+  "role": "member",
+  "state": "active",
+  "link": {
+    "id": "1c200000-0000-4000-8000-000000000002",
+    "maxUses": 5,
+    "usesRemaining": 4,
+    "consumedNow": true,
+    "replayed": false
+  }
+}

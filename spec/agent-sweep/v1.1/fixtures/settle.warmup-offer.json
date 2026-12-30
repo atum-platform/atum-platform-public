@@ -1,0 +1,47 @@
+{
+  "profile": "atum.agent-sweep/1.1",
+  "operation": "settle",
+  "occurrenceId": "32800000-0000-4000-8000-000000000004",
+  "leaseToken": "32800000-0000-4000-8000-000000000002",
+  "resultFingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "usage": {
+    "computeSeconds": 121,
+    "modelAttempts": 1,
+    "inputTokens": 4000,
+    "outputTokens": 70,
+    "modelMicroProtons": 234567
+  },
+  "scan": {
+    "digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "watermarks": {
+      "googleMail": null,
+      "googleCalendar": null,
+      "atumChats": null,
+      "conversation": null,
+      "memory": null
+    },
+    "sources": [
+      {
+        "source": "conversation",
+        "status": "ok"
+      }
+    ]
+  },
+  "ownerEventWatermark": {
+    "eventId": "$warmup-owner:test",
+    "at": 1793010000000
+  },
+  "commit": {
+    "kind": "cloud",
+    "queueSeq": 7,
+    "expectedHomeGeneration": 4
+  },
+  "disposition": "offer",
+  "outcome": "answered",
+  "urgency": "normal",
+  "findingHashes": [],
+  "outbox": {
+    "outboxId": "32800000-0000-4000-8000-000000000006",
+    "bodySha256": "2222222222222222222222222222222222222222222222222222222222222222"
+  }
+}

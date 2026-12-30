@@ -1,0 +1,47 @@
+{
+  "request": {
+    "v": 1,
+    "id": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c19",
+    "effect_id": "11223344-5566-4778-899a-aabbccdde019",
+    "op": "mail.create_draft",
+    "args": {
+      "to": [
+        "linh.tran@lotus-lane.example"
+      ],
+      "cc": [
+        "ops@lotus-lane.example"
+      ],
+      "subject": "Re: Revised studio floorplan",
+      "body": "Hi Linh,\n\nThanks for sending the revised floorplan. Friday at 10:00 works on my side.\n\nBest,\nMinh",
+      "account_id": "MAIL-ACCT-LOTUS-01",
+      "reply_to_message_id": "MSG-MAC-55D9E1A4",
+      "external_content_read_in_turn": true
+    },
+    "owner_turn_id": "$m8Rp2yW0dXf3MnS9tZa5ZqB7oVeK4iHgP6jLuCs1FxN",
+    "expires_at": 1797818465000
+  },
+  "response": {
+    "v": 1,
+    "id": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c19",
+    "effect_id": "11223344-5566-4778-899a-aabbccdde019",
+    "status": "ok",
+    "result": {
+      "id": "DRAFT-MAC-71C4A2B0",
+      "preview": {
+        "to": [
+          "linh.tran@lotus-lane.example"
+        ],
+        "cc": [
+          "ops@lotus-lane.example"
+        ],
+        "account": "Lotus Lane Mail",
+        "subject": "Re: Revised studio floorplan",
+        "body": "Hi Linh,\n\nThanks for sending the revised floorplan. Friday at 10:00 works on my side.\n\nBest,\nMinh",
+        "body_bytes": 97,
+        "sent": false
+      },
+      "confirmed": false
+    }
+  },
+  "turn_dirty_at_dispatch": true
+}

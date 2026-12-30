@@ -1,0 +1,9 @@
+{
+  "steps": [
+    {
+      "from": "requested",
+      "to": "erased",
+      "event": "all_steps_erased"
+    }
+  ]
+}

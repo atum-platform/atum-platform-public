@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "from": "active",
+      "to": "deleting",
+      "event": "fence"
+    },
+    {
+      "from": "deleting",
+      "to": "active",
+      "event": "restore"
+    }
+  ]
+}

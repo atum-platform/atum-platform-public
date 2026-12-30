@@ -1,0 +1,64 @@
+{
+  "opens": [
+    {
+      "companyId": "15000000-0000-4000-8000-000000000001",
+      "participants": [
+        {
+          "memberRef": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "admissionEpoch": 2
+        },
+        {
+          "memberRef": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI",
+          "admissionEpoch": 1
+        }
+      ],
+      "conversationId": "15000000-0000-4000-8000-000000000002"
+    },
+    {
+      "companyId": "15000000-0000-4000-8000-000000000001",
+      "participants": [
+        {
+          "memberRef": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "admissionEpoch": 2
+        },
+        {
+          "memberRef": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI",
+          "admissionEpoch": 1
+        }
+      ],
+      "conversationId": "15000000-0000-4000-8000-000000000002"
+    },
+    {
+      "companyId": "15000000-0000-4000-8000-000000000001",
+      "participants": [
+        {
+          "memberRef": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "admissionEpoch": 2
+        },
+        {
+          "memberRef": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI",
+          "admissionEpoch": 1
+        },
+        {
+          "memberRef": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM",
+          "admissionEpoch": 1
+        }
+      ],
+      "conversationId": "15000000-0000-4000-8000-000000000003"
+    },
+    {
+      "companyId": "15000000-0000-4000-8000-000000000001",
+      "participants": [
+        {
+          "memberRef": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "admissionEpoch": 3
+        },
+        {
+          "memberRef": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI",
+          "admissionEpoch": 1
+        }
+      ],
+      "conversationId": "15000000-0000-4000-8000-000000000009"
+    }
+  ]
+}

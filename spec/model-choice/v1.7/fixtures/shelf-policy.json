@@ -1,0 +1,282 @@
+{
+  "profile": "atum.managed-model-policy/1",
+  "policyVersion": "2026-11-09.3",
+  "defaultModel": "nguyet-thuc",
+  "models": [
+    {
+      "alias": "nguyet-thuc",
+      "displayName": "Nguyệt Thực 1.3",
+      "providerModel": "openai/gpt-6-luna",
+      "providerCanonical": "openai/gpt-6-luna-20260922",
+      "providerContextBudget": 1050000,
+      "providerOutputLimit": 128000,
+      "contextBudget": 140000,
+      "outputBudget": 65536,
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "defaultEffort": "medium",
+      "inputUsdPerMtok": "0.20",
+      "outputUsdPerMtok": "0.75",
+      "maxTurnMicroProtons": 3749611500,
+      "supportsTools": true,
+      "inputModalities": [
+        "file",
+        "image",
+        "text"
+      ]
+    },
+    {
+      "alias": "nhat-thuc",
+      "displayName": "Nhật Thực 1.1",
+      "providerModel": "openai/gpt-6.1-sol",
+      "providerCanonical": "openai/gpt-6.1-sol-20260929",
+      "providerContextBudget": 1050000,
+      "providerOutputLimit": 128000,
+      "contextBudget": 120000,
+      "outputBudget": 65536,
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "defaultEffort": "medium",
+      "inputUsdPerMtok": "2.00",
+      "outputUsdPerMtok": "10.00",
+      "maxTurnMicroProtons": 43514496000,
+      "supportsTools": true,
+      "inputModalities": [
+        "file",
+        "image",
+        "text"
+      ]
+    },
+    {
+      "alias": "gemini",
+      "displayName": "Google: Gemini 3.8 Flash",
+      "providerModel": "google/gemini-3.8-flash",
+      "providerCanonical": "google/gemini-3.8-flash-20260902",
+      "providerContextBudget": 1048576,
+      "providerOutputLimit": 65536,
+      "contextBudget": 450000,
+      "outputBudget": 16384,
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "defaultEffort": "medium",
+      "inputModalities": [
+        "text"
+      ],
+      "inputUsdPerMtok": "0.825",
+      "outputUsdPerMtok": "4.125",
+      "maxTurnMicroProtons": 21327340500,
+      "supportsTools": true
+    },
+    {
+      "alias": "glm",
+      "displayName": "Z.ai: GLM 5.3 Flash",
+      "providerModel": "z-ai/glm-5.3-flash",
+      "providerCanonical": "z-ai/glm-5.3-flash-20260826",
+      "providerContextBudget": 1048576,
+      "providerOutputLimit": 131072,
+      "contextBudget": 1000000,
+      "outputBudget": 16384,
+      "efforts": [
+        "low",
+        "high"
+      ],
+      "defaultEffort": "high",
+      "inputModalities": [
+        "text"
+      ],
+      "inputUsdPerMtok": "0.0335",
+      "outputUsdPerMtok": "0.083",
+      "maxTurnMicroProtons": 1694196000,
+      "supportsTools": true
+    },
+    {
+      "alias": "sonnet",
+      "displayName": "Anthropic: Claude Sonnet 5.5",
+      "providerModel": "anthropic/claude-sonnet-5.5",
+      "providerCanonical": "anthropic/claude-sonnet-5.5-20260928",
+      "providerContextBudget": 1000000,
+      "providerOutputLimit": 128000,
+      "contextBudget": 128000,
+      "outputBudget": 16384,
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "defaultEffort": "high",
+      "inputModalities": [
+        "text"
+      ],
+      "inputUsdPerMtok": "2",
+      "outputUsdPerMtok": "10",
+      "maxTurnMicroProtons": 32845824000,
+      "supportsTools": true
+    },
+    {
+      "alias": "opus",
+      "displayName": "Anthropic: Claude Opus 5.5",
+      "providerModel": "anthropic/claude-opus-5.5",
+      "providerCanonical": "anthropic/claude-opus-5.5-20260921",
+      "providerContextBudget": 1000000,
+      "providerOutputLimit": 128000,
+      "contextBudget": 128000,
+      "outputBudget": 16384,
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "defaultEffort": "high",
+      "inputModalities": [
+        "text"
+      ],
+      "inputUsdPerMtok": "4",
+      "outputUsdPerMtok": "20",
+      "maxTurnMicroProtons": 65691648000,
+      "supportsTools": true
+    },
+    {
+      "alias": "gemini-pro",
+      "displayName": "Google: Gemini 3.1 Pro Preview",
+      "providerModel": "google/gemini-3.1-pro-preview",
+      "providerCanonical": "google/gemini-3.1-pro-preview-20260219",
+      "providerContextBudget": 1048576,
+      "providerOutputLimit": 65536,
+      "contextBudget": 128000,
+      "outputBudget": 16384,
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "defaultEffort": "medium",
+      "inputModalities": [
+        "text"
+      ],
+      "inputUsdPerMtok": "2",
+      "outputUsdPerMtok": "12",
+      "maxTurnMicroProtons": 21996765000,
+      "supportsTools": true
+    },
+    {
+      "alias": "grok",
+      "displayName": "SpaceXAI: Grok 4.7",
+      "providerModel": "x-ai/grok-4.7",
+      "providerCanonical": "x-ai/grok-4.7-20260916",
+      "providerContextBudget": 500000,
+      "providerOutputLimit": 450000,
+      "contextBudget": 128000,
+      "outputBudget": 16384,
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "defaultEffort": "high",
+      "inputModalities": [
+        "text"
+      ],
+      "inputUsdPerMtok": "2",
+      "outputUsdPerMtok": "6",
+      "maxTurnMicroProtons": 17219182500,
+      "supportsTools": true
+    },
+    {
+      "alias": "deepseek",
+      "displayName": "DeepSeek: DeepSeek V4.1 Flash 1017",
+      "providerModel": "deepseek/deepseek-v4.1-flash-1017",
+      "providerCanonical": "deepseek/deepseek-v4.1-flash-20261017",
+      "providerContextBudget": 1048576,
+      "providerOutputLimit": 943718,
+      "contextBudget": 128000,
+      "outputBudget": 16384,
+      "efforts": [
+        "low",
+        "high"
+      ],
+      "defaultEffort": "high",
+      "inputModalities": [
+        "text"
+      ],
+      "inputUsdPerMtok": "0.006",
+      "outputUsdPerMtok": "0.5",
+      "maxTurnMicroProtons": 435456000,
+      "supportsTools": true
+    },
+    {
+      "alias": "kimi",
+      "displayName": "MoonshotAI: Kimi K3.1 Pro",
+      "providerModel": "moonshotai/kimi-k3.1-pro",
+      "providerCanonical": "moonshotai/kimi-k3.1-pro-20261023",
+      "providerContextBudget": 1048576,
+      "providerOutputLimit": 943718,
+      "contextBudget": 128000,
+      "outputBudget": 16384,
+      "efforts": [
+        "low",
+        "high"
+      ],
+      "defaultEffort": "high",
+      "inputModalities": [
+        "text"
+      ],
+      "inputUsdPerMtok": "2",
+      "outputUsdPerMtok": "10",
+      "maxTurnMicroProtons": 20404224000,
+      "supportsTools": true
+    },
+    {
+      "alias": "qwen",
+      "displayName": "Qwen: Qwen3.8 2.4T A95B",
+      "providerModel": "qwen/qwen3.8-2.4t-a95b",
+      "providerCanonical": "qwen/qwen3.8-2.4t-a95b-20260812",
+      "providerContextBudget": 1048576,
+      "providerOutputLimit": 131072,
+      "contextBudget": 128000,
+      "outputBudget": 16384,
+      "efforts": [
+        "low",
+        "medium"
+      ],
+      "defaultEffort": "medium",
+      "inputModalities": [
+        "text"
+      ],
+      "inputUsdPerMtok": "2",
+      "outputUsdPerMtok": "6",
+      "maxTurnMicroProtons": 17219182500,
+      "supportsTools": true
+    },
+    {
+      "alias": "glm-plus",
+      "displayName": "Z.ai: GLM 5.3 FlashX",
+      "providerModel": "z-ai/glm-5.3-flashx",
+      "providerCanonical": "z-ai/glm-5.3-flashx-20260918",
+      "providerContextBudget": 1048576,
+      "providerOutputLimit": 131072,
+      "contextBudget": 128000,
+      "outputBudget": 16384,
+      "efforts": [
+        "low",
+        "high"
+      ],
+      "defaultEffort": "high",
+      "inputModalities": [
+        "text"
+      ],
+      "inputUsdPerMtok": "0.37",
+      "outputUsdPerMtok": "1.25",
+      "maxTurnMicroProtons": 3297024000,
+      "supportsTools": true
+    }
+  ]
+}

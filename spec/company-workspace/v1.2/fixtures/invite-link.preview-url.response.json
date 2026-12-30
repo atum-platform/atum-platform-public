@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 3,
+  "company": {
+    "id": "1c200000-0000-4000-8000-000000000001",
+    "displayName": "Công ty Atum"
+  },
+  "role": "member",
+  "inviter": {
+    "handle": "minh",
+    "displayName": "Minh"
+  },
+  "expiresAt": 1793145600,
+  "maxUses": 5,
+  "usesRemaining": 5,
+  "url": "https://atumplatform.com/j/tNBX70Sni05aJMhUYFqcfxupEjBKMa-Ve_gk3HuxqTA"
+}

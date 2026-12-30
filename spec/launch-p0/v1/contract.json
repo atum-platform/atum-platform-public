@@ -1,0 +1,637 @@
+{
+  "contract_id": "atum.launch-p0",
+  "version": 1,
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "artifacts.json",
+    "contract.json",
+    "fixtures/artifact-without-integration-owner.json",
+    "fixtures/pin-with-a-tag-as-commit.json",
+    "fixtures/probe-without-enough-negatives.json",
+    "ledger.json",
+    "pins.json",
+    "probes.json"
+  ],
+  "rows": [
+    "G8-01",
+    "G2-00j"
+  ],
+  "types": {
+    "row": {
+      "type": "string",
+      "min": 4,
+      "max": 12,
+      "pattern": "G[1-8]-[0-9]{2}[a-z]{0,2}([·][A-Z]{2})?"
+    },
+    "stream": {
+      "enum": [
+        "CO",
+        "RT",
+        "DA",
+        "UI",
+        "HO",
+        "CM",
+        "CX",
+        "AW",
+        "KS",
+        "ID",
+        "LG",
+        "DC",
+        "RL",
+        "SC",
+        "WB",
+        "MO",
+        "AD",
+        "OW"
+      ]
+    },
+    "date": {
+      "type": "string",
+      "min": 10,
+      "max": 10,
+      "pattern": "20[0-9]{2}-[01][0-9]-[0-3][0-9]"
+    },
+    "artifact": {
+      "type": "object",
+      "required": {
+        "id": {
+          "type": "string",
+          "min": 1,
+          "max": 64,
+          "pattern": "[a-z0-9-]+"
+        },
+        "name": {
+          "type": "string",
+          "min": 1,
+          "max": 300
+        },
+        "builders": {
+          "type": "array",
+          "items": {
+            "ref": "stream"
+          },
+          "min": 1,
+          "max": 4,
+          "unique": true
+        },
+        "integrationOwner": {
+          "ref": "stream"
+        },
+        "distributors": {
+          "type": "array",
+          "items": {
+            "ref": "stream"
+          },
+          "min": 1,
+          "max": 3,
+          "unique": true
+        },
+        "repository": {
+          "enum": [
+            "atum-app",
+            "atum-platform",
+            "new-gpl-repository",
+            "per-item-format"
+          ]
+        },
+        "packagePath": {
+          "type": "string",
+          "min": 1,
+          "max": 300
+        },
+        "runsOn": {
+          "type": "string",
+          "min": 1,
+          "max": 300
+        },
+        "releaseManifestKey": {
+          "type": "string",
+          "min": 1,
+          "max": 120
+        },
+        "pins": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "min": 1,
+            "max": 64,
+            "pattern": "[a-z0-9-]+"
+          },
+          "min": 0,
+          "max": 8,
+          "unique": true
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "ref": "row"
+          },
+          "min": 1,
+          "max": 12,
+          "unique": true
+        },
+        "licence": {
+          "type": "string",
+          "min": 1,
+          "max": 120
+        }
+      },
+      "optional": {
+        "notes": {
+          "type": "string",
+          "min": 1,
+          "max": 1200
+        }
+      }
+    },
+    "pin": {
+      "type": "object",
+      "required": {
+        "id": {
+          "type": "string",
+          "min": 1,
+          "max": 64,
+          "pattern": "[a-z0-9-]+"
+        },
+        "component": {
+          "type": "string",
+          "min": 1,
+          "max": 120
+        },
+        "upstream": {
+          "type": "string",
+          "min": 9,
+          "max": 300,
+          "pattern": "https://[!-~]+"
+        },
+        "licence": {
+          "type": "string",
+          "min": 1,
+          "max": 120
+        },
+        "pin": {
+          "type": "string",
+          "min": 1,
+          "max": 64
+        },
+        "commit": {
+          "anyOf": [
+            {
+              "type": "string",
+              "min": 40,
+              "max": 40,
+              "pattern": "[0-9a-f]{40}"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "min": 71,
+              "max": 71,
+              "pattern": "sha256:[0-9a-f]{64}"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "deployed",
+            "chosen",
+            "candidate",
+            "follows",
+            "reused",
+            "evaluated_not_adopted"
+          ]
+        },
+        "decidedIn": {
+          "type": "array",
+          "items": {
+            "ref": "row"
+          },
+          "min": 1,
+          "max": 6,
+          "unique": true
+        },
+        "latestUpstream": {
+          "type": "string",
+          "min": 1,
+          "max": 160
+        }
+      },
+      "optional": {
+        "note": {
+          "type": "string",
+          "min": 1,
+          "max": 1200
+        },
+        "assets": {
+          "type": "array",
+          "min": 1,
+          "max": 8,
+          "items": {
+            "type": "object",
+            "required": {
+              "platform": {
+                "type": "string",
+                "min": 1,
+                "max": 40,
+                "pattern": "[a-z0-9-]+"
+              },
+              "name": {
+                "type": "string",
+                "min": 1,
+                "max": 120,
+                "pattern": "[!-~]+"
+              },
+              "size": {
+                "type": "integer",
+                "min": 1,
+                "max": 9007199254740991
+              },
+              "digest": {
+                "type": "string",
+                "min": 71,
+                "max": 71,
+                "pattern": "sha256:[0-9a-f]{64}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "ledger_entry": {
+      "type": "object",
+      "required": {
+        "contract": {
+          "type": "string",
+          "min": 1,
+          "max": 80
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "ref": "row"
+          },
+          "min": 0,
+          "max": 12,
+          "unique": true
+        },
+        "consumers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "min": 1,
+            "max": 80
+          },
+          "min": 1,
+          "max": 16
+        },
+        "owners": {
+          "type": "array",
+          "items": {
+            "ref": "stream"
+          },
+          "min": 1,
+          "max": 6,
+          "unique": true
+        },
+        "proof": {
+          "type": "string",
+          "min": 1,
+          "max": 1200
+        },
+        "gap": {
+          "type": "string",
+          "min": 1,
+          "max": 1200
+        },
+        "disposition": {
+          "enum": [
+            "land_now",
+            "agree_then_land",
+            "propose",
+            "provider_gap",
+            "row_missing",
+            "exists"
+          ]
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "ref": "row"
+          },
+          "min": 0,
+          "max": 12,
+          "unique": true
+        },
+        "next": {
+          "type": "string",
+          "min": 1,
+          "max": 1200
+        }
+      }
+    },
+    "probe_case": {
+      "type": "object",
+      "required": {
+        "id": {
+          "type": "string",
+          "min": 1,
+          "max": 40,
+          "pattern": "[A-Z][0-9]{1,2}[a-z]?-[a-z0-9-]+"
+        },
+        "action": {
+          "type": "string",
+          "min": 1,
+          "max": 1200
+        },
+        "expect": {
+          "type": "string",
+          "min": 1,
+          "max": 1200
+        }
+      }
+    },
+    "probe": {
+      "type": "object",
+      "required": {
+        "id": {
+          "enum": [
+            "Q1",
+            "Q4"
+          ]
+        },
+        "question": {
+          "type": "string",
+          "min": 1,
+          "max": 1200
+        },
+        "blocksOnly": {
+          "type": "array",
+          "items": {
+            "ref": "row"
+          },
+          "min": 1,
+          "max": 8,
+          "unique": true
+        },
+        "where": {
+          "type": "string",
+          "min": 1,
+          "max": 1200
+        },
+        "subjects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "min": 1,
+            "max": 1200
+          },
+          "min": 1,
+          "max": 8
+        },
+        "setup": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "min": 1,
+            "max": 1200
+          },
+          "min": 1,
+          "max": 12
+        },
+        "positives": {
+          "type": "array",
+          "items": {
+            "ref": "probe_case"
+          },
+          "min": 1,
+          "max": 12
+        },
+        "negatives": {
+          "type": "array",
+          "items": {
+            "ref": "probe_case"
+          },
+          "min": 3,
+          "max": 16
+        },
+        "pass": {
+          "type": "string",
+          "min": 1,
+          "max": 1200
+        },
+        "fail": {
+          "type": "string",
+          "min": 1,
+          "max": 1200
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "min": 1,
+            "max": 1200
+          },
+          "min": 1,
+          "max": 8
+        },
+        "predicted": {
+          "type": "object",
+          "required": {
+            "result": {
+              "enum": [
+                "fail_provider_absent",
+                "fail",
+                "pass",
+                "unknown"
+              ]
+            },
+            "basis": {
+              "type": "string",
+              "min": 1,
+              "max": 1200
+            }
+          }
+        },
+        "status": {
+          "enum": [
+            "defined_not_run",
+            "run_pass",
+            "run_fail"
+          ]
+        },
+        "statusReason": {
+          "type": "string",
+          "min": 1,
+          "max": 1200
+        }
+      }
+    }
+  },
+  "directions": {
+    "document": {
+      "description": "Data documents held by CO.",
+      "forbidden_fields": [
+        "token",
+        "accessToken",
+        "password",
+        "secret"
+      ]
+    }
+  },
+  "messages": {
+    "artifact_manifest": {
+      "direction": "document",
+      "schema": {
+        "type": "object",
+        "required": {
+          "asOf": {
+            "ref": "date"
+          },
+          "artifacts": {
+            "type": "array",
+            "items": {
+              "ref": "artifact"
+            },
+            "min": 1,
+            "max": 40
+          }
+        }
+      }
+    },
+    "pins": {
+      "direction": "document",
+      "schema": {
+        "type": "object",
+        "required": {
+          "asOf": {
+            "ref": "date"
+          },
+          "checkedWith": {
+            "type": "string",
+            "min": 1,
+            "max": 1200
+          },
+          "pins": {
+            "type": "array",
+            "items": {
+              "ref": "pin"
+            },
+            "min": 1,
+            "max": 40
+          }
+        }
+      }
+    },
+    "capability_ledger": {
+      "direction": "document",
+      "schema": {
+        "type": "object",
+        "required": {
+          "asOf": {
+            "ref": "date"
+          },
+          "baseline": {
+            "type": "object",
+            "required": {
+              "atumPlatform": {
+                "type": "string",
+                "min": 8,
+                "max": 40,
+                "pattern": "[0-9a-f]+"
+              },
+              "atumApp": {
+                "type": "string",
+                "min": 8,
+                "max": 40,
+                "pattern": "[0-9a-f]+"
+              },
+              "atumAppLaunchUi": {
+                "type": "string",
+                "min": 8,
+                "max": 40,
+                "pattern": "[0-9a-f]+"
+              }
+            }
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "ref": "ledger_entry"
+            },
+            "min": 1,
+            "max": 60
+          }
+        }
+      }
+    },
+    "probes": {
+      "direction": "document",
+      "schema": {
+        "type": "object",
+        "required": {
+          "asOf": {
+            "ref": "date"
+          },
+          "probes": {
+            "type": "array",
+            "items": {
+              "ref": "probe"
+            },
+            "min": 2,
+            "max": 2
+          }
+        }
+      }
+    }
+  },
+  "fixtures": [
+    {
+      "file": "artifacts.json",
+      "message": "artifact_manifest",
+      "expect": "accept"
+    },
+    {
+      "file": "pins.json",
+      "message": "pins",
+      "expect": "accept"
+    },
+    {
+      "file": "ledger.json",
+      "message": "capability_ledger",
+      "expect": "accept"
+    },
+    {
+      "file": "probes.json",
+      "message": "probes",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/artifact-without-integration-owner.json",
+      "message": "artifact_manifest",
+      "expect": "reject",
+      "violation": "missing"
+    },
+    {
+      "file": "fixtures/probe-without-enough-negatives.json",
+      "message": "probes",
+      "expect": "reject",
+      "violation": "bound"
+    },
+    {
+      "file": "fixtures/pin-with-a-tag-as-commit.json",
+      "message": "pins",
+      "expect": "reject",
+      "violation": "variant"
+    }
+  ]
+}

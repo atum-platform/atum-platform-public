@@ -1,0 +1,42 @@
+{
+  "erasureId": "14141414-1414-4414-8414-141414141414",
+  "storageEraseRequestId": "44444444-4444-4444-8444-444444444444",
+  "ownerUserId": "@owner:atum.example",
+  "eraseEpoch": 3,
+  "scope": "agent_deletion",
+  "outcome": "complete",
+  "steps": [
+    {
+      "scope": "browser_profiles",
+      "outcome": "erased",
+      "completedAt": 1800000000000
+    },
+    {
+      "scope": "retained_bundles",
+      "outcome": "erased",
+      "completedAt": 1800000000000
+    },
+    {
+      "scope": "snapshots",
+      "outcome": "erased",
+      "completedAt": 1800000000000
+    },
+    {
+      "scope": "backups",
+      "outcome": "erased",
+      "completedAt": 1800000000000
+    },
+    {
+      "scope": "pending_transfers",
+      "outcome": "erased",
+      "completedAt": 1800000000000
+    },
+    {
+      "scope": "mac_scratch",
+      "outcome": "erased",
+      "completedAt": 1800000000000
+    }
+  ],
+  "pendingAcknowledgements": [],
+  "tombstoneCommitted": true
+}

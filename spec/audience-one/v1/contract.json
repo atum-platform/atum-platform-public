@@ -1,0 +1,590 @@
+{
+  "profile": "atum.audience-one/1",
+  "status": "frozen-integration-fixture",
+  "frozen_at": "2026-08-04",
+  "protocol": {
+    "published_action_release": "0.7.1",
+    "published_action_tag": "atum-protocol-v0.7.1",
+    "published_action_sha256": "f7e4b2037b88abad9f602e02c4e43080414958ce72bbcb16e107d91f2edd7887",
+    "next_release_owner": "P1",
+    "next_release": "0.7.2",
+    "compatibility": "strictly-additive",
+    "rule": "0.7.2 may add device transport types and optional host projections but must preserve every 0.7.1 provider request, response, error, and conformance vector unchanged"
+  },
+  "migration_allocations": [
+    {
+      "number": "0029",
+      "owner": "P1",
+      "scope": "durable generic action proposals, executions, attempts, receipts, and audit"
+    },
+    {
+      "number": "0030",
+      "owner": "P1",
+      "scope": "device installation, short-lived pairing, scoped credential metadata, presence, lease, and revocation state"
+    }
+  ],
+  "ownership": {
+    "P1": [
+      "server DTO implementation and route handlers",
+      "authenticated identity derivation, authorization, expiry, fencing, rotation, and revocation",
+      "failure-triplet Trợ lý message emission using copy key failure.owner_message",
+      "per-user server-persisted completion-badge viewed state",
+      "0.7.2 release with every 0.7.1 vector passing unchanged"
+    ],
+    "P2": [
+      "browser view-model adapters and host-owned rendering",
+      "canonical cross-device copy amendments after F0",
+      "failure card, Trợ lý message, and Action Workspace link rendering"
+    ],
+    "P3": [
+      "companion view-model adapters and device transport client",
+      "consumption of canonical copy without a second voice table",
+      "signed clean-machine-installable staging build",
+      "executable Hermes-versus-Lite Vietnamese register evaluation"
+    ],
+    "I1": [
+      "real server binding and staging assembly",
+      "Andy staging provisioning and enablement",
+      "real-device VoiceOver and accessibility acceptance",
+      "the same Hermes-versus-Lite Vietnamese register gate used by P3"
+    ]
+  },
+  "auth_contexts": {
+    "owner_session_csrf": "route derives the active Atum owner from the browser session and validates CSRF; no user identity is accepted from JSON",
+    "pairing_code_possession": "one-time short-lived pairing code plus installation nonce; exchange returns the device bearer once and stores only its digest server-side",
+    "device_bearer": "route authenticates the installation from a revocable scoped bearer; JSON cannot select owner or installation",
+    "device_bearer_lease": "device bearer plus execution lease token and monotonically increasing fence; route derives installation and execution authority",
+    "owner_session_path": "route derives the owner from the browser session, validates CSRF, and treats the path installation id only as an owner-scoped lookup"
+  },
+  "routes": [
+    {
+      "id": "pairing.request",
+      "method": "POST",
+      "path": "/api/devices/pairing/request",
+      "auth": "owner_session_csrf",
+      "request_dto": "PairingRequest",
+      "response_dto": "PairingOffer",
+      "owner": "P1"
+    },
+    {
+      "id": "pairing.exchange",
+      "method": "POST",
+      "path": "/api/devices/pairing/exchange",
+      "auth": "pairing_code_possession",
+      "request_dto": "PairingExchange",
+      "response_dto": "PairingGrant",
+      "owner": "P1"
+    },
+    {
+      "id": "device.heartbeat",
+      "method": "POST",
+      "path": "/api/devices/heartbeat",
+      "auth": "device_bearer",
+      "request_dto": "Heartbeat",
+      "response_dto": "HeartbeatAck",
+      "owner": "P1"
+    },
+    {
+      "id": "device.credential.rotate",
+      "method": "POST",
+      "path": "/api/devices/credential/rotate",
+      "auth": "device_bearer",
+      "request_dto": "CredentialRotationRequest",
+      "response_dto": "CredentialRotationGrant",
+      "owner": "P1"
+    },
+    {
+      "id": "execution.claim",
+      "method": "POST",
+      "path": "/api/device-jobs/claim",
+      "auth": "device_bearer",
+      "request_dto": "Claim",
+      "response_dto": "ClaimResult",
+      "owner": "P1"
+    },
+    {
+      "id": "execution.renew",
+      "method": "POST",
+      "path": "/api/device-jobs/{execution_id}/renew",
+      "auth": "device_bearer_lease",
+      "request_dto": "Renew",
+      "response_dto": "LeaseAck",
+      "owner": "P1"
+    },
+    {
+      "id": "execution.progress",
+      "method": "POST",
+      "path": "/api/device-jobs/{execution_id}/progress",
+      "auth": "device_bearer_lease",
+      "request_dto": "Progress",
+      "response_dto": "ProgressAck",
+      "owner": "P1"
+    },
+    {
+      "id": "execution.settle",
+      "method": "POST",
+      "path": "/api/device-jobs/{execution_id}/settle",
+      "auth": "device_bearer_lease",
+      "request_dto": "Settle",
+      "response_dto": "SettlementAck",
+      "owner": "P1"
+    },
+    {
+      "id": "device.revoke",
+      "method": "POST",
+      "path": "/api/devices/{installation_id}/revoke",
+      "auth": "owner_session_path",
+      "request_dto": "Revoke",
+      "response_dto": "RevocationAck",
+      "owner": "P1"
+    }
+  ],
+  "dtos": {
+    "PairingRequest": {
+      "required": ["profile", "display_name"],
+      "optional": [],
+      "forbidden": ["user_id", "installation_id", "credential", "expires_at"]
+    },
+    "PairingOffer": {
+      "required": ["profile", "pairing_id", "pairing_code", "expires_at"],
+      "optional": [],
+      "server_owned": ["pairing_id", "pairing_code", "expires_at"]
+    },
+    "PairingExchange": {
+      "required": ["profile", "pairing_code", "installation_nonce", "device_name", "client_version"],
+      "optional": ["device_model", "os_version"],
+      "forbidden": ["user_id", "installation_id", "credential", "credential_digest"]
+    },
+    "PairingGrant": {
+      "required": ["profile", "installation_id", "device_credential", "credential_expires_at", "heartbeat_interval_seconds", "execution_request_signing_public_key", "execution_request_signing_key_id"],
+      "optional": [],
+      "server_owned": ["installation_id", "device_credential", "credential_expires_at", "heartbeat_interval_seconds", "execution_request_signing_public_key", "execution_request_signing_key_id"]
+    },
+    "CredentialRotationRequest": {
+      "required": ["profile"],
+      "optional": [],
+      "forbidden": ["user_id", "installation_id", "credential", "new_credential"]
+    },
+    "CredentialRotationGrant": {
+      "required": ["profile", "installation_id", "device_credential", "credential_expires_at", "rotated_grace_expires_at", "replayed"],
+      "optional": [],
+      "server_owned": ["installation_id", "device_credential", "credential_expires_at", "rotated_grace_expires_at", "replayed"]
+    },
+    "Heartbeat": {
+      "required": ["profile", "boot_id", "presence", "client_version", "sent_at"],
+      "optional": ["active_execution_id"],
+      "forbidden": ["user_id", "installation_id", "credential", "expires_at"]
+    },
+    "HeartbeatAck": {
+      "required": ["profile", "accepted_at", "next_heartbeat_seconds", "credential_state"],
+      "optional": ["minimum_client_version"],
+      "server_owned": ["accepted_at", "next_heartbeat_seconds", "credential_state", "minimum_client_version"]
+    },
+    "Claim": {
+      "required": ["profile", "boot_id", "capabilities", "client_version"],
+      "optional": [],
+      "forbidden": ["user_id", "installation_id", "execution_id", "proposal_id", "credential"]
+    },
+    "ClaimResult": {
+      "required": ["profile", "result"],
+      "optional": ["execution"],
+      "server_owned": ["result", "execution"]
+    },
+    "Renew": {
+      "required": ["profile", "boot_id", "lease_token", "lease_fence", "sent_at"],
+      "optional": [],
+      "forbidden": ["user_id", "installation_id", "state", "expires_at"]
+    },
+    "LeaseAck": {
+      "required": ["profile", "execution_id", "lease_fence", "lease_expires_at"],
+      "optional": [],
+      "server_owned": ["execution_id", "lease_fence", "lease_expires_at"]
+    },
+    "Progress": {
+      "required": ["profile", "boot_id", "lease_token", "lease_fence", "sequence", "state", "label", "sent_at"],
+      "optional": ["detail"],
+      "forbidden": ["user_id", "installation_id", "terminal", "receipt"]
+    },
+    "ProgressAck": {
+      "required": ["profile", "execution_id", "accepted_sequence", "authoritative_state"],
+      "optional": [],
+      "server_owned": ["execution_id", "accepted_sequence", "authoritative_state"]
+    },
+    "Settle": {
+      "required": ["profile", "boot_id", "lease_token", "lease_fence", "outcome", "message", "resource_refs", "completed_at"],
+      "optional": ["failure"],
+      "forbidden": ["user_id", "installation_id", "receipt_id", "proposal_id", "app_id", "app_version_id"]
+    },
+    "SettlementAck": {
+      "required": ["profile", "execution_id", "receipt_id", "authoritative_state", "replayed"],
+      "optional": [],
+      "server_owned": ["execution_id", "receipt_id", "authoritative_state", "replayed"]
+    },
+    "Revoke": {
+      "required": ["profile", "reason"],
+      "optional": [],
+      "forbidden": ["user_id", "installation_id", "credential", "revoked_at"]
+    },
+    "RevocationAck": {
+      "required": ["profile", "installation_id", "state", "revoked_at"],
+      "optional": [],
+      "server_owned": ["installation_id", "state", "revoked_at"]
+    }
+  },
+  "enums": {
+    "pairing_state": ["issued", "exchanged", "expired", "revoked"],
+    "proposal_state": ["proposed", "approved", "declined", "expired", "cancelled"],
+    "installation_state": ["paired", "online", "stale", "offline", "revoked", "unpaired"],
+    "presence": ["online", "running", "partial", "uncertain"],
+    "claim_result": ["none", "claimed"],
+    "execution_state": ["approved", "queued", "waiting", "claimed", "running", "partial", "uncertain", "succeeded", "failed", "cancelled", "interrupted", "revoked"],
+    "progress_state": ["running", "partial", "uncertain"],
+    "settlement_outcome": ["succeeded", "partial", "failed", "cancelled"],
+    "credential_state": ["active", "rotate", "revoked"],
+    "resource_kind": ["artifact", "document", "image", "file"]
+  },
+  "transitions": {
+    "pairing": ["issued->exchanged", "issued->expired", "issued->revoked", "exchanged->revoked"],
+    "proposal": ["proposed->approved", "proposed->declined", "proposed->expired", "proposed->cancelled"],
+    "installation": ["paired->online", "paired->revoked", "online->stale", "online->revoked", "stale->online", "stale->offline", "stale->revoked", "offline->online", "offline->revoked", "revoked->unpaired"],
+    "execution": ["approved->queued", "approved->cancelled", "queued->waiting", "queued->claimed", "queued->cancelled", "queued->revoked", "waiting->claimed", "waiting->cancelled", "waiting->interrupted", "waiting->revoked", "claimed->running", "claimed->uncertain", "claimed->cancelled", "claimed->revoked", "running->partial", "running->uncertain", "running->succeeded", "running->failed", "running->cancelled", "running->interrupted", "running->revoked", "uncertain->running", "uncertain->partial", "uncertain->succeeded", "uncertain->failed", "uncertain->cancelled", "uncertain->interrupted", "uncertain->revoked"]
+  },
+  "errors": [
+    {"code": "invalid_request", "http": 400, "retryable": false},
+    {"code": "unauthorized", "http": 401, "retryable": false},
+    {"code": "revoked", "http": 403, "retryable": false},
+    {"code": "not_found", "http": 404, "retryable": false},
+    {"code": "policy_denied", "http": 403, "retryable": false},
+    {"code": "action_expired", "http": 410, "retryable": false},
+    {"code": "pairing_expired", "http": 410, "retryable": false},
+    {"code": "pairing_consumed", "http": 409, "retryable": false},
+    {"code": "idempotency_conflict", "http": 409, "retryable": false},
+    {"code": "lease_conflict", "http": 409, "retryable": false},
+    {"code": "reconciliation_required", "http": 409, "retryable": true, "requires_retry_after": true},
+    {"code": "rate_limited", "http": 429, "retryable": true, "requires_retry_after": true},
+    {"code": "update_required", "http": 426, "retryable": false},
+    {"code": "provider_unavailable", "http": 503, "retryable": true, "requires_retry_after": true}
+  ],
+  "view_models": {
+    "browser": [
+      {
+        "name": "ActionCard",
+        "required": ["proposal_id", "state", "summary", "copy_key", "workspace_path", "updated_at"],
+        "rules": ["state_uses_proposal_or_execution_enum", "compact_by_default", "bounded_progress", "no_raw_params", "no_raw_url"]
+      },
+      {
+        "name": "ActionWorkspace",
+        "required": ["proposal_id", "state", "summary", "details", "risk", "confirmation_tier", "resource_refs"],
+        "rules": ["host_owned", "phone_approval", "two_step_destructive_confirmation", "exact_resource_refs"]
+      },
+      {
+        "name": "DevicePresence",
+        "required": ["installation_id", "display_name", "state", "last_seen_at", "copy_key"],
+        "rules": ["state_uses_installation_enum", "owner_scoped", "stale_is_derived_from_server_ttl", "stale_is_not_online", "revoke_available"]
+      },
+      {
+        "name": "FailureTriplet",
+        "required": ["proposal_id", "execution_id", "outcome_message", "card_copy_key", "assistant_message_copy_key", "workspace_path"],
+        "rules": ["outcome_message_is_one_line_URL_free_and_at_most_200_characters", "P1_emits_message", "P2_renders_and_links", "retry_creates_new_proposal"]
+      },
+      {
+        "name": "CompletionBadge",
+        "required": ["execution_id", "conversation_id", "copy_key", "viewed", "completed_at"],
+        "rules": ["viewed_is_server_persisted_per_user", "discoverable_outside_current_conversation"]
+      }
+    ],
+    "companion": [
+      {
+        "name": "CompanionSetup",
+        "required": ["state", "copy_key", "primary_action", "can_unpair"],
+        "rules": ["oauth_and_pairing_are_distinct", "no_credential_in_view_model", "fail_closed_on_integrity"]
+      },
+      {
+        "name": "CompanionExecution",
+        "required": ["execution_id", "state", "copy_key", "latest_label", "updated_at"],
+        "rules": ["one_active_lease", "bounded_detail", "uncertain_is_not_success"]
+      },
+      {
+        "name": "CompanionHealth",
+        "required": ["presence", "copy_key", "last_heartbeat_at", "update_required"],
+        "rules": ["runtime_and_transport_health_are_distinct", "revocation_is_terminal_until_repair"]
+      }
+    ]
+  },
+  "copy_parameters": {
+    "device_name": "server-supplied bounded display name rendered as escaped text; fallback is máy tính đã ghép nối / paired Mac",
+    "specialist_name": "server-supplied bounded app display name rendered as escaped text",
+    "pairing_code": "server-supplied 13-character human-safe Base32 code (65 bits) rendered as grouped text and never included in logs or announcements"
+  },
+  "presentation_rules": [
+    "host chrome speaks in neutral Vietnamese-first product voice",
+    "failure.owner_message speaks in the assistant first person and never hardcodes the chosen assistant name",
+    "P3 localizes Progress.label and Progress.detail from a reviewed local catalog using the claimed execution locale",
+    "P2 renders bounded progress presentation verbatim and never machine-translates it at runtime",
+    "copy interpolation accepts only declared parameters and always renders them as text"
+  ],
+  "transport_rules": [
+    "pairing exchange is one-time; a lost first credential response requires a new pairing offer rather than replaying raw credential material",
+    "claim is idempotent per authenticated installation, boot_id, and current eligible execution",
+    "renew and progress are idempotent per execution_id, lease_fence, and progress sequence",
+    "settle idempotency is the tuple execution_id, lease_fence, outcome, completed_at, and resource fingerprint; an identical replay returns the same receipt while any mismatch returns idempotency_conflict",
+    "Progress.state partial is a nonterminal presentation update and leaves execution_state running; only Settle.outcome partial creates the terminal execution_state partial and immutable partial receipt",
+    "cancellation is cooperative only when policy and the proposal risk declaration allow it; server terminal truth remains authoritative"
+  ],
+  "state_projections": {
+    "proposal.approved": "atomically projects to execution.queued without a separate durable card beat",
+    "execution.claimed": "continues to render execution.queued until the first accepted running progress update",
+    "execution.revoked": "renders execution.revoked in the card and device.revoked on device surfaces",
+    "progress.partial": "renders bounded partial progress while authoritative execution_state remains running",
+    "pairing.exchanged": "renders pairing.browser_success and then the server-derived device.online state",
+    "pairing.revoked": "renders device.revoked; the companion may then perform local unpair"
+  },
+  "copy": [
+    {"key": "routing.machine", "vi": "Việc này sẽ chạy trên {device_name}.", "en": "This will run on {device_name}.", "surface": "browser", "announcement": "polite", "parameters": ["device_name"]},
+    {"key": "routing.unpaired", "vi": "Việc này cần máy Mac đã ghép nối. Hiện chưa có máy nào sẵn sàng.", "en": "This needs a paired Mac. No device is ready yet.", "surface": "browser", "announcement": "polite", "parameters": []},
+    {"key": "routing.offline", "vi": "Việc này cần {device_name}, nhưng máy đang ngoại tuyến. Trợ lý sẽ tiếp tục ở chế độ Lite và không tự chạy việc trên máy.", "en": "This needs {device_name}, but it is offline. Trợ lý will continue in Lite and will not run the device task automatically.", "surface": "browser", "announcement": "polite", "parameters": ["device_name"]},
+    {"key": "proposal.proposed", "vi": "{specialist_name} đề nghị thực hiện việc này.", "en": "{specialist_name} proposes this action.", "surface": "browser", "announcement": "polite", "parameters": ["specialist_name"]},
+    {"key": "proposal.approving", "vi": "Đang ghi nhận quyết định…", "en": "Saving the decision…", "surface": "browser", "announcement": "polite", "parameters": []},
+    {"key": "proposal.decision_failed", "vi": "Chưa ghi nhận được quyết định. Đang tải lại trạng thái để bạn thử lại an toàn.", "en": "The decision was not saved. Reloading the current state so you can retry safely.", "surface": "browser", "announcement": "assertive", "parameters": []},
+    {"key": "proposal.declined", "vi": "Bạn đã từ chối.", "en": "You declined this request.", "surface": "browser", "announcement": "polite", "parameters": []},
+    {"key": "proposal.expired", "vi": "Đề nghị đã hết hạn.", "en": "This request expired.", "surface": "browser", "announcement": "off", "parameters": []},
+    {"key": "proposal.cancelled", "vi": "Đã hủy yêu cầu.", "en": "The request was cancelled.", "surface": "browser", "announcement": "polite", "parameters": []},
+    {"key": "approval.confirm", "vi": "Xem kỹ phạm vi rồi cho phép chạy.", "en": "Review the scope, then allow it to run.", "surface": "browser", "announcement": "off", "parameters": []},
+    {"key": "approval.destructive_step_one", "vi": "Việc này có thể thay đổi dữ liệu. Hãy kiểm tra lại phạm vi.", "en": "This can change data. Check the scope again.", "surface": "browser", "announcement": "assertive", "parameters": []},
+    {"key": "approval.destructive_step_two", "vi": "Xác nhận lần cuối để chạy đúng phạm vi này.", "en": "Confirm once more to run this exact scope.", "surface": "browser", "announcement": "assertive", "parameters": []},
+    {"key": "execution.queued", "vi": "Đã duyệt · đang chờ {device_name}.", "en": "Approved · waiting for {device_name}.", "surface": "shared", "announcement": "polite", "parameters": ["device_name"]},
+    {"key": "execution.waiting", "vi": "Đang chờ {device_name} kết nối lại.", "en": "Waiting for {device_name} to reconnect.", "surface": "shared", "announcement": "polite", "parameters": ["device_name"]},
+    {"key": "execution.running", "vi": "Đang chạy trên {device_name}.", "en": "Running on {device_name}.", "surface": "shared", "announcement": "polite", "parameters": ["device_name"]},
+    {"key": "execution.partial", "vi": "Đã hoàn tất một phần.", "en": "Partly complete.", "surface": "shared", "announcement": "polite", "parameters": []},
+    {"key": "execution.uncertain", "vi": "Chưa xác nhận được kết quả. Trợ lý đang đối chiếu và sẽ không tự chạy lại.", "en": "The outcome is not confirmed. Trợ lý is reconciling and will not retry automatically.", "surface": "shared", "announcement": "assertive", "parameters": []},
+    {"key": "execution.succeeded", "vi": "Đã hoàn tất trên {device_name}.", "en": "Finished on {device_name}.", "surface": "shared", "announcement": "polite", "parameters": ["device_name"]},
+    {"key": "execution.failed", "vi": "Không thực hiện được. Mở chi tiết để xem nguyên nhân và thử lại.", "en": "This could not be completed. Open the details to see why and retry.", "surface": "browser", "announcement": "assertive", "parameters": []},
+    {"key": "execution.cancelled", "vi": "Đã hủy việc này.", "en": "This task was cancelled.", "surface": "shared", "announcement": "polite", "parameters": []},
+    {"key": "execution.interrupted", "vi": "Việc đang chạy đã bị gián đoạn. Kết quả sẽ được đối chiếu trước khi tiếp tục.", "en": "The running task was interrupted. Its outcome will be reconciled before anything continues.", "surface": "shared", "announcement": "assertive", "parameters": []},
+    {"key": "execution.revoked", "vi": "Việc này đã dừng vì quyền của máy bị thu hồi.", "en": "This task stopped because the Mac's access was revoked.", "surface": "browser", "announcement": "assertive", "parameters": []},
+    {"key": "execution.stale", "vi": "Đang đồng bộ trạng thái mới nhất…", "en": "Syncing the latest state…", "surface": "browser", "announcement": "polite", "parameters": []},
+    {"key": "execution.unavailable", "vi": "Hiện chưa thể chạy việc này trên máy tính.", "en": "This cannot run on the computer right now.", "surface": "browser", "announcement": "polite", "parameters": []},
+    {"key": "execution.policy_denied", "vi": "Việc này không được phép thực hiện.", "en": "This action is not allowed.", "surface": "browser", "announcement": "polite", "parameters": []},
+    {"key": "failure.owner_message", "vi": "Mình chưa làm xong việc này. Mình đã giữ nguyên phạm vi và ghi lại nguyên nhân để bạn xem hoặc thử lại.", "en": "I couldn't finish this. I kept the scope unchanged and recorded the cause for you to review or retry.", "surface": "conversation", "announcement": "polite", "parameters": []},
+    {"key": "execution.retry", "vi": "Tạo yêu cầu mới để thử lại", "en": "Create a new request to retry", "surface": "browser", "announcement": "off", "parameters": []},
+    {"key": "completion.badge", "vi": "Có việc vừa hoàn tất", "en": "A task just finished", "surface": "browser", "announcement": "polite", "parameters": []},
+    {"key": "device.empty", "vi": "Chưa có máy Mac được ghép nối.", "en": "No Mac is paired yet.", "surface": "browser", "announcement": "off", "parameters": []},
+    {"key": "device.online", "vi": "{device_name} · đang kết nối", "en": "{device_name} · online", "surface": "shared", "announcement": "polite", "parameters": ["device_name"]},
+    {"key": "device.stale", "vi": "{device_name} vừa mất kết nối. Đang chờ xác nhận trạng thái.", "en": "{device_name} just disconnected. Waiting to confirm its state.", "surface": "shared", "announcement": "polite", "parameters": ["device_name"]},
+    {"key": "device.offline", "vi": "{device_name} đang ngoại tuyến. Trợ lý sẽ không tự chạy lại.", "en": "{device_name} is offline. Trợ lý will not retry automatically.", "surface": "shared", "announcement": "polite", "parameters": ["device_name"]},
+    {"key": "device.revoke", "vi": "Thu hồi quyền của máy này", "en": "Revoke this Mac", "surface": "browser", "announcement": "off", "parameters": []},
+    {"key": "device.revoke_confirm", "vi": "Thu hồi quyền sẽ chặn máy này nhận hoặc tiếp tục việc mới.", "en": "Revoking access stops this Mac from claiming or continuing new work.", "surface": "browser", "announcement": "assertive", "parameters": []},
+    {"key": "device.revoking", "vi": "Đang thu hồi quyền…", "en": "Revoking access…", "surface": "shared", "announcement": "polite", "parameters": []},
+    {"key": "device.revoked", "vi": "Quyền của {device_name} đã bị thu hồi.", "en": "Access for {device_name} was revoked.", "surface": "shared", "announcement": "assertive", "parameters": ["device_name"]},
+    {"key": "pairing.browser_request", "vi": "Tạo mã ngắn để ghép đôi máy Mac.", "en": "Create a short code to pair a Mac.", "surface": "browser", "announcement": "off", "parameters": []},
+    {"key": "pairing.browser_code", "vi": "Mở Atum Companion và nhập mã {pairing_code}. Mã này chỉ dùng một lần.", "en": "Open Atum Companion and enter {pairing_code}. This code works once.", "surface": "browser", "announcement": "off", "parameters": ["pairing_code"]},
+    {"key": "pairing.browser_expired", "vi": "Mã ghép đôi đã hết hạn. Hãy tạo mã mới.", "en": "The pairing code expired. Create a new one.", "surface": "browser", "announcement": "polite", "parameters": []},
+    {"key": "pairing.browser_success", "vi": "Đã ghép đôi {device_name}.", "en": "Paired {device_name}.", "surface": "browser", "announcement": "polite", "parameters": ["device_name"]},
+    {"key": "pairing.browser_failed", "vi": "Chưa thể ghép đôi máy này. Hãy tạo mã mới và thử lại.", "en": "This Mac could not be paired. Create a new code and try again.", "surface": "browser", "announcement": "assertive", "parameters": []},
+    {"key": "companion.runtime_check", "vi": "Đang kiểm tra bộ máy Hermes đi kèm…", "en": "Checking the bundled Hermes runtime…", "surface": "companion", "announcement": "polite", "parameters": []},
+    {"key": "companion.oauth_required", "vi": "Đăng nhập Codex để Hermes có thể làm việc trên máy này.", "en": "Sign in to Codex so Hermes can work on this Mac.", "surface": "companion", "announcement": "polite", "parameters": []},
+    {"key": "companion.pairing", "vi": "Nhập mã ngắn từ Atum để ghép đôi máy Mac này.", "en": "Enter the short code from Atum to pair this Mac.", "surface": "companion", "announcement": "polite", "parameters": []},
+    {"key": "companion.pairing_expired", "vi": "Mã ghép đôi đã hết hạn. Hãy tạo mã mới trong Atum.", "en": "The pairing code expired. Create a new one in Atum.", "surface": "companion", "announcement": "assertive", "parameters": []},
+    {"key": "companion.ready", "vi": "Máy Mac đã sẵn sàng và chỉ nhận việc bạn đã cho phép.", "en": "This Mac is ready and will only accept work you approved.", "surface": "companion", "announcement": "polite", "parameters": []},
+    {"key": "companion.transport_stale", "vi": "Vừa mất kết nối với Atum. Việc đang chạy sẽ được đánh dấu chưa chắc chắn.", "en": "Connection to Atum was just lost. Running work will be marked uncertain.", "surface": "companion", "announcement": "assertive", "parameters": []},
+    {"key": "companion.transport_offline", "vi": "Không thể kết nối với Atum. Hermes vẫn an toàn trên máy và sẽ không nhận việc mới.", "en": "Atum is unreachable. Hermes remains safe on this Mac and will not claim new work.", "surface": "companion", "announcement": "polite", "parameters": []},
+    {"key": "companion.update_required", "vi": "Cần cập nhật Atum Companion trước khi nhận việc mới.", "en": "Update Atum Companion before accepting new work.", "surface": "companion", "announcement": "assertive", "parameters": []},
+    {"key": "companion.integrity_failure", "vi": "Không thể xác minh Hermes đi kèm. Ứng dụng đã dừng an toàn.", "en": "The bundled Hermes runtime could not be verified. The app stopped safely.", "surface": "companion", "announcement": "assertive", "parameters": []},
+    {"key": "companion.unpair", "vi": "Bỏ ghép đôi máy Mac này", "en": "Unpair this Mac", "surface": "companion", "announcement": "off", "parameters": []},
+    {"key": "companion.unpaired", "vi": "Máy Mac này không còn được ghép đôi. Hãy tạo mã mới trong Atum để kết nối lại.", "en": "This Mac is no longer paired. Create a new code in Atum to reconnect it.", "surface": "companion", "announcement": "polite", "parameters": []}
+  ],
+  "state_matrix": [
+    {"state": "proposed", "surface": "browser", "copy_key": "proposal.proposed", "placement": "compact card and Action Workspace", "primary_action": "open_workspace", "persistence": "reload_and_device_switch", "timeout": "proposal_expires_at", "announcement": "polite_live_only", "voice": "host"},
+    {"state": "approving", "surface": "browser", "copy_key": "proposal.approving", "placement": "Action Workspace stable status", "primary_action": "none", "persistence": "rehydrate_server_truth", "timeout": "request_deadline", "announcement": "polite_once", "voice": "host"},
+    {"state": "decision_failed", "surface": "browser", "copy_key": "proposal.decision_failed", "placement": "Action Workspace failure live region", "primary_action": "rehydrate_then_retry_decision", "persistence": "returns_to_proposed_or_server_terminal_truth", "timeout": "bounded_rehydrate_deadline", "announcement": "assertive_once", "voice": "host"},
+    {"state": "declined", "surface": "browser", "copy_key": "proposal.declined", "placement": "collapsed terminal card", "primary_action": "none", "persistence": "authoritative", "timeout": "none", "announcement": "polite_once", "voice": "host"},
+    {"state": "expired", "surface": "browser", "copy_key": "proposal.expired", "placement": "collapsed terminal card", "primary_action": "ask_again", "persistence": "authoritative", "timeout": "proposal_expires_at", "announcement": "silent_on_hydration", "voice": "host"},
+    {"state": "cancelled", "surface": "browser", "copy_key": "proposal.cancelled", "placement": "collapsed terminal card", "primary_action": "none", "persistence": "authoritative", "timeout": "none", "announcement": "polite_once", "voice": "host"},
+    {"state": "queued", "surface": "shared", "copy_key": "execution.queued", "placement": "compact card and workspace", "primary_action": "cancel_when_policy_allows", "persistence": "reload_and_device_switch", "timeout": "scope_expires_at", "announcement": "polite_once", "voice": "host"},
+    {"state": "waiting", "surface": "shared", "copy_key": "execution.waiting", "placement": "card with bounded reason and deadline", "primary_action": "cancel_when_policy_allows", "persistence": "reload_and_device_switch", "timeout": "presence_or_scope_deadline", "announcement": "polite_once", "voice": "host"},
+    {"state": "running", "surface": "shared", "copy_key": "execution.running", "placement": "compact expandable card and companion", "primary_action": "cancel_only_when_safe", "persistence": "reload_and_device_switch", "timeout": "lease_and_presence_ttl", "announcement": "polite_once", "voice": "host"},
+    {"state": "partial", "surface": "shared", "copy_key": "execution.partial", "placement": "terminal card, bounded cause, and exact resources", "primary_action": "new_proposal_when_safe", "persistence": "authoritative_terminal_receipt", "timeout": "none", "announcement": "polite_once", "voice": "host"},
+    {"state": "uncertain", "surface": "shared", "copy_key": "execution.uncertain", "placement": "card, workspace, and companion", "primary_action": "none_until_reconciliation", "persistence": "same_execution_identity", "timeout": "reconciliation_deadline", "announcement": "assertive_once", "voice": "host"},
+    {"state": "succeeded", "surface": "shared", "copy_key": "execution.succeeded", "placement": "terminal card, resources, and completion badge", "primary_action": "open_exact_resource", "persistence": "authoritative", "timeout": "none", "announcement": "polite_once", "voice": "host"},
+    {"state": "failed", "surface": "browser", "copy_key": "execution.failed", "placement": "failure triplet", "primary_action": "new_proposal_retry", "persistence": "authoritative", "timeout": "none", "announcement": "assertive_once", "voice": "host"},
+    {"state": "cancelled_execution", "surface": "shared", "copy_key": "execution.cancelled", "placement": "terminal card and companion", "primary_action": "none", "persistence": "authoritative", "timeout": "none", "announcement": "polite_once", "voice": "host"},
+    {"state": "interrupted", "surface": "shared", "copy_key": "execution.interrupted", "placement": "card, workspace, and companion", "primary_action": "none_until_reconciliation", "persistence": "authoritative_after_reconciliation", "timeout": "reconciliation_deadline", "announcement": "assertive_once", "voice": "host"},
+    {"state": "execution_revoked", "surface": "browser", "copy_key": "execution.revoked", "placement": "terminal conversation card and Action Workspace", "primary_action": "none", "persistence": "authoritative", "timeout": "none", "announcement": "assertive_once", "voice": "host"},
+    {"state": "execution_stale", "surface": "browser", "copy_key": "execution.stale", "placement": "stable card while rehydrating", "primary_action": "state_derived_after_refresh", "persistence": "bounded_rehydrate", "timeout": "request_deadline", "announcement": "polite_once", "voice": "host"},
+    {"state": "unavailable", "surface": "browser", "copy_key": "execution.unavailable", "placement": "inert card or assistant message", "primary_action": "none", "persistence": "until_eligibility_changes", "timeout": "none", "announcement": "polite_once", "voice": "host"},
+    {"state": "policy_denied", "surface": "browser", "copy_key": "execution.policy_denied", "placement": "Action Workspace bounded host reason", "primary_action": "close", "persistence": "authoritative", "timeout": "none", "announcement": "polite_once", "voice": "host"},
+    {"state": "unpaired", "surface": "browser", "copy_key": "device.empty", "placement": "device surface", "primary_action": "create_pairing_code", "persistence": "authoritative", "timeout": "none", "announcement": "off", "voice": "host"},
+    {"state": "pairing_request", "surface": "browser", "copy_key": "pairing.browser_request", "placement": "device pairing surface", "primary_action": "create_pairing_code", "persistence": "none", "timeout": "none", "announcement": "off", "voice": "host"},
+    {"state": "pairing_code", "surface": "browser", "copy_key": "pairing.browser_code", "placement": "device pairing surface", "primary_action": "cancel_pairing", "persistence": "same_browser_session", "timeout": "pairing_expires_at", "announcement": "off", "voice": "host"},
+    {"state": "pairing_expired", "surface": "browser", "copy_key": "pairing.browser_expired", "placement": "device pairing surface", "primary_action": "create_new_code", "persistence": "authoritative", "timeout": "pairing_expires_at", "announcement": "polite_once", "voice": "host"},
+    {"state": "pairing_success", "surface": "browser", "copy_key": "pairing.browser_success", "placement": "device pairing surface before device list", "primary_action": "open_device", "persistence": "projects_to_device_online", "timeout": "brief_transition", "announcement": "polite_once", "voice": "host"},
+    {"state": "pairing_failed", "surface": "browser", "copy_key": "pairing.browser_failed", "placement": "device pairing surface", "primary_action": "create_new_code", "persistence": "until_dismissed_or_new_code", "timeout": "none", "announcement": "assertive_once", "voice": "host"},
+    {"state": "device_online", "surface": "shared", "copy_key": "device.online", "placement": "roster and device surface", "primary_action": "revoke", "persistence": "server_presence_truth", "timeout": "presence_ttl", "announcement": "polite_once", "voice": "host"},
+    {"state": "device_stale", "surface": "shared", "copy_key": "device.stale", "placement": "roster, device surface, and companion", "primary_action": "none", "persistence": "server_derived_from_last_seen", "timeout": "stale_grace_period", "announcement": "polite_once", "voice": "host"},
+    {"state": "device_offline", "surface": "shared", "copy_key": "device.offline", "placement": "roster and device surface", "primary_action": "revoke", "persistence": "server_presence_truth", "timeout": "none", "announcement": "polite_once", "voice": "host"},
+    {"state": "device_revoking", "surface": "shared", "copy_key": "device.revoking", "placement": "device surface and companion", "primary_action": "none", "persistence": "rehydrate_server_truth", "timeout": "request_deadline", "announcement": "polite_once", "voice": "host"},
+    {"state": "device_revoked", "surface": "browser", "copy_key": "device.revoked", "placement": "device surface", "primary_action": "none", "persistence": "authoritative", "timeout": "none", "announcement": "assertive_once", "voice": "host"},
+    {"state": "companion_revoked", "surface": "companion", "copy_key": "device.revoked", "placement": "blocking companion status", "primary_action": "unpair_local", "persistence": "authoritative", "timeout": "none", "announcement": "assertive_once", "voice": "host"},
+    {"state": "completion_unviewed", "surface": "browser", "copy_key": "completion.badge", "placement": "Trợ lý roster badge", "primary_action": "open_completed_conversation", "persistence": "server_persisted_per_user", "timeout": "until_viewed", "announcement": "polite_once", "voice": "host"},
+    {"state": "companion_runtime_check", "surface": "companion", "copy_key": "companion.runtime_check", "placement": "setup status", "primary_action": "none", "persistence": "local_launch", "timeout": "integrity_check_deadline", "announcement": "polite_once", "voice": "host"},
+    {"state": "companion_oauth_required", "surface": "companion", "copy_key": "companion.oauth_required", "placement": "setup status", "primary_action": "sign_in_codex", "persistence": "local_keychain_state", "timeout": "oauth_session_deadline", "announcement": "polite_once", "voice": "host"},
+    {"state": "companion_pairing", "surface": "companion", "copy_key": "companion.pairing", "placement": "setup status", "primary_action": "exchange_code", "persistence": "local_session_only", "timeout": "pairing_expires_at", "announcement": "polite_once", "voice": "host"},
+    {"state": "companion_pairing_expired", "surface": "companion", "copy_key": "companion.pairing_expired", "placement": "setup status", "primary_action": "request_new_code_in_atum", "persistence": "local_session_only", "timeout": "pairing_expires_at", "announcement": "assertive_once", "voice": "host"},
+    {"state": "companion_ready", "surface": "companion", "copy_key": "companion.ready", "placement": "main status", "primary_action": "none", "persistence": "keychain_and_server_truth", "timeout": "presence_ttl", "announcement": "polite_once", "voice": "host"},
+    {"state": "companion_transport_stale", "surface": "companion", "copy_key": "companion.transport_stale", "placement": "main status", "primary_action": "none", "persistence": "local_transport_truth", "timeout": "stale_grace_period", "announcement": "assertive_once", "voice": "host"},
+    {"state": "companion_transport_offline", "surface": "companion", "copy_key": "companion.transport_offline", "placement": "main status", "primary_action": "retry_connection", "persistence": "local_transport_truth", "timeout": "bounded_backoff", "announcement": "polite_once", "voice": "host"},
+    {"state": "companion_update_required", "surface": "companion", "copy_key": "companion.update_required", "placement": "blocking status", "primary_action": "update_app", "persistence": "minimum_version_truth", "timeout": "none", "announcement": "assertive_once", "voice": "host"},
+    {"state": "companion_integrity_failure", "surface": "companion", "copy_key": "companion.integrity_failure", "placement": "blocking status", "primary_action": "reinstall_reviewed_build", "persistence": "local_integrity_truth", "timeout": "none", "announcement": "assertive_once", "voice": "host"},
+    {"state": "companion_unpaired", "surface": "companion", "copy_key": "companion.unpaired", "placement": "setup status", "primary_action": "request_new_code_in_atum", "persistence": "local_keychain_cleared_and_server_truth", "timeout": "none", "announcement": "polite_once", "voice": "host"}
+  ],
+  "vectors": [
+    {
+      "name": "pairing request derives owner",
+      "dto": "PairingRequest",
+      "value": {"profile": "atum.audience-one/1", "display_name": "Minh's MacBook"}
+    },
+    {
+      "name": "pairing offer is short lived",
+      "dto": "PairingOffer",
+      "value": {"profile": "atum.audience-one/1", "pairing_id": "10000000-0000-4000-8000-000000000001", "pairing_code": "7K9M2Q4R8T6WX", "expires_at": "2026-08-04T13:15:00Z"}
+    },
+    {
+      "name": "pairing exchange binds installation nonce",
+      "dto": "PairingExchange",
+      "value": {"profile": "atum.audience-one/1", "pairing_code": "7K9M2Q4R8T6WX", "installation_nonce": "fixture-installation-nonce", "device_name": "Minh's MacBook", "client_version": "0.1.0", "device_model": "MacBookPro", "os_version": "15.6"}
+    },
+    {
+      "name": "pairing grant returns credential once",
+      "dto": "PairingGrant",
+      "value": {"profile": "atum.audience-one/1", "installation_id": "10000000-0000-4000-8000-000000000002", "device_credential": "fixture-only-device-credential-not-valid", "credential_expires_at": "2026-08-11T13:10:00Z", "heartbeat_interval_seconds": 30, "execution_request_signing_public_key": "iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w", "execution_request_signing_key_id": "authority-2026-08"}
+    },
+    {
+      "name": "credential rotation request carries no credential material in JSON",
+      "dto": "CredentialRotationRequest",
+      "value": {"profile": "atum.audience-one/1"}
+    },
+    {
+      "name": "credential rotation returns replacement once",
+      "dto": "CredentialRotationGrant",
+      "value": {"profile": "atum.audience-one/1", "installation_id": "10000000-0000-4000-8000-000000000002", "device_credential": "fixture-only-rotated-device-credential", "credential_expires_at": "2026-08-18T13:10:00Z", "rotated_grace_expires_at": "2026-08-11T13:15:00Z", "replayed": false}
+    },
+    {
+      "name": "heartbeat cannot select installation",
+      "dto": "Heartbeat",
+      "value": {"profile": "atum.audience-one/1", "boot_id": "boot-fixture-001", "presence": "online", "client_version": "0.1.0", "sent_at": "2026-08-04T13:10:00Z"}
+    },
+    {
+      "name": "heartbeat acknowledges credential state",
+      "dto": "HeartbeatAck",
+      "value": {"profile": "atum.audience-one/1", "accepted_at": "2026-08-04T13:10:01Z", "next_heartbeat_seconds": 30, "credential_state": "active"}
+    },
+    {
+      "name": "claim advertises bounded capability",
+      "dto": "Claim",
+      "value": {"profile": "atum.audience-one/1", "boot_id": "boot-fixture-001", "capabilities": ["machine.repository.test"], "client_version": "0.1.0"}
+    },
+    {
+      "name": "claim returns one fenced execution",
+      "dto": "ClaimResult",
+      "value": {"profile": "atum.audience-one/1", "result": "claimed", "execution": {"execution_id": "10000000-0000-4000-8000-000000000003", "proposal_id": "10000000-0000-4000-8000-000000000004", "conversation_id": "10000000-0000-4000-8000-000000000005", "source_message_id": "10000000-0000-4000-8000-000000000006", "request_text": "Clone the named repository and run its test suite.", "locale": "vi-VN", "bounded_turn_context": ["Minh asked Trợ lý to verify the repository."], "owner_memory": [{"content": "Prefer concise progress updates.", "provenance": {"source": "owner_memory", "source_id": "10000000-0000-4000-8000-000000000007", "selected_at": "2026-08-04T13:09:58Z"}}], "execution_request": {"protocol": 0, "proposal_id": "10000000-0000-4000-8000-000000000004", "execution_id": "10000000-0000-4000-8000-000000000003", "action_id": "machine.repository.test", "app_id": "10000000-0000-4000-8000-000000000008", "app_version_id": "10000000-0000-4000-8000-000000000009", "subject": {"subject_id": "ps_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "installation_id": "10000000-0000-4000-8000-000000000010"}, "params": {"suite": "all"}, "approved_at": "2026-08-04T13:10:00Z", "scope": {"domain": "machine", "constraints": [{"name": "action.kind", "operator": "equals", "value": "machine.repository.test"}], "expires_at": "2026-08-04T13:15:00Z", "max_executions": 1}, "request_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}, "execution_request_key_id": "authority-2026-08", "execution_request_signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "scope_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "lease_token": "fixture-only-lease-token-not-valid", "lease_fence": 1, "lease_expires_at": "2026-08-04T13:11:00Z"}}
+    },
+    {
+      "name": "renew carries lease authority",
+      "dto": "Renew",
+      "value": {"profile": "atum.audience-one/1", "boot_id": "boot-fixture-001", "lease_token": "fixture-only-lease-token-not-valid", "lease_fence": 1, "sent_at": "2026-08-04T13:10:20Z"}
+    },
+    {
+      "name": "renew advances expiry without changing fence",
+      "dto": "LeaseAck",
+      "value": {"profile": "atum.audience-one/1", "execution_id": "10000000-0000-4000-8000-000000000003", "lease_fence": 1, "lease_expires_at": "2026-08-04T13:11:20Z"}
+    },
+    {
+      "name": "progress is ordered and bounded",
+      "dto": "Progress",
+      "value": {"profile": "atum.audience-one/1", "boot_id": "boot-fixture-001", "lease_token": "fixture-only-lease-token-not-valid", "lease_fence": 1, "sequence": 1, "state": "running", "label": "Đang chạy kiểm thử", "detail": "18 kiểm thử đã đạt", "sent_at": "2026-08-04T13:10:30Z"}
+    },
+    {
+      "name": "progress ack returns authoritative state",
+      "dto": "ProgressAck",
+      "value": {"profile": "atum.audience-one/1", "execution_id": "10000000-0000-4000-8000-000000000003", "accepted_sequence": 1, "authoritative_state": "running"}
+    },
+    {
+      "name": "settlement carries outcome not receipt identity",
+      "dto": "Settle",
+      "value": {"profile": "atum.audience-one/1", "boot_id": "boot-fixture-001", "lease_token": "fixture-only-lease-token-not-valid", "lease_fence": 1, "outcome": "succeeded", "message": "Repository tests passed.", "resource_refs": [{"kind": "artifact", "resource_id": "test-report-001", "type": "test_report", "title": "Test report", "status": "ready", "presentation": {"intent": "open"}}], "completed_at": "2026-08-04T13:10:45Z"}
+    },
+    {
+      "name": "settlement ack pins immutable receipt",
+      "dto": "SettlementAck",
+      "value": {"profile": "atum.audience-one/1", "execution_id": "10000000-0000-4000-8000-000000000003", "receipt_id": "10000000-0000-4000-8000-000000000008", "authoritative_state": "succeeded", "replayed": false}
+    },
+    {
+      "name": "revoke accepts an owner reason only",
+      "dto": "Revoke",
+      "value": {"profile": "atum.audience-one/1", "reason": "owner_request"}
+    },
+    {
+      "name": "revocation ack is terminal",
+      "dto": "RevocationAck",
+      "value": {"profile": "atum.audience-one/1", "installation_id": "10000000-0000-4000-8000-000000000002", "state": "revoked", "revoked_at": "2026-08-04T13:12:00Z"}
+    }
+  ],
+  "negative_vectors": [
+    {
+      "name": "revoke rejects body-selected installation",
+      "dto": "Revoke",
+      "rejection": "forbidden_field",
+      "value": {"profile": "atum.audience-one/1", "reason": "owner_request", "installation_id": "10000000-0000-4000-8000-000000000099"}
+    },
+    {
+      "name": "heartbeat rejects body-selected owner",
+      "dto": "Heartbeat",
+      "rejection": "forbidden_field",
+      "value": {"profile": "atum.audience-one/1", "boot_id": "boot-fixture-001", "presence": "online", "client_version": "0.1.0", "sent_at": "2026-08-04T13:10:00Z", "user_id": "10000000-0000-4000-8000-000000000098"}
+    },
+    {
+      "name": "pairing exchange requires installation nonce",
+      "dto": "PairingExchange",
+      "rejection": "missing_required",
+      "value": {"profile": "atum.audience-one/1", "pairing_code": "7K9M2Q4R8T6WX", "device_name": "Minh's MacBook", "client_version": "0.1.0"}
+    },
+    {
+      "name": "progress rejects a terminal state",
+      "dto": "Progress",
+      "rejection": "invalid_enum",
+      "value": {"profile": "atum.audience-one/1", "boot_id": "boot-fixture-001", "lease_token": "fixture-only-lease-token-not-valid", "lease_fence": 1, "sequence": 1, "state": "succeeded", "label": "Done", "sent_at": "2026-08-04T13:10:30Z"}
+    },
+    {
+      "name": "settlement rejects server-derived interruption",
+      "dto": "Settle",
+      "rejection": "invalid_enum",
+      "value": {"profile": "atum.audience-one/1", "boot_id": "boot-fixture-001", "lease_token": "fixture-only-lease-token-not-valid", "lease_fence": 1, "outcome": "interrupted", "message": "Connection lost.", "resource_refs": [], "completed_at": "2026-08-04T13:10:45Z"}
+    },
+    {
+      "name": "pairing request rejects another profile",
+      "dto": "PairingRequest",
+      "rejection": "wrong_profile",
+      "value": {"profile": "atum.audience-one/2", "display_name": "Minh's MacBook"}
+    },
+    {
+      "name": "claim rejects undeclared authority",
+      "dto": "Claim",
+      "rejection": "undeclared_field",
+      "value": {"profile": "atum.audience-one/1", "boot_id": "boot-fixture-001", "capabilities": ["machine.repository.test"], "client_version": "0.1.0", "owner_context": "fixture-owner"}
+    },
+    {
+      "name": "settlement ack requires receipt identity",
+      "dto": "SettlementAck",
+      "rejection": "missing_required",
+      "value": {"profile": "atum.audience-one/1", "execution_id": "10000000-0000-4000-8000-000000000003", "authoritative_state": "succeeded", "replayed": false}
+    }
+  ],
+  "acceptance_gates": [
+    "all three validators consume this exact file and report the same 16 positive and 8 rejection vector names",
+    "P1 passes every published 0.7.1 conformance vector unchanged before releasing 0.7.2",
+    "P2 and P3 consume view models and copy keys without parallel contract definitions",
+    "P3 produces a signed clean-machine-installable staging build and passes the executable Vietnamese register comparison",
+    "I1 provisions Andy staging explicitly and repeats the register and real-device accessibility gates",
+    "unknown outcome remains uncertain until reconciliation and never triggers automatic duplicate execution"
+  ]
+}

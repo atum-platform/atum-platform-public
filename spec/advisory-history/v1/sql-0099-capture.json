@@ -1,0 +1,442 @@
+{
+  "contract": "atum.advisory-history-sql/1",
+  "provenance": {
+    "migration": "supabase/migrations/0099_advisory_history_search.sql",
+    "migration_sha256": "29b2fc02c915feafb6d2dc20d17e50e9dba5be77b24cfedb29ff3c6b2f4c3caa",
+    "test": "supabase/tests/0099_advisory_history_search.test.sql",
+    "test_sha256": "b95cb603de2c600e72d0f3abdcb0701f286eb51422ca09371b659ed6f3cf6728",
+    "database": "local transactional pgTAP fixture; rolled back"
+  },
+  "responses": {
+    "next": {
+      "status": "ok",
+      "results": [
+        {
+          "title": "Advisory A one",
+          "messages": [
+            {
+              "id": "f71f1b51-e915-40f2-a361-faba20f1c1d2",
+              "text": "historical filler message 13",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:11.859641+00:00"
+            },
+            {
+              "id": "5962140e-1857-4f85-9b06-861a95e68306",
+              "text": "historical filler message 14",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:12.859995+00:00"
+            },
+            {
+              "id": "f3f52945-bb8f-4329-b872-cfd5cf747e99",
+              "text": "historical filler message 15",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:13.860359+00:00"
+            },
+            {
+              "id": "cda59a24-56e4-4a81-a62e-baa169b8a3ef",
+              "text": "historical filler message 16",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:14.860716+00:00"
+            },
+            {
+              "id": "820e6ff6-5a4c-427c-94b3-9b4c2b747ed2",
+              "text": "historical filler message 17",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:15.861065+00:00"
+            },
+            {
+              "id": "c779eddc-06ba-4211-bf98-6be4374895b7",
+              "text": "historical filler message 18",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:16.861437+00:00"
+            },
+            {
+              "id": "6483bee9-569c-472d-a4da-b87ad3b5231e",
+              "text": "historical filler message 19",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:17.861899+00:00"
+            },
+            {
+              "id": "be2ba62e-039d-4b39-a273-ab2787dad5de",
+              "text": "historical filler message 20",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:18.862283+00:00"
+            },
+            {
+              "id": "aa496989-3cf9-4a21-b778-08a3341843bf",
+              "text": "historical filler message 21",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:19.862675+00:00"
+            },
+            {
+              "id": "c374a7e6-84ae-45c8-990f-ec1bb86b2f6c",
+              "text": "historical filler message 22",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:20.863062+00:00"
+            },
+            {
+              "id": "6af610b4-c605-4e75-b597-c0fe5858cf78",
+              "text": "historical filler message 23",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:21.863432+00:00"
+            },
+            {
+              "id": "e0a9304b-ef5f-4486-81a3-65bf78f732f3",
+              "text": "historical filler message 24",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:22.863839+00:00"
+            }
+          ],
+          "session_id": "atum-advisory:eyJhIjogIjk4MDAwMDAwLTAwMDAtNDAwMC04MTAwLTAwMDAwMDAwMDAwMSIsICJjIjogImIzMTUwZTM4LWI5OGEtNDZiNS1iZjIxLTA1OGYyYzZkNWZhYiIsICJpIjogMTIsICJrIjogInIiLCAibyI6ICI5ODAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCAicSI6ICIiLCAiciI6IDEsICJzIjogImIzMTUwZTM4LWI5OGEtNDZiNS1iZjIxLTA1OGYyYzZkNWZhYiIsICJ2IjogMSwgIngiOiAxMDF9",
+          "conversation_id": "b3150e38-b98a-46b5-bf21-058f2c6d5fab",
+          "context_revision": 101,
+          "audience_revision": 1
+        }
+      ],
+      "next_reference": "atum-advisory:eyJhIjogIjk4MDAwMDAwLTAwMDAtNDAwMC04MTAwLTAwMDAwMDAwMDAwMSIsICJjIjogImIzMTUwZTM4LWI5OGEtNDZiNS1iZjIxLTA1OGYyYzZkNWZhYiIsICJpIjogMjQsICJrIjogInIiLCAibyI6ICI5ODAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCAicSI6ICIiLCAiciI6IDEsICJzIjogImIzMTUwZTM4LWI5OGEtNDZiNS1iZjIxLTA1OGYyYzZkNWZhYiIsICJ2IjogMSwgIngiOiAxMDF9",
+      "previous_reference": "atum-advisory:eyJhIjogIjk4MDAwMDAwLTAwMDAtNDAwMC04MTAwLTAwMDAwMDAwMDAwMSIsICJjIjogImIzMTUwZTM4LWI5OGEtNDZiNS1iZjIxLTA1OGYyYzZkNWZhYiIsICJpIjogNiwgImsiOiAiciIsICJvIjogIjk4MDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSIsICJxIjogIiIsICJyIjogMSwgInMiOiAiYjMxNTBlMzgtYjk4YS00NmI1LWJmMjEtMDU4ZjJjNmQ1ZmFiIiwgInYiOiAxLCAieCI6IDEwMX0"
+    },
+    "read": {
+      "status": "ok",
+      "results": [
+        {
+          "title": "Advisory A one",
+          "messages": [
+            {
+              "id": "98000000-0000-7000-8000-000000000099",
+              "text": "English decision: launch decision is to ship the staffed limited beta on Friday.",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:15:59.846677+00:00"
+            },
+            {
+              "id": "e889fac5-8b5d-4968-8440-07ebee03d250",
+              "text": "Quyết định chuyển nhà vào tháng mười.",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:00.852773+00:00"
+            },
+            {
+              "id": "376782f8-bcea-4e4b-bb05-8920c136f3e8",
+              "text": "historical filler message 3",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:01.854116+00:00"
+            },
+            {
+              "id": "8777bc67-4286-4b14-97de-ced0f8172927",
+              "text": "historical filler message 4",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:02.854865+00:00"
+            },
+            {
+              "id": "14b09950-65a8-4534-9749-b53ac3f304a0",
+              "text": "historical filler message 5",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:03.855538+00:00"
+            },
+            {
+              "id": "57e6a112-1614-4d5f-a90e-ffd5ce617c02",
+              "text": "historical filler message 6",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:04.856193+00:00"
+            },
+            {
+              "id": "7aba4940-d881-4b2f-a27c-a0ac2bfa956a",
+              "text": "historical filler message 7",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:05.857249+00:00"
+            },
+            {
+              "id": "0ce4f4cd-fce8-4d90-a609-9b1265a0cb82",
+              "text": "historical filler message 8",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:06.857664+00:00"
+            },
+            {
+              "id": "499b71ae-1af2-40ce-aef3-46148f872374",
+              "text": "historical filler message 9",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:07.858042+00:00"
+            },
+            {
+              "id": "7bc2bb64-e144-4ac6-9ba7-36f9b781b06f",
+              "text": "historical filler message 10",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:08.858426+00:00"
+            },
+            {
+              "id": "e0fe2210-2787-44fa-ab61-e6a9a901283d",
+              "text": "historical filler message 11",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:09.85889+00:00"
+            },
+            {
+              "id": "263213a1-4873-4d77-afa0-1170929eb3a9",
+              "text": "historical filler message 12",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:10.859286+00:00"
+            }
+          ],
+          "session_id": "atum-advisory:eyJhIjogIjk4MDAwMDAwLTAwMDAtNDAwMC04MTAwLTAwMDAwMDAwMDAwMSIsICJjIjogImIzMTUwZTM4LWI5OGEtNDZiNS1iZjIxLTA1OGYyYzZkNWZhYiIsICJpIjogMCwgImsiOiAiciIsICJvIjogIjk4MDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSIsICJxIjogIiIsICJyIjogMSwgInMiOiAiYjMxNTBlMzgtYjk4YS00NmI1LWJmMjEtMDU4ZjJjNmQ1ZmFiIiwgInYiOiAxLCAieCI6IDEwMX0",
+          "conversation_id": "b3150e38-b98a-46b5-bf21-058f2c6d5fab",
+          "context_revision": 101,
+          "audience_revision": 1
+        }
+      ],
+      "next_reference": "atum-advisory:eyJhIjogIjk4MDAwMDAwLTAwMDAtNDAwMC04MTAwLTAwMDAwMDAwMDAwMSIsICJjIjogImIzMTUwZTM4LWI5OGEtNDZiNS1iZjIxLTA1OGYyYzZkNWZhYiIsICJpIjogMTIsICJrIjogInIiLCAibyI6ICI5ODAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCAicSI6ICIiLCAiciI6IDEsICJzIjogImIzMTUwZTM4LWI5OGEtNDZiNS1iZjIxLTA1OGYyYzZkNWZhYiIsICJ2IjogMSwgIngiOiAxMDF9",
+      "previous_reference": null
+    },
+    "discovery": {
+      "status": "ok",
+      "results": [
+        {
+          "title": "Advisory A six",
+          "messages": [
+            {
+              "id": "f9bbc155-6a8c-4275-887e-d3c0caf3edfb",
+              "text": "launch decision candidate room 6",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:20:04.89303+00:00"
+            }
+          ],
+          "session_id": "atum-advisory:eyJhIjogIjk4MDAwMDAwLTAwMDAtNDAwMC04MTAwLTAwMDAwMDAwMDAwMSIsICJjIjogImE1OTAxZmFiLWU3YmQtNDM5NS1hZjRhLWNjZjBkYjFjMTg5OCIsICJpIjogMCwgImsiOiAiciIsICJvIjogIjk4MDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSIsICJxIjogIiIsICJyIjogMSwgInMiOiBudWxsLCAidiI6IDEsICJ4IjogM30",
+          "conversation_id": "a5901fab-e7bd-4395-af4a-ccf0db1c1898",
+          "context_revision": 3,
+          "audience_revision": 1
+        },
+        {
+          "title": "Advisory A five",
+          "messages": [
+            {
+              "id": "dac16c34-03b1-498f-aaf7-77663ac99196",
+              "text": "launch decision candidate room 5",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:20:03.892925+00:00"
+            }
+          ],
+          "session_id": "atum-advisory:eyJhIjogIjk4MDAwMDAwLTAwMDAtNDAwMC04MTAwLTAwMDAwMDAwMDAwMSIsICJjIjogIjM1YjQxZjA0LWUzMDYtNDE5OS1iYmU5LTZmZWE1MDVkNjE1YiIsICJpIjogMCwgImsiOiAiciIsICJvIjogIjk4MDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSIsICJxIjogIiIsICJyIjogMSwgInMiOiBudWxsLCAidiI6IDEsICJ4IjogNH0",
+          "conversation_id": "35b41f04-e306-4199-bbe9-6fea505d615b",
+          "context_revision": 4,
+          "audience_revision": 1
+        },
+        {
+          "title": "Advisory A four",
+          "messages": [
+            {
+              "id": "7a981957-1650-4724-98e7-09d98cfc2549",
+              "text": "launch decision candidate room 4",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:20:02.892819+00:00"
+            }
+          ],
+          "session_id": "atum-advisory:eyJhIjogIjk4MDAwMDAwLTAwMDAtNDAwMC04MTAwLTAwMDAwMDAwMDAwMSIsICJjIjogIjNlNGU0ZGVmLTI0ODUtNGZjOS05ZWUzLWNhMDk4YzM5MGQ0NiIsICJpIjogMCwgImsiOiAiciIsICJvIjogIjk4MDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSIsICJxIjogIiIsICJyIjogMSwgInMiOiBudWxsLCAidiI6IDEsICJ4IjogM30",
+          "conversation_id": "3e4e4def-2485-4fc9-9ee3-ca098c390d46",
+          "context_revision": 3,
+          "audience_revision": 1
+        },
+        {
+          "title": "Advisory A three",
+          "messages": [
+            {
+              "id": "66ccacc8-6819-4ae6-9fd1-19853bd80a6d",
+              "text": "launch decision candidate room 3",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:20:01.892699+00:00"
+            }
+          ],
+          "session_id": "atum-advisory:eyJhIjogIjk4MDAwMDAwLTAwMDAtNDAwMC04MTAwLTAwMDAwMDAwMDAwMSIsICJjIjogImJjNDJkNjdiLTk2ZTMtNGQ5Yi05YmMwLWY4NjBhNzlkYmEwOSIsICJpIjogMCwgImsiOiAiciIsICJvIjogIjk4MDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSIsICJxIjogIiIsICJyIjogMSwgInMiOiBudWxsLCAidiI6IDEsICJ4IjogM30",
+          "conversation_id": "bc42d67b-96e3-4d9b-9bc0-f860a79dba09",
+          "context_revision": 3,
+          "audience_revision": 1
+        },
+        {
+          "title": "Advisory A two",
+          "messages": [
+            {
+              "id": "d21bd494-189b-4929-90a9-cf853e8b7dc8",
+              "text": "launch decision candidate room 2",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:20:00.892533+00:00"
+            }
+          ],
+          "session_id": "atum-advisory:eyJhIjogIjk4MDAwMDAwLTAwMDAtNDAwMC04MTAwLTAwMDAwMDAwMDAwMSIsICJjIjogIjFjNmI2MmJmLWIwODItNGNjNC05OTM2LWVlNWU2Mjk0YTBjYyIsICJpIjogMCwgImsiOiAiciIsICJvIjogIjk4MDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSIsICJxIjogIiIsICJyIjogMSwgInMiOiBudWxsLCAidiI6IDEsICJ4IjogM30",
+          "conversation_id": "1c6b62bf-b082-4cc4-9936-ee5e6294a0cc",
+          "context_revision": 3,
+          "audience_revision": 1
+        }
+      ],
+      "next_reference": "atum-advisory:eyJhIjogIjk4MDAwMDAwLTAwMDAtNDAwMC04MTAwLTAwMDAwMDAwMDAwMSIsICJrIjogImQiLCAibCI6ICIxYzZiNjJiZi1iMDgyLTRjYzQtOTkzNi1lZTVlNjI5NGEwY2MiLCAibyI6ICI5ODAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCAicSI6ICJsYXVuY2ggZGVjaXNpb24iLCAicyI6IG51bGwsICJ0IjogIjIwMjYtMDktMDZUMTc6MjA6MDAuODkyNTMzKzAwOjAwIiwgInYiOiAxfQ",
+      "previous_reference": null
+    },
+    "vietnamese": {
+      "status": "ok",
+      "results": [
+        {
+          "title": "Advisory A one",
+          "messages": [
+            {
+              "id": "e889fac5-8b5d-4968-8440-07ebee03d250",
+              "text": "Quyết định chuyển nhà vào tháng mười.",
+              "speaker": {
+                "id": "98000000-0000-4000-8000-000000000001",
+                "kind": "owner"
+              },
+              "version": 1,
+              "truncated": false,
+              "created_at": "2026-09-06T17:16:00.852773+00:00"
+            }
+          ],
+          "session_id": "atum-advisory:eyJhIjogIjk4MDAwMDAwLTAwMDAtNDAwMC04MTAwLTAwMDAwMDAwMDAwMSIsICJjIjogImIzMTUwZTM4LWI5OGEtNDZiNS1iZjIxLTA1OGYyYzZkNWZhYiIsICJpIjogMCwgImsiOiAiciIsICJvIjogIjk4MDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSIsICJxIjogIiIsICJyIjogMSwgInMiOiAiYjMxNTBlMzgtYjk4YS00NmI1LWJmMjEtMDU4ZjJjNmQ1ZmFiIiwgInYiOiAxLCAieCI6IDEwMX0",
+          "conversation_id": "b3150e38-b98a-46b5-bf21-058f2c6d5fab",
+          "context_revision": 101,
+          "audience_revision": 1
+        }
+      ],
+      "next_reference": null,
+      "previous_reference": null
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 2,
+  "company": {
+    "id": "13000000-0000-4000-8000-000000000001",
+    "displayName": "Atum",
+    "role": "owner",
+    "ownerMemberRef": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+    "authorityGeneration": 7,
+    "policy": {
+      "channelCreation": "members"
+    }
+  },
+  "members": [
+    {
+      "memberRef": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+      "role": "owner",
+      "state": "active",
+      "admissionEpoch": 1
+    }
+  ],
+  "invitations": []
+}

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "company": {
+    "id": "1b190000-0000-4000-8000-000000000001",
+    "displayName": "Công ty Atum",
+    "role": "admin",
+    "authorityGeneration": 7
+  },
+  "members": [
+    {
+      "principal": "1b190000-0000-4000-8000-000000000161",
+      "role": "admin",
+      "state": "active"
+    },
+    {
+      "principal": "1b190000-0000-4000-8000-000000000162",
+      "role": "member",
+      "state": "active"
+    }
+  ],
+  "projects": [
+    {
+      "id": "1b190000-0000-4000-8000-000000000005",
+      "displayName": "Ra mắt",
+      "memberPrincipals": [
+        "1b190000-0000-4000-8000-000000000161",
+        "1b190000-0000-4000-8000-000000000162"
+      ],
+      "collaboration": "not_provisioned"
+    }
+  ],
+  "defaultChannelId": "1b190000-0000-4000-8000-000000000004"
+}

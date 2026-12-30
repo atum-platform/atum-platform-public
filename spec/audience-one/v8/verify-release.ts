@@ -1,0 +1,45 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+const lock = JSON.parse(readFileSync(join(root, "releases/atum-protocol-0.7.8.lock.json"), "utf8"));
+const fail = (message: string): never => { throw new Error(message); };
+const digest = (path: string) => createHash("sha256").update(readFileSync(path)).digest("hex");
+
+if (lock.schema !== "atum.s1e-release-lock/1") fail("unsupported release-lock schema");
+if (!/^[0-9a-f]{40}$/u.test(lock.source_commit)) fail("source_commit must be exact");
+if (lock.package.name !== "@atum/protocol" || lock.package.version !== "0.7.8") fail("package identity drift");
+if (lock.fixture_pack.version !== "v8"
+  || lock.fixture_pack.profile !== "atum.audience-one.agent-grant-delivery/1"
+  || lock.fixture_pack.wire_profile !== "atum.agent-grant-delivery/1") fail("fixture identity drift");
+const artifactPath = join(root, "releases", lock.package.artifact);
+const artifactDigest = digest(artifactPath);
+if (artifactDigest !== lock.package.sha256) fail("artifact checksum mismatch");
+const fixtureDigest = digest(join(root, "spec/audience-one/v8/agent-grant-delivery-contract.json"));
+if (fixtureDigest !== lock.fixture_pack.sha256) fail("fixture checksum mismatch");
+const pin = readFileSync(join(root, "spec/audience-one/v8/PINNED-SHA256"), "utf8").trim();
+const predecessor = readFileSync(join(root, "spec/audience-one/v7/PINNED-SHA256"), "utf8").trim();
+const reused = readFileSync(join(root, "spec/audience-one/v4/PINNED-SHA256"), "utf8").trim();
+if (pin !== fixtureDigest || lock.cross_pins.predecessor_v7 !== predecessor
+  || lock.cross_pins.reused_v4 !== reused) fail("fixture or cross-pin drift");
+const source = spawnSync("git", ["cat-file", "-e", String(lock.source_commit) + "^{commit}"], { cwd: root, encoding: "utf8" });
+if (source.status !== 0) fail("source commit is unavailable");
+const listing = spawnSync("tar", ["-tzf", artifactPath], { encoding: "utf8" });
+if (listing.status !== 0) fail("cannot inspect artifact");
+for (const required of [
+  "package/package.json", "package/dist/esm/index.js", "package/dist/esm/index.d.ts",
+  "package/dist/esm/agent-session.js", "package/dist/esm/agent-session.d.ts",
+  "package/dist/esm/host-fs.js", "package/dist/esm/host-fs.d.ts",
+  "package/dist/cjs/index.js", "package/dist/cjs/agent-session.js", "package/conformance/verify.py",
+]) {
+  if (!listing.stdout.split("\n").includes(required)) fail("artifact missing " + required);
+}
+const packedManifest = spawnSync("tar", ["-xOzf", artifactPath, "package/package.json"], { encoding: "utf8" });
+if (packedManifest.status !== 0) fail("cannot read packaged manifest");
+const manifest = JSON.parse(packedManifest.stdout);
+if (manifest.name !== lock.package.name || manifest.version !== lock.package.version) fail("packaged identity mismatch");
+console.log("S1E_RELEASE_OK version=" + lock.package.version + " source=" + lock.source_commit
+  + " artifact_sha256=" + artifactDigest + " fixture_sha256=" + fixtureDigest);

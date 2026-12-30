@@ -1,0 +1,79 @@
+{
+  "bundle": {
+    "siteSelections": [
+      {
+        "domain": "github.com",
+        "category": "standard",
+        "disposition": "included",
+        "ownerOverride": false
+      },
+      {
+        "domain": "google.com",
+        "category": "standard",
+        "disposition": "included",
+        "ownerOverride": false
+      },
+      {
+        "domain": "bank.example",
+        "category": "banking",
+        "disposition": "skipped_default",
+        "ownerOverride": false
+      },
+      {
+        "domain": "wallet.example",
+        "category": "wallet",
+        "disposition": "included_owner_override",
+        "ownerOverride": true
+      }
+    ],
+    "cookies": [
+      {
+        "name": "session",
+        "value": "opaque-cookie",
+        "domain": ".github.com",
+        "path": "/",
+        "expires": 1800000000,
+        "httpOnly": true,
+        "secure": true,
+        "sameSite": "Lax"
+      }
+    ],
+    "origins": []
+  },
+  "verifiedSites": {
+    "sitesDigest": "HSj1ZVCownrlVgkuBR5Ui-G8gNWhhzKuJ6h4Q0i98gw",
+    "siteCount": 4,
+    "skippedSiteCount": 1,
+    "includedSites": [
+      "github.com",
+      "google.com",
+      "wallet.example"
+    ],
+    "skippedSites": [
+      "bank.example"
+    ]
+  },
+  "currentRemovedSites": [
+    {
+      "site": "github.com",
+      "removedAt": 1799999999999
+    }
+  ],
+  "admittedAt": 1800000000000,
+  "expect": {
+    "outcome": "loaded",
+    "reason": "verified_current_sites",
+    "cookies": [
+      {
+        "name": "session",
+        "value": "opaque-cookie",
+        "domain": ".github.com",
+        "path": "/",
+        "expires": 1800000000,
+        "httpOnly": true,
+        "secure": true,
+        "sameSite": "Lax"
+      }
+    ]
+  }
+}

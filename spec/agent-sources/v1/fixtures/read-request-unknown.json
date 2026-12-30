@@ -1,0 +1,14 @@
+{
+  "profile": "atum.agent-sources/1",
+  "requestId": "10000000-0000-4000-8000-000000000001",
+  "sourceId": "app:550e8400-e29b-41d4-a716-446655440000:chat",
+  "operationRef": "matrix.read_scoped_room",
+  "mode": "background",
+  "binding": {
+    "connectionRef": "matrix_connection_owner_01",
+    "scopeRef": "room_unknown_app_01",
+    "descriptorRevision": 7,
+    "authorityRevision": 19
+  },
+  "cursor": "opaque:room:event_00"
+}

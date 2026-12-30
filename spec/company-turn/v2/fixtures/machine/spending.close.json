@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "from": "open",
+      "to": "closing",
+      "event": "close_begun"
+    },
+    {
+      "from": "closing",
+      "to": "settled",
+      "event": "hold_settled_once"
+    }
+  ]
+}

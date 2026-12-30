@@ -1,0 +1,8 @@
+{
+  "input": [
+    "xin chào"
+  ],
+  "model": "baai/bge-m3",
+  "encoding_format": "float",
+  "dimensions": 1024
+}

@@ -1,0 +1,10 @@
+{
+  "facts": {
+    "op": "calendar.update",
+    "live_owner_turn": true,
+    "external_content_read_in_turn": false,
+    "destination_class": "verified_personal_local"
+  },
+  "decision": "confirm_required",
+  "reason": "mutation"
+}

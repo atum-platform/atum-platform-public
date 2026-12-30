@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 12,
+  "outcome": "added",
+  "companyId": "13000000-0000-4000-8000-000000000003",
+  "memberRef": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "role": "member",
+  "invitationId": "13000000-0000-4000-8000-000000000004",
+  "authorityGeneration": 10,
+  "replayed": false
+}

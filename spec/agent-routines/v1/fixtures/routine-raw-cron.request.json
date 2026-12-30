@@ -1,0 +1,11 @@
+{
+  "operation": "create",
+  "requestId": "22800000-0000-4000-8000-000000000010",
+  "title": "Morning brief",
+  "instruction": "Summarize my priorities.",
+  "schedule": {"kind": "daily", "hour": 8, "minute": 30},
+  "timezone": "Asia/Ho_Chi_Minh",
+  "enabled": true,
+  "notifications": true,
+  "cron": "30 8 * * *"
+}

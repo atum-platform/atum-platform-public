@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "from": "offered",
+      "to": "ignored",
+      "event": "gate_refused"
+    },
+    {
+      "from": "ignored",
+      "to": "claimed_full",
+      "event": "claim_full"
+    }
+  ]
+}

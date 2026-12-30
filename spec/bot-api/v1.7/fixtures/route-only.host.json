@@ -1,0 +1,18 @@
+{
+  "room_ref": "!panel-context-0672:chat.example",
+  "event_ref": "$panel-context-0672-route",
+  "source_kind": "message",
+  "admitted_room_ref": "!panel-context-0672:chat.example",
+  "draft": {
+    "sender_principal_ref": "@panel_person_0672:atumplatform.com",
+    "display_name": "Panel Person 0672",
+    "timestamp": 1766391000,
+    "kind": "text",
+    "text": "Hôm nay thị trường thế nào?",
+    "panel_context": {
+      "surface": "panel",
+      "route_id": "market",
+      "path": "/atum/market"
+    }
+  }
+}

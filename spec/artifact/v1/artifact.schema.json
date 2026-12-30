@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atum.example/spec/artifact/v1/artifact.schema.json",
+  "title": "Atum polymorphic artifact descriptor v1",
+  "description": "One descriptor for every app deliverable, in every state, on every surface. Generalises moon2-app lib/deliverable-resume.ts DeliverableResumeCandidate and supersedes ResourcePresentationIntent = {intent:\"open\"}. Presentation intent is app-published; failure and lifecycle sentences are platform-authored from the declared reason code.",
+  "$ref": "#/$defs/ArtifactSet",
+  "$defs": {
+    "PresentationText": {
+      "type": "string",
+      "minLength": 1,
+      "allOf": [
+        { "not": { "pattern": "^\\s" }, "$comment": "T1 no leading whitespace" },
+        { "not": { "pattern": "\\s$" }, "$comment": "T2 no trailing whitespace" },
+        { "not": { "pattern": "\\s\\s" }, "$comment": "T3 no doubled whitespace" },
+        { "not": { "pattern": "[\\u0000-\\u001F\\u007F]" }, "$comment": "T4 no C0/DEL control characters" },
+        { "not": { "pattern": "</?[A-Za-z][^>]*>" }, "$comment": "T5 no HTML/XML tags" },
+        { "not": { "pattern": "\\]\\(" }, "$comment": "T6 no Markdown link syntax" },
+        { "not": { "pattern": "&(#[0-9]{1,7}|#[Xx][0-9A-Fa-f]{1,6}|[A-Za-z][A-Za-z0-9]{1,31});" }, "$comment": "T7 no character-entity escapes" },
+        { "not": { "pattern": "([Hh][Tt][Tt][Pp][Ss]?|[Jj][Aa][Vv][Aa][Ss][Cc][Rr][Ii][Pp][Tt]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Dd][Aa][Tt][Aa]|[Ff][Ii][Ll][Ee]|[Tt][Ee][Ll]|[Ff][Tt][Pp]|[Bb][Ll][Oo][Bb]):" }, "$comment": "T8 no URL scheme" },
+        { "not": { "pattern": "[Ww][Ww][Ww]\\." }, "$comment": "T9 no www. authority" },
+        { "not": { "pattern": "[A-Za-z0-9-]+\\.[A-Za-z]{2,63}/" }, "$comment": "T10 no host-with-path" },
+        { "not": { "pattern": "[A-Za-z0-9-]+\\.([Cc][Oo][Mm]|[Nn][Ee][Tt]|[Oo][Rr][Gg]|[Ii][Oo]|[Vv][Nn]|[Aa][Pp][Pp]|[Ll][Ii][Nn][Kk]|[Cc][Oo]|[Dd][Ee][Vv]|[Aa][Ii]|[Xx][Yy][Zz])([^A-Za-z0-9]|$)" }, "$comment": "T11 no bare high-risk authority" },
+        { "not": { "pattern": "[{}$%<>\\\\`|^~]" }, "$comment": "T12 no interpolation, format, currency, percentage, or template metacharacters" }
+      ]
+    },
+    "Title": { "allOf": [{ "$ref": "#/$defs/PresentationText" }, { "type": "string", "maxLength": 80 }] },
+    "Body": { "allOf": [{ "$ref": "#/$defs/PresentationText" }, { "type": "string", "maxLength": 240 }] },
+    "Cta": { "allOf": [{ "$ref": "#/$defs/PresentationText" }, { "type": "string", "maxLength": 24 }] },
+    "LocaleMapBase": {
+      "type": "object",
+      "required": ["vi"],
+      "minProperties": 1,
+      "maxProperties": 8,
+      "propertyNames": { "pattern": "^[a-z]{2}(-[A-Z]{2})?$" }
+    },
+    "TitleMap": { "allOf": [{ "$ref": "#/$defs/LocaleMapBase" }, { "additionalProperties": { "$ref": "#/$defs/Title" } }] },
+    "BodyMap": { "allOf": [{ "$ref": "#/$defs/LocaleMapBase" }, { "additionalProperties": { "$ref": "#/$defs/Body" } }] },
+    "CtaMap": { "allOf": [{ "$ref": "#/$defs/LocaleMapBase" }, { "additionalProperties": { "$ref": "#/$defs/Cta" } }] },
+    "OpaqueRef": {
+      "$comment": "Byte-compatible with the workspace v1 token shape. Opaque to the client; never a URL, path, or app-local primary key in the clear.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+    },
+    "NamespacedKind": {
+      "$comment": "Byte-identical to the 0029 kind CHECK and to ActionClassSchema.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)+$",
+      "minLength": 3,
+      "maxLength": 100
+    },
+    "Reference": {
+      "$comment": "URL-free by construction, per the ResourceRefSchema discipline: public and signed URLs are minted only by the authenticated resource routes at render time.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["resource_id", "revision"],
+      "properties": {
+        "resource_id": { "$ref": "#/$defs/OpaqueRef" },
+        "revision": { "oneOf": [{ "$ref": "#/$defs/OpaqueRef" }, { "type": "null" }] }
+      }
+    },
+    "Presentation": {
+      "$comment": "App-published. Shape-validated only.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "body", "cta"],
+      "properties": {
+        "title": { "$ref": "#/$defs/TitleMap" },
+        "body": { "oneOf": [{ "$ref": "#/$defs/BodyMap" }, { "type": "null" }] },
+        "cta": { "oneOf": [{ "$ref": "#/$defs/CtaMap" }, { "type": "null" }] }
+      }
+    },
+    "Panel": {
+      "$comment": "Supersedes ResourcePresentationIntent = {intent:\"open\"}. `none` is the state the old single-literal type could not express at all.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["intent", "view"],
+      "properties": {
+        "intent": { "enum": ["none", "open", "open_focused"] },
+        "view": {
+          "$comment": "Closed platform vocabulary, byte-identical to ResourceViewKindSchema.",
+          "oneOf": [
+            { "enum": ["interactive_view", "document", "image", "file"] },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "Failure": {
+      "$comment": "A code, never a sentence. The user-visible failure copy is platform-authored from this code plus the action's declared risk facts.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["reason", "retryable"],
+      "properties": {
+        "reason": { "enum": ["provider_error", "timed_out", "policy_denied", "input_incomplete", "entitlement_required", "cancelled", "unsupported"] },
+        "retryable": { "type": "boolean" }
+      }
+    },
+    "Requirement": {
+      "$comment": "Present only for state=start_required: the artifact is owed but not yet startable. Points at the affordance that starts it, so the client renders a generic resume control with no app-specific knowledge.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["affordance_id", "gate_key"],
+      "properties": {
+        "affordance_id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$", "minLength": 3, "maxLength": 64 },
+        "gate_key": {
+          "oneOf": [
+            { "type": "string", "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9_]+)+$", "minLength": 3, "maxLength": 100 },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "Artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_id", "kind", "state", "reference", "presentation", "panel", "failure", "requirement"],
+      "properties": {
+        "artifact_id": { "$ref": "#/$defs/OpaqueRef" },
+        "kind": { "$ref": "#/$defs/NamespacedKind" },
+        "state": {
+          "$comment": "Supersedes ArtifactStatusSchema = [generating, ready]. `failed` and `start_required` are the two states the wire could not carry; today `failed` collapses to null and the user sees a card that never resolves.",
+          "enum": ["start_required", "generating", "ready", "failed"]
+        },
+        "reference": { "$ref": "#/$defs/Reference" },
+        "presentation": { "$ref": "#/$defs/Presentation" },
+        "panel": { "$ref": "#/$defs/Panel" },
+        "failure": { "$ref": "#/$defs/Failure" },
+        "requirement": { "$ref": "#/$defs/Requirement" }
+      }
+    },
+    "ArtifactSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "artifacts"],
+      "properties": {
+        "profile": { "const": "atum.artifact/1" },
+        "artifacts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": { "$ref": "#/$defs/Artifact" }
+        }
+      }
+    }
+  }
+}

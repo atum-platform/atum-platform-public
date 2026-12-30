@@ -1,0 +1,7 @@
+{
+  "kind": "insufficient_funds",
+  "language": "vi",
+  "messageType": "m.text",
+  "body": "Số dư của công ty cần được nạp thêm trước khi trợ lý có thể trả lời.",
+  "payloadDigest": "2b3faee5681df405a236481bd5922dcbb257c854720b1b6141f7365ca7ad6a5f"
+}

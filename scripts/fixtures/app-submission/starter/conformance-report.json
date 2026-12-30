@@ -1,0 +1,155 @@
+{
+  "profile": "atum.app-conformance-report/1",
+  "generated_at": "2026-12-13T00:00:00.000Z",
+  "level": "L2",
+  "partial": false,
+  "app_revision": {
+    "commit": "0000000000000000000000000000000000000000",
+    "clean": true
+  },
+  "devkit": {
+    "name": "@anka-ventures/expert-atum-devkit",
+    "version": "0.2.0"
+  },
+  "protocol": {
+    "name": "@atum-platform/app-protocol",
+    "version": "0.3.0",
+    "mode": "local-pack",
+    "integrity": "sha512-fixture-placeholder-not-conformance-evidence"
+  },
+  "submission_digest": "b82c3d5a50b30ae31473edc5ccb7a15ae753f78db27fea6ec7fd707b3c9200c7",
+  "files": [
+    {
+      "path": "submission.json",
+      "sha256": "20ecfec6f2d71be6f4dcf5feec209228c18d655342a66c3868c8ef8460495fc4",
+      "bytes": 3677
+    },
+    {
+      "path": "ground.svg",
+      "sha256": "2c10a23ef1c66844f145320e6e9746d67cf52d2c0ab471d73b2823441e1c4aed",
+      "bytes": 193
+    }
+  ],
+  "vectors": [
+    {
+      "path": "vectors/bot-api-wire-1.json",
+      "sha256": "9584358eea763d1ad540654a3a620fd5bf79443b84b203e78cd557472c48d15f",
+      "bytes": 38229
+    },
+    {
+      "path": "vectors/app-launch-v1.json",
+      "sha256": "e443ce626d5bd186b22e6f08f8412cc316f888c6ec30049cf686dae830832c3c",
+      "bytes": 7974
+    },
+    {
+      "path": "vectors/app-launch-v2.json",
+      "sha256": "34fbff924e2338750a3e840153f0e165fe4ff09fad848c0977aaf20cb037aec6",
+      "bytes": 2629
+    },
+    {
+      "path": "vectors/app-launch-v2-exchange.json",
+      "sha256": "e291802d8784a8ea63dcd7629b6852860071c8b7384f3a5630705974b43b58b4",
+      "bytes": 16000
+    },
+    {
+      "path": "vectors/lifecycle-v2.json",
+      "sha256": "73b588b2f92f5840780edd3599a6528946c09b2587a8307f9b5c3d057fcd98ee",
+      "bytes": 7021
+    },
+    {
+      "path": "vectors/public-urls.json",
+      "sha256": "ad0e49c91292b35fd8b2e70820de42ccc0db56f9384bb67e29e3ca01292252a3",
+      "bytes": 6605
+    },
+    {
+      "path": "vectors/app-manage-v1.json",
+      "sha256": "55e448e931fb133044e119767b7af99a529bfadbc757feedca29f8566044af1d",
+      "bytes": 3279
+    },
+    {
+      "path": "vectors/app-panel-v1.json",
+      "sha256": "dacf0c08645e39aa5c5188ccb8f47b65172b3887f7a7660a06058e4b60a07c6f",
+      "bytes": 5204
+    },
+    {
+      "path": "vectors/look-pack-v1.json",
+      "sha256": "1e90566a3a0fe48a67572953b9792cde4ea25ca5a1ecbfeecf08b74bc73bb342",
+      "bytes": 23050
+    }
+  ],
+  "checks": [
+    {
+      "id": "S1",
+      "status": "pass"
+    },
+    {
+      "id": "S2",
+      "status": "pass"
+    },
+    {
+      "id": "S3",
+      "status": "pass"
+    },
+    {
+      "id": "S4",
+      "status": "pass"
+    },
+    {
+      "id": "S5",
+      "status": "pass"
+    },
+    {
+      "id": "S6",
+      "status": "platform_side",
+      "detail": "rendered worst-pixel contrast is verified platform-side"
+    },
+    {
+      "id": "S7",
+      "status": "pass"
+    },
+    {
+      "id": "S8",
+      "status": "pass"
+    },
+    {
+      "id": "S9",
+      "status": "pass"
+    },
+    {
+      "id": "S10",
+      "status": "pass"
+    },
+    {
+      "id": "H1",
+      "status": "pass"
+    },
+    {
+      "id": "H2",
+      "status": "pass"
+    },
+    {
+      "id": "H3",
+      "status": "pass"
+    },
+    {
+      "id": "H4",
+      "status": "pass"
+    },
+    {
+      "id": "H5",
+      "status": "pass"
+    },
+    {
+      "id": "H6",
+      "status": "pass"
+    },
+    {
+      "id": "H7",
+      "status": "pass"
+    },
+    {
+      "id": "H8",
+      "status": "pass"
+    }
+  ]
+}

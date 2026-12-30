@@ -1,0 +1,14 @@
+{
+  "op": "terminal",
+  "stamp": {
+    "ownerEventId": "$watched",
+    "instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "authorityEpoch": "7",
+    "admissionId": "sample",
+    "executionGeneration": 2
+  },
+  "seq": 4,
+  "toolId": "example",
+  "state": "running",
+  "command": "pwd"
+}

@@ -1,0 +1,9 @@
+{
+  "steps": [
+    {
+      "from": "notice",
+      "to": "complete",
+      "event": "window_ended"
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "contract_id": "atum.brain-embedding-meter",
+  "version": 1,
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/capability.bind.json",
+    "fixtures/embedding.request.json",
+    "fixtures/result.ack.json"
+  ],
+  "parameters": {
+    "path": "/atum/brain/v1/embeddings",
+    "model": "baai/bge-m3",
+    "dimensions": 1024,
+    "max_inputs": 32,
+    "max_input_token_bound": 2000,
+    "max_total_token_bound": 32000,
+    "reconciliation_seconds": 900,
+    "activation_default": false,
+    "rate_usd_per_million_microusd": 10000,
+    "safety_bps": 12000
+  },
+  "types": {
+    "sha256": {
+      "type": "string",
+      "min": 64,
+      "max": 64,
+      "pattern": "[0-9a-f]{64}"
+    },
+    "uuid": {
+      "type": "string",
+      "min": 36,
+      "max": 36,
+      "pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+    },
+    "operation_key": {
+      "type": "string",
+      "min": 1,
+      "max": 120,
+      "pattern": "[A-Za-z0-9][A-Za-z0-9._:@/+\\-]*"
+    },
+    "source_identity": {
+      "type": "string",
+      "min": 1,
+      "max": 200,
+      "pattern": "[A-Za-z0-9][A-Za-z0-9._:@/+\\-]*"
+    },
+    "source_revision": {
+      "type": "string",
+      "min": 1,
+      "max": 160,
+      "pattern": "[A-Za-z0-9][A-Za-z0-9._:@/+\\-]*"
+    },
+    "capability_bind": {
+      "type": "object",
+      "required": {
+        "owner": {"ref": "uuid"},
+        "capabilitySha256": {"ref": "sha256"},
+        "operationKey": {"ref": "operation_key"},
+        "controlRevision": {"type": "integer", "min": 1, "max": 9007199254740991},
+        "purpose": {"enum": ["index", "query"]},
+        "sourceIdentity": {"ref": "source_identity"},
+        "sourceRevision": {"ref": "source_revision"},
+        "expectedPayloadSha256": {"ref": "sha256"},
+        "payerClass": {"enum": ["account", "atum_repair"]},
+        "approvedCeilingMicroProtons": {"type": "integer", "min": 1, "max": 500000000},
+        "expiresAt": {"type": "integer", "min": 0, "max": 9007199254740991}
+      },
+      "optional": {},
+      "additional": false
+    },
+    "embedding_request": {
+      "type": "object",
+      "required": {
+        "input": {
+          "type": "array",
+          "min": 1,
+          "max": 32,
+          "unique": true,
+          "items": {"type": "string", "min": 1, "max": 2000}
+        },
+        "model": {"const": "baai/bge-m3"},
+        "encoding_format": {"const": "float"},
+        "dimensions": {"const": 1024}
+      },
+      "optional": {},
+      "additional": false
+    },
+    "result_ack": {
+      "type": "object",
+      "required": {
+        "owner": {"ref": "uuid"},
+        "operationKey": {"ref": "operation_key"},
+        "payloadSha256": {"ref": "sha256"}
+      },
+      "optional": {},
+      "additional": false
+    }
+  },
+  "directions": {
+    "runtime_to_control": {
+      "forbidden_fields": [
+        "input",
+        "text",
+        "vector",
+        "embedding",
+        "provider_url",
+        "openrouter_api_key",
+        "cost"
+      ]
+    },
+    "gbrain_to_gateway": {
+      "forbidden_fields": [
+        "owner",
+        "payer",
+        "payerClass",
+        "cost",
+        "price",
+        "provider",
+        "provider_url",
+        "base_url",
+        "messages",
+        "tools"
+      ]
+    },
+    "runtime_to_control_ack": {
+      "forbidden_fields": [
+        "input",
+        "text",
+        "vector",
+        "embedding",
+        "cost"
+      ]
+    }
+  },
+  "messages": {
+    "capability_bind": {
+      "direction": "runtime_to_control",
+      "schema": {"ref": "capability_bind"}
+    },
+    "embedding_request": {
+      "direction": "gbrain_to_gateway",
+      "schema": {"ref": "embedding_request"}
+    },
+    "result_ack": {
+      "direction": "runtime_to_control_ack",
+      "schema": {"ref": "result_ack"}
+    }
+  },
+  "fixtures": [
+    {"file": "fixtures/capability.bind.json", "message": "capability_bind", "expect": "accept"},
+    {"file": "fixtures/embedding.request.json", "message": "embedding_request", "expect": "accept"},
+    {"file": "fixtures/result.ack.json", "message": "result_ack", "expect": "accept"}
+  ]
+}

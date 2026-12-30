@@ -1,0 +1,25 @@
+{
+  "currentPlacement": {
+    "ownerUserId": "@owner:atum.example",
+    "agentPrincipal": "11111111-1111-4111-8111-111111111111",
+    "homeId": "99999999-9999-4999-8999-999999999999",
+    "location": {
+      "kind": "cloud"
+    },
+    "homeEpoch": 4,
+    "placementRevision": 10,
+    "selectedGeneration": 12,
+    "rollbackFloorGeneration": 8,
+    "activeMove": null,
+    "policyRevision": 2
+  },
+  "source": {
+    "kind": "cloud"
+  },
+  "sourceHomeEpoch": 4,
+  "moveStatus": "aborted",
+  "expect": {
+    "outcome": "resumable",
+    "reason": "old_home_still_authoritative"
+  }
+}

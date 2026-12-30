@@ -1,0 +1,8 @@
+{
+  "scenario": "short-refund",
+  "before": 60,
+  "delta": -100,
+  "after": 0,
+  "spendAllowed": true,
+  "state": "revoked"
+}

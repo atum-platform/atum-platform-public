@@ -1,0 +1,16 @@
+{
+  "transactionId": "443001",
+  "state": "credited",
+  "finish": true,
+  "credited": {
+    "paidMicroProtons": 80,
+    "bonusMicroProtons": 20
+  },
+  "balances": {
+    "available": 0,
+    "paid": 0,
+    "earned": 0,
+    "promo": 0,
+    "held": 0
+  }
+}

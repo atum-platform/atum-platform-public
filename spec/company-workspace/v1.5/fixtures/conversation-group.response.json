@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 6,
+  "conversation": {
+    "id": "15000000-0000-4000-8000-000000000003",
+    "companyId": "15000000-0000-4000-8000-000000000001",
+    "kind": "group_dm",
+    "state": "active",
+    "participants": [
+      {
+        "memberRef": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+        "admissionEpoch": 2,
+        "handle": "anh",
+        "displayName": "Anh"
+      },
+      {
+        "memberRef": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI",
+        "admissionEpoch": 1,
+        "handle": "bao",
+        "displayName": "Bảo"
+      },
+      {
+        "memberRef": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM",
+        "admissionEpoch": 1,
+        "handle": "chi",
+        "displayName": "Chi"
+      }
+    ],
+    "participantSetDigest": "581d55fd3bab3996e0d43438260cac0cd187648b2be527b54c2a52be6b2450ee",
+    "authorityGeneration": 12,
+    "conversationGeneration": 4,
+    "room": {
+      "state": "provisioning",
+      "roomId": null
+    },
+    "hidden": false
+  },
+  "replayed": false
+}

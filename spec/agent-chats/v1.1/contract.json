@@ -1,0 +1,28 @@
+{
+  "contract_id":"atum.agent-chats",
+  "version":"1.1",
+  "status":"frozen",
+  "protocol_release":"0.7.54",
+  "migration":"0338_agent_team_awareness.sql",
+  "base":{"contract":"atum.agent-chats/1","path":"spec/agent-chats/v1","sha256":"453afcdb53746b919592ee3edcb3c1a360da273ea46243427c8a19cdd45ed173","rule":"additive company-space label and 365-day list window; v1 personal-room bytes and all paging/size/rate bounds remain unchanged"},
+  "pack_files":["README.md","contract.json","fixtures/list.response.company.json","fixtures/list.response.personal.json","fixtures/list.response.space-invalid.json"],
+  "parameters":{"since_max_ms":31536000000,"list_limit_max":40,"read_limit_max":40,"search_limit_max":20,"response_max_bytes":24576,"rate_per_minute":30},
+  "types":{
+    "uuid":{"type":"string","min":36,"max":36,"pattern":"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"},
+    "room_id":{"type":"string","min":2,"max":1024,"pattern":"![!-~]+"},
+    "timestamp_ms":{"type":"integer","min":0,"max":9007199254740991},
+    "room_kind":{"enum":["agent","person","group","app"]},
+    "company_space":{"type":"object","required":{"kind":{"const":"company"},"companyId":{"ref":"uuid"},"name":{"type":"string","min":1,"max":120}},"optional":{},"additional":false},
+    "room":{"type":"object","required":{"id":{"ref":"room_id"},"label":{"type":"string","min":0,"max":120},"kind":{"ref":"room_kind"},"members":{"type":"array","items":{"type":"string","min":1,"max":64},"min":0,"max":5},"memberCount":{"type":"integer","min":0,"max":1000000},"notifications":{"anyOf":[{"type":"integer","min":0,"max":1000000},{"type":"null"}]},"highlights":{"anyOf":[{"type":"integer","min":0,"max":1000000},{"type":"null"}]},"lastAt":{"anyOf":[{"ref":"timestamp_ms"},{"type":"null"}]},"last":{"type":"null"},"encrypted":{"type":"boolean"}},"optional":{"space":{"ref":"company_space"}},"additional":false},
+    "list_response":{"type":"object","required":{"rooms":{"type":"array","items":{"ref":"room"},"min":0,"max":40},"truncated":{"type":"boolean"}},"optional":{},"additional":false}
+  },
+  "directions":{"platform_to_agent":{"from":"Atum platform","to":"owner personal assistant","forbidden_fields":["accessToken","credential","companyMemberPrincipals","channelAdmissionGeneration","conversationParticipantDigest"]}},
+  "messages":{"chats.list.response":{"direction":"platform_to_agent","schema":{"ref":"list_response"}}},
+  "invariants":[],
+  "state_machines":{},
+  "fixtures":[
+    {"file":"fixtures/list.response.company.json","message":"chats.list.response","expect":"accept"},
+    {"file":"fixtures/list.response.personal.json","message":"chats.list.response","expect":"accept"},
+    {"file":"fixtures/list.response.space-invalid.json","message":"chats.list.response","expect":"reject","violation":"const"}
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "profile": "s5.1-social-v1",
+  "accounts": {
+    "alice_epoch": "73000000-0000-4000-8000-000000000011",
+    "bob_epoch": "73000000-0000-4000-8000-000000000012"
+  },
+  "steps": [
+    {
+      "event": "lookup",
+      "actor": "alice",
+      "response": {
+        "account_epoch": "73000000-0000-4000-8000-000000000011",
+        "projection": {
+          "availability": "available",
+          "profile": {
+            "profile_id": "73000000-0000-4000-8000-000000000022",
+            "display_name": "Bob",
+            "handle": "social-bob",
+            "verified": false,
+            "avatar": null
+          },
+          "state": "none",
+          "version": 0,
+          "can_message": false,
+          "direct_thread_id": null
+        }
+      }
+    },
+    {
+      "event": "request_ack",
+      "operation_id": "73000000-0000-4000-8000-000000000031",
+      "actor": "alice",
+      "state": "outgoing_pending",
+      "peer_state": "incoming_pending",
+      "can_message": false
+    },
+    {
+      "event": "accept_ack",
+      "operation_id": "73000000-0000-4000-8000-000000000032",
+      "actor": "bob",
+      "state": "connected",
+      "can_message": true,
+      "direct_thread_id": "73000000-0000-4000-8000-000000000041"
+    },
+    {
+      "event": "block_ack",
+      "operation_id": "73000000-0000-4000-8000-000000000033",
+      "actor": "alice",
+      "state": "blocked_by_me",
+      "can_message": false,
+      "direct_thread_id": "73000000-0000-4000-8000-000000000041",
+      "history_retained": true
+    },
+    {
+      "event": "blocked_peer_lookup",
+      "actor": "bob",
+      "projection_fixture": "lookup-unavailable.response.json"
+    },
+    {
+      "event": "unblock_ack",
+      "operation_id": "73000000-0000-4000-8000-000000000034",
+      "actor": "alice",
+      "state": "none",
+      "can_message": false,
+      "direct_thread_id": "73000000-0000-4000-8000-000000000041",
+      "reconnected": false
+    },
+    {
+      "event": "restart_sync",
+      "actor": "alice",
+      "account_epoch": "73000000-0000-4000-8000-000000000011",
+      "cursor": null,
+      "states_in_order": ["outgoing_pending", "connected", "blocked_by_me", "none"],
+      "next_cursor": "NzMwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDExOjc",
+      "has_more": false
+    }
+  ]
+}

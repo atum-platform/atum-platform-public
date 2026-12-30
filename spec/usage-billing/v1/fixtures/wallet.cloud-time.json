@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "id": "39300000-0000-4000-8000-000000000205",
+  "at": "2026-11-02T03:00:46Z",
+  "category": "cloud_compute",
+  "unit": "slot_second",
+  "quantity": 46,
+  "state": "charged",
+  "chargedMicroProtons": 44436000,
+  "promoMicroProtons": 10000000,
+  "rateRevision": "cloud_compute@20261102.1",
+  "reversed": false
+}

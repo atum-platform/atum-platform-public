@@ -1,0 +1,14 @@
+{
+  "operationId": "0f1e2d3c-4b5a-4968-8776-000000000015",
+  "withdrawalId": "1b0c9d8e-7f6a-4b5c-8d3e-2f1a0b9c8d7e",
+  "scope": {
+    "kind": "source",
+    "source": {
+      "kind": "human_group",
+      "id": "!LaunchTeamRmZq7Kp2Wx:atumplatform.com"
+    }
+  },
+  "reason": "exclude",
+  "requestedAt": 1790676000000,
+  "policyEpoch": 4
+}

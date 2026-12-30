@@ -1,0 +1,24 @@
+{
+  "clientId": "01MDQW96M08CJ0D1ZS9C69PAMX",
+  "deviceId": "COMBINEDDEVICE",
+  "scopes": [
+    "openid",
+    "urn:atum:account",
+    "urn:matrix:client:api:*",
+    "urn:matrix:client:device:COMBINEDDEVICE",
+    "urn:matrix:org.matrix.msc2967.client:api:*",
+    "urn:matrix:org.matrix.msc2967.client:device:COMBINEDDEVICE"
+  ],
+  "scopeRefusals": {
+    "legacy Matrix only": "openid urn:matrix:client:api:* urn:matrix:client:device:COMBINEDDEVICE",
+    "missing Matrix API scope": "openid urn:atum:account urn:matrix:client:device:COMBINEDDEVICE",
+    "missing device scope": "openid urn:atum:account urn:matrix:client:api:*",
+    "missing openid": "urn:atum:account urn:matrix:client:api:* urn:matrix:client:device:COMBINEDDEVICE",
+    "extra scope": "openid email urn:atum:account urn:matrix:client:api:* urn:matrix:client:device:COMBINEDDEVICE",
+    "mismatched device aliases": "openid urn:atum:account urn:matrix:client:api:* urn:matrix:client:device:COMBINEDDEVICE urn:matrix:org.matrix.msc2967.client:device:OTHERDEVICE",
+    "two stable devices": "openid urn:atum:account urn:matrix:client:api:* urn:matrix:client:device:COMBINEDDEVICE urn:matrix:client:device:OTHERDEVICE",
+    "unpaired aliases": "openid urn:atum:account urn:matrix:org.matrix.msc2967.client:api:* urn:matrix:client:device:COMBINEDDEVICE",
+    "malformed device": "openid urn:atum:account urn:matrix:client:api:* urn:matrix:client:device:short",
+    "duplicate scope": "openid openid urn:atum:account urn:matrix:client:api:* urn:matrix:client:device:COMBINEDDEVICE"
+  }
+}

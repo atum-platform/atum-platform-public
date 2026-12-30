@@ -1,0 +1,18 @@
+{
+  "path": "/v1/native-mac/publish-key",
+  "body": {
+    "owner": "00000000-0000-0000-0000-000000000001",
+    "agent": "00000000-0000-0000-0000-000000000003",
+    "generation": 1,
+    "publicKey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcH",
+    "purpose": "relay",
+    "deviceServiceId": "b5a0c3d2-7e61-4f0a-9c3b-2d4e6f8a0b1c",
+    "enrollmentEpoch": 3
+  },
+  "status": 200,
+  "result": {
+    "agentId": "00000000-0000-0000-0000-000000000003",
+    "publicKey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcH",
+    "updatedAt": 1794873600000
+  }
+}

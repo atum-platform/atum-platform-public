@@ -1,0 +1,554 @@
+{
+  "profile": "atum.company-work.host-proof/1",
+  "publicKeys": {
+    "desktopIdentity": {
+      "spkiB64u": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5LMYRKAIZ30EXYQ2V2CxhgepsdQkxM3QN4hXLHi8xpmRfLd3lkWnwiSBSittBHgzbgJrg8JTpHep2Edt3Hv6KQ",
+      "kid": "VPD60sQ60IiTvwlEmzgIGGuBupnAP9AlE8En_UZCwOQ",
+      "jwk": {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "5LMYRKAIZ30EXYQ2V2CxhgepsdQkxM3QN4hXLHi8xpk",
+        "y": "kXy3d5ZFp8IkgUorbQR4M24Ca4PCU6R3qdhHbdx7-ik"
+      }
+    },
+    "desktopApproval": {
+      "spkiB64u": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEGb8geojlkBa9lC-9c7rjW5n-3DzqyLik2TgVg6l8Dp7wpPgJzB1wM8-3mbLBOo3nN0yYs6g_oim3IssaTKUIBw",
+      "kid": "lnBNJmHJgn_fizVLy9Ykh9ieS7f3kuMdNZLYe-Ifm_I",
+      "jwk": {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "Gb8geojlkBa9lC-9c7rjW5n-3DzqyLik2TgVg6l8Dp4",
+        "y": "8KT4CcwdcDPPt5mywTqN5zdMmLOoP6IptyLLGkylCAc"
+      }
+    },
+    "phoneIdentity": {
+      "spkiB64u": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEha4UYMs9saSAXVVrujmW4dz9SFH-QAtc9e9le4wwKcair3LqeutZOyL6iYaOyA6LBgAZy_QNkdgO5lgPqlM0vg",
+      "kid": "Z2Yd0rxQvR7WkG2j8YbClIT4-OS0ZDPL91c6YtftTRc",
+      "jwk": {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "ha4UYMs9saSAXVVrujmW4dz9SFH-QAtc9e9le4wwKcY",
+        "y": "oq9y6nrrWTsi-omGjsgOiwYAGcv0DZHYDuZYD6pTNL4"
+      }
+    },
+    "hostIdentity": {
+      "spkiB64u": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEUzrIQRCA4v3eMqIb1p6miH_6H43jTNNVcA7ZqpQlH8yNVBNOEqYb1AFJnvpe4BcYks9DSVLIpEJz6lCv0_Qk_g",
+      "kid": "toqmhe50J_eTXNlXPh43qB2QvLbXpva09NONTn3LwSI",
+      "jwk": {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "UzrIQRCA4v3eMqIb1p6miH_6H43jTNNVcA7ZqpQlH8w",
+        "y": "jVQTThKmG9QBSZ76XuAXGJLPQ0lSyKRCc-pQr9P0JP4"
+      }
+    },
+    "otherMacIdentity": {
+      "spkiB64u": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEk2lyer8Twrcq_Bk8_TjFSGDie7-WZZfgqKbv9qOccvGwvY2y-KTqBSadpWh7XLVEfWaYDRX1tzNG_osn1n8-Ug",
+      "kid": "TXk-PAAmBf7L-DGGQUkz4QYCgfBl7oikdUcnFCZvHjM",
+      "jwk": {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "k2lyer8Twrcq_Bk8_TjFSGDie7-WZZfgqKbv9qOccvE",
+        "y": "sL2Nsvik6gUmnaVoe1y1RH1mmA0V9bczRv6LJ9Z_PlI"
+      }
+    },
+    "claimantIdentity": {
+      "spkiB64u": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAExy4tFzQCjBFeDqPhZ7mdMhLfAjb_Re3dJ_IWHgwhq2IpCZgrSLduZHDDWwIF-a5FTmplHVWGJEsTfK_pdbrXQw",
+      "kid": "PTX2y4XFY20c4arp9qGeZ9VXuGcGvZ8n6N_5LXt8ddQ",
+      "jwk": {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "xy4tFzQCjBFeDqPhZ7mdMhLfAjb_Re3dJ_IWHgwhq2I",
+        "y": "KQmYK0i3bmRww1sCBfmuRU5qZR1VhiRLE3yv6XW610M"
+      }
+    },
+    "envEd25519": {
+      "spkiB64u": "MCowBQYDK2VwAyEAUSsJp8-iHBJo9aKewVP_WWzh24WcEvvLq3e9HLVWtIk",
+      "pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAUSsJp8+iHBJo9aKewVP/WWzh24WcEvvLq3e9HLVWtIk=\n-----END PUBLIC KEY-----",
+      "kid": "rYCT0b-w0_IcFYdEglhil4-zgxWRDss4uhAN8OMJjvs",
+      "jwk": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "USsJp8-iHBJo9aKewVP_WWzh24WcEvvLq3e9HLVWtIk",
+        "kid": "rYCT0b-w0_IcFYdEglhil4-zgxWRDss4uhAN8OMJjvs",
+        "alg": "EdDSA",
+        "use": "sig"
+      }
+    },
+    "assertionEd25519": {
+      "spkiB64u": "MCowBQYDK2VwAyEADnJtOpFArMQ82FcU2ac250eLhP4VZOFmOcaDQShmK4Y",
+      "pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEADnJtOpFArMQ82FcU2ac250eLhP4VZOFmOcaDQShmK4Y=\n-----END PUBLIC KEY-----",
+      "kid": "VjdyI7ZhZrL7AxXeQ4z-Yi2IHUEzqhazeBogRLX7FMw",
+      "jwk": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "DnJtOpFArMQ82FcU2ac250eLhP4VZOFmOcaDQShmK4Y",
+        "kid": "VjdyI7ZhZrL7AxXeQ4z-Yi2IHUEzqhazeBogRLX7FMw",
+        "alg": "EdDSA",
+        "use": "sig"
+      }
+    }
+  },
+  "hostOpCases": [
+    {
+      "id": "host-op-company_work_host_statement_set",
+      "op": "company_work_host_statement_set",
+      "keyName": "hostIdentity",
+      "wrongDeviceKeyName": "otherMacIdentity",
+      "body": {
+        "statement": {
+          "deviceServiceId": "c5555555-5555-4555-8555-555555555551",
+          "enrollmentEpoch": 3,
+          "company": "c1111111-1111-4111-8111-111111111111",
+          "designation": {
+            "id": "c3333333-3333-4333-8333-333333333333",
+            "epoch": 2
+          },
+          "linkEpoch": 12,
+          "environmentId": "c7777777-7777-4777-8777-777777777777",
+          "environmentKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAUSsJp8+iHBJo9aKewVP/WWzh24WcEvvLq3e9HLVWtIk=\n-----END PUBLIC KEY-----",
+          "endpoint": "https://cw-host-a.work-tunnel.atum.test",
+          "doorContract": "atum.company-work/1",
+          "homeId": "c4444444-4444-4444-8444-444444444444",
+          "rootDigest": "d99f863515cfe919831e26cc8eb1bcd6b95a5b2052585b550d88e7ed1d40756e",
+          "profileDigest": "f477247e94230af6412ba5200371c5e99207c33415e7d49143f933e4ebb15d3b",
+          "custodyAttestation": "dedicated_account_single_project",
+          "issuedAt": 1797200000000,
+          "expiresAt": 1797200900000
+        },
+        "ttlMs": 900000,
+        "signature": "RA_Gi1W0NHr9ALPI7DbV8v2yA2-x3ntgm1xsqpHyGkOj_TfvA6-Yy0fQKzKDyrudetcrTdM4bcakbb71vb6yvw",
+        "environmentSig": "aLjDLFkzkOjuqJRsXTTK7YL967D3CfjnA0YRARS5vFzcWoo_TJwgT18dU3frOTy0E27RJBS_Gyp2pbj7BzhBAA"
+      },
+      "payload": {
+        "op": "company_work_host_statement_set",
+        "deviceServiceId": "c5555555-5555-4555-8555-555555555551",
+        "enrollmentEpoch": 3,
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2
+        },
+        "linkEpoch": 12,
+        "bodySha256": "4fdd03226b1cb249d63cb21aaa0cf0aadc5534758bae736ebcc321d2fb53732a",
+        "nonce": "Y3dfaG9zdG9wX25vbmNlXzAw1",
+        "iat": 1797200001
+      },
+      "canonicalBytesUtf8": "atum.company-work.v1\u0000HostOp\u0000{\"bodySha256\":\"4fdd03226b1cb249d63cb21aaa0cf0aadc5534758bae736ebcc321d2fb53732a\",\"designation\":{\"epoch\":2,\"id\":\"c3333333-3333-4333-8333-333333333333\"},\"deviceServiceId\":\"c5555555-5555-4555-8555-555555555551\",\"enrollmentEpoch\":3,\"iat\":1797200001,\"linkEpoch\":12,\"nonce\":\"Y3dfaG9zdG9wX25vbmNlXzAw1\",\"op\":\"company_work_host_statement_set\"}",
+      "canonicalBytesSha256": "e3a4a9876f3d95cf9d4bee4cc64715b918a5d610f334c39b28e434089687fbf4",
+      "sig": "smAkopVSOfYJxZF_r7zvLLcJvNzn7qrSAggPYsama7NnPyHK3oNFLISqMrO41u7E37nVMxd8Ba5OACog9Vioyg",
+      "tamperedSig": "s2AkopVSOfYJxZF_r7zvLLcJvNzn7qrSAggPYsama7NnPyHK3oNFLISqMrO41u7E37nVMxd8Ba5OACog9Vioyg",
+      "wrongDeviceSig": "YWvuz2bGIftRLnW50XbyRvSY85BOsne4iwyc-2HrGI-j00OiJAVh5wNWvcdvtGoO3E4mSkY_Y7_gMSGhnZWd7w",
+      "tamperedPayload": {
+        "op": "company_work_host_statement_set",
+        "deviceServiceId": "c5555555-5555-4555-8555-555555555551",
+        "enrollmentEpoch": 3,
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2
+        },
+        "linkEpoch": 12,
+        "bodySha256": "12f87482905fe1ea138d7cdd48dd59d22ef3c691696452a739221289ad896b2c",
+        "nonce": "Y3dfaG9zdG9wX25vbmNlXzAw1",
+        "iat": 1797200001
+      }
+    },
+    {
+      "id": "host-op-company_work_host_sync",
+      "op": "company_work_host_sync",
+      "keyName": "hostIdentity",
+      "wrongDeviceKeyName": "otherMacIdentity",
+      "body": {
+        "linkEpoch": 12,
+        "lastAppliedSeq": 7
+      },
+      "payload": {
+        "op": "company_work_host_sync",
+        "deviceServiceId": "c5555555-5555-4555-8555-555555555551",
+        "enrollmentEpoch": 3,
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2
+        },
+        "linkEpoch": 12,
+        "bodySha256": "916cea649d09a738ff85c0bc1e8c40f3d43437bcf2e658c06964912e86088cfd",
+        "nonce": "Y3dfaG9zdG9wX25vbmNlXzAw2",
+        "iat": 1797200002
+      },
+      "canonicalBytesUtf8": "atum.company-work.v1\u0000HostOp\u0000{\"bodySha256\":\"916cea649d09a738ff85c0bc1e8c40f3d43437bcf2e658c06964912e86088cfd\",\"designation\":{\"epoch\":2,\"id\":\"c3333333-3333-4333-8333-333333333333\"},\"deviceServiceId\":\"c5555555-5555-4555-8555-555555555551\",\"enrollmentEpoch\":3,\"iat\":1797200002,\"linkEpoch\":12,\"nonce\":\"Y3dfaG9zdG9wX25vbmNlXzAw2\",\"op\":\"company_work_host_sync\"}",
+      "canonicalBytesSha256": "68f9c9f95b207106a7fccd6940fda7ba71eab3d4628090dfd89a6d5a49491611",
+      "sig": "3aio7SLC1BFGFC9NTIuwSbHq-dZFSdtadXfWMsDm-ILKVlG83DUO67pgLYJLK-R7NX1M2VlH_8H4t5bRvtNSAg",
+      "tamperedSig": "3Kio7SLC1BFGFC9NTIuwSbHq-dZFSdtadXfWMsDm-ILKVlG83DUO67pgLYJLK-R7NX1M2VlH_8H4t5bRvtNSAg",
+      "wrongDeviceSig": "tzFcYnXMcQ7enr7hYNBXJ-JPqLlU5vy77I2K2OrnqeNfpSgy-9N7qCCO9a78mvTXjq1bYOxTx3Qas47elo3vjw",
+      "tamperedPayload": {
+        "op": "company_work_host_sync",
+        "deviceServiceId": "c5555555-5555-4555-8555-555555555551",
+        "enrollmentEpoch": 3,
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2
+        },
+        "linkEpoch": 12,
+        "bodySha256": "12f87482905fe1ea138d7cdd48dd59d22ef3c691696452a739221289ad896b2c",
+        "nonce": "Y3dfaG9zdG9wX25vbmNlXzAw2",
+        "iat": 1797200002
+      }
+    },
+    {
+      "id": "host-op-company_work_ticket_redeem",
+      "op": "company_work_ticket_redeem",
+      "keyName": "hostIdentity",
+      "wrongDeviceKeyName": "otherMacIdentity",
+      "body": {
+        "ticketId": "cb111111-1111-4111-8111-111111111111",
+        "actionDigest": "e4f27a16eb327e34eeac0267bec3a1389bb72b0ad39c7ccfd64569e644bbdfdb",
+        "recover": false
+      },
+      "payload": {
+        "op": "company_work_ticket_redeem",
+        "deviceServiceId": "c5555555-5555-4555-8555-555555555551",
+        "enrollmentEpoch": 3,
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2
+        },
+        "linkEpoch": 12,
+        "bodySha256": "75697d0cfdc2b37759da6cbb5dbab94e0770680bfe59ce00bc79f4bf40b8179e",
+        "nonce": "Y3dfaG9zdG9wX25vbmNlXzAw3",
+        "iat": 1797200003
+      },
+      "canonicalBytesUtf8": "atum.company-work.v1\u0000HostOp\u0000{\"bodySha256\":\"75697d0cfdc2b37759da6cbb5dbab94e0770680bfe59ce00bc79f4bf40b8179e\",\"designation\":{\"epoch\":2,\"id\":\"c3333333-3333-4333-8333-333333333333\"},\"deviceServiceId\":\"c5555555-5555-4555-8555-555555555551\",\"enrollmentEpoch\":3,\"iat\":1797200003,\"linkEpoch\":12,\"nonce\":\"Y3dfaG9zdG9wX25vbmNlXzAw3\",\"op\":\"company_work_ticket_redeem\"}",
+      "canonicalBytesSha256": "e09f97bc5a3ff0814297cddddef0d098ea2421bd01b5d9b3f627b6846bff72f4",
+      "sig": "UqPXi4eFXHLU6NVSBWoCb7lRr1nIhwWomKQQtRr8OgfZ30vCYe_x9CF-CxzTU2M0D-GN-z9TicmKbj5yndVRtQ",
+      "tamperedSig": "U6PXi4eFXHLU6NVSBWoCb7lRr1nIhwWomKQQtRr8OgfZ30vCYe_x9CF-CxzTU2M0D-GN-z9TicmKbj5yndVRtQ",
+      "wrongDeviceSig": "fL-Ln-M9hQbv-uDt1QiaO8a1q5yyggbBHLv5gvIKXjqpa3fBGbBoI10hmZYpgwxfOAiXTW24pEy5540TU7DIQA",
+      "tamperedPayload": {
+        "op": "company_work_ticket_redeem",
+        "deviceServiceId": "c5555555-5555-4555-8555-555555555551",
+        "enrollmentEpoch": 3,
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2
+        },
+        "linkEpoch": 12,
+        "bodySha256": "12f87482905fe1ea138d7cdd48dd59d22ef3c691696452a739221289ad896b2c",
+        "nonce": "Y3dfaG9zdG9wX25vbmNlXzAw3",
+        "iat": 1797200003
+      }
+    },
+    {
+      "id": "host-op-company_work_ticket_settle",
+      "op": "company_work_ticket_settle",
+      "keyName": "hostIdentity",
+      "wrongDeviceKeyName": "otherMacIdentity",
+      "body": {
+        "ticketId": "cb111111-1111-4111-8111-111111111111",
+        "hostReportedOutcome": "started",
+        "hostReportedAt": "2026-12-14T01:00:05Z"
+      },
+      "payload": {
+        "op": "company_work_ticket_settle",
+        "deviceServiceId": "c5555555-5555-4555-8555-555555555551",
+        "enrollmentEpoch": 3,
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2
+        },
+        "linkEpoch": 12,
+        "bodySha256": "bda308b5b462e75940aae1fea739441a086f838373f5a2d3aaa5467d293080cd",
+        "nonce": "Y3dfaG9zdG9wX25vbmNlXzAw4",
+        "iat": 1797200004
+      },
+      "canonicalBytesUtf8": "atum.company-work.v1\u0000HostOp\u0000{\"bodySha256\":\"bda308b5b462e75940aae1fea739441a086f838373f5a2d3aaa5467d293080cd\",\"designation\":{\"epoch\":2,\"id\":\"c3333333-3333-4333-8333-333333333333\"},\"deviceServiceId\":\"c5555555-5555-4555-8555-555555555551\",\"enrollmentEpoch\":3,\"iat\":1797200004,\"linkEpoch\":12,\"nonce\":\"Y3dfaG9zdG9wX25vbmNlXzAw4\",\"op\":\"company_work_ticket_settle\"}",
+      "canonicalBytesSha256": "f452c443e191cf7797c2818bc0cd24afd7dd05072521a3d62ed2fe733baf0897",
+      "sig": "ckLDEU-ftmx2krk_8MIaecxLisTI5X1NoEMHj-coyouhxoZLhhlMjtphX7r8O_Tcyu9oIC5DyOEUHRiCEj2GEg",
+      "tamperedSig": "c0LDEU-ftmx2krk_8MIaecxLisTI5X1NoEMHj-coyouhxoZLhhlMjtphX7r8O_Tcyu9oIC5DyOEUHRiCEj2GEg",
+      "wrongDeviceSig": "ac6QNAh1rGeiQbchY3A5dbf0R9tOQAyXFMoCgcYyJkxbcHY1jlDTDksZ04ZnAkyV63lDfZGBTDLFhhwl31viJw",
+      "tamperedPayload": {
+        "op": "company_work_ticket_settle",
+        "deviceServiceId": "c5555555-5555-4555-8555-555555555551",
+        "enrollmentEpoch": 3,
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2
+        },
+        "linkEpoch": 12,
+        "bodySha256": "12f87482905fe1ea138d7cdd48dd59d22ef3c691696452a739221289ad896b2c",
+        "nonce": "Y3dfaG9zdG9wX25vbmNlXzAw4",
+        "iat": 1797200004
+      }
+    },
+    {
+      "id": "host-op-company_work_run_open",
+      "op": "company_work_run_open",
+      "keyName": "hostIdentity",
+      "wrongDeviceKeyName": "otherMacIdentity",
+      "body": {
+        "thread": "thr_company_01",
+        "run": "run_cw_01",
+        "origin": {
+          "kind": "ticket",
+          "ticketId": "cb111111-1111-4111-8111-111111111111"
+        },
+        "ceilingMicroProtons": 500000
+      },
+      "payload": {
+        "op": "company_work_run_open",
+        "deviceServiceId": "c5555555-5555-4555-8555-555555555551",
+        "enrollmentEpoch": 3,
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2
+        },
+        "linkEpoch": 12,
+        "bodySha256": "3c8babf5813d1f10a0dbb34495badd170e2b60d1acd62a60a98147e1625535ef",
+        "nonce": "Y3dfaG9zdG9wX25vbmNlXzAw5",
+        "iat": 1797200005
+      },
+      "canonicalBytesUtf8": "atum.company-work.v1\u0000HostOp\u0000{\"bodySha256\":\"3c8babf5813d1f10a0dbb34495badd170e2b60d1acd62a60a98147e1625535ef\",\"designation\":{\"epoch\":2,\"id\":\"c3333333-3333-4333-8333-333333333333\"},\"deviceServiceId\":\"c5555555-5555-4555-8555-555555555551\",\"enrollmentEpoch\":3,\"iat\":1797200005,\"linkEpoch\":12,\"nonce\":\"Y3dfaG9zdG9wX25vbmNlXzAw5\",\"op\":\"company_work_run_open\"}",
+      "canonicalBytesSha256": "0c8c75b231ab24730c2ca5380eb788a27163e266bee6927a11ee42a69b62b5da",
+      "sig": "zqItUiSj2EH7VscjN4aa-QW4bNmlbbKzGjIZEjCns_8V0qh40iWath6sNFLpoRXeYpaTEqDm4XLMDdM5yhKpng",
+      "tamperedSig": "z6ItUiSj2EH7VscjN4aa-QW4bNmlbbKzGjIZEjCns_8V0qh40iWath6sNFLpoRXeYpaTEqDm4XLMDdM5yhKpng",
+      "wrongDeviceSig": "SpyZazo33_oUPqh_JyZceJzaMrtnpEYFTvK0rrJfoOva_CCrmEYC1xQAxkMAjy8FrNXf6PqtyECnczICxqmpqQ",
+      "tamperedPayload": {
+        "op": "company_work_run_open",
+        "deviceServiceId": "c5555555-5555-4555-8555-555555555551",
+        "enrollmentEpoch": 3,
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2
+        },
+        "linkEpoch": 12,
+        "bodySha256": "12f87482905fe1ea138d7cdd48dd59d22ef3c691696452a739221289ad896b2c",
+        "nonce": "Y3dfaG9zdG9wX25vbmNlXzAw5",
+        "iat": 1797200005
+      }
+    },
+    {
+      "id": "host-op-company_work_run_close",
+      "op": "company_work_run_close",
+      "keyName": "hostIdentity",
+      "wrongDeviceKeyName": "otherMacIdentity",
+      "body": {
+        "reservationId": "cf111111-1111-4111-8111-111111111111",
+        "reason": "completed"
+      },
+      "payload": {
+        "op": "company_work_run_close",
+        "deviceServiceId": "c5555555-5555-4555-8555-555555555551",
+        "enrollmentEpoch": 3,
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2
+        },
+        "linkEpoch": 12,
+        "bodySha256": "ab5fd737a93544941787ac7fbcf9a43cd56e049d673cfc33b405cfe5e80f884f",
+        "nonce": "Y3dfaG9zdG9wX25vbmNlXzAw6",
+        "iat": 1797200006
+      },
+      "canonicalBytesUtf8": "atum.company-work.v1\u0000HostOp\u0000{\"bodySha256\":\"ab5fd737a93544941787ac7fbcf9a43cd56e049d673cfc33b405cfe5e80f884f\",\"designation\":{\"epoch\":2,\"id\":\"c3333333-3333-4333-8333-333333333333\"},\"deviceServiceId\":\"c5555555-5555-4555-8555-555555555551\",\"enrollmentEpoch\":3,\"iat\":1797200006,\"linkEpoch\":12,\"nonce\":\"Y3dfaG9zdG9wX25vbmNlXzAw6\",\"op\":\"company_work_run_close\"}",
+      "canonicalBytesSha256": "fb9135649ab5ac416fdcdbf33eec56cbda7c2e648991eb6b088b48f7d75dcc9c",
+      "sig": "onHjSEpKwNHMJJkg1meF9bslbfgkeC425IIu7B2o8DGbW5r4IvLW9t_eR1ud6-mqfvijmYCoOXzAgt5KumdAGg",
+      "tamperedSig": "o3HjSEpKwNHMJJkg1meF9bslbfgkeC425IIu7B2o8DGbW5r4IvLW9t_eR1ud6-mqfvijmYCoOXzAgt5KumdAGg",
+      "wrongDeviceSig": "pkIwXXFag4_gWYgK8gkbMDqr4OkkODorQK4m8tYWvk10I2s0FP6crJ9ly5B4NaWFfFLTKnEbjrsVHqMBbYsUow",
+      "tamperedPayload": {
+        "op": "company_work_run_close",
+        "deviceServiceId": "c5555555-5555-4555-8555-555555555551",
+        "enrollmentEpoch": 3,
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2
+        },
+        "linkEpoch": 12,
+        "bodySha256": "12f87482905fe1ea138d7cdd48dd59d22ef3c691696452a739221289ad896b2c",
+        "nonce": "Y3dfaG9zdG9wX25vbmNlXzAw6",
+        "iat": 1797200006
+      }
+    }
+  ],
+  "auxiliarySignedDomains": [
+    {
+      "id": "mint-request",
+      "domain": "MintRequest",
+      "keyName": "desktopIdentity",
+      "payload": {
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "designation": "c3333333-3333-4333-8333-333333333333",
+        "client": {
+          "id": "c6666666-6666-4666-8666-666666666661",
+          "epoch": 4
+        },
+        "iat": 1797200000,
+        "nonce": "Y3dfbm9uY2VfbWludF8wMDAx"
+      },
+      "canonicalBytesUtf8": "atum.company-work.v1\u0000MintRequest\u0000{\"client\":{\"epoch\":4,\"id\":\"c6666666-6666-4666-8666-666666666661\"},\"company\":\"c1111111-1111-4111-8111-111111111111\",\"designation\":\"c3333333-3333-4333-8333-333333333333\",\"iat\":1797200000,\"nonce\":\"Y3dfbm9uY2VfbWludF8wMDAx\"}",
+      "canonicalBytesSha256": "fc6de4b3129f4ad4ac546df191f9a5d51be2ba6a7c09f23dc4a57d126165c1d3",
+      "sig": "yM0TCeV9h5tFaSZAiK3Vv-_z5j52pOXL6uY4LiGihaJXM5thYgjfYlYIUxikZ1WwInFAIGIORonF8wlTWIaLcQ",
+      "tamperedSig": "yc0TCeV9h5tFaSZAiK3Vv-_z5j52pOXL6uY4LiGihaJXM5thYgjfYlYIUxikZ1WwInFAIGIORonF8wlTWIaLcQ"
+    },
+    {
+      "id": "designate-first",
+      "domain": "DesignateRequest",
+      "keyName": "hostIdentity",
+      "payload": {
+        "requestId": "ce111111-1111-4111-8111-111111111111",
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "companyProject": "c2222222-2222-4222-8222-222222222222",
+        "deviceServiceId": "c5555555-5555-4555-8555-555555555551",
+        "enrollmentEpoch": 3,
+        "environmentId": "c7777777-7777-4777-8777-777777777777",
+        "environmentKeySha256": "ad8093d1bfb0d3f21c158744825862978fb38315910ecb38ba100df0e3098efb",
+        "workProjectId": "proj_company_01",
+        "workspaceDigest": "314bad806a3bc9cbd784813b44dad789636e62aa109db005256cd9743e1e6b3b",
+        "rootDigest": "d99f863515cfe919831e26cc8eb1bcd6b95a5b2052585b550d88e7ed1d40756e",
+        "homeId": "c4444444-4444-4444-8444-444444444444",
+        "resume": null,
+        "custodyAttestation": "dedicated_account_single_project",
+        "nonce": "Y3dfbm9uY2VfZGVzaWdfMDAx",
+        "iat": 1797200000
+      },
+      "canonicalBytesUtf8": "atum.company-work.v1\u0000DesignateRequest\u0000{\"company\":\"c1111111-1111-4111-8111-111111111111\",\"companyProject\":\"c2222222-2222-4222-8222-222222222222\",\"custodyAttestation\":\"dedicated_account_single_project\",\"deviceServiceId\":\"c5555555-5555-4555-8555-555555555551\",\"enrollmentEpoch\":3,\"environmentId\":\"c7777777-7777-4777-8777-777777777777\",\"environmentKeySha256\":\"ad8093d1bfb0d3f21c158744825862978fb38315910ecb38ba100df0e3098efb\",\"homeId\":\"c4444444-4444-4444-8444-444444444444\",\"iat\":1797200000,\"nonce\":\"Y3dfbm9uY2VfZGVzaWdfMDAx\",\"requestId\":\"ce111111-1111-4111-8111-111111111111\",\"resume\":null,\"rootDigest\":\"d99f863515cfe919831e26cc8eb1bcd6b95a5b2052585b550d88e7ed1d40756e\",\"workProjectId\":\"proj_company_01\",\"workspaceDigest\":\"314bad806a3bc9cbd784813b44dad789636e62aa109db005256cd9743e1e6b3b\"}",
+      "canonicalBytesSha256": "cbaa8ebd472125569a31d0ba270002f2a182917943ae9791175e51cf918b1e1a",
+      "sig": "lUgzRPXJ539QyxDdIjlKYNX3isOKyWhUZqabm05vLPQkffRVYw_RyB4k2U0U43QloLItnLA4z8bmOMnn2AX8AQ",
+      "tamperedSig": "lEgzRPXJ539QyxDdIjlKYNX3isOKyWhUZqabm05vLPQkffRVYw_RyB4k2U0U43QloLItnLA4z8bmOMnn2AX8AQ"
+    },
+    {
+      "id": "designate-resume",
+      "domain": "DesignateRequest",
+      "keyName": "claimantIdentity",
+      "payload": {
+        "requestId": "ce111111-1111-4111-8111-111111111112",
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "companyProject": "c2222222-2222-4222-8222-222222222222",
+        "deviceServiceId": "c5555555-5555-4555-8555-555555555553",
+        "enrollmentEpoch": 2,
+        "environmentId": "c7777777-7777-4777-8777-777777777777",
+        "environmentKeySha256": "ad8093d1bfb0d3f21c158744825862978fb38315910ecb38ba100df0e3098efb",
+        "workProjectId": "proj_company_01",
+        "workspaceDigest": "314bad806a3bc9cbd784813b44dad789636e62aa109db005256cd9743e1e6b3b",
+        "rootDigest": "d99f863515cfe919831e26cc8eb1bcd6b95a5b2052585b550d88e7ed1d40756e",
+        "homeId": "c4444444-4444-4444-8444-444444444444",
+        "resume": {
+          "designation": "c3333333-3333-4333-8333-333333333333"
+        },
+        "custodyAttestation": "dedicated_account_single_project",
+        "nonce": "Y3dfbm9uY2VfcmVzdW1lXzAx",
+        "iat": 1797200600
+      },
+      "canonicalBytesUtf8": "atum.company-work.v1\u0000DesignateRequest\u0000{\"company\":\"c1111111-1111-4111-8111-111111111111\",\"companyProject\":\"c2222222-2222-4222-8222-222222222222\",\"custodyAttestation\":\"dedicated_account_single_project\",\"deviceServiceId\":\"c5555555-5555-4555-8555-555555555553\",\"enrollmentEpoch\":2,\"environmentId\":\"c7777777-7777-4777-8777-777777777777\",\"environmentKeySha256\":\"ad8093d1bfb0d3f21c158744825862978fb38315910ecb38ba100df0e3098efb\",\"homeId\":\"c4444444-4444-4444-8444-444444444444\",\"iat\":1797200600,\"nonce\":\"Y3dfbm9uY2VfcmVzdW1lXzAx\",\"requestId\":\"ce111111-1111-4111-8111-111111111112\",\"resume\":{\"designation\":\"c3333333-3333-4333-8333-333333333333\"},\"rootDigest\":\"d99f863515cfe919831e26cc8eb1bcd6b95a5b2052585b550d88e7ed1d40756e\",\"workProjectId\":\"proj_company_01\",\"workspaceDigest\":\"314bad806a3bc9cbd784813b44dad789636e62aa109db005256cd9743e1e6b3b\"}",
+      "canonicalBytesSha256": "053fa8dc0fdd151122515bfe7f3d10026cba8c55754380a378d9ed02805d8f14",
+      "sig": "RjPJ8RCpsvubvYy7rF7BMMNXKLDOqm9b5zBzfDJbD37ygK7ph18MmOPLBBliR2M9oh-47VRUhB4YGXMs9BpJRA",
+      "tamperedSig": "RzPJ8RCpsvubvYy7rF7BMMNXKLDOqm9b5zBzfDJbD37ygK7ph18MmOPLBBliR2M9oh-47VRUhB4YGXMs9BpJRA"
+    },
+    {
+      "id": "host-statement",
+      "domain": "HostStatement",
+      "keyName": "hostIdentity",
+      "environmentKeyName": "envEd25519",
+      "payload": {
+        "deviceServiceId": "c5555555-5555-4555-8555-555555555551",
+        "enrollmentEpoch": 3,
+        "company": "c1111111-1111-4111-8111-111111111111",
+        "designation": {
+          "id": "c3333333-3333-4333-8333-333333333333",
+          "epoch": 2
+        },
+        "linkEpoch": 12,
+        "environmentId": "c7777777-7777-4777-8777-777777777777",
+        "environmentKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAUSsJp8+iHBJo9aKewVP/WWzh24WcEvvLq3e9HLVWtIk=\n-----END PUBLIC KEY-----",
+        "endpoint": "https://cw-host-a.work-tunnel.atum.test",
+        "doorContract": "atum.company-work/1",
+        "homeId": "c4444444-4444-4444-8444-444444444444",
+        "rootDigest": "d99f863515cfe919831e26cc8eb1bcd6b95a5b2052585b550d88e7ed1d40756e",
+        "profileDigest": "f477247e94230af6412ba5200371c5e99207c33415e7d49143f933e4ebb15d3b",
+        "custodyAttestation": "dedicated_account_single_project",
+        "issuedAt": 1797200000000,
+        "expiresAt": 1797200900000
+      },
+      "canonicalBytesUtf8": "atum.company-work.v1\u0000HostStatement\u0000{\"company\":\"c1111111-1111-4111-8111-111111111111\",\"custodyAttestation\":\"dedicated_account_single_project\",\"designation\":{\"epoch\":2,\"id\":\"c3333333-3333-4333-8333-333333333333\"},\"deviceServiceId\":\"c5555555-5555-4555-8555-555555555551\",\"doorContract\":\"atum.company-work/1\",\"endpoint\":\"https://cw-host-a.work-tunnel.atum.test\",\"enrollmentEpoch\":3,\"environmentId\":\"c7777777-7777-4777-8777-777777777777\",\"environmentKeyPem\":\"-----BEGIN PUBLIC KEY-----\\nMCowBQYDK2VwAyEAUSsJp8+iHBJo9aKewVP/WWzh24WcEvvLq3e9HLVWtIk=\\n-----END PUBLIC KEY-----\",\"expiresAt\":1797200900000,\"homeId\":\"c4444444-4444-4444-8444-444444444444\",\"issuedAt\":1797200000000,\"linkEpoch\":12,\"profileDigest\":\"f477247e94230af6412ba5200371c5e99207c33415e7d49143f933e4ebb15d3b\",\"rootDigest\":\"d99f863515cfe919831e26cc8eb1bcd6b95a5b2052585b550d88e7ed1d40756e\"}",
+      "canonicalBytesSha256": "3f8077a2ec76229e407ee21de615ffb3c5eacff5d6cb32a47f7ce098a911159e",
+      "sig": "RA_Gi1W0NHr9ALPI7DbV8v2yA2-x3ntgm1xsqpHyGkOj_TfvA6-Yy0fQKzKDyrudetcrTdM4bcakbb71vb6yvw",
+      "tamperedSig": "RQ_Gi1W0NHr9ALPI7DbV8v2yA2-x3ntgm1xsqpHyGkOj_TfvA6-Yy0fQKzKDyrudetcrTdM4bcakbb71vb6yvw",
+      "environmentSig": "aLjDLFkzkOjuqJRsXTTK7YL967D3CfjnA0YRARS5vFzcWoo_TJwgT18dU3frOTy0E27RJBS_Gyp2pbj7BzhBAA",
+      "tamperedEnvironmentSig": "abjDLFkzkOjuqJRsXTTK7YL967D3CfjnA0YRARS5vFzcWoo_TJwgT18dU3frOTy0E27RJBS_Gyp2pbj7BzhBAA"
+    },
+    {
+      "id": "cleanup-claim-seal",
+      "domain": "CleanupClaim",
+      "keyName": "claimantIdentity",
+      "payload": {
+        "homeId": "c4444444-4444-4444-8444-444444444444",
+        "designation": "c3333333-3333-4333-8333-333333333333",
+        "transition": 2,
+        "kind": "seal",
+        "claimant": {
+          "deviceServiceId": "c5555555-5555-4555-8555-555555555553",
+          "enrollmentEpoch": 2
+        },
+        "nonce": "Y3dfbm9uY2Vfc2VhbF8wMDAx",
+        "iat": 1797201000
+      },
+      "canonicalBytesUtf8": "atum.company-work.v1\u0000CleanupClaim\u0000{\"claimant\":{\"deviceServiceId\":\"c5555555-5555-4555-8555-555555555553\",\"enrollmentEpoch\":2},\"designation\":\"c3333333-3333-4333-8333-333333333333\",\"homeId\":\"c4444444-4444-4444-8444-444444444444\",\"iat\":1797201000,\"kind\":\"seal\",\"nonce\":\"Y3dfbm9uY2Vfc2VhbF8wMDAx\",\"transition\":2}",
+      "canonicalBytesSha256": "313fe075a1518a2a3308e146aa77ae130ceff2383d1a3780b594769704520e59",
+      "sig": "Bujuz13rbx4KaXCRJ09Jp_Lifag9Qh3BaiUjPz-42OmsFIZB2JovhESUo1Wz4JkmQYfbyUWNSzmIOo3GCWmuWw",
+      "tamperedSig": "B-juz13rbx4KaXCRJ09Jp_Lifag9Qh3BaiUjPz-42OmsFIZB2JovhESUo1Wz4JkmQYfbyUWNSzmIOo3GCWmuWw"
+    },
+    {
+      "id": "cleanup-claim-erase",
+      "domain": "CleanupClaim",
+      "keyName": "claimantIdentity",
+      "payload": {
+        "homeId": "c4444444-4444-4444-8444-444444444444",
+        "designation": "c3333333-3333-4333-8333-333333333333",
+        "transition": 3,
+        "kind": "erase",
+        "claimant": {
+          "deviceServiceId": "c5555555-5555-4555-8555-555555555553",
+          "enrollmentEpoch": 2
+        },
+        "nonce": "Y3dfbm9uY2VfZXJhc2VfMDAx",
+        "iat": 1797202000
+      },
+      "canonicalBytesUtf8": "atum.company-work.v1\u0000CleanupClaim\u0000{\"claimant\":{\"deviceServiceId\":\"c5555555-5555-4555-8555-555555555553\",\"enrollmentEpoch\":2},\"designation\":\"c3333333-3333-4333-8333-333333333333\",\"homeId\":\"c4444444-4444-4444-8444-444444444444\",\"iat\":1797202000,\"kind\":\"erase\",\"nonce\":\"Y3dfbm9uY2VfZXJhc2VfMDAx\",\"transition\":3}",
+      "canonicalBytesSha256": "8e8a499873e0fa565d56dde6657c2917ca9fd1d6d5aa31f762720abb62a28857",
+      "sig": "IiWa4m2HT1-XORFktQ9KjOFhW-HlqA3W6mpORTf7o2NFalv0S_0kj0-o-q6hxQufAIkZ1x-djZX7N8eNIPLf8w",
+      "tamperedSig": "IyWa4m2HT1-XORFktQ9KjOFhW-HlqA3W6mpORTf7o2NFalv0S_0kj0-o-q6hxQufAIkZ1x-djZX7N8eNIPLf8w"
+    },
+    {
+      "id": "cleanup-receipt-seal",
+      "domain": "CleanupReceipt",
+      "keyName": "claimantIdentity",
+      "payload": {
+        "claimId": "cf222222-2222-4222-8222-222222222221",
+        "homeId": "c4444444-4444-4444-8444-444444444444",
+        "designation": "c3333333-3333-4333-8333-333333333333",
+        "transition": 2,
+        "kind": "seal",
+        "result": "sealed",
+        "digest": "7ca090c49c1c14853c6abaa17dccbf763221a9e1d0ba21333cccbe3aedbb614a",
+        "iat": 1797201010
+      },
+      "canonicalBytesUtf8": "atum.company-work.v1\u0000CleanupReceipt\u0000{\"claimId\":\"cf222222-2222-4222-8222-222222222221\",\"designation\":\"c3333333-3333-4333-8333-333333333333\",\"digest\":\"7ca090c49c1c14853c6abaa17dccbf763221a9e1d0ba21333cccbe3aedbb614a\",\"homeId\":\"c4444444-4444-4444-8444-444444444444\",\"iat\":1797201010,\"kind\":\"seal\",\"result\":\"sealed\",\"transition\":2}",
+      "canonicalBytesSha256": "53ed40733ab95470dd507b8fe0e9c5e7fb920d9012eac4f2ee2f9be93b3fd418",
+      "sig": "3lBF67jT1Y8CCp4i1e_V2nEyYjZ9ufePa47CZKURvefy39ewIvcbb-bMIE1sn9pZaMyHFvPq19dhm6NqocVmow",
+      "tamperedSig": "31BF67jT1Y8CCp4i1e_V2nEyYjZ9ufePa47CZKURvefy39ewIvcbb-bMIE1sn9pZaMyHFvPq19dhm6NqocVmow"
+    },
+    {
+      "id": "cleanup-receipt-erase",
+      "domain": "CleanupReceipt",
+      "keyName": "claimantIdentity",
+      "payload": {
+        "claimId": "cf222222-2222-4222-8222-222222222222",
+        "homeId": "c4444444-4444-4444-8444-444444444444",
+        "designation": "c3333333-3333-4333-8333-333333333333",
+        "transition": 3,
+        "kind": "erase",
+        "result": "erased",
+        "digest": "6cf037f079b820ee049b61b9e4d8c495bacb1b0882b1d3389e3647c66c6b8fa5",
+        "iat": 1797202010
+      },
+      "canonicalBytesUtf8": "atum.company-work.v1\u0000CleanupReceipt\u0000{\"claimId\":\"cf222222-2222-4222-8222-222222222222\",\"designation\":\"c3333333-3333-4333-8333-333333333333\",\"digest\":\"6cf037f079b820ee049b61b9e4d8c495bacb1b0882b1d3389e3647c66c6b8fa5\",\"homeId\":\"c4444444-4444-4444-8444-444444444444\",\"iat\":1797202010,\"kind\":\"erase\",\"result\":\"erased\",\"transition\":3}",
+      "canonicalBytesSha256": "bc19e8fe95e4a9c9dcf35eef4b0570d9897c932c42d77a4e3d82628224ad8233",
+      "sig": "DzWi_5uxCslhjrOlm35tRsCqVIURHuvMdURoJcCOUtHLu7vjX4jX7qpxQopXZ_40QGJdve1iA-5fKex2kwvnTg",
+      "tamperedSig": "DjWi_5uxCslhjrOlm35tRsCqVIURHuvMdURoJcCOUtHLu7vjX4jX7qpxQopXZ_40QGJdve1iA-5fKex2kwvnTg"
+    }
+  ]
+}

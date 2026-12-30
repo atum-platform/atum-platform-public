@@ -1,0 +1,17 @@
+{
+  "state": "active",
+  "owner": "5b0f3a1e-6c2d-4e8f-9a7b-1c2d3e4f5a61",
+  "agentPrincipal": "7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e42",
+  "subject": {
+    "kind": "turn",
+    "roomId": "!kQeGvMzTnYhPwRsLdAcF:atumplatform.com",
+    "eventId": "$Xb3hQ9vTzM2kLw7pNcR4sYd8fGj1aE6uV0oIxKqHnB5"
+  },
+  "reservationId": "b1d3f5a7-c9e1-4b3d-8f5a-7c9e1b3d5fbd",
+  "funding": "trial",
+  "aliases": [
+    "default"
+  ],
+  "ceilingMicroProtons": 2000000000,
+  "expiresAt": 1790674200000
+}

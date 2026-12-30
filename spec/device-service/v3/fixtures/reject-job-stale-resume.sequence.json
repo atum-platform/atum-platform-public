@@ -1,0 +1,9 @@
+{
+  "steps": [
+    {
+      "from": "waiting_authority",
+      "to": "running",
+      "event": "checkpoint_restored"
+    }
+  ]
+}

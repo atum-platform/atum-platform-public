@@ -1,0 +1,1367 @@
+{
+  "contract_id": "atum.agent-routines",
+  "version": "1.1",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/agent-command-create-state-injection.request.json",
+    "fixtures/agent-command-create.request.json",
+    "fixtures/agent-command-create.response.json",
+    "fixtures/agent-command-delete.request.json",
+    "fixtures/agent-command-delete.response.json",
+    "fixtures/agent-command-denied.response.json",
+    "fixtures/agent-command-identity-injection.request.json",
+    "fixtures/agent-command-invalid.response.json",
+    "fixtures/agent-command-legacy-schedules.response.json",
+    "fixtures/agent-command-list.request.json",
+    "fixtures/agent-command-list.response.json",
+    "fixtures/agent-command-malformed-identity.response.json",
+    "fixtures/agent-command-not-found.response.json",
+    "fixtures/agent-command-occurrence-injection.request.json",
+    "fixtures/agent-command-quota.response.json",
+    "fixtures/agent-command-raw-cron.request.json",
+    "fixtures/agent-command-request-conflict.response.json",
+    "fixtures/agent-command-revision-conflict.response.json",
+    "fixtures/agent-command-run.request.json",
+    "fixtures/agent-command-run.response.json",
+    "fixtures/agent-command-secret-injection.request.json",
+    "fixtures/agent-command-token-injection.request.json",
+    "fixtures/agent-command-unavailable.response.json",
+    "fixtures/agent-command-unknown-field.request.json",
+    "fixtures/agent-command-update-missing-revision.request.json",
+    "fixtures/agent-command-update.request.json",
+    "fixtures/agent-command-update.response.json",
+    "fixtures/controller-inventory.request.json",
+    "fixtures/controller-inventory.response.json",
+    "fixtures/controller.snapshot.json",
+    "fixtures/interval-above-max.request.json",
+    "fixtures/interval-max.request.json",
+    "fixtures/interval-min.request.json",
+    "fixtures/interval-owner-create.request.json",
+    "fixtures/interval-unknown-field.request.json",
+    "fixtures/interval-zero.request.json",
+    "fixtures/routine-action.request.json",
+    "fixtures/routine-create.request.json",
+    "fixtures/routine-mutation.response.json",
+    "fixtures/routine-raw-cron.request.json",
+    "fixtures/routine-runs.snapshot.json",
+    "fixtures/routine-update.request.json",
+    "fixtures/routines.snapshot.json"
+  ],
+  "row": "Contract 3: agent routines interval and executor commands",
+  "providers": [
+    "atum-platform routine authority",
+    "atum-app cloud controller"
+  ],
+  "consumers": [
+    "atum-mobile",
+    "atum-app"
+  ],
+  "routes": {
+    "native_base": "/api/matrix/v1",
+    "operations": {
+      "GET /agents/{assistantId}/routines": [
+        null,
+        "routines.snapshot"
+      ],
+      "POST /agents/{assistantId}/routines create": [
+        "routine.create",
+        "routine.mutation-result"
+      ],
+      "POST /agents/{assistantId}/routines update": [
+        "routine.update",
+        "routine.mutation-result"
+      ],
+      "POST /agents/{assistantId}/routines action": [
+        "routine.action",
+        "routine.mutation-result"
+      ],
+      "GET /agents/{assistantId}/routines/{routineId}/runs": [
+        null,
+        "routine-runs.snapshot"
+      ],
+      "GET /cloud/controller/executors/{executorId}/routines": [
+        null,
+        "controller.snapshot"
+      ],
+      "POST /cloud/controller/executors/{executorId}/routines/inventory": [
+        "controller-inventory.write",
+        "controller-inventory.snapshot"
+      ],
+      "POST /cloud/controller/executors/{executorId}/routines/commands": [
+        "agent-routine.command",
+        "agent-routine.command-result"
+      ]
+    }
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "[a-f0-9]{64}"
+    },
+    "schedule_id": {
+      "type": "string",
+      "min": 1,
+      "max": 64,
+      "pattern": "[A-Za-z0-9_-]+"
+    },
+    "revision": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "millis": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "nullable_millis": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "ref": "millis"
+        }
+      ]
+    },
+    "title": {
+      "type": "string",
+      "min": 1,
+      "max": 120
+    },
+    "instruction": {
+      "type": "string",
+      "min": 1,
+      "max": 20000
+    },
+    "timezone": {
+      "type": "string",
+      "min": 1,
+      "max": 64
+    },
+    "schedule": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "once"
+            },
+            "runAt": {
+              "type": "string",
+              "min": 20,
+              "max": 40,
+              "pattern": "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,6})?(Z|[+-][0-9]{2}(:[0-9]{2})?)"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "daily"
+            },
+            "hour": {
+              "type": "integer",
+              "min": 0,
+              "max": 23
+            },
+            "minute": {
+              "type": "integer",
+              "min": 0,
+              "max": 59
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "weekly"
+            },
+            "hour": {
+              "type": "integer",
+              "min": 0,
+              "max": 23
+            },
+            "minute": {
+              "type": "integer",
+              "min": 0,
+              "max": 59
+            },
+            "weekdays": {
+              "type": "array",
+              "min": 1,
+              "max": 7,
+              "unique": true,
+              "items": {
+                "type": "integer",
+                "min": 1,
+                "max": 7
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "monthly"
+            },
+            "day": {
+              "type": "integer",
+              "min": 1,
+              "max": 28
+            },
+            "hour": {
+              "type": "integer",
+              "min": 0,
+              "max": 23
+            },
+            "minute": {
+              "type": "integer",
+              "min": 0,
+              "max": 59
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "interval"
+            },
+            "everyHours": {
+              "ref": "interval_hours"
+            }
+          }
+        }
+      ]
+    },
+    "last_run": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": {
+            "occurrenceId": {
+              "ref": "uuid"
+            },
+            "scheduledAt": {
+              "ref": "millis"
+            },
+            "state": {
+              "enum": [
+                "claimed",
+                "dispatched",
+                "skipped",
+                "completed"
+              ]
+            }
+          },
+          "optional": {
+            "outcome": {
+              "enum": [
+                "answered",
+                "stopped",
+                "failed",
+                "uncertain"
+              ]
+            },
+            "skipReason": {
+              "type": "string",
+              "min": 1,
+              "max": 64
+            }
+          }
+        }
+      ]
+    },
+    "routine": {
+      "type": "object",
+      "required": {
+        "id": {
+          "ref": "uuid"
+        },
+        "title": {
+          "ref": "title"
+        },
+        "instruction": {
+          "ref": "instruction"
+        },
+        "schedule": {
+          "ref": "schedule"
+        },
+        "timezone": {
+          "ref": "timezone"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "notifications": {
+          "type": "boolean"
+        },
+        "revision": {
+          "ref": "revision"
+        },
+        "nextRunAt": {
+          "ref": "nullable_millis"
+        },
+        "lastRun": {
+          "ref": "last_run"
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "required": {
+        "occurrenceId": {
+          "ref": "uuid"
+        },
+        "scheduledAt": {
+          "ref": "millis"
+        },
+        "state": {
+          "enum": [
+            "claimed",
+            "dispatched",
+            "skipped",
+            "completed"
+          ]
+        }
+      },
+      "optional": {
+        "outcome": {
+          "enum": [
+            "answered",
+            "stopped",
+            "failed",
+            "uncertain"
+          ]
+        },
+        "skipReason": {
+          "type": "string",
+          "min": 1,
+          "max": 64
+        },
+        "publishedEvent": {
+          "type": "string",
+          "min": 2,
+          "max": 1024
+        }
+      }
+    },
+    "interval_hours": {
+      "type": "integer",
+      "min": 1,
+      "max": 8760
+    },
+    "agent_routine_command": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "profile": {
+              "const": "atum.agent-routine-command/1"
+            },
+            "operation": {
+              "const": "list"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "profile": {
+              "const": "atum.agent-routine-command/1"
+            },
+            "operation": {
+              "const": "create"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "title": {
+              "ref": "title"
+            },
+            "instruction": {
+              "ref": "instruction"
+            },
+            "schedule": {
+              "ref": "schedule"
+            },
+            "timezone": {
+              "ref": "timezone"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "notifications": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "profile": {
+              "const": "atum.agent-routine-command/1"
+            },
+            "operation": {
+              "const": "update"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "routineId": {
+              "ref": "uuid"
+            },
+            "expectedRevision": {
+              "ref": "revision"
+            },
+            "title": {
+              "ref": "title"
+            },
+            "instruction": {
+              "ref": "instruction"
+            },
+            "schedule": {
+              "ref": "schedule"
+            },
+            "timezone": {
+              "ref": "timezone"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "notifications": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "profile": {
+              "const": "atum.agent-routine-command/1"
+            },
+            "operation": {
+              "const": "run"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "routineId": {
+              "ref": "uuid"
+            },
+            "expectedRevision": {
+              "ref": "revision"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "profile": {
+              "const": "atum.agent-routine-command/1"
+            },
+            "operation": {
+              "const": "delete"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "routineId": {
+              "ref": "uuid"
+            },
+            "expectedRevision": {
+              "ref": "revision"
+            }
+          }
+        }
+      ]
+    },
+    "agent_routine_command_result": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "profile": {
+              "const": "atum.agent-routine-command-result/1"
+            },
+            "operation": {
+              "const": "list"
+            },
+            "serverTime": {
+              "ref": "millis"
+            },
+            "legacyState": {
+              "enum": [
+                "unknown",
+                "clear",
+                "present"
+              ]
+            },
+            "routines": {
+              "type": "array",
+              "min": 0,
+              "max": 64,
+              "unique": true,
+              "items": {
+                "ref": "routine"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "profile": {
+              "const": "atum.agent-routine-command-result/1"
+            },
+            "operation": {
+              "const": "create"
+            },
+            "routine": {
+              "ref": "routine"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "profile": {
+              "const": "atum.agent-routine-command-result/1"
+            },
+            "operation": {
+              "const": "update"
+            },
+            "routine": {
+              "ref": "routine"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "profile": {
+              "const": "atum.agent-routine-command-result/1"
+            },
+            "operation": {
+              "const": "run"
+            },
+            "routine": {
+              "ref": "routine"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "profile": {
+              "const": "atum.agent-routine-command-result/1"
+            },
+            "operation": {
+              "const": "delete"
+            },
+            "outcome": {
+              "const": "deleted"
+            },
+            "routineId": {
+              "ref": "uuid"
+            },
+            "revision": {
+              "ref": "revision"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "profile": {
+              "const": "atum.agent-routine-command-result/1"
+            },
+            "operation": {
+              "enum": [
+                "list",
+                "create",
+                "update",
+                "run",
+                "delete"
+              ]
+            },
+            "outcome": {
+              "const": "refused"
+            },
+            "reason": {
+              "enum": [
+                "request_conflict",
+                "legacy_schedules_present",
+                "quota",
+                "not_found",
+                "denied"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "profile": {
+              "const": "atum.agent-routine-command-result/1"
+            },
+            "operation": {
+              "enum": [
+                "update",
+                "run",
+                "delete"
+              ]
+            },
+            "outcome": {
+              "const": "refused"
+            },
+            "reason": {
+              "const": "revision_conflict"
+            },
+            "revision": {
+              "ref": "revision"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "profile": {
+              "const": "atum.agent-routine-command-result/1"
+            },
+            "operation": {
+              "enum": [
+                "list",
+                "create",
+                "update",
+                "run",
+                "delete"
+              ]
+            },
+            "outcome": {
+              "const": "error"
+            },
+            "reason": {
+              "enum": [
+                "invalid",
+                "unavailable"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "directions": {
+    "owner_to_provider": {
+      "forbidden_fields": [
+        "owner",
+        "ownerPrincipal",
+        "assistantPrincipal",
+        "agentPrincipal",
+        "cron",
+        "provider",
+        "*token*",
+        "credential",
+        "password"
+      ]
+    },
+    "provider_to_owner": {
+      "forbidden_fields": [
+        "owner",
+        "ownerPrincipal",
+        "*token*",
+        "credential",
+        "password"
+      ]
+    },
+    "provider_to_controller": {
+      "forbidden_fields": [
+        "owner",
+        "ownerPrincipal",
+        "assistantId",
+        "timezone",
+        "schedule",
+        "revision",
+        "*token*",
+        "credential",
+        "password"
+      ]
+    },
+    "controller_to_provider": {
+      "forbidden_fields": [
+        "owner",
+        "ownerPrincipal",
+        "assistantId",
+        "prompt",
+        "title",
+        "timezone",
+        "schedule",
+        "*token*",
+        "credential",
+        "password"
+      ]
+    },
+    "agent_to_provider": {
+      "forbidden_fields": [
+        "owner",
+        "ownerPrincipal",
+        "assistant",
+        "assistantId",
+        "assistantPrincipal",
+        "agent",
+        "agentPrincipal",
+        "executor",
+        "executorId",
+        "provider",
+        "cron",
+        "*secret*",
+        "*credential*",
+        "*password*",
+        "auth",
+        "*authorization*",
+        "*token*",
+        "apiKey",
+        "api_key",
+        "*api_key*",
+        "baseUrl",
+        "endpoint",
+        "url",
+        "billing",
+        "funding",
+        "grant",
+        "reservation",
+        "occurrence",
+        "occurrenceId",
+        "definitionDigest",
+        "state"
+      ]
+    },
+    "provider_to_agent": {
+      "forbidden_fields": [
+        "owner",
+        "ownerPrincipal",
+        "assistant",
+        "assistantId",
+        "assistantPrincipal",
+        "agent",
+        "agentPrincipal",
+        "executor",
+        "executorId",
+        "provider",
+        "*secret*",
+        "*credential*",
+        "*password*",
+        "auth",
+        "*authorization*",
+        "*token*",
+        "apiKey",
+        "api_key",
+        "*api_key*",
+        "baseUrl",
+        "endpoint",
+        "url",
+        "billing",
+        "funding",
+        "grant",
+        "reservation"
+      ]
+    }
+  },
+  "messages": {
+    "routine.create": {
+      "direction": "owner_to_provider",
+      "schema": {
+        "type": "object",
+        "required": {
+          "operation": {
+            "const": "create"
+          },
+          "requestId": {
+            "ref": "uuid"
+          },
+          "title": {
+            "ref": "title"
+          },
+          "instruction": {
+            "ref": "instruction"
+          },
+          "schedule": {
+            "ref": "schedule"
+          },
+          "timezone": {
+            "ref": "timezone"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "notifications": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "routine.update": {
+      "direction": "owner_to_provider",
+      "schema": {
+        "type": "object",
+        "required": {
+          "operation": {
+            "const": "update"
+          },
+          "requestId": {
+            "ref": "uuid"
+          },
+          "routineId": {
+            "ref": "uuid"
+          },
+          "expectedRevision": {
+            "ref": "revision"
+          },
+          "title": {
+            "ref": "title"
+          },
+          "instruction": {
+            "ref": "instruction"
+          },
+          "schedule": {
+            "ref": "schedule"
+          },
+          "timezone": {
+            "ref": "timezone"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "notifications": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "routine.action": {
+      "direction": "owner_to_provider",
+      "schema": {
+        "type": "object",
+        "required": {
+          "operation": {
+            "enum": [
+              "run",
+              "delete"
+            ]
+          },
+          "requestId": {
+            "ref": "uuid"
+          },
+          "routineId": {
+            "ref": "uuid"
+          },
+          "expectedRevision": {
+            "ref": "revision"
+          }
+        }
+      }
+    },
+    "routine.mutation-result": {
+      "direction": "provider_to_owner",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "profile": {
+                "const": "atum.agent-routines/1"
+              },
+              "routine": {
+                "ref": "routine"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "profile": {
+                "const": "atum.agent-routines/1"
+              },
+              "outcome": {
+                "const": "deleted"
+              },
+              "routineId": {
+                "ref": "uuid"
+              },
+              "revision": {
+                "ref": "revision"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "routines.snapshot": {
+      "direction": "provider_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "profile": {
+            "const": "atum.agent-routines/1"
+          },
+          "assistantId": {
+            "ref": "uuid"
+          },
+          "assistantPrincipal": {
+            "ref": "uuid"
+          },
+          "serverTime": {
+            "ref": "millis"
+          },
+          "legacyState": {
+            "enum": [
+              "unknown",
+              "clear",
+              "present"
+            ]
+          },
+          "routines": {
+            "type": "array",
+            "min": 0,
+            "max": 64,
+            "unique": true,
+            "items": {
+              "ref": "routine"
+            }
+          }
+        }
+      }
+    },
+    "routine-runs.snapshot": {
+      "direction": "provider_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "profile": {
+            "const": "atum.agent-routine-runs/1"
+          },
+          "routineId": {
+            "ref": "uuid"
+          },
+          "runs": {
+            "type": "array",
+            "min": 0,
+            "max": 20,
+            "unique": true,
+            "items": {
+              "ref": "run"
+            }
+          }
+        }
+      }
+    },
+    "controller.snapshot": {
+      "direction": "provider_to_controller",
+      "schema": {
+        "type": "object",
+        "required": {
+          "profile": {
+            "const": "atum.controller-routines/1"
+          },
+          "agentPrincipal": {
+            "ref": "uuid"
+          },
+          "legacyState": {
+            "enum": [
+              "unknown",
+              "clear",
+              "present"
+            ]
+          },
+          "routines": {
+            "type": "array",
+            "min": 0,
+            "max": 64,
+            "unique": true,
+            "items": {
+              "type": "object",
+              "required": {
+                "scheduleId": {
+                  "ref": "schedule_id"
+                },
+                "definitionDigest": {
+                  "ref": "sha256"
+                },
+                "nextOccurrenceAt": {
+                  "ref": "millis"
+                },
+                "catchupWindowMs": {
+                  "type": "integer",
+                  "min": 120000,
+                  "max": 7200000
+                },
+                "title": {
+                  "ref": "title"
+                },
+                "prompt": {
+                  "ref": "instruction"
+                },
+                "notifications": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "controller-inventory.write": {
+      "direction": "controller_to_provider",
+      "schema": {
+        "type": "object",
+        "required": {
+          "profile": {
+            "const": "atum.controller-routine-inventory/1"
+          },
+          "generation": {
+            "ref": "millis"
+          },
+          "schedules": {
+            "type": "array",
+            "min": 0,
+            "max": 64,
+            "unique": true,
+            "items": {
+              "type": "object",
+              "required": {
+                "scheduleId": {
+                  "ref": "schedule_id"
+                },
+                "definitionDigest": {
+                  "ref": "sha256"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "controller-inventory.snapshot": {
+      "direction": "provider_to_controller",
+      "schema": {
+        "type": "object",
+        "required": {
+          "profile": {
+            "const": "atum.controller-routine-inventory/1"
+          },
+          "state": {
+            "enum": [
+              "clear",
+              "present"
+            ]
+          },
+          "legacyCount": {
+            "type": "integer",
+            "min": 0,
+            "max": 64
+          },
+          "generation": {
+            "ref": "millis"
+          }
+        }
+      }
+    },
+    "agent-routine.command": {
+      "direction": "agent_to_provider",
+      "schema": {
+        "ref": "agent_routine_command"
+      }
+    },
+    "agent-routine.command-result": {
+      "direction": "provider_to_agent",
+      "schema": {
+        "ref": "agent_routine_command_result"
+      }
+    }
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/agent-command-create-state-injection.request.json",
+      "message": "agent-routine.command",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/agent-command-create.request.json",
+      "message": "agent-routine.command",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/agent-command-create.response.json",
+      "message": "agent-routine.command-result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/agent-command-delete.request.json",
+      "message": "agent-routine.command",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/agent-command-delete.response.json",
+      "message": "agent-routine.command-result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/agent-command-denied.response.json",
+      "message": "agent-routine.command-result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/agent-command-identity-injection.request.json",
+      "message": "agent-routine.command",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/agent-command-invalid.response.json",
+      "message": "agent-routine.command-result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/agent-command-legacy-schedules.response.json",
+      "message": "agent-routine.command-result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/agent-command-list.request.json",
+      "message": "agent-routine.command",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/agent-command-list.response.json",
+      "message": "agent-routine.command-result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/agent-command-malformed-identity.response.json",
+      "message": "agent-routine.command-result",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/agent-command-not-found.response.json",
+      "message": "agent-routine.command-result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/agent-command-occurrence-injection.request.json",
+      "message": "agent-routine.command",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/agent-command-quota.response.json",
+      "message": "agent-routine.command-result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/agent-command-raw-cron.request.json",
+      "message": "agent-routine.command",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/agent-command-request-conflict.response.json",
+      "message": "agent-routine.command-result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/agent-command-revision-conflict.response.json",
+      "message": "agent-routine.command-result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/agent-command-run.request.json",
+      "message": "agent-routine.command",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/agent-command-run.response.json",
+      "message": "agent-routine.command-result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/agent-command-secret-injection.request.json",
+      "message": "agent-routine.command",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/agent-command-token-injection.request.json",
+      "message": "agent-routine.command",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/agent-command-unavailable.response.json",
+      "message": "agent-routine.command-result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/agent-command-unknown-field.request.json",
+      "message": "agent-routine.command",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/agent-command-update-missing-revision.request.json",
+      "message": "agent-routine.command",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/agent-command-update.request.json",
+      "message": "agent-routine.command",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/agent-command-update.response.json",
+      "message": "agent-routine.command-result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/controller-inventory.request.json",
+      "message": "controller-inventory.write",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/controller-inventory.response.json",
+      "message": "controller-inventory.snapshot",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/controller.snapshot.json",
+      "message": "controller.snapshot",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/interval-above-max.request.json",
+      "message": "routine.create",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/interval-max.request.json",
+      "message": "routine.create",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/interval-min.request.json",
+      "message": "routine.create",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/interval-owner-create.request.json",
+      "message": "routine.create",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/interval-unknown-field.request.json",
+      "message": "routine.create",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/interval-zero.request.json",
+      "message": "routine.create",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/routine-action.request.json",
+      "message": "routine.action",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/routine-create.request.json",
+      "message": "routine.create",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/routine-mutation.response.json",
+      "message": "routine.mutation-result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/routine-raw-cron.request.json",
+      "message": "routine.create",
+      "expect": "reject",
+      "violation": "unknown_field"
+    },
+    {
+      "file": "fixtures/routine-runs.snapshot.json",
+      "message": "routine-runs.snapshot",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/routine-update.request.json",
+      "message": "routine.update",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/routines.snapshot.json",
+      "message": "routines.snapshot",
+      "expect": "accept"
+    }
+  ],
+  "base": {
+    "contract": "atum.agent-routines/1",
+    "path": "spec/agent-routines/v1",
+    "sha256": "3021abb2b6d490e8893f97f2ef0af851baa3f0d97a69fbea08b26456efc022c4",
+    "rule": "additive: every v1 fixture is carried byte for byte; 1.1 adds interval schedules and authenticated executor routine commands"
+  },
+  "amendments": [
+    "A1: interval schedules use elapsed UTC hours and retain phase from scheduled instants",
+    "A2: authenticated executor commands are closed, identity-free request and result forms",
+    "A3: the legacy gate is authoritative; the cron-spawn guard remains sandbox-side consumer behavior, not an authority fence"
+  ],
+  "semantics": {
+    "interval_schedule": {
+      "unit": "elapsed_utc_hours",
+      "timezone": "display_only_for_interval_length",
+      "first_run_anchor": "accepted_create_time",
+      "reanchor": "accepted_resume_false_to_true_or_schedule_or_timezone_change_time",
+      "preserved_anchor": "all_other_updates_preserve_nextRunAt",
+      "phase_carrier": "stored_nextRunAt",
+      "advancement": "from_prior_scheduled_instant_never_completion",
+      "missed_slots": "skip_to_earliest_strictly_future_scheduled_instant",
+      "bounds": {
+        "everyHours": {
+          "min": 1,
+          "max": 8760,
+          "meaning": "one_year_operational_and_recurring_arithmetic_safety_limit; use_once_or_monthly_for_longer_periods"
+        }
+      },
+      "owner_route_activation": "contract_first_until_LA9; emit_interval_only_after_LB8_and_LC7_compatibility",
+      "older_consumer_rule": "retain_and_display_unknown_schedule_kinds_as_read_only_unsupported_instead_of_rejecting_the_snapshot"
+    },
+    "executor_command": {
+      "authenticated_binding": "server_derives_owner_assistant_and_agent_from_authenticated_executor_binding",
+      "path_binding": "path_executorId_must_equal_authenticated_controllerCloudBinding; body_cannot_override",
+      "idempotency": "exact_mutation_replay_returns_same_result; same_requestId_with_different_bytes_conflicts",
+      "legacy_gate": "legacyState_remains_visible; create_run_and_enabled_update_are_denied_unless_clear",
+      "cron_spawn_guard": "sandbox_consumer_refuses_scheduling_when_current_run_was_cron_spawned; not_an_authority_fence",
+      "pause_resume": "full_replacement_update_with_enabled_false_or_true",
+      "failure_results": "closed_refused_or_error_result; revision_conflict_includes_current_revision"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "profile": "atum.google-connection/1",
+  "revision": 2,
+  "state": "disconnected",
+  "scopes": [],
+  "approvedAgents": [
+    "main"
+  ],
+  "latchState": "latched",
+  "modelPolicy": "google_protected_only"
+}

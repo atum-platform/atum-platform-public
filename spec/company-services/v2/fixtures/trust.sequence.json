@@ -1,0 +1,34 @@
+{
+  "steps": [
+    {
+      "from": "pending",
+      "to": "pending",
+      "event": "pending_replay"
+    },
+    {
+      "from": "pending",
+      "to": "active",
+      "event": "attested"
+    },
+    {
+      "from": "active",
+      "to": "active",
+      "event": "active_replay"
+    },
+    {
+      "from": "active",
+      "to": "recovery_needed",
+      "event": "fault"
+    },
+    {
+      "from": "recovery_needed",
+      "to": "recovery_needed",
+      "event": "recovery_replay"
+    },
+    {
+      "from": "recovery_needed",
+      "to": "pending",
+      "event": "replace"
+    }
+  ]
+}

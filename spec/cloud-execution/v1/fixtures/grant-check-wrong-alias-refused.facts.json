@@ -1,0 +1,20 @@
+{
+  "previousRequestGrantState": "active",
+  "currentGrantState": "denied",
+  "outcome": "denied",
+  "reason": "alias_denied",
+  "headersAuthenticatedTogether": false,
+  "aliasAllowed": false,
+  "liveGrantChecks": 0,
+  "normalBearerResolutions": 0,
+  "meCacheHits": 0,
+  "genericGatewayHolds": 0,
+  "controllerAcceptedAsOperator": false,
+  "upstreamCalls": 0,
+  "callAllocationCommitted": false,
+  "trueValue": true,
+  "falseValue": false,
+  "one": 1,
+  "zero": 0,
+  "expectedActive": "active"
+}

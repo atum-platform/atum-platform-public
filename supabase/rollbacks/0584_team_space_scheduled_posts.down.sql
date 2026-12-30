@@ -1,0 +1,10 @@
+begin;
+drop function atum.team_space_scheduled_finish(uuid,uuid,text,text);
+drop function atum.team_space_scheduled_delivery(uuid,uuid);
+drop function atum.team_space_scheduled_claim(integer);
+drop function atum.team_space_scheduled_command(uuid,uuid,text,uuid,jsonb);
+drop function atum_private.team_space_scheduled_projection(atum_private.team_space_scheduled_posts);
+drop function atum_private.team_space_scheduled_destination(uuid,uuid,text,uuid);
+drop table atum_private.team_space_scheduled_requests;
+drop table atum_private.team_space_scheduled_posts;
+commit;

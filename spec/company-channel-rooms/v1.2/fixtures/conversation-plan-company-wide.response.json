@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 3,
+  "companyId": "15200000-0000-4000-8000-000000000001",
+  "target": {
+    "kind": "conversation",
+    "conversationId": "15200000-0000-4000-8000-000000000003",
+    "conversationKind": "dm",
+    "participantSetDigest": "14c8e0c4286d2c0c829c6e105157a1e6017805c05ec59817e81538a3fc2304dd"
+  },
+  "companyGeneration": 12,
+  "targetGeneration": 4,
+  "planGeneration": 8,
+  "desiredRecipients": [
+    {
+      "memberRef": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+      "admissionEpoch": 2,
+      "admissionGeneration": 3,
+      "principal": "15200000-0000-4000-8000-00000000000b",
+      "userId": "@p1:matrix.atum.app"
+    },
+    {
+      "memberRef": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI",
+      "admissionEpoch": 1,
+      "admissionGeneration": 2,
+      "principal": "15200000-0000-4000-8000-00000000000c",
+      "userId": "@p2:matrix.atum.app"
+    }
+  ],
+  "exclusions": [
+    {
+      "memberRef": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM",
+      "admissionEpoch": 1,
+      "reason": "removed",
+      "principal": "15200000-0000-4000-8000-00000000000d",
+      "userId": "@p3:matrix.atum.app"
+    }
+  ],
+  "unresolvedAdmissions": [
+    {
+      "memberRef": "BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ",
+      "admissionEpoch": 1,
+      "reason": "missing_matrix_mapping"
+    }
+  ],
+  "possibleGrants": [
+    {
+      "memberRef": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM",
+      "admissionEpoch": 1,
+      "principal": "15200000-0000-4000-8000-00000000000d",
+      "userId": "@p3:matrix.atum.app",
+      "source": "uncertain"
+    }
+  ],
+  "action": "reconcile",
+  "metadata": {
+    "displayName": "Anh + Bảo",
+    "topic": "",
+    "posting": "enabled",
+    "metadataRevision": 2
+  },
+  "deriveFromCompanyRoster": true
+}

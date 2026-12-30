@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "revision": "invite_email@20261102.1",
+  "category": "invite_email",
+  "unit": "message",
+  "supplierMicroUsd": 100,
+  "perUnits": 1,
+  "usdVndRate": 27000,
+  "markupBps": 10000,
+  "effectiveFrom": "2026-11-01T17:00:00Z"
+}

@@ -1,0 +1,21 @@
+{
+  "kind": "http",
+  "app_id": "com.atum.mobile.ios.prod",
+  "pushkey": "a3f1c9e2b7d4058f6e1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f70",
+  "app_display_name": "Atum",
+  "device_display_name": "Living room iPhone",
+  "lang": "vi",
+  "append": false,
+  "data": {
+    "url": "https://push.atumplatform.com/_matrix/push/v1/notify",
+    "format": "event_id_only",
+    "default_payload": {
+      "aps": {
+        "mutable-content": 1,
+        "alert": {
+          "loc-key": "ATUM_NEW_MESSAGE"
+        }
+      }
+    }
+  }
+}

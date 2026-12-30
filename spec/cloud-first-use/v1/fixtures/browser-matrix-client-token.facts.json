@@ -1,0 +1,14 @@
+{
+  "origin": "https://web.atum.test",
+  "cookies": false,
+  "introspection": {
+    "active": true,
+    "token_type": "access_token",
+    "client_id": "01JWEBMXPQ7R8S9T0V2W3X4Y5Z",
+    "scope": "urn:matrix:client:api:* urn:matrix:client:device:WEBDEVICE01",
+    "sub": "01JB7X9K2M4N6P8Q0R2S4T6V8W",
+    "exp": 1790676000000,
+    "nbf": 1790672399000,
+    "iss": "https://auth.atum.test/"
+  }
+}

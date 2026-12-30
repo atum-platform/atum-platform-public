@@ -1,0 +1,213 @@
+{
+  "profile": "atum.audience-one.host-fs/1",
+  "stage": "S1a",
+  "protocol_release": "0.7.4",
+  "encoding": "canonical UTF-8 JSON, one strict message object per frame",
+  "canonical_json": {
+    "bom_allowed": false,
+    "duplicate_keys_allowed": false,
+    "strings": "NFC",
+    "unicode_strings": "valid Unicode scalar sequences only; unpaired UTF-16 surrogates are forbidden",
+    "object_key_order": "ascending Unicode scalar value; all v3 schema keys are ASCII",
+    "insignificant_whitespace_allowed": false,
+    "numbers": "safe integers only, written as -?(0|[1-9][0-9]*) with no fraction or exponent",
+    "hashing_and_signing": "only canonical bytes may be hashed, signed, or byte-compared"
+  },
+  "workspace_tools": {
+    "app": ["viewer", "files"],
+    "host": ["local_files"],
+    "host_presence_source": "device_pairing_state_only",
+    "paired_states_with_local_files": ["paired_online", "paired_offline"],
+    "app_capability_input_can_change_host_tools": false
+  },
+  "host_pairing_states": ["unpaired", "paired_online", "paired_offline", "revoked"],
+  "wire": {
+    "profile": "atum.host-fs/1",
+    "envelope": { "profile": "literal:atum.host-fs/1", "message_id": "uuid", "direction": "message-specific enum", "type": "message-specific literal", "payload": "strict object" },
+    "handle_pattern": "^h_[A-Za-z0-9_-]{8,254}$",
+    "handle_semantics": "opaque, native-issued, revocable, and never derivable from a path",
+    "scalar_types": {
+      "uuid": "lowercase non-nil RFC 4122 UUID, versions 1..8 and RFC variant",
+      "opaque_token": "8..256 ASCII characters matching ^[A-Za-z0-9_-]+$",
+      "host_handle": "10..256 ASCII characters matching the handle_pattern",
+      "byte_offset": "non-negative safe JSON integer in canonical decimal lexical form",
+      "read_length": "safe JSON integer in 1..1048576 in canonical decimal lexical form",
+      "base64_bytes": "RFC 4648 standard padded base64, at most 1398104 characters",
+      "timestamp": "RFC 3339-shaped calendar instant with an explicit UTC offset; hours 00..23 and minutes/seconds 00..59; leap seconds are rejected"
+    },
+    "maximum_read_bytes": 1048576,
+    "maximum_selection_entries": 256,
+    "maximum_enumeration_entries": 1000,
+    "message_types": [
+      { "type": "host.fs.enumerate", "direction": "web_to_native", "payload": ["parent_handle", "cursor"] },
+      { "type": "host.fs.enumerated", "direction": "native_to_web", "payload": ["request_id", "parent_handle", "revision", "entries", "next_cursor"] },
+      { "type": "host.fs.read", "direction": "web_to_native", "payload": ["file_handle", "offset_bytes", "length_bytes"] },
+      { "type": "host.fs.content", "direction": "native_to_web", "payload": ["request_id", "file_handle", "offset_bytes", "content_base64", "eof", "revision", "mime_type"] },
+      { "type": "host.fs.watch", "direction": "web_to_native", "payload": ["root_handle", "since_revision"] },
+      { "type": "host.fs.watching", "direction": "native_to_web", "payload": ["request_id", "subscription_id", "revision"] },
+      { "type": "host.fs.changed", "direction": "native_to_web", "payload": ["subscription_id", "revision", "change", "entry", "removed_handle"] },
+      { "type": "host.fs.unwatch", "direction": "web_to_native", "payload": ["subscription_id"] },
+      { "type": "host.fs.unwatched", "direction": "native_to_web", "payload": ["request_id", "subscription_id"] },
+      { "type": "host.fs.select", "direction": "web_to_native", "payload": ["handles"] },
+      { "type": "host.fs.selected", "direction": "native_to_web", "payload": ["request_id", "selection_ref", "entries"] },
+      { "type": "host.fs.error", "direction": "native_to_web", "payload": ["request_id", "code", "retryable"] }
+    ],
+    "entry_fields": ["handle", "parent_handle", "name", "kind", "size_bytes", "modified_at", "readable"],
+    "entry_schema": { "handle": "host_handle", "parent_handle": "host_handle|null", "name": "1..255 Unicode scalar values before wire NFC normalization, excluding dot segments, controls, slash, and backslash", "kind": "directory|file|symlink", "size_bytes": "non-negative safe JSON integer|null", "modified_at": "timestamp", "readable": "boolean" },
+    "payload_schemas": {
+      "host.fs.enumerate": { "parent_handle": "host_handle|null; null selects the native root", "cursor": "opaque_token|null" },
+      "host.fs.enumerated": { "request_id": "uuid", "parent_handle": "host_handle|null", "revision": "opaque_token", "entries": "0..1000 entry_schema values", "next_cursor": "opaque_token|null" },
+      "host.fs.read": { "file_handle": "host_handle", "offset_bytes": "byte_offset", "length_bytes": "read_length" },
+      "host.fs.content": { "request_id": "uuid", "file_handle": "host_handle", "offset_bytes": "byte_offset", "content_base64": "base64_bytes", "eof": "boolean", "revision": "opaque_token", "mime_type": "1..255 Unicode scalars" },
+      "host.fs.watch": { "root_handle": "host_handle|null; null selects the native root", "since_revision": "opaque_token|null" },
+      "host.fs.watching": { "request_id": "uuid", "subscription_id": "opaque_token", "revision": "opaque_token" },
+      "host.fs.changed": { "subscription_id": "opaque_token", "revision": "opaque_token", "change": "created|updated|removed|resync_required", "entry": "entry_schema|null", "removed_handle": "host_handle|null" },
+      "host.fs.unwatch": { "subscription_id": "opaque_token" },
+      "host.fs.unwatched": { "request_id": "uuid", "subscription_id": "opaque_token" },
+      "host.fs.select": { "handles": "0..256 unique host_handle values; empty clears selection" },
+      "host.fs.selected": { "request_id": "uuid", "selection_ref": "opaque_token", "entries": "0..256 entry_schema values" },
+      "host.fs.error": { "request_id": "uuid", "code": "one error_codes value", "retryable": "boolean" }
+    },
+    "change_rules": { "created_or_updated": "entry is non-null and removed_handle is null", "removed": "entry is null and removed_handle is non-null", "resync_required": "entry and removed_handle are null" },
+    "error_codes": ["invalid_handle", "not_found", "not_readable", "not_directory", "not_file", "tcc_denied", "device_offline", "stale_revision", "payload_too_large", "internal_error"]
+  },
+  "app_iframe_boundary": {
+    "profile": "atum.app-iframe/1",
+    "directions": ["app_to_host", "host_to_app"],
+    "host_fs_message_types_allowed": [],
+    "local_path_fields_allowed": [],
+    "host_handles_allowed": false,
+    "drag_transfer_allowed": false,
+    "relative_path_separators_allowed": false,
+    "message_schemas": {
+      "app.ready": { "direction": "app_to_host", "payload": { "height": "safe JSON integer in 0..10000" } },
+      "host.appearance": { "direction": "host_to_app", "payload": { "theme": "light|dark", "locale": "vi|en" } }
+    },
+    "additional_message_types_allowed": false,
+    "additional_payload_fields_allowed": false,
+    "free_text_fields_allowed": false,
+    "enforcement": "reject_entire_message"
+  },
+  "invariants": {
+    "HT-1": "Host tool presence is derived only from device pairing state and is independent of every app declaration or negotiated capability.",
+    "HT-2": "App-rendered content cannot address, reference, or receive a local path or host handle; no local-FS or drag message crosses the app iframe bridge in either direction."
+  },
+  "unicode_scalar_fixtures": [
+    { "form": "NFC", "unit": "á", "unit_scalars": 1, "accepted_length": 255, "rejected_length": 256 },
+    { "form": "NFD", "unit": "á", "unit_scalars": 2, "accepted_length": 255, "rejected_length": 256 },
+    { "form": "astral", "unit": "😀", "unit_scalars": 1, "accepted_length": 255, "rejected_length": 256 }
+  ],
+  "positive_vectors": [
+    {
+      "name": "enumerate_root_web_to_native",
+      "channel": "host_fs",
+      "value": { "profile": "atum.host-fs/1", "message_id": "079f1744-473e-466c-89e6-ee49a9595c36", "direction": "web_to_native", "type": "host.fs.enumerate", "payload": { "parent_handle": null, "cursor": null } }
+    },
+    {
+      "name": "enumerated_unicode_native_to_web",
+      "channel": "host_fs",
+      "value": { "profile": "atum.host-fs/1", "message_id": "48c93068-873c-40ec-9e6a-e526e0bc4e5f", "direction": "native_to_web", "type": "host.fs.enumerated", "payload": { "request_id": "079f1744-473e-466c-89e6-ee49a9595c36", "parent_handle": null, "revision": "rev_00000001", "entries": [{ "handle": "h_Rml4dHVyZTAx", "parent_handle": null, "name": "Dự án Atum", "kind": "directory", "size_bytes": null, "modified_at": "2026-08-08T12:00:00Z", "readable": true }], "next_cursor": null } }
+    },
+    {
+      "name": "read_chunk_web_to_native",
+      "channel": "host_fs",
+      "value": { "profile": "atum.host-fs/1", "message_id": "f6744736-2dfd-42f0-bc01-45bfc7e4bbf8", "direction": "web_to_native", "type": "host.fs.read", "payload": { "file_handle": "h_RmlsZUhhbmRsZTAx", "offset_bytes": 0, "length_bytes": 65536 } }
+    },
+    {
+      "name": "content_bytes_native_to_web",
+      "channel": "host_fs",
+      "value": { "profile": "atum.host-fs/1", "message_id": "5df11f6d-13ef-48f6-863e-62803e903ea4", "direction": "native_to_web", "type": "host.fs.content", "payload": { "request_id": "f6744736-2dfd-42f0-bc01-45bfc7e4bbf8", "file_handle": "h_RmlsZUhhbmRsZTAx", "offset_bytes": 0, "content_base64": "Y2jDoG8gQXR1bQo=", "eof": true, "revision": "rev_00000002", "mime_type": "text/plain" } }
+    },
+    {
+      "name": "watch_root_web_to_native",
+      "channel": "host_fs",
+      "value": { "profile": "atum.host-fs/1", "message_id": "10cdffb4-7f73-450b-8a62-ee3a4d873144", "direction": "web_to_native", "type": "host.fs.watch", "payload": { "root_handle": null, "since_revision": null } }
+    },
+    {
+      "name": "watching_native_to_web",
+      "channel": "host_fs",
+      "value": { "profile": "atum.host-fs/1", "message_id": "15eae967-d490-4bf5-b066-93450d651b0b", "direction": "native_to_web", "type": "host.fs.watching", "payload": { "request_id": "10cdffb4-7f73-450b-8a62-ee3a4d873144", "subscription_id": "sub_00000001", "revision": "rev_00000002" } }
+    },
+    {
+      "name": "changed_native_to_web",
+      "channel": "host_fs",
+      "value": { "profile": "atum.host-fs/1", "message_id": "8def0ce4-478d-4745-b215-e7413608e40d", "direction": "native_to_web", "type": "host.fs.changed", "payload": { "subscription_id": "sub_00000001", "revision": "rev_00000003", "change": "updated", "entry": { "handle": "h_RmlsZUhhbmRsZTAx", "parent_handle": "h_Rml4dHVyZTAx", "name": "ghi-chú.txt", "kind": "file", "size_bytes": 11, "modified_at": "2026-08-08T12:01:00Z", "readable": true }, "removed_handle": null } }
+    },
+    {
+      "name": "unwatch_web_to_native",
+      "channel": "host_fs",
+      "value": { "profile": "atum.host-fs/1", "message_id": "f8f2dd72-7d68-4821-8bc2-21eb81bf31e9", "direction": "web_to_native", "type": "host.fs.unwatch", "payload": { "subscription_id": "sub_00000001" } }
+    },
+    {
+      "name": "select_web_to_native",
+      "channel": "host_fs",
+      "value": { "profile": "atum.host-fs/1", "message_id": "e383b964-ea7e-46ae-9576-bb17c3fe349e", "direction": "web_to_native", "type": "host.fs.select", "payload": { "handles": ["h_RmlsZUhhbmRsZTAx"] } }
+    },
+    {
+      "name": "selected_native_to_web",
+      "channel": "host_fs",
+      "value": { "profile": "atum.host-fs/1", "message_id": "9b687355-dab0-4d99-86a4-ed89b5d6b4f4", "direction": "native_to_web", "type": "host.fs.selected", "payload": { "request_id": "e383b964-ea7e-46ae-9576-bb17c3fe349e", "selection_ref": "sel_00000001", "entries": [{ "handle": "h_RmlsZUhhbmRsZTAx", "parent_handle": "h_Rml4dHVyZTAx", "name": "ghi-chú.txt", "kind": "file", "size_bytes": 11, "modified_at": "2026-08-08T12:01:00Z", "readable": true }] } }
+    },
+    {
+      "name": "tcc_denied_is_not_empty",
+      "channel": "host_fs",
+      "value": { "profile": "atum.host-fs/1", "message_id": "ced458b1-ec91-44dc-b435-2f8ddc9dc5bb", "direction": "native_to_web", "type": "host.fs.error", "payload": { "request_id": "079f1744-473e-466c-89e6-ee49a9595c36", "code": "tcc_denied", "retryable": true } }
+    },
+    {
+      "name": "app_ready_without_local_authority",
+      "channel": "app_iframe",
+      "value": { "profile": "atum.app-iframe/1", "message_id": "8be4e79e-c998-4dda-a9a6-58dca8d23158", "direction": "app_to_host", "type": "app.ready", "payload": { "height": 480 } }
+    }
+  ],
+  "ht1_vectors": [
+    { "name": "unpaired_ignores_app_host_claims", "app_tools": ["local_files", "moon.filesystem.root"], "pairing_state": "unpaired", "expected_tools": [] },
+    { "name": "paired_online_adds_local_files", "app_tools": [], "pairing_state": "paired_online", "expected_tools": ["local_files"] },
+    { "name": "paired_offline_keeps_local_files", "app_tools": ["viewer", "local_files"], "pairing_state": "paired_offline", "expected_tools": ["viewer", "local_files"] },
+    { "name": "revoked_ignores_app_host_claims", "app_tools": ["files", "local_files"], "pairing_state": "revoked", "expected_tools": ["files"] }
+  ],
+  "negative_vectors": [
+    { "name": "host_enumerate_rejects_raw_path", "invariant": "HT-2", "value": { "profile": "atum.host-fs/1", "message_id": "079f1744-473e-466c-89e6-ee49a9595c36", "direction": "web_to_native", "type": "host.fs.enumerate", "payload": { "parent_handle": "/Users/minh", "cursor": null } }, "rejection": "invalid_handle" },
+    { "name": "host_read_rejects_raw_path", "invariant": "HT-2", "value": { "profile": "atum.host-fs/1", "message_id": "f6744736-2dfd-42f0-bc01-45bfc7e4bbf8", "direction": "web_to_native", "type": "host.fs.read", "payload": { "file_handle": "~/Documents/private.txt", "offset_bytes": 0, "length_bytes": 10 } }, "rejection": "invalid_handle" },
+    { "name": "app_rejects_path_key", "invariant": "HT-2", "value": { "profile": "atum.app-iframe/1", "message_id": "8be4e79e-c998-4dda-a9a6-58dca8d23158", "direction": "app_to_host", "type": "app.ready", "payload": { "local_path": "redacted" } }, "rejection": "closed_payload" },
+    { "name": "app_rejects_posix_path_value", "invariant": "HT-2", "value": { "profile": "atum.app-iframe/1", "message_id": "8be4e79e-c998-4dda-a9a6-58dca8d23158", "direction": "host_to_app", "type": "app.notice", "payload": { "text": "See /Users/minh/private.txt" } }, "rejection": "closed_payload" },
+    { "name": "app_rejects_file_url", "invariant": "HT-2", "value": { "profile": "atum.app-iframe/1", "message_id": "8be4e79e-c998-4dda-a9a6-58dca8d23158", "direction": "host_to_app", "type": "app.notice", "payload": { "url": "file:///Users/minh/private.txt" } }, "rejection": "closed_payload" },
+    { "name": "app_rejects_relative_path", "invariant": "HT-2", "value": { "profile": "atum.app-iframe/1", "message_id": "8be4e79e-c998-4dda-a9a6-58dca8d23158", "direction": "app_to_host", "type": "app.notice", "payload": { "target": "../../private.txt" } }, "rejection": "closed_payload" },
+    { "name": "app_rejects_host_handle", "invariant": "HT-2", "value": { "profile": "atum.app-iframe/1", "message_id": "8be4e79e-c998-4dda-a9a6-58dca8d23158", "direction": "app_to_host", "type": "app.notice", "payload": { "token": "h_Rml4dHVyZUhhbmRsZQ" } }, "rejection": "closed_payload" },
+    { "name": "app_rejects_host_fs_type", "invariant": "HT-2", "value": { "profile": "atum.app-iframe/1", "message_id": "8be4e79e-c998-4dda-a9a6-58dca8d23158", "direction": "app_to_host", "type": "host.fs.read", "payload": {} }, "rejection": "host_fs_channel" },
+    { "name": "app_rejects_drag_transfer", "invariant": "HT-2", "value": { "profile": "atum.app-iframe/1", "message_id": "8be4e79e-c998-4dda-a9a6-58dca8d23158", "direction": "app_to_host", "type": "app.drag", "payload": { "data_transfer": "blocked" } }, "rejection": "drag_transfer" },
+    { "name": "enumerate_rejects_path_in_cursor", "invariant": "HT-2", "value": { "profile": "atum.host-fs/1", "message_id": "079f1744-473e-466c-89e6-ee49a9595c36", "direction": "web_to_native", "type": "host.fs.enumerate", "payload": { "parent_handle": null, "cursor": "/Users/minh/private.txt" } }, "rejection": "invalid_token" },
+    { "name": "watching_rejects_path_in_revision", "invariant": "HT-2", "value": { "profile": "atum.host-fs/1", "message_id": "15eae967-d490-4bf5-b066-93450d651b0b", "direction": "native_to_web", "type": "host.fs.watching", "payload": { "request_id": "10cdffb4-7f73-450b-8a62-ee3a4d873144", "subscription_id": "sub_00000001", "revision": "/Users/minh/private.txt" } }, "rejection": "invalid_token" },
+    { "name": "enumerated_rejects_path_in_next_cursor", "invariant": "HT-2", "value": { "profile": "atum.host-fs/1", "message_id": "48c93068-873c-40ec-9e6a-e526e0bc4e5f", "direction": "native_to_web", "type": "host.fs.enumerated", "payload": { "request_id": "079f1744-473e-466c-89e6-ee49a9595c36", "parent_handle": null, "revision": "rev_00000001", "entries": [], "next_cursor": "/Users/minh" } }, "rejection": "invalid_token" },
+    { "name": "watch_rejects_path_in_since_revision", "invariant": "HT-2", "value": { "profile": "atum.host-fs/1", "message_id": "10cdffb4-7f73-450b-8a62-ee3a4d873144", "direction": "web_to_native", "type": "host.fs.watch", "payload": { "root_handle": null, "since_revision": "/Users/minh" } }, "rejection": "invalid_token" },
+    { "name": "unwatch_rejects_path_in_subscription_id", "invariant": "HT-2", "value": { "profile": "atum.host-fs/1", "message_id": "f8f2dd72-7d68-4821-8bc2-21eb81bf31e9", "direction": "web_to_native", "type": "host.fs.unwatch", "payload": { "subscription_id": "/Users/minh" } }, "rejection": "invalid_token" },
+    { "name": "selected_rejects_path_in_selection_ref", "invariant": "HT-2", "value": { "profile": "atum.host-fs/1", "message_id": "9b687355-dab0-4d99-86a4-ed89b5d6b4f4", "direction": "native_to_web", "type": "host.fs.selected", "payload": { "request_id": "e383b964-ea7e-46ae-9576-bb17c3fe349e", "selection_ref": "/Users/minh", "entries": [] } }, "rejection": "invalid_token" },
+    { "name": "response_rejects_uppercase_request_id", "invariant": "HT-2", "value": { "profile": "atum.host-fs/1", "message_id": "15eae967-d490-4bf5-b066-93450d651b0b", "direction": "native_to_web", "type": "host.fs.watching", "payload": { "request_id": "10CDFFB4-7F73-450B-8A62-EE3A4D873144", "subscription_id": "sub_00000001", "revision": "rev_00000002" } }, "rejection": "invalid_uuid" },
+    { "name": "response_rejects_nil_request_id", "invariant": "HT-2", "value": { "profile": "atum.host-fs/1", "message_id": "15eae967-d490-4bf5-b066-93450d651b0b", "direction": "native_to_web", "type": "host.fs.watching", "payload": { "request_id": "00000000-0000-0000-0000-000000000000", "subscription_id": "sub_00000001", "revision": "rev_00000002" } }, "rejection": "invalid_uuid" },
+    { "name": "frame_rejects_uppercase_message_id", "invariant": "HT-2", "value": { "profile": "atum.host-fs/1", "message_id": "079F1744-473E-466C-89E6-EE49A9595C36", "direction": "web_to_native", "type": "host.fs.enumerate", "payload": { "parent_handle": null, "cursor": null } }, "rejection": "invalid_uuid" },
+    { "name": "frame_rejects_nil_message_id", "invariant": "HT-2", "value": { "profile": "atum.host-fs/1", "message_id": "00000000-0000-0000-0000-000000000000", "direction": "web_to_native", "type": "host.fs.enumerate", "payload": { "parent_handle": null, "cursor": null } }, "rejection": "invalid_uuid" },
+    { "name": "read_rejects_handle_trailing_newline", "invariant": "HT-2", "value": { "profile": "atum.host-fs/1", "message_id": "f6744736-2dfd-42f0-bc01-45bfc7e4bbf8", "direction": "web_to_native", "type": "host.fs.read", "payload": { "file_handle": "h_RmlsZUhhbmRsZTAx\n", "offset_bytes": 0, "length_bytes": 10 } }, "rejection": "invalid_handle" },
+    { "name": "error_rejects_unknown_code", "invariant": "HT-2", "value": { "profile": "atum.host-fs/1", "message_id": "ced458b1-ec91-44dc-b435-2f8ddc9dc5bb", "direction": "native_to_web", "type": "host.fs.error", "payload": { "request_id": "079f1744-473e-466c-89e6-ee49a9595c36", "code": "private_path", "retryable": true } }, "rejection": "invalid_enum" },
+    { "name": "error_rejects_numeric_retryable", "invariant": "HT-2", "value": { "profile": "atum.host-fs/1", "message_id": "ced458b1-ec91-44dc-b435-2f8ddc9dc5bb", "direction": "native_to_web", "type": "host.fs.error", "payload": { "request_id": "079f1744-473e-466c-89e6-ee49a9595c36", "code": "tcc_denied", "retryable": 1 } }, "rejection": "invalid_boolean" },
+    { "name": "content_rejects_numeric_eof", "invariant": "HT-2", "value": { "profile": "atum.host-fs/1", "message_id": "5df11f6d-13ef-48f6-863e-62803e903ea4", "direction": "native_to_web", "type": "host.fs.content", "payload": { "request_id": "f6744736-2dfd-42f0-bc01-45bfc7e4bbf8", "file_handle": "h_RmlsZUhhbmRsZTAx", "offset_bytes": 0, "content_base64": "YQ==", "eof": 1, "revision": "rev_00000002", "mime_type": "text/plain" } }, "rejection": "invalid_boolean" },
+    { "name": "content_rejects_malformed_base64", "invariant": "HT-2", "value": { "profile": "atum.host-fs/1", "message_id": "5df11f6d-13ef-48f6-863e-62803e903ea4", "direction": "native_to_web", "type": "host.fs.content", "payload": { "request_id": "f6744736-2dfd-42f0-bc01-45bfc7e4bbf8", "file_handle": "h_RmlsZUhhbmRsZTAx", "offset_bytes": 0, "content_base64": "***", "eof": true, "revision": "rev_00000002", "mime_type": "text/plain" } }, "rejection": "invalid_base64" },
+    { "name": "entry_rejects_invalid_timestamp", "invariant": "HT-2", "value": { "profile": "atum.host-fs/1", "message_id": "48c93068-873c-40ec-9e6a-e526e0bc4e5f", "direction": "native_to_web", "type": "host.fs.enumerated", "payload": { "request_id": "079f1744-473e-466c-89e6-ee49a9595c36", "parent_handle": null, "revision": "rev_00000001", "entries": [{ "handle": "h_Rml4dHVyZTAx", "parent_handle": null, "name": "Atum", "kind": "directory", "size_bytes": 0, "modified_at": "2026-02-30T12:00:00Z", "readable": true }], "next_cursor": null } }, "rejection": "invalid_timestamp" },
+    { "name": "entry_rejects_hour_24_timestamp", "invariant": "HT-2", "value": { "profile": "atum.host-fs/1", "message_id": "48c93068-873c-40ec-9e6a-e526e0bc4e5f", "direction": "native_to_web", "type": "host.fs.enumerated", "payload": { "request_id": "079f1744-473e-466c-89e6-ee49a9595c36", "parent_handle": null, "revision": "rev_00000001", "entries": [{ "handle": "h_Rml4dHVyZTAx", "parent_handle": null, "name": "Atum", "kind": "directory", "size_bytes": 0, "modified_at": "2026-08-09T24:00:00Z", "readable": true }], "next_cursor": null } }, "rejection": "invalid_timestamp" },
+    { "name": "entry_rejects_boolean_size", "invariant": "HT-2", "value": { "profile": "atum.host-fs/1", "message_id": "48c93068-873c-40ec-9e6a-e526e0bc4e5f", "direction": "native_to_web", "type": "host.fs.enumerated", "payload": { "request_id": "079f1744-473e-466c-89e6-ee49a9595c36", "parent_handle": null, "revision": "rev_00000001", "entries": [{ "handle": "h_Rml4dHVyZTAx", "parent_handle": null, "name": "Atum", "kind": "directory", "size_bytes": true, "modified_at": "2026-08-08T12:00:00Z", "readable": true }], "next_cursor": null } }, "rejection": "invalid_integer" },
+    { "name": "content_rejects_fractional_offset", "invariant": "HT-2", "value": { "profile": "atum.host-fs/1", "message_id": "5df11f6d-13ef-48f6-863e-62803e903ea4", "direction": "native_to_web", "type": "host.fs.content", "payload": { "request_id": "f6744736-2dfd-42f0-bc01-45bfc7e4bbf8", "file_handle": "h_RmlsZUhhbmRsZTAx", "offset_bytes": 1.5, "content_base64": "YQ==", "eof": true, "revision": "rev_00000002", "mime_type": "text/plain" } }, "rejection": "invalid_integer" },
+    { "name": "read_rejects_exponent_numeric_form", "invariant": "HT-2", "raw_utf8": "{\"direction\":\"web_to_native\",\"message_id\":\"f6744736-2dfd-42f0-bc01-45bfc7e4bbf8\",\"payload\":{\"file_handle\":\"h_RmlsZUhhbmRsZTAx\",\"length_bytes\":1E2,\"offset_bytes\":0},\"profile\":\"atum.host-fs/1\",\"type\":\"host.fs.read\"}", "rejection": "noncanonical_numeric_form" },
+    { "name": "enumerate_rejects_duplicate_cursor_key", "invariant": "HT-2", "raw_utf8": "{\"direction\":\"web_to_native\",\"message_id\":\"079f1744-473e-466c-89e6-ee49a9595c36\",\"payload\":{\"cursor\":null,\"cursor\":\"/Users/minh/private.txt\",\"parent_handle\":null},\"profile\":\"atum.host-fs/1\",\"type\":\"host.fs.enumerate\"}", "rejection": "duplicate_key" },
+    { "name": "enumerate_rejects_utf8_bom", "invariant": "HT-2", "raw_base64": "77u/eyJkaXJlY3Rpb24iOiJ3ZWJfdG9fbmF0aXZlIiwibWVzc2FnZV9pZCI6IjA3OWYxNzQ0LTQ3M2UtNDY2Yy04OWU2LWVlNDlhOTU5NWMzNiIsInBheWxvYWQiOnsiY3Vyc29yIjpudWxsLCJwYXJlbnRfaGFuZGxlIjpudWxsfSwicHJvZmlsZSI6ImF0dW0uaG9zdC1mcy8xIiwidHlwZSI6Imhvc3QuZnMuZW51bWVyYXRlIn0=", "rejection": "utf8_bom" },
+    { "name": "app_rejects_bracketed_path", "invariant": "HT-2", "value": { "profile": "atum.app-iframe/1", "message_id": "8be4e79e-c998-4dda-a9a6-58dca8d23158", "direction": "app_to_host", "type": "app.ready", "payload": { "height": 480, "value": "[/Users/minh/private.txt]" } }, "rejection": "closed_payload" },
+    { "name": "app_rejects_prefixed_path", "invariant": "HT-2", "value": { "profile": "atum.app-iframe/1", "message_id": "8be4e79e-c998-4dda-a9a6-58dca8d23158", "direction": "app_to_host", "type": "app.ready", "payload": { "height": 480, "value": "Open:/Users/minh/private.txt" } }, "rejection": "closed_payload" },
+    { "name": "app_rejects_assignment_path", "invariant": "HT-2", "value": { "profile": "atum.app-iframe/1", "message_id": "8be4e79e-c998-4dda-a9a6-58dca8d23158", "direction": "app_to_host", "type": "app.ready", "payload": { "height": 480, "value": "src=/Users/minh/private.txt" } }, "rejection": "closed_payload" },
+    { "name": "app_rejects_html_path", "invariant": "HT-2", "value": { "profile": "atum.app-iframe/1", "message_id": "8be4e79e-c998-4dda-a9a6-58dca8d23158", "direction": "app_to_host", "type": "app.ready", "payload": { "height": 480, "value": "<b>/Users/minh/private.txt</b>" } }, "rejection": "closed_payload" },
+    { "name": "app_rejects_comma_path", "invariant": "HT-2", "value": { "profile": "atum.app-iframe/1", "message_id": "8be4e79e-c998-4dda-a9a6-58dca8d23158", "direction": "app_to_host", "type": "app.ready", "payload": { "height": 480, "value": "a,/Users/minh/private.txt" } }, "rejection": "closed_payload" },
+    { "name": "app_rejects_percent_encoded_path", "invariant": "HT-2", "value": { "profile": "atum.app-iframe/1", "message_id": "8be4e79e-c998-4dda-a9a6-58dca8d23158", "direction": "app_to_host", "type": "app.ready", "payload": { "height": 480, "value": "%2FUsers%2Fminh%2Fprivate.txt" } }, "rejection": "closed_payload" },
+    { "name": "app_rejects_fullwidth_path", "invariant": "HT-2", "value": { "profile": "atum.app-iframe/1", "message_id": "8be4e79e-c998-4dda-a9a6-58dca8d23158", "direction": "app_to_host", "type": "app.ready", "payload": { "height": 480, "value": "／Users／minh／private.txt" } }, "rejection": "closed_payload" },
+    { "name": "app_rejects_structured_path_segments", "invariant": "HT-2", "value": { "profile": "atum.app-iframe/1", "message_id": "8be4e79e-c998-4dda-a9a6-58dca8d23158", "direction": "app_to_host", "type": "app.ready", "payload": { "height": 480, "segments": ["Users", "minh", "private.txt"] } }, "rejection": "closed_payload" }
+  ],
+  "seam": {
+    "web_request_vector": "enumerate_root_web_to_native",
+    "native_response_vector": "enumerated_unicode_native_to_web"
+  }
+}

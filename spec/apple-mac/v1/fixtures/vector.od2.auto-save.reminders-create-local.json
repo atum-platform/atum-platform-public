@@ -1,0 +1,9 @@
+{
+  "facts": {
+    "op": "reminders.create",
+    "live_owner_turn": true,
+    "external_content_read_in_turn": false,
+    "destination_class": "verified_personal_local"
+  },
+  "decision": "auto_save"
+}

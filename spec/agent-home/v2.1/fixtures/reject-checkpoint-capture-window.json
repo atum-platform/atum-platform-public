@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "requestId": "44444444-4444-4444-8444-444444444444",
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "signer": "cloud_workload",
+    "signerKeyId": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "sequence": 12,
+    "issuedAt": 1800000000000,
+    "expiresAt": 1800007200001,
+    "nonce": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "signature": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "deviceServiceId": "22222222-2222-4222-8222-222222222222"
+  },
+  "fence": {
+    "ownerUserId": "@owner:atum.example",
+    "agentPrincipal": "11111111-1111-4111-8111-111111111111",
+    "homeId": "99999999-9999-4999-8999-999999999999",
+    "homeEpoch": 4,
+    "executorTerm": 12,
+    "leaseId": "88888888-8888-4888-8888-888888888888",
+    "leaseExpiresAtPlatform": 1800000060000,
+    "operation": {
+      "kind": "invocation",
+      "id": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee"
+    }
+  },
+  "expectedPlacementRevision": 9,
+  "generation": 13,
+  "parentGeneration": 12,
+  "dirty": true,
+  "reason": "cadence_dirty",
+  "manifestSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "includedFiles": 5,
+  "skipped": [],
+  "consistency": {
+    "writersQuiesced": true,
+    "sqliteMethod": "sqlite_backup",
+    "stableFilesStaged": true
+  }
+}

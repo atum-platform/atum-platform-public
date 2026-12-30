@@ -1,0 +1,141 @@
+{
+  "platformSource": {
+    "commit": "fc75109963e4f3755bc43ed2d7e264e10bd4e39b",
+    "policy": "services/gateway/managed-media-policy.json",
+    "bridge": "services/cloud-host-bridge/app.py",
+    "test": "services/cloud-host-bridge/tests/test_google_route.py"
+  },
+  "path": "/v1/runtime/model-selection",
+  "cases": [
+    {
+      "request": {
+        "owner": "11111111-1111-4111-8111-111111111111",
+        "agent": "33333333-3333-4333-8333-333333333333",
+        "generation": 1,
+        "media": "image"
+      },
+      "response": {
+        "contract_version": "atum.s2.host-bridge/1.0.0",
+        "data": {
+          "provider": "openrouter",
+          "model": "image",
+          "providerModel": "google/gemini-3.1-flash-image",
+          "inputModalities": [
+            "text",
+            "image"
+          ],
+          "outputModalities": [
+            "text",
+            "image"
+          ],
+          "mediaModels": {
+            "image": "image",
+            "video": "gemini"
+          },
+          "mediaPolicy": {
+            "profile": "atum.managed-media-policy/1",
+            "policyVersion": "2026-11-16.1",
+            "mediaModels": {
+              "image": "image",
+              "video": "gemini"
+            },
+            "models": [
+              {
+                "alias": "image",
+                "providerModel": "google/gemini-3.1-flash-image",
+                "inputModalities": [
+                  "text",
+                  "image"
+                ],
+                "outputModalities": [
+                  "text",
+                  "image"
+                ]
+              },
+              {
+                "alias": "gemini",
+                "providerModel": "google/gemini-3.8-flash",
+                "inputModalities": [
+                  "text",
+                  "image",
+                  "video",
+                  "file",
+                  "audio"
+                ],
+                "outputModalities": [
+                  "text"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "owner": "11111111-1111-4111-8111-111111111111",
+        "agent": "33333333-3333-4333-8333-333333333333",
+        "generation": 1,
+        "media": "video"
+      },
+      "response": {
+        "contract_version": "atum.s2.host-bridge/1.0.0",
+        "data": {
+          "provider": "openrouter",
+          "model": "gemini",
+          "providerModel": "google/gemini-3.8-flash",
+          "inputModalities": [
+            "text",
+            "image",
+            "video",
+            "file",
+            "audio"
+          ],
+          "outputModalities": [
+            "text"
+          ],
+          "mediaModels": {
+            "image": "image",
+            "video": "gemini"
+          },
+          "mediaPolicy": {
+            "profile": "atum.managed-media-policy/1",
+            "policyVersion": "2026-11-16.1",
+            "mediaModels": {
+              "image": "image",
+              "video": "gemini"
+            },
+            "models": [
+              {
+                "alias": "image",
+                "providerModel": "google/gemini-3.1-flash-image",
+                "inputModalities": [
+                  "text",
+                  "image"
+                ],
+                "outputModalities": [
+                  "text",
+                  "image"
+                ]
+              },
+              {
+                "alias": "gemini",
+                "providerModel": "google/gemini-3.8-flash",
+                "inputModalities": [
+                  "text",
+                  "image",
+                  "video",
+                  "file",
+                  "audio"
+                ],
+                "outputModalities": [
+                  "text"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

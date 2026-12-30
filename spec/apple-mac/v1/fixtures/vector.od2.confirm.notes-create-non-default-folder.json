@@ -1,0 +1,10 @@
+{
+  "facts": {
+    "op": "notes.create",
+    "live_owner_turn": true,
+    "external_content_read_in_turn": false,
+    "destination_class": "non_default_notes_folder"
+  },
+  "decision": "confirm_required",
+  "reason": "destination_unverified"
+}

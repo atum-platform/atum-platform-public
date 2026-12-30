@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "from": "stale",
+      "to": "reconciled",
+      "event": "verified_exclusion_and_rotation"
+    },
+    {
+      "from": "reconciled",
+      "to": "stale",
+      "event": "authority_changed"
+    }
+  ]
+}

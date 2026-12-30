@@ -1,0 +1,39 @@
+{
+  "contract_id": "atum.bot-api-rich-presentation",
+  "version": "1.4",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json"
+  ],
+  "base": {
+    "contract": "atum.bot-api-rich-presentation/1.2",
+    "path": "spec/bot-api/v1.2",
+    "sha256": "8f890e67d703f449606cc2331ea46b4ff403a8e7f0697c52e08c24756bced379",
+    "rule": "text amendment: the base's types, messages, invariants, state machines and fixtures are this version's wire, unchanged"
+  },
+  "row": "Owner 2026-12-10: the full Matrix formatting range in Bot API messages, Telegram-style, and standard link previews",
+  "amendments": [
+    {
+      "id": "A1",
+      "sections": [
+        "spec/bot-api/v1/README.md §5",
+        "§4 text_html"
+      ],
+      "change": "with feature html_full (BOT_API_HTML_FULL_EMIT plus BOT_API_RICH_EMIT, default off) parse_mode HTML also accepts the supported Matrix subset, drawn from the Matrix v1.19 suggested HTML subset with only its permitted attributes and deliberately omitting img/mxc sources, data-mx-maths and ftp:/magnet: links; a formatted body beyond the Telegram subset carries rich requires [\"html_full\"]; text and hrefs are entity-decoded exactly once in a single pass (surrogate references refused); the plain body keeps link destinations as label (url); final body, formatted_body and post-keyboard formatted_body limits and a non-blank body are checked before reserve; flag off is byte-identical to the base"
+    },
+    {
+      "id": "A2",
+      "sections": [
+        "§4 notifications and link previews"
+      ],
+      "change": "with feature link_preview_default (BOT_API_LINK_PREVIEW_EMIT plus BOT_API_RICH_EMIT, default off) the Shell emits an explicit link_preview url for the message's first eligible link under Telegram LinkPreviewOptions semantics, plus optional top-level link_preview_style hints; a default preview is best effort (origin-lookup failure or a preview that cannot fit means no preview, never a failed send); flag off keeps the base default of off"
+    }
+  ],
+  "types": {},
+  "directions": {},
+  "messages": {},
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": []
+}

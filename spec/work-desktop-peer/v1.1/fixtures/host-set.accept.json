@@ -1,0 +1,21 @@
+{
+  "operation": "work_desktop_peer_host_set",
+  "contract": "1.1",
+  "deviceServiceId": "06740000-0000-4000-8000-000000000002",
+  "endpoint": "https://my-mac.atumplatform.com",
+  "environmentId": "06740000-0000-4000-8000-000000000004",
+  "routeEpoch": 9,
+  "expiresAtMs": 1800003600000,
+  "proof": {
+    "payload": {
+      "operation": "work_desktop_peer_host_set",
+      "owner": "06740000-0000-4000-8000-000000000001",
+      "deviceServiceId": "06740000-0000-4000-8000-000000000002",
+      "enrollmentEpoch": 4,
+      "bodyDigest": "72d8e8cd156384cdaee09f52af6e3d4d7f7a8a5c544b14061127dbcbd4bb1f64",
+      "nonce": "vector-nonce-000000000000",
+      "expiresAt": 1800000060
+    },
+    "signature": "OeQ77X1ovjcR4R_e4Q3aeKDlKnUpYoRndPFAjv85vZvrKfPtGVRjyhlzdpFRZtwviEAhwIqvGnM1Og7E3bXfxA"
+  }
+}

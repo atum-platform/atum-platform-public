@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 5,
+  "channels": [
+    {
+      "id": "14000000-0000-4000-8000-000000000002",
+      "companyId": "14000000-0000-4000-8000-000000000001",
+      "displayName": "secret",
+      "visibility": "private",
+      "topic": "",
+      "purpose": "",
+      "state": "active",
+      "memberCount": 2,
+      "joined": false
+    }
+  ]
+}

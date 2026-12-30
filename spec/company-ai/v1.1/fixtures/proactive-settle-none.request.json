@@ -1,0 +1,1 @@
+{"profile":"atum.company-ai/1.1","operation":"settle","requestId":"75000000-0000-4000-8000-000000000042","leaseToken":"llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll","claimId":"75000000-0000-4000-8000-000000000041","roomId":"!company:atum.example","checkpoint":{"eventId":"$latest:atum.example","atMs":1792000000000},"disposition":"none"}

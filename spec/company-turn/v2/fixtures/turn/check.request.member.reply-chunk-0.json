@@ -1,0 +1,12 @@
+{
+  "room": "!u0PairRoom:example.invalid",
+  "event": "$u0PairMessage00000000000000000000000000001",
+  "phase": "check",
+  "request": {
+    "capabilityDigest": "5ab4957f129646d893c001168ff83b8c87eb3aa89e663c1d9d1f9fda02314691",
+    "kind": "reply",
+    "chunkIndex": 0,
+    "chunkCount": 3,
+    "payloadDigest": "cb3a9f6aca0c00850a249d4891d34e479b71efcedab6bdbe7d65b7e2a590c753"
+  }
+}

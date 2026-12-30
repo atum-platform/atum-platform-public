@@ -1,0 +1,46 @@
+{
+  "profile": "atum.agent-profile-management/1",
+  "protocolVersion": "0.10.5",
+  "schemas": "packages/protocol/src/agent-profile-management.ts",
+  "operations": [
+    "list",
+    "read",
+    "update",
+    "avatar",
+    "create",
+    "set_model",
+    "set_skills",
+    "set_tools",
+    "propose_hire",
+    "propose_retire"
+  ],
+  "proposalStates": [
+    "pending",
+    "consumed",
+    "void",
+    "expired"
+  ],
+  "authorisedActionStates": [
+    "authorised",
+    "awaiting_funds",
+    "finished",
+    "terms_changed",
+    "expired"
+  ],
+  "proposalTtlMs": 86400000,
+  "authorisationTtlMs": 86400000,
+  "chargingEnabled": false,
+  "originVisibility": "requesting_person_only",
+  "targetBoundaries": {
+    "set_model": "next_turn",
+    "set_skills": "next_session",
+    "set_tools": "next_session"
+  },
+  "releaseOrder": [
+    "protocol",
+    "platform",
+    "controller_and_mac_host",
+    "tool",
+    "clients"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "contract_id":"atum.company-ai",
+  "version":"1.1",
+  "status":"frozen",
+  "protocol_release":"0.7.54",
+  "migration":"0338_agent_team_awareness.sql",
+  "base":{"contract":"atum.company-ai/1","path":"spec/company-ai/v1","sha256":"901b91bc8caafa8bf5187a09ac25d5732ae912621a69e0c098d98f61d5bff480","rule":"additive proactive claim/settle and setting profile; every mention-only v1 message remains byte-identical"},
+  "pack_files":["README.md","contract.json","fixtures/proactive-claim.request.json","fixtures/proactive-claim.response.json","fixtures/proactive-defer.response.json","fixtures/proactive-setting.request.json","fixtures/proactive-setting.response.json","fixtures/proactive-settle-none.request.json","fixtures/proactive-settle-none.response.json","fixtures/proactive-settle-offer.request.json","fixtures/proactive-settle-offer.response.json","fixtures/proactive-verified-event-mentioned.json","fixtures/proactive-verified-event.json"],
+  "parameters":{"channel_events_max":20,"channel_characters_max":8000,"source_checks_per_local_day":12,"offers_per_local_day":2,"quiet_start_hour":21,"quiet_end_hour":8,"source_interval_ms":7200000,"claim_lease_ms":120000,"finding_dedupe_ms":604800000},
+  "types":{
+    "uuid":{"type":"string","min":36,"max":36,"pattern":"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"},
+    "room_id":{"type":"string","min":4,"max":512,"pattern":"![!-9;-~]{1,255}:[!-~]{1,255}"},
+    "event_id":{"type":"string","min":2,"max":512,"pattern":"[$][!-~]+"},
+    "lease_token":{"type":"string","min":32,"max":512,"pattern":"[A-Za-z0-9_-]+"},
+    "digest":{"type":"string","min":64,"max":64,"pattern":"[a-f0-9]{64}"},
+    "generation":{"type":"integer","min":1,"max":9007199254740991},
+    "counter":{"type":"integer","min":0,"max":9007199254740991},
+    "claim_request":{"type":"object","required":{"profile":{"const":"atum.company-ai/1.1"},"operation":{"const":"claim"},"requestId":{"ref":"uuid"},"leaseToken":{"ref":"lease_token"}},"optional":{},"additional":false},
+    "settle_request":{"type":"object","required":{"profile":{"const":"atum.company-ai/1.1"},"operation":{"const":"settle"},"requestId":{"ref":"uuid"},"leaseToken":{"ref":"lease_token"},"claimId":{"ref":"uuid"},"roomId":{"ref":"room_id"},"checkpoint":{"type":"object","required":{"eventId":{"anyOf":[{"ref":"event_id"},{"type":"null"}]},"atMs":{"anyOf":[{"ref":"counter"},{"type":"null"}]}},"optional":{},"additional":false},"disposition":{"enum":["none","offer"]}},"optional":{"offer":{"type":"object","required":{"eventId":{"ref":"event_id"},"findingHash":{"ref":"digest"}},"optional":{},"additional":false}},"additional":false},
+    "claim_response":{"type":"object","required":{"profile":{"const":"atum.company-ai/1.1"},"decision":{"const":"claimed"},"claimId":{"ref":"uuid"},"companyId":{"ref":"uuid"},"channelId":{"ref":"uuid"},"roomId":{"ref":"room_id"},"afterEventId":{"anyOf":[{"ref":"event_id"},{"type":"null"}]},"maxEvents":{"const":20},"maxCharacters":{"const":8000},"settingRevision":{"ref":"generation"},"expiresAtMs":{"ref":"counter"}},"optional":{},"additional":false},
+    "defer_response":{"type":"object","required":{"profile":{"const":"atum.company-ai/1.1"},"decision":{"const":"defer"},"reason":{"enum":["disabled","not_due","quiet_hours","missing_time_zone","cap_exhausted","active_claim","no_channel"]},"retryAtMs":{"ref":"counter"}},"optional":{},"additional":false},
+    "settle_none":{"type":"object","required":{"profile":{"const":"atum.company-ai/1.1"},"state":{"enum":["none","duplicate"]},"claimId":{"ref":"uuid"}},"optional":{},"additional":false},
+    "settle_queued":{"type":"object","required":{"profile":{"const":"atum.company-ai/1.1"},"state":{"const":"queued"},"claimId":{"ref":"uuid"},"taskId":{"ref":"uuid"},"seq":{"ref":"generation"}},"optional":{},"additional":false},
+    "setting_request":{"type":"object","required":{"profile":{"const":"atum.company-ai/1.1"},"requestId":{"ref":"uuid"},"expectedRevision":{"ref":"generation"},"enabled":{"type":"boolean"}},"optional":{},"additional":false},
+    "setting":{"type":"object","required":{"profile":{"const":"atum.company-ai/1.1"},"companyId":{"ref":"uuid"},"enabled":{"type":"boolean"},"revision":{"ref":"generation"},"quietHours":{"type":"object","required":{"startHour":{"const":21},"endHour":{"const":8}},"optional":{},"additional":false},"sourceChecksPerLocalDay":{"const":12},"offersPerLocalDay":{"const":2}},"optional":{},"additional":false},
+    "verified_event":{"type":"object","required":{"schemaVersion":{"const":1},"companyId":{"ref":"uuid"},"channelId":{"ref":"uuid"},"roomId":{"ref":"room_id"},"eventId":{"ref":"event_id"},"threadRootEventId":{"ref":"event_id"},"inReplyToEventId":{"anyOf":[{"ref":"event_id"},{"type":"null"}]},"senderPrincipal":{"ref":"uuid"},"senderMemberRef":{"type":"string","min":43,"max":43,"pattern":"[A-Za-z0-9_-]{43}"},"senderUserId":{"type":"string","min":4,"max":512,"pattern":"@[!-9;-~]{1,255}:[!-~]{1,255}"},"agentPrincipal":{"ref":"uuid"},"agentUserId":{"type":"string","min":4,"max":512,"pattern":"@[!-9;-~]{1,255}:[!-~]{1,255}"},"relation":{"enum":["top_level","thread"]},"eventType":{"const":"m.room.message"},"messageType":{"const":"m.text"},"original":{"const":true},"mentionedAgent":{"const":false},"requesterMembershipEpoch":{"ref":"generation"},"channelAdmissionGeneration":{"ref":"generation"},"authorityGeneration":{"ref":"generation"},"channelGeneration":{"ref":"generation"},"observedStreamPosition":{"ref":"counter"},"factsStreamPosition":{"ref":"counter"}},"optional":{},"additional":false}
+  },
+  "directions":{
+    "native_to_platform":{"from":"authenticated native company owner","to":"Atum platform","forbidden_fields":["actor","humanBearer","companyId","channelId","agentPrincipal","accessToken","credential"]},
+    "platform_to_native":{"from":"Atum platform","to":"authenticated native company owner","forbidden_fields":["humanBearer","companyOwnerMasUser","companyMemberPrincipals","roomId","messageText","accessToken","credential"]},
+    "controller_to_platform":{"from":"current Company AI controller","to":"Atum platform","forbidden_fields":["actor","humanBearer","companyId","channelId","requesterPrincipal","agentPrincipal","accessToken","credential","messageText"]},
+    "platform_to_controller":{"from":"Atum platform","to":"current Company AI controller","forbidden_fields":["humanBearer","companyOwnerMasUser","companyMemberPrincipals","messageText","personalDmRoomId","accessToken","credential"]},
+    "trusted_adapter_to_platform":{"from":"Atum Shell authoritative Matrix re-fetch","to":"Atum platform","forbidden_fields":["messageText","accessToken","credential"]}
+  },
+  "messages":{
+    "proactive-claim.request":{"direction":"controller_to_platform","schema":{"ref":"claim_request"}},
+    "proactive-claim.response":{"direction":"platform_to_controller","schema":{"anyOf":[{"ref":"claim_response"},{"ref":"defer_response"}]}},
+    "proactive-settle.request":{"direction":"controller_to_platform","schema":{"ref":"settle_request"}},
+    "proactive-settle.response":{"direction":"platform_to_controller","schema":{"anyOf":[{"ref":"settle_none"},{"ref":"settle_queued"}]}},
+    "proactive-setting.request":{"direction":"native_to_platform","schema":{"ref":"setting_request"}},
+    "proactive-setting.response":{"direction":"platform_to_native","schema":{"ref":"setting"}},
+    "proactive-verified-event":{"direction":"trusted_adapter_to_platform","schema":{"ref":"verified_event"}}
+  },
+  "invariants":[],
+  "state_machines":{},
+  "fixtures":[
+    {"file":"fixtures/proactive-claim.request.json","message":"proactive-claim.request","expect":"accept"},
+    {"file":"fixtures/proactive-claim.response.json","message":"proactive-claim.response","expect":"accept"},
+    {"file":"fixtures/proactive-defer.response.json","message":"proactive-claim.response","expect":"accept"},
+    {"file":"fixtures/proactive-settle-none.request.json","message":"proactive-settle.request","expect":"accept"},
+    {"file":"fixtures/proactive-settle-none.response.json","message":"proactive-settle.response","expect":"accept"},
+    {"file":"fixtures/proactive-settle-offer.request.json","message":"proactive-settle.request","expect":"accept"},
+    {"file":"fixtures/proactive-settle-offer.response.json","message":"proactive-settle.response","expect":"accept"},
+    {"file":"fixtures/proactive-setting.request.json","message":"proactive-setting.request","expect":"accept"},
+    {"file":"fixtures/proactive-setting.response.json","message":"proactive-setting.response","expect":"accept"},
+    {"file":"fixtures/proactive-verified-event.json","message":"proactive-verified-event","expect":"accept"},
+    {"file":"fixtures/proactive-verified-event-mentioned.json","message":"proactive-verified-event","expect":"reject","violation":"const"}
+  ]
+}

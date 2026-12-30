@@ -1,0 +1,16 @@
+{
+  "profile": "atum.skinexa-lane-x-fixture/1",
+  "consume": [
+    "turn-memory-vectors.json",
+    "derivation-vectors.json",
+    "phase0-contract.json#receipt",
+    "phase0-contract.json#browser_authority"
+  ],
+  "provider_thread_key": ["resolved_local_app_user_id", "authority", "conversation_id"],
+  "owner_binding": "write once; a conversation resolving to another app user is refused before execution",
+  "guest_mapping_key": ["app_id", "installation_id"],
+  "quota_key": "anon_chat:atum:{stableGuestUserId}",
+  "quota_failure_mode": "fail_closed",
+  "canonical_retrieval": "completed receipts only",
+  "standalone_public_guest_behavior": "unchanged"
+}

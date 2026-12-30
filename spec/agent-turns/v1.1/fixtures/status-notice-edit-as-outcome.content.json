@@ -1,0 +1,16 @@
+{
+  "msgtype": "m.notice",
+  "body": "* Mình đang chờ máy Mac của bạn mở lại để làm tiếp.",
+  "m.new_content": {
+    "msgtype": "m.notice",
+    "body": "Mình đang chờ máy Mac của bạn mở lại để làm tiếp."
+  },
+  "m.relates_to": {
+    "rel_type": "m.replace",
+    "event_id": "$statusNoticeA"
+  },
+  "io.atum.result": {
+    "invocation": "2d3e4f50-6172-4839-94a5-b6c7d8e9f0a1",
+    "transaction": "atum-a-1b2c3d4e"
+  }
+}

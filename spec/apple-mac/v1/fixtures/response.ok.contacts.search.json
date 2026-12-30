@@ -1,0 +1,44 @@
+{
+  "v": 1,
+  "id": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c10",
+  "status": "ok",
+  "result": {
+    "contacts": [
+      {
+        "name": "Linh Tran",
+        "organization": "Lotus Lane Studio",
+        "phones": [
+          {
+            "label": "mobile",
+            "value": "+1 202 555 0143"
+          },
+          {
+            "label": "work",
+            "value": "+1 202 555 0198"
+          }
+        ],
+        "emails": [
+          {
+            "label": "work",
+            "value": "linh.tran@lotus-lane.example"
+          },
+          {
+            "label": "home",
+            "value": "linh@riverside.example"
+          }
+        ]
+      },
+      {
+        "name": "Linh Pham",
+        "phones": [
+          {
+            "label": "mobile",
+            "value": "+1 202 555 0178"
+          }
+        ],
+        "emails": []
+      }
+    ],
+    "more": false
+  }
+}

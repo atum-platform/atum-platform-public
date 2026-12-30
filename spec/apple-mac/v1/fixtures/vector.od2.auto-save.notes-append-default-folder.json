@@ -1,0 +1,9 @@
+{
+  "facts": {
+    "op": "notes.append",
+    "live_owner_turn": true,
+    "external_content_read_in_turn": false,
+    "destination_class": "default_notes_folder"
+  },
+  "decision": "auto_save"
+}

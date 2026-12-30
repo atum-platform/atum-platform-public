@@ -1,0 +1,10 @@
+{
+  "facts": {
+    "op": "calendar.create",
+    "live_owner_turn": false,
+    "external_content_read_in_turn": false,
+    "destination_class": "verified_personal_local"
+  },
+  "decision": "confirm_required",
+  "reason": "not_live_owner_turn"
+}

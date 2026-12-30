@@ -1,0 +1,29 @@
+{
+  "steps": [
+    {
+      "from": "none",
+      "to": "claimed",
+      "event": "claim"
+    },
+    {
+      "from": "claimed",
+      "to": "dispatched",
+      "event": "dispatch"
+    },
+    {
+      "from": "dispatched",
+      "to": "dispatched",
+      "event": "owner_stop_requested"
+    },
+    {
+      "from": "dispatched",
+      "to": "completed",
+      "event": "complete"
+    },
+    {
+      "from": "completed",
+      "to": "completed",
+      "event": "published"
+    }
+  ]
+}

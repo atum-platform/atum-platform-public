@@ -1,0 +1,29 @@
+{
+  "steps": [
+    {
+      "from": "running",
+      "to": "interrupted",
+      "event": "runtime_lost"
+    },
+    {
+      "from": "interrupted",
+      "to": "recovering",
+      "event": "restart_allowed"
+    },
+    {
+      "from": "recovering",
+      "to": "waiting_authority",
+      "event": "checkpoint_restored"
+    },
+    {
+      "from": "waiting_authority",
+      "to": "running",
+      "event": "fresh_grant"
+    },
+    {
+      "from": "running",
+      "to": "completed",
+      "event": "completed"
+    }
+  ]
+}

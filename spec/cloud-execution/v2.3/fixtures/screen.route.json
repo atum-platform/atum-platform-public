@@ -1,0 +1,6 @@
+{
+  "display": "hermes_bot_desktop_v1",
+  "stream": "rfb",
+  "transport": "authenticated_device_hub_tunnel",
+  "publicEndpoint": false
+}

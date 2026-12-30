@@ -1,0 +1,11 @@
+{
+  "dispatched": true,
+  "statusSource": "http_status_line",
+  "upstreamHttpStatus": 429,
+  "completeErrorResponse": true,
+  "errorType": "absent",
+  "usage": "none",
+  "class": "ambiguous",
+  "record": "nothing",
+  "allocation": "unresolved"
+}

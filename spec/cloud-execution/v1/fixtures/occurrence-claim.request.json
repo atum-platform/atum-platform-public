@@ -1,0 +1,11 @@
+{
+  "operation": "claim",
+  "executorId": "2f4e6d8c-0b1a-4c3e-9d5f-7a6b8c9d0e14",
+  "protocol": 3,
+  "leaseToken": "1d3f5b7c-9e1a-4c3e-8a5c-7e9b1d3f5a8a",
+  "scheduleId": "morning-brief",
+  "occurrenceAt": 1790668800000,
+  "definitionDigest": "9a0c2e4b6d8f1a3c5e7b9d0f2a4c6e8b1d3f5a7c9e0b2d4f6a8c1e3b5d7f9a0c",
+  "catchupWindowMs": 1800000,
+  "roomId": "!kQeGvMzTnYhPwRsLdAcF:atumplatform.com"
+}

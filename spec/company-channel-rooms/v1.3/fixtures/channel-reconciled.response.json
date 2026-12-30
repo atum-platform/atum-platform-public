@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 4,
+  "companyId": "15300000-0000-4000-8000-000000000001",
+  "target": {
+    "kind": "channel",
+    "channelId": "15300000-0000-4000-8000-000000000002"
+  },
+  "planGeneration": 2,
+  "state": "complete",
+  "remainingUnresolved": 0
+}

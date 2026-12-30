@@ -1,0 +1,13 @@
+{
+  "held": true,
+  "executorId": "2f4e6d8c-0b1a-4c3e-9d5f-7a6b8c9d0e14",
+  "acquiredAt": 1790672400000,
+  "expiresAt": 1790672490000,
+  "leaseToken": "1d3f5b7c-9e1a-4c3e-8a5c-7e9b1d3f5a8a",
+  "boundary": 1790668800000,
+  "selection": {
+    "generation": 12,
+    "reason": "only_eligible",
+    "yield": true
+  }
+}

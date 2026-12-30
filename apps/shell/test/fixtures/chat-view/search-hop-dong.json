@@ -1,0 +1,58 @@
+{
+  "search_categories": {
+    "room_events": {
+      "count": 3,
+      "highlights": [
+        "hợp",
+        "đồng"
+      ],
+      "results": [
+        {
+          "rank": 0.1,
+          "result": {
+            "room_id": "!linh:atumplatform.com",
+            "type": "m.room.message",
+            "sender": "@linh:atumplatform.com",
+            "origin_server_ts": 1791999940000,
+            "event_id": "$s1",
+            "content": {
+              "msgtype": "m.text",
+              "body": "Nhớ mang hợp đồng bản cứng nhé, anh ký ở văn phòng."
+            },
+            "unsigned": {}
+          }
+        },
+        {
+          "rank": 0.09,
+          "result": {
+            "room_id": "!stranger:atumplatform.com",
+            "type": "m.room.message",
+            "sender": "@hanh:atumplatform.com",
+            "origin_server_ts": 1791999970000,
+            "event_id": "$s2",
+            "content": {
+              "msgtype": "m.text",
+              "body": "hợp đồng của người lạ (phòng không có trong yêu cầu)"
+            },
+            "unsigned": {}
+          }
+        },
+        {
+          "rank": 0.08,
+          "result": {
+            "room_id": "!team:atumplatform.com",
+            "type": "m.room.message",
+            "sender": "@nam:atumplatform.com",
+            "origin_server_ts": 1791992800000,
+            "event_id": "$s3",
+            "content": {
+              "msgtype": "m.text",
+              "body": "Đồng ý, hợp đồng gửi chiều nay."
+            },
+            "unsigned": {}
+          }
+        }
+      ]
+    }
+  }
+}

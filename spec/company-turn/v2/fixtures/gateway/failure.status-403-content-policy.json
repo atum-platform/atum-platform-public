@@ -1,0 +1,11 @@
+{
+  "dispatched": true,
+  "statusSource": "http_status_line",
+  "upstreamHttpStatus": 403,
+  "completeErrorResponse": true,
+  "errorType": "content_policy_violation",
+  "usage": "none",
+  "class": "ambiguous",
+  "record": "nothing",
+  "allocation": "unresolved"
+}

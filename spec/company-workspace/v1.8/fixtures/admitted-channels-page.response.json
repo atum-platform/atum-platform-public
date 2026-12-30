@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 9,
+  "collection": "admitted_channels",
+  "items": [
+    {
+      "schemaVersion": 5,
+      "channel": {
+        "id": "18000000-0000-4000-8000-000000000002",
+        "companyId": "18000000-0000-4000-8000-000000000001",
+        "displayName": "ops",
+        "visibility": "public",
+        "topic": "Operations",
+        "purpose": "Ship safely",
+        "state": "active",
+        "ownerMemberRef": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "authorityGeneration": 3,
+        "channelGeneration": 2,
+        "metadataRevision": 1
+      },
+      "selfAdmission": {
+        "memberRef": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "state": "active",
+        "admissionEpoch": 1,
+        "admissionGeneration": 1
+      },
+      "memberCount": 1,
+      "room": {
+        "state": "not_provisioned",
+        "roomId": null
+      },
+      "actions": [
+        "invite",
+        "update_metadata"
+      ]
+    }
+  ],
+  "nextCursor": null
+}

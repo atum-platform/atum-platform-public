@@ -1,0 +1,7 @@
+{
+  "op": "notes.read",
+  "code_points": 10923,
+  "utf8_bytes": 32769,
+  "outcome": "truncate_to_cap",
+  "truncated": true
+}

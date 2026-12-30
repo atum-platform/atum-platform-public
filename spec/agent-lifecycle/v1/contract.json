@@ -1,0 +1,62 @@
+{
+  "contract_id": "atum.agent-lifecycle",
+  "version": 1,
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/assignment.fragment.json",
+    "fixtures/begin.request.json",
+    "fixtures/capability.response.json",
+    "fixtures/controller-room.request.json",
+    "fixtures/controller-room.response.json",
+    "fixtures/ready.response.json",
+    "fixtures/resume.request.json",
+    "fixtures/starting.response.json"
+  ],
+  "row": "iPhone completion F2 New Assistant",
+  "providers": ["atum-platform lifecycle authority", "atum-app cloud controller"],
+  "consumers": ["atum-mobile", "atum-app"],
+  "routes": {
+    "native_base": "/api/matrix/v1",
+    "operations": {
+      "GET /agents/lifecycle": [null, "capability"],
+      "POST /agents/lifecycle begin": ["begin", "snapshot"],
+      "POST /agents/lifecycle resume": ["resume", "snapshot"],
+      "POST /cloud/controller/executors/{executorId}/conversation": ["controller-room", "controller-room-result"]
+    }
+  },
+  "types": {
+    "uuid": {"type": "string", "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"},
+    "matrix_user": {"type": "string", "min": 4, "max": 1024, "pattern": "@[^: ]+:[^ ]+"},
+    "room_id": {"type": "string", "min": 2, "max": 1024, "pattern": "![!-~]+"},
+    "device_id": {"type": "string", "min": 1, "max": 255, "pattern": "[!-~]+"},
+    "assistant": {"type": "object", "required": {"id": {"ref": "uuid"}, "display_name": {"type": "string", "min": 1, "max": 64}, "is_default": {"const": false}, "status": {"const": "active"}, "principal": {"ref": "uuid"}, "matrixUser": {"ref": "matrix_user"}, "definition_revision": {"type": "integer", "min": 1, "max": 9007199254740991}, "answering": {"enum": ["local", "cloud"]}}},
+    "enrollment": {"type": "object", "required": {"enrollmentId": {"ref": "uuid"}, "kind": {"const": "cloud"}, "agentPrincipal": {"ref": "uuid"}, "executorId": {"ref": "uuid"}, "state": {"enum": ["provisioning", "awaiting_trust", "active", "revoking", "revoked"]}, "trust": {"enum": ["pending", "trusted", "recovery_needed"]}}, "optional": {"conversationReady": {"type": "boolean"}}}
+  },
+  "directions": {
+    "owner_to_provider": {"forbidden_fields": ["owner", "ownerPrincipal", "agentPrincipal", "assistantId", "roomId", "*token*", "credential", "password"]},
+    "provider_to_owner": {"forbidden_fields": ["owner", "ownerPrincipal", "ownerDevice", "masUser", "subject", "*token*", "credential", "password"]},
+    "provider_to_controller": {"forbidden_fields": ["displayName", "assistantId", "ownerDevice", "requestId", "*token*", "credential", "password"]},
+    "controller_to_provider": {"forbidden_fields": ["owner", "ownerPrincipal", "agentPrincipal", "requestId", "*token*", "credential", "password"]}
+  },
+  "messages": {
+    "capability": {"direction": "provider_to_owner", "schema": {"type": "object", "required": {"profile": {"const": "atum.agent-lifecycle/1"}, "available": {"type": "boolean"}}, "optional": {"disclosureVersion": {"type": "integer", "min": 1, "max": 2147483647}, "reason": {"type": "string", "min": 1, "max": 64}}}},
+    "begin": {"direction": "owner_to_provider", "schema": {"type": "object", "required": {"operation": {"const": "begin"}, "requestId": {"ref": "uuid"}, "displayName": {"type": "string", "min": 1, "max": 40}, "ownerDevice": {"ref": "device_id"}, "disclosureVersion": {"type": "integer", "min": 1, "max": 2147483647}}}},
+    "resume": {"direction": "owner_to_provider", "schema": {"type": "object", "required": {"operation": {"const": "resume"}, "requestId": {"ref": "uuid"}}}},
+    "snapshot": {"direction": "provider_to_owner", "schema": {"type": "object", "required": {"profile": {"const": "atum.agent-lifecycle/1"}, "requestId": {"ref": "uuid"}, "state": {"enum": ["creating_identity", "creating_runtime", "creating_room", "starting", "ready"]}}, "optional": {"assistant": {"ref": "assistant"}, "enrollment": {"ref": "enrollment"}, "roomId": {"ref": "room_id"}}}},
+    "assignment": {"direction": "provider_to_controller", "schema": {"type": "object", "required": {"conversationBootstrap": {"const": true}}}},
+    "controller-room": {"direction": "controller_to_provider", "schema": {"type": "object", "required": {"roomId": {"ref": "room_id"}}}},
+    "controller-room-result": {"direction": "provider_to_controller", "schema": {"type": "object", "required": {"profile": {"const": "atum.controller-agent-lifecycle/1"}, "roomId": {"ref": "room_id"}}}}
+  },
+  "fixtures": [
+    {"file": "fixtures/assignment.fragment.json", "message": "assignment", "expect": "accept"},
+    {"file": "fixtures/begin.request.json", "message": "begin", "expect": "accept"},
+    {"file": "fixtures/capability.response.json", "message": "capability", "expect": "accept"},
+    {"file": "fixtures/controller-room.request.json", "message": "controller-room", "expect": "accept"},
+    {"file": "fixtures/controller-room.response.json", "message": "controller-room-result", "expect": "accept"},
+    {"file": "fixtures/ready.response.json", "message": "snapshot", "expect": "accept"},
+    {"file": "fixtures/resume.request.json", "message": "resume", "expect": "accept"},
+    {"file": "fixtures/starting.response.json", "message": "snapshot", "expect": "accept"}
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "gateId": {
+    "deviceServiceId": "d1b1d4e3-8f72-4a1b-8d4c-3e5f7a9b1c2d",
+    "accountId": "d2b1d4e3-8f72-4a1b-8d4c-3e5f7a9b1c2d",
+    "routeEpoch": 1
+  },
+  "selection": null,
+  "reset": {
+    "epoch": 0,
+    "historyFloor": null
+  },
+  "openOperation": null,
+  "limits": [
+    {
+      "plan": "codex",
+      "state": "unknown",
+      "observedAt": 1
+    }
+  ],
+  "consent": {
+    "provider": "codex",
+    "state": "off",
+    "agents": [],
+    "devices": [],
+    "alsoWhenScheduled": false,
+    "revision": 0
+  },
+  "connected": false,
+  "localSwitch": false
+}

@@ -1,0 +1,2615 @@
+{
+  "contract_id": "atum.cloud-first-use",
+  "version": 1,
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/bootstrap-deferred.response.json",
+    "fixtures/bootstrap-granted.response.json",
+    "fixtures/browser-foreign-origin.facts.json",
+    "fixtures/browser-matrix-client-token.facts.json",
+    "fixtures/browser-native-client-token.facts.json",
+    "fixtures/browser-request.facts.json",
+    "fixtures/browser-wider-scope.facts.json",
+    "fixtures/browser-wrong-issuer.facts.json",
+    "fixtures/error-cohort-full.response.json",
+    "fixtures/funding-allow-wallet.request.json",
+    "fixtures/funding-durable-opt-in.facts.json",
+    "fixtures/funding-durable-opt-out.facts.json",
+    "fixtures/funding-other-device-not-persisted.facts.json",
+    "fixtures/funding.response.json",
+    "fixtures/me.response.json",
+    "fixtures/status-active-eight-days.response.json",
+    "fixtures/status-active-extended.response.json",
+    "fixtures/status-active-wrong-access.response.json",
+    "fixtures/status-active.response.json",
+    "fixtures/status-allowance-exhausted.response.json",
+    "fixtures/status-cohort-full.response.json",
+    "fixtures/status-expired-local-computer.response.json",
+    "fixtures/status-expired-paid.response.json",
+    "fixtures/status-leaks-token.response.json",
+    "fixtures/status-new-phone-account.response.json",
+    "fixtures/status-preparing-clock-started.response.json",
+    "fixtures/status-preparing-grant-created.response.json",
+    "fixtures/status-preparing-wrong-access.response.json",
+    "fixtures/status-preparing.response.json",
+    "fixtures/status-remaining-exceeds-grant.response.json",
+    "fixtures/trial-accept-forged-start.request.json",
+    "fixtures/trial-accept-without-disclosure.request.json",
+    "fixtures/trial-accept.request.json",
+    "fixtures/trial-card-required.response.json",
+    "fixtures/trial-clock-starts-at-signup.sequence.json",
+    "fixtures/trial-decline-then-accept.sequence.json",
+    "fixtures/trial-decline.request.json",
+    "fixtures/trial-entitlement-active.facts.json",
+    "fixtures/trial-entitlement-preparing.facts.json",
+    "fixtures/trial-extension-confirmed-fault.sequence.json",
+    "fixtures/trial-extension-duplicate-evidence.sequence.json",
+    "fixtures/trial-extension-expired.sequence.json",
+    "fixtures/trial-extension-fault-evidence-required-denied.result.json",
+    "fixtures/trial-extension-first-result-already-published-denied.result.json",
+    "fixtures/trial-extension-foreign-evidence.sequence.json",
+    "fixtures/trial-extension-identical-replay.facts.json",
+    "fixtures/trial-extension-key-conflict.facts.json",
+    "fixtures/trial-extension-mints-funding.sequence.json",
+    "fixtures/trial-extension-missing-fault.sequence.json",
+    "fixtures/trial-extension-no-fault-or-success.sequence.json",
+    "fixtures/trial-extension-nonservice.sequence.json",
+    "fixtures/trial-extension-not-active.sequence.json",
+    "fixtures/trial-extension-not-admitted.sequence.json",
+    "fixtures/trial-extension-request-conflict-denied.result.json",
+    "fixtures/trial-extension-second-extension.sequence.json",
+    "fixtures/trial-extension-unallowlisted-reason.request.json",
+    "fixtures/trial-extension-wrong-state-denied.result.json",
+    "fixtures/trial-extension.request.json",
+    "fixtures/trial-extension.result.json",
+    "fixtures/trial-first-admission-denied.sequence.json",
+    "fixtures/trial-first-admission-duplicate-grant.sequence.json",
+    "fixtures/trial-first-admission-grant.sequence.json",
+    "fixtures/trial-generic-hold-refused.facts.json",
+    "fixtures/trial-generic-promo-not-cloud.sequence.json",
+    "fixtures/trial-paid-hosting-free-model-refused.facts.json",
+    "fixtures/trial-paid-hosting-no-model-funds.facts.json",
+    "fixtures/trial-preparing.response.json",
+    "fixtures/trial-restarted-after-expiry.sequence.json",
+    "fixtures/trial-tagged-cloud-source.facts.json",
+    "fixtures/trial-wallet-no-opt-in.facts.json",
+    "fixtures/trial-wallet-opted-in.facts.json",
+    "fixtures/trial-week.sequence.json"
+  ],
+  "row": "G8-01",
+  "providers": [
+    "DA",
+    "CM",
+    "ID"
+  ],
+  "consumers": [
+    "UI",
+    "CX",
+    "RT"
+  ],
+  "routes": {
+    "native_base": "/api/matrix/v1",
+    "browser_base": "/api/matrix/web/v1",
+    "operations": {
+      "POST /assistant": [
+        "{}",
+        "bootstrap.response"
+      ],
+      "GET /me": [
+        null,
+        "me.response"
+      ],
+      "GET /cloud/status": [
+        null,
+        "status.response"
+      ],
+      "POST /cloud/trial": [
+        "trial.request",
+        "trial.response"
+      ],
+      "POST /cloud/funding": [
+        "funding.request",
+        "funding.response"
+      ]
+    },
+    "browser_exposes": [
+      "GET /me",
+      "POST /assistant",
+      "GET /agents",
+      "GET /cloud/status",
+      "POST /cloud/trial",
+      "POST /cloud/funding",
+      "GET /wallet",
+      "GET /wallet/history",
+      "GET /cloud/enrollments",
+      "POST /cloud/enrollments",
+      "DELETE /cloud/enrollments/{enrollmentId}",
+      "POST /cloud/enrollments/{enrollmentId}/handoff",
+      "POST /cloud/stop",
+      "POST /drive/account"
+    ],
+    "browser_cors": {
+      "Access-Control-Allow-Methods": "GET, POST, DELETE",
+      "Access-Control-Allow-Headers": "authorization, content-type",
+      "Access-Control-Max-Age": "600",
+      "Vary": "Origin",
+      "credentials": "never",
+      "refused_origin": "no Access-Control-* header at all; Vary: Origin still set"
+    },
+    "browser_configuration": {
+      "ATUM_MATRIX_BROWSER_CLIENT_ID": "the browser domain client (ID W2); must differ from the native, introspection, operator, browser Matrix and Drive companion client IDs",
+      "ATUM_MATRIX_BROWSER_ORIGINS": "exact origins, https://host[:port], no path, no wildcard, no trailing slash",
+      "unset_or_malformed": "the adapter answers 503; a malformed origin list fails closed at startup, never as allow-all"
+    },
+    "support": "atum.cloud_trial_extend(p_owner uuid, p_offer_version integer, p_actor text, p_reason text, p_fault_evidence_id uuid, p_key text) returns jsonb",
+    "placeholders": {
+      "browser_origin": "https://web.atum.test",
+      "browser_domain_client_id": "01JWEBCXPQ7R8S9T0V2W3X4Y5Z",
+      "browser_matrix_client_id": "01JWEBMXPQ7R8S9T0V2W3X4Y5Z",
+      "issuer": "https://auth.atum.test/"
+    },
+    "support_result": "trial.extension.result"
+  },
+  "parameters": {
+    "frozen": {
+      "trial_duration_ms": 604800000,
+      "extension_ms": 86400000,
+      "extensions_per_offer_version": 1,
+      "reminders_before_end_ms": [
+        172800000,
+        86400000
+      ],
+      "card_required": false,
+      "auto_renew": false,
+      "model_aliases": [
+        "default"
+      ]
+    },
+    "measured": [
+      "includedMicroProtons, includedComputeSeconds, includedStorageBytes, concurrentTasks (S1, A7)",
+      "cohort subsidy budget and capacity (G5-13)",
+      "available/limited thresholds"
+    ]
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    },
+    "timestamp_ms": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "user_id": {
+      "type": "string",
+      "min": 4,
+      "max": 1024,
+      "pattern": "@[!-9;-~]+:[!-~]+"
+    },
+    "micro_protons": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "version": {
+      "type": "integer",
+      "min": 1,
+      "max": 1000000
+    },
+    "allowance_state": {
+      "enum": [
+        "available",
+        "limited",
+        "exhausted"
+      ]
+    },
+    "reason": {
+      "enum": [
+        "invalid",
+        "consent_required",
+        "bootstrap_required",
+        "cohort_budget_exhausted",
+        "verification_required",
+        "not_offered",
+        "trial_used",
+        "request_conflict",
+        "capacity_unavailable"
+      ]
+    },
+    "terms": {
+      "type": "object",
+      "required": {
+        "durationMs": {
+          "const": 604800000
+        },
+        "cardRequired": {
+          "const": false
+        },
+        "autoRenew": {
+          "const": false
+        },
+        "disclosureVersion": {
+          "ref": "version"
+        },
+        "modelAliases": {
+          "const": [
+            "default"
+          ]
+        },
+        "includedMicroProtons": {
+          "ref": "micro_protons"
+        },
+        "includedComputeSeconds": {
+          "type": "integer",
+          "min": 0,
+          "max": 604800
+        },
+        "includedStorageBytes": {
+          "type": "integer",
+          "min": 0,
+          "max": 1099511627776
+        },
+        "concurrentTasks": {
+          "type": "integer",
+          "min": 1,
+          "max": 5
+        }
+      }
+    },
+    "trial": {
+      "anyOf": [
+        {
+          "ref": "trial_preparing"
+        },
+        {
+          "ref": "trial_active"
+        },
+        {
+          "ref": "trial_expired"
+        },
+        {
+          "ref": "trial_unaccepted"
+        }
+      ]
+    },
+    "wallet": {
+      "type": "object",
+      "required": {
+        "availableMicroProtons": {
+          "ref": "micro_protons"
+        },
+        "usableForCloud": {
+          "type": "boolean"
+        }
+      }
+    },
+    "agent_status": {
+      "type": "object",
+      "required": {
+        "agentPrincipal": {
+          "ref": "uuid"
+        },
+        "readiness": {
+          "enum": [
+            "ready",
+            "starting",
+            "busy",
+            "offline",
+            "recovery_needed"
+          ]
+        },
+        "executor": {
+          "anyOf": [
+            {
+              "enum": [
+                "local",
+                "cloud"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "enrollment": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": {
+                "enrollmentId": {
+                  "ref": "uuid"
+                },
+                "state": {
+                  "enum": [
+                    "provisioning",
+                    "awaiting_trust",
+                    "active",
+                    "revoking",
+                    "revoked",
+                    "failed"
+                  ]
+                },
+                "trust": {
+                  "enum": [
+                    "pending",
+                    "trusted",
+                    "recovery_needed"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "extension_reason": {
+      "enum": [
+        "runtime_failure",
+        "control_plane_failure",
+        "result_publication_failure"
+      ]
+    },
+    "extension_request": {
+      "type": "object",
+      "required": {
+        "owner": {
+          "ref": "uuid"
+        },
+        "offerVersion": {
+          "ref": "version"
+        },
+        "actor": {
+          "type": "string",
+          "min": 1,
+          "max": 200
+        },
+        "reason": {
+          "ref": "extension_reason"
+        },
+        "faultEvidenceId": {
+          "ref": "uuid"
+        },
+        "key": {
+          "type": "string",
+          "min": 1,
+          "max": 512
+        }
+      }
+    },
+    "extension_snapshot": {
+      "type": "object",
+      "required": {
+        "status": {
+          "const": "active"
+        },
+        "startsAt": {
+          "ref": "timestamp_ms"
+        },
+        "endsAt": {
+          "ref": "timestamp_ms"
+        },
+        "extendedByMs": {
+          "anyOf": [
+            {
+              "const": 0
+            },
+            {
+              "const": 86400000
+            }
+          ]
+        },
+        "grantId": {
+          "ref": "uuid"
+        },
+        "grantCount": {
+          "const": 1
+        },
+        "grantedMicroProtons": {
+          "ref": "micro_protons"
+        },
+        "usedMicroProtons": {
+          "ref": "micro_protons"
+        },
+        "heldMicroProtons": {
+          "ref": "micro_protons"
+        },
+        "usedComputeSeconds": {
+          "type": "integer",
+          "min": 0,
+          "max": 604800
+        },
+        "heldComputeSeconds": {
+          "type": "integer",
+          "min": 0,
+          "max": 604800
+        },
+        "owner": {
+          "ref": "uuid"
+        },
+        "offerVersion": {
+          "ref": "version"
+        }
+      }
+    },
+    "fault_evidence": {
+      "type": "object",
+      "required": {
+        "id": {
+          "ref": "uuid"
+        },
+        "owner": {
+          "ref": "uuid"
+        },
+        "offerVersion": {
+          "ref": "version"
+        },
+        "firstReservationId": {
+          "ref": "uuid"
+        },
+        "firstAdmissionAccepted": {
+          "const": true
+        },
+        "immutable": {
+          "const": true
+        },
+        "attributableTo": {
+          "const": "atum"
+        },
+        "reason": {
+          "ref": "extension_reason"
+        },
+        "firstUsefulResultPublished": {
+          "const": false
+        },
+        "alreadyLinked": {
+          "const": false
+        }
+      }
+    },
+    "trial_preparing": {
+      "type": "object",
+      "required": {
+        "offerVersion": {
+          "ref": "version"
+        },
+        "status": {
+          "enum": [
+            "preparing"
+          ]
+        },
+        "startableNow": {
+          "type": "boolean"
+        },
+        "terms": {
+          "ref": "terms"
+        },
+        "acceptedAt": {
+          "ref": "timestamp_ms"
+        }
+      },
+      "optional": {
+        "blockedReason": {
+          "enum": [
+            "cohort_budget_exhausted",
+            "capacity_unavailable",
+            "verification_required"
+          ]
+        }
+      }
+    },
+    "trial_active": {
+      "type": "object",
+      "required": {
+        "offerVersion": {
+          "ref": "version"
+        },
+        "status": {
+          "enum": [
+            "active"
+          ]
+        },
+        "startableNow": {
+          "type": "boolean"
+        },
+        "terms": {
+          "ref": "terms"
+        },
+        "acceptedAt": {
+          "ref": "timestamp_ms"
+        },
+        "startsAt": {
+          "ref": "timestamp_ms"
+        },
+        "endsAt": {
+          "ref": "timestamp_ms"
+        },
+        "extendedByMs": {
+          "anyOf": [
+            {
+              "const": 0
+            },
+            {
+              "const": 86400000
+            }
+          ]
+        }
+      },
+      "optional": {
+        "blockedReason": {
+          "enum": [
+            "cohort_budget_exhausted",
+            "capacity_unavailable",
+            "verification_required"
+          ]
+        },
+        "reminders": {
+          "type": "array",
+          "items": {
+            "ref": "timestamp_ms"
+          },
+          "min": 0,
+          "max": 2,
+          "unique": true
+        }
+      }
+    },
+    "trial_expired": {
+      "type": "object",
+      "required": {
+        "offerVersion": {
+          "ref": "version"
+        },
+        "status": {
+          "enum": [
+            "expired"
+          ]
+        },
+        "startableNow": {
+          "type": "boolean"
+        },
+        "terms": {
+          "ref": "terms"
+        },
+        "acceptedAt": {
+          "ref": "timestamp_ms"
+        },
+        "startsAt": {
+          "ref": "timestamp_ms"
+        },
+        "endsAt": {
+          "ref": "timestamp_ms"
+        },
+        "extendedByMs": {
+          "anyOf": [
+            {
+              "const": 0
+            },
+            {
+              "const": 86400000
+            }
+          ]
+        }
+      },
+      "optional": {
+        "blockedReason": {
+          "enum": [
+            "cohort_budget_exhausted",
+            "capacity_unavailable",
+            "verification_required"
+          ]
+        },
+        "reminders": {
+          "type": "array",
+          "items": {
+            "ref": "timestamp_ms"
+          },
+          "min": 0,
+          "max": 2,
+          "unique": true
+        }
+      }
+    },
+    "trial_unaccepted": {
+      "type": "object",
+      "required": {
+        "offerVersion": {
+          "ref": "version"
+        },
+        "status": {
+          "enum": [
+            "eligible",
+            "declined"
+          ]
+        },
+        "startableNow": {
+          "type": "boolean"
+        },
+        "terms": {
+          "ref": "terms"
+        }
+      },
+      "optional": {
+        "blockedReason": {
+          "enum": [
+            "cohort_budget_exhausted",
+            "capacity_unavailable",
+            "verification_required"
+          ]
+        },
+        "acceptedAt": {
+          "ref": "timestamp_ms"
+        }
+      }
+    },
+    "status_asOf": {
+      "ref": "timestamp_ms"
+    },
+    "status_funding": {
+      "type": "object",
+      "required": {
+        "trialModel": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": {
+                "state": {
+                  "ref": "allowance_state"
+                },
+                "grantedMicroProtons": {
+                  "ref": "micro_protons"
+                },
+                "remainingMicroProtons": {
+                  "ref": "micro_protons"
+                },
+                "expiresAt": {
+                  "ref": "timestamp_ms"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "compute": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": {
+                "state": {
+                  "ref": "allowance_state"
+                },
+                "includedSeconds": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 604800
+                },
+                "remainingSeconds": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 604800
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "storage": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": {
+                "state": {
+                  "ref": "allowance_state"
+                },
+                "includedBytes": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 1099511627776
+                },
+                "usedBytes": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 1099511627776
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "wallet": {
+          "ref": "wallet"
+        }
+      }
+    },
+    "status_agents": {
+      "type": "array",
+      "items": {
+        "ref": "agent_status"
+      },
+      "min": 0,
+      "max": 50
+    },
+    "status_scheduling": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "available": {
+              "const": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "available": {
+              "const": false
+            },
+            "reason": {
+              "enum": [
+                "not_yet_supported",
+                "no_cloud_access",
+                "agent_not_ready"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "status_preparing_funding": {
+      "type": "object",
+      "required": {
+        "trialModel": {
+          "const": null
+        },
+        "compute": {
+          "const": null
+        },
+        "storage": {
+          "const": null
+        },
+        "wallet": {
+          "ref": "wallet"
+        }
+      }
+    }
+  },
+  "directions": {
+    "owner_to_platform": {
+      "description": "An owner's native or browser client to DA. The owner is the introspected principal.",
+      "forbidden_fields": [
+        "owner",
+        "principal",
+        "payer",
+        "status",
+        "startsAt",
+        "endsAt",
+        "acceptedAt",
+        "extendedByMs",
+        "grantedMicroProtons",
+        "remainingMicroProtons",
+        "access",
+        "effective",
+        "reservationId",
+        "startableNow",
+        "accessToken",
+        "credential",
+        "recoveryKey",
+        "token",
+        "leaseToken"
+      ]
+    },
+    "platform_to_owner": {
+      "description": "DA to an owner's client (native or browser adapter).",
+      "forbidden_fields": [
+        "accessToken",
+        "credential",
+        "recoveryKey",
+        "token",
+        "leaseToken"
+      ]
+    },
+    "browser_to_platform": {
+      "description": "What the browser adapter accepts: the request's origin and cookies, and the introspection of its bearer.",
+      "forbidden_fields": []
+    },
+    "commerce_service": {
+      "description": "Trusted service-role extension arguments/results; never an owner API or support-assertion-only grant.",
+      "forbidden_fields": [
+        "accessToken",
+        "credential",
+        "recoveryKey",
+        "token",
+        "leaseToken"
+      ]
+    },
+    "trial_conformance": {
+      "description": "Typed before/after test evidence, not public wire messages or proof that cloud authority is implemented.",
+      "forbidden_fields": [
+        "accessToken",
+        "credential",
+        "recoveryKey",
+        "token",
+        "leaseToken"
+      ]
+    }
+  },
+  "messages": {
+    "bootstrap.response": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "agentPrincipal": {
+                "ref": "uuid"
+              },
+              "matrixUser": {
+                "ref": "user_id"
+              },
+              "starter": {
+                "type": "object",
+                "required": {
+                  "state": {
+                    "const": "granted"
+                  },
+                  "amount": {
+                    "ref": "micro_protons"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "agentPrincipal": {
+                "ref": "uuid"
+              },
+              "matrixUser": {
+                "ref": "user_id"
+              },
+              "starter": {
+                "type": "object",
+                "required": {
+                  "state": {
+                    "const": "deferred"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "me.response": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "issuer": {
+            "type": "string",
+            "min": 9,
+            "max": 2048,
+            "pattern": "https://[!-~]+"
+          },
+          "subject": {
+            "type": "string",
+            "min": 1,
+            "max": 1024
+          },
+          "principal": {
+            "ref": "uuid"
+          }
+        }
+      }
+    },
+    "status.response": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "asOf": {
+                "ref": "status_asOf"
+              },
+              "funding": {
+                "ref": "status_preparing_funding"
+              },
+              "agents": {
+                "ref": "status_agents"
+              },
+              "scheduling": {
+                "ref": "status_scheduling"
+              },
+              "access": {
+                "type": "object",
+                "required": {
+                  "effective": {
+                    "const": "trial"
+                  }
+                },
+                "optional": {
+                  "paidThrough": {
+                    "ref": "timestamp_ms"
+                  }
+                }
+              },
+              "trial": {
+                "ref": "trial_preparing"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "asOf": {
+                "ref": "status_asOf"
+              },
+              "funding": {
+                "ref": "status_funding"
+              },
+              "agents": {
+                "ref": "status_agents"
+              },
+              "scheduling": {
+                "ref": "status_scheduling"
+              },
+              "access": {
+                "type": "object",
+                "required": {
+                  "effective": {
+                    "const": "trial"
+                  }
+                },
+                "optional": {
+                  "paidThrough": {
+                    "ref": "timestamp_ms"
+                  }
+                }
+              },
+              "trial": {
+                "ref": "trial_active"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "asOf": {
+                "ref": "status_asOf"
+              },
+              "funding": {
+                "ref": "status_funding"
+              },
+              "agents": {
+                "ref": "status_agents"
+              },
+              "scheduling": {
+                "ref": "status_scheduling"
+              },
+              "access": {
+                "type": "object",
+                "required": {
+                  "effective": {
+                    "enum": [
+                      "none",
+                      "paid"
+                    ]
+                  }
+                },
+                "optional": {
+                  "paidThrough": {
+                    "ref": "timestamp_ms"
+                  }
+                }
+              },
+              "trial": {
+                "anyOf": [
+                  {
+                    "ref": "trial_expired"
+                  },
+                  {
+                    "ref": "trial_unaccepted"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "trial.request": {
+      "direction": "owner_to_platform",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "requestId": {
+                "ref": "uuid"
+              },
+              "operation": {
+                "const": "accept"
+              },
+              "offerVersion": {
+                "ref": "version"
+              },
+              "disclosureVersion": {
+                "ref": "version"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "requestId": {
+                "ref": "uuid"
+              },
+              "operation": {
+                "const": "decline"
+              },
+              "offerVersion": {
+                "ref": "version"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "trial.response": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "trial": {
+            "ref": "trial"
+          }
+        }
+      }
+    },
+    "funding.request": {
+      "direction": "owner_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "requestId": {
+            "ref": "uuid"
+          },
+          "walletForCloud": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "funding.response": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "wallet": {
+            "ref": "wallet"
+          }
+        }
+      }
+    },
+    "error.response": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "error": {
+            "enum": [
+              "matrix_400",
+              "matrix_401",
+              "matrix_403",
+              "matrix_404",
+              "matrix_409",
+              "matrix_429",
+              "matrix_503"
+            ]
+          }
+        },
+        "optional": {
+          "details": {
+            "type": "object",
+            "required": {},
+            "optional": {
+              "reason": {
+                "ref": "reason"
+              }
+            }
+          }
+        }
+      }
+    },
+    "browser.request_facts": {
+      "direction": "browser_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "origin": {
+            "const": "https://web.atum.test"
+          },
+          "cookies": {
+            "const": false
+          },
+          "introspection": {
+            "type": "object",
+            "required": {
+              "active": {
+                "const": true
+              },
+              "token_type": {
+                "const": "access_token"
+              },
+              "client_id": {
+                "const": "01JWEBCXPQ7R8S9T0V2W3X4Y5Z"
+              },
+              "scope": {
+                "const": "openid"
+              },
+              "sub": {
+                "type": "string",
+                "min": 1,
+                "max": 1024
+              },
+              "exp": {
+                "ref": "timestamp_ms"
+              },
+              "nbf": {
+                "ref": "timestamp_ms"
+              }
+            },
+            "optional": {
+              "iss": {
+                "const": "https://auth.atum.test/"
+              }
+            }
+          }
+        }
+      }
+    },
+    "trial.extension.request": {
+      "direction": "commerce_service",
+      "schema": {
+        "ref": "extension_request"
+      }
+    },
+    "trial.extension.result": {
+      "direction": "commerce_service",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "extended"
+              },
+              "owner": {
+                "ref": "uuid"
+              },
+              "offerVersion": {
+                "ref": "version"
+              },
+              "faultEvidenceId": {
+                "ref": "uuid"
+              },
+              "extendedByMs": {
+                "const": 86400000
+              },
+              "endsAt": {
+                "ref": "timestamp_ms"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "denied"
+              },
+              "reason": {
+                "enum": [
+                  "wrong_state",
+                  "first_result_already_published",
+                  "fault_evidence_required",
+                  "request_conflict"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "trial.first_admission_facts": {
+      "direction": "trial_conformance",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "owner": {
+                "ref": "uuid"
+              },
+              "offerVersion": {
+                "ref": "version"
+              },
+              "before": {
+                "type": "object",
+                "required": {
+                  "status": {
+                    "const": "preparing"
+                  },
+                  "effective": {
+                    "const": "trial"
+                  },
+                  "clockStarted": {
+                    "const": false
+                  },
+                  "grantCount": {
+                    "const": 0
+                  }
+                }
+              },
+              "admission": {
+                "type": "object",
+                "required": {
+                  "committed": {
+                    "const": true
+                  },
+                  "reservationId": {
+                    "ref": "uuid"
+                  },
+                  "at": {
+                    "ref": "timestamp_ms"
+                  },
+                  "ceilingMicroProtons": {
+                    "ref": "micro_protons"
+                  },
+                  "computeSeconds": {
+                    "type": "integer",
+                    "min": 1,
+                    "max": 86400
+                  }
+                }
+              },
+              "after": {
+                "type": "object",
+                "required": {
+                  "status": {
+                    "const": "active"
+                  },
+                  "effective": {
+                    "const": "trial"
+                  },
+                  "clockStarted": {
+                    "const": true
+                  },
+                  "grantCount": {
+                    "const": 1
+                  },
+                  "grantId": {
+                    "ref": "uuid"
+                  },
+                  "grantOwner": {
+                    "ref": "uuid"
+                  },
+                  "grantOfferVersion": {
+                    "ref": "version"
+                  },
+                  "provenance": {
+                    "const": "cloud_trial"
+                  },
+                  "startsAt": {
+                    "ref": "timestamp_ms"
+                  },
+                  "endsAt": {
+                    "ref": "timestamp_ms"
+                  },
+                  "heldModelMicroProtons": {
+                    "ref": "micro_protons"
+                  },
+                  "heldComputeSeconds": {
+                    "type": "integer",
+                    "min": 1,
+                    "max": 86400
+                  }
+                }
+              },
+              "replayedGrantCount": {
+                "const": 1
+              },
+              "replayedGrantId": {
+                "ref": "uuid"
+              },
+              "generalPromoBefore": {
+                "ref": "micro_protons"
+              },
+              "generalPromoAfter": {
+                "ref": "micro_protons"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "owner": {
+                "ref": "uuid"
+              },
+              "offerVersion": {
+                "ref": "version"
+              },
+              "before": {
+                "type": "object",
+                "required": {
+                  "status": {
+                    "const": "preparing"
+                  },
+                  "effective": {
+                    "const": "trial"
+                  },
+                  "clockStarted": {
+                    "const": false
+                  },
+                  "grantCount": {
+                    "const": 0
+                  }
+                }
+              },
+              "admission": {
+                "type": "object",
+                "required": {
+                  "committed": {
+                    "const": false
+                  },
+                  "reason": {
+                    "enum": [
+                      "budget_exhausted",
+                      "trial_expired",
+                      "entitlement_required",
+                      "capacity_unavailable"
+                    ]
+                  }
+                }
+              },
+              "after": {
+                "type": "object",
+                "required": {
+                  "status": {
+                    "const": "preparing"
+                  },
+                  "effective": {
+                    "const": "trial"
+                  },
+                  "clockStarted": {
+                    "const": false
+                  },
+                  "grantCount": {
+                    "const": 0
+                  },
+                  "heldModelMicroProtons": {
+                    "const": 0
+                  },
+                  "heldComputeSeconds": {
+                    "const": 0
+                  }
+                }
+              },
+              "replayedGrantCount": {
+                "const": 0
+              },
+              "generalPromoBefore": {
+                "ref": "micro_protons"
+              },
+              "generalPromoAfter": {
+                "ref": "micro_protons"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "trial.funding_facts": {
+      "direction": "trial_conformance",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "funding": {
+                "const": "trial"
+              },
+              "sourceProvenance": {
+                "const": "cloud_trial"
+              },
+              "walletForCloud": {
+                "type": "boolean"
+              },
+              "sourceOwner": {
+                "ref": "uuid"
+              },
+              "owner": {
+                "ref": "uuid"
+              },
+              "sourceOfferVersion": {
+                "ref": "version"
+              },
+              "offerVersion": {
+                "ref": "version"
+              },
+              "ledgerPath": {
+                "const": "cloud_admission"
+              },
+              "genericHoldAllowed": {
+                "const": false
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "funding": {
+                "const": "wallet"
+              },
+              "sourceProvenance": {
+                "enum": [
+                  "promo",
+                  "earned",
+                  "paid"
+                ]
+              },
+              "walletForCloud": {
+                "const": true
+              },
+              "sourceOwner": {
+                "ref": "uuid"
+              },
+              "owner": {
+                "ref": "uuid"
+              },
+              "ledgerPath": {
+                "const": "cloud_admission"
+              },
+              "genericHoldAllowed": {
+                "const": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    "funding.persistence_facts": {
+      "direction": "trial_conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "owner": {
+            "ref": "uuid"
+          },
+          "requestId": {
+            "ref": "uuid"
+          },
+          "requestedWalletForCloud": {
+            "type": "boolean"
+          },
+          "persistedWalletForCloud": {
+            "type": "boolean"
+          },
+          "otherDeviceUsableForCloud": {
+            "type": "boolean"
+          },
+          "moneyMovedMicroProtons": {
+            "const": 0
+          },
+          "newTrialGrants": {
+            "const": 0
+          },
+          "authenticatedOwner": {
+            "ref": "uuid"
+          }
+        }
+      }
+    },
+    "trial.extension_facts": {
+      "direction": "trial_conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "request": {
+            "ref": "extension_request"
+          },
+          "role": {
+            "const": "service_role"
+          },
+          "now": {
+            "ref": "timestamp_ms"
+          },
+          "before": {
+            "ref": "extension_snapshot"
+          },
+          "fault": {
+            "ref": "fault_evidence"
+          },
+          "firstReservationId": {
+            "ref": "uuid"
+          },
+          "firstUsefulResultPublished": {
+            "const": false
+          },
+          "extensionCountBefore": {
+            "const": 0
+          },
+          "extensionCountAfter": {
+            "const": 1
+          },
+          "faultLinksBefore": {
+            "const": 0
+          },
+          "faultLinksAfter": {
+            "const": 1
+          },
+          "after": {
+            "ref": "extension_snapshot"
+          }
+        }
+      }
+    },
+    "trial.extension.replay_facts": {
+      "direction": "trial_conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "original": {
+            "ref": "extension_request"
+          },
+          "retry": {
+            "ref": "extension_request"
+          },
+          "outcome": {
+            "enum": [
+              "replayed",
+              "request_conflict"
+            ]
+          },
+          "extensionCount": {
+            "const": 1
+          },
+          "grantCount": {
+            "const": 1
+          }
+        }
+      }
+    },
+    "trial.entitlement_facts": {
+      "direction": "trial_conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "trialStatus": {
+            "enum": [
+              "preparing",
+              "active"
+            ]
+          },
+          "effective": {
+            "const": "trial"
+          },
+          "clockStarted": {
+            "type": "boolean"
+          },
+          "grantCount": {
+            "type": "integer",
+            "min": 0,
+            "max": 1
+          },
+          "expectedFalse": {
+            "const": false
+          },
+          "expectedTrue": {
+            "const": true
+          }
+        }
+      }
+    },
+    "trial.paid_hosting_budget_facts": {
+      "direction": "trial_conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "effective": {
+            "const": "paid"
+          },
+          "walletForCloud": {
+            "const": false
+          },
+          "trialRemainingMicroProtons": {
+            "const": 0
+          },
+          "admissionResult": {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "denied"
+              },
+              "reason": {
+                "const": "budget_exhausted"
+              }
+            }
+          },
+          "financialHoldsCreated": {
+            "const": 0
+          },
+          "upstreamCalls": {
+            "const": 0
+          }
+        }
+      }
+    }
+  },
+  "invariants": [
+    {
+      "id": "trial.ends_seven_days_after_start",
+      "message": "status.response",
+      "op": "eq",
+      "when": {
+        "path": "trial.status",
+        "equals": "active"
+      },
+      "required": true,
+      "left": "trial.endsAt",
+      "right": [
+        "trial.startsAt",
+        "trial.extendedByMs"
+      ],
+      "offset": 604800000
+    },
+    {
+      "id": "trial.response.ends_seven_days_after_start",
+      "message": "trial.response",
+      "op": "eq",
+      "when": {
+        "path": "trial.status",
+        "equals": "active"
+      },
+      "required": true,
+      "left": "trial.endsAt",
+      "right": [
+        "trial.startsAt",
+        "trial.extendedByMs"
+      ],
+      "offset": 604800000
+    },
+    {
+      "id": "funding.model_remaining_within_grant",
+      "message": "status.response",
+      "op": "le",
+      "left": "funding.trialModel.remainingMicroProtons",
+      "right": [
+        "funding.trialModel.grantedMicroProtons"
+      ]
+    },
+    {
+      "id": "funding.compute_remaining_within_included",
+      "message": "status.response",
+      "op": "le",
+      "left": "funding.compute.remainingSeconds",
+      "right": [
+        "funding.compute.includedSeconds"
+      ]
+    },
+    {
+      "id": "funding.model_grant_expires_with_trial",
+      "message": "status.response",
+      "op": "le",
+      "when": {
+        "path": "trial.status",
+        "equals": "active"
+      },
+      "left": "funding.trialModel.expiresAt",
+      "right": [
+        "trial.endsAt"
+      ]
+    },
+    {
+      "id": "trial.activation_after.grantOwner",
+      "message": "trial.first_admission_facts",
+      "op": "same",
+      "left": "after.grantOwner",
+      "right": "owner",
+      "required": true,
+      "when": {
+        "path": "admission.committed",
+        "equals": true
+      }
+    },
+    {
+      "id": "trial.activation_after.grantOfferVersion",
+      "message": "trial.first_admission_facts",
+      "op": "same",
+      "left": "after.grantOfferVersion",
+      "right": "offerVersion",
+      "required": true,
+      "when": {
+        "path": "admission.committed",
+        "equals": true
+      }
+    },
+    {
+      "id": "trial.activation_after.startsAt",
+      "message": "trial.first_admission_facts",
+      "op": "same",
+      "left": "after.startsAt",
+      "right": "admission.at",
+      "required": true,
+      "when": {
+        "path": "admission.committed",
+        "equals": true
+      }
+    },
+    {
+      "id": "trial.activation_after.heldModelMicroProtons",
+      "message": "trial.first_admission_facts",
+      "op": "same",
+      "left": "after.heldModelMicroProtons",
+      "right": "admission.ceilingMicroProtons",
+      "required": true,
+      "when": {
+        "path": "admission.committed",
+        "equals": true
+      }
+    },
+    {
+      "id": "trial.activation_after.heldComputeSeconds",
+      "message": "trial.first_admission_facts",
+      "op": "same",
+      "left": "after.heldComputeSeconds",
+      "right": "admission.computeSeconds",
+      "required": true,
+      "when": {
+        "path": "admission.committed",
+        "equals": true
+      }
+    },
+    {
+      "id": "trial.activation_replayedGrantId",
+      "message": "trial.first_admission_facts",
+      "op": "same",
+      "left": "replayedGrantId",
+      "right": "after.grantId",
+      "required": true,
+      "when": {
+        "path": "admission.committed",
+        "equals": true
+      }
+    },
+    {
+      "id": "trial.activation_clock",
+      "message": "trial.first_admission_facts",
+      "op": "eq",
+      "left": "after.endsAt",
+      "right": [
+        "after.startsAt"
+      ],
+      "required": true,
+      "when": {
+        "path": "admission.committed",
+        "equals": true
+      },
+      "offset": 604800000
+    },
+    {
+      "id": "trial.no_general_promo_consumed",
+      "message": "trial.first_admission_facts",
+      "op": "same",
+      "left": "generalPromoBefore",
+      "right": "generalPromoAfter",
+      "required": true
+    },
+    {
+      "id": "trial.funding_owner",
+      "message": "trial.funding_facts",
+      "op": "same",
+      "left": "sourceOwner",
+      "right": "owner",
+      "required": true
+    },
+    {
+      "id": "trial.funding_offer",
+      "message": "trial.funding_facts",
+      "op": "same",
+      "left": "sourceOfferVersion",
+      "right": "offerVersion",
+      "required": true,
+      "when": {
+        "path": "funding",
+        "equals": "trial"
+      }
+    },
+    {
+      "id": "funding.durable_persistedWalletForCloud",
+      "message": "funding.persistence_facts",
+      "op": "same",
+      "left": "persistedWalletForCloud",
+      "right": "requestedWalletForCloud",
+      "required": true
+    },
+    {
+      "id": "funding.durable_otherDeviceUsableForCloud",
+      "message": "funding.persistence_facts",
+      "op": "same",
+      "left": "otherDeviceUsableForCloud",
+      "right": "persistedWalletForCloud",
+      "required": true
+    },
+    {
+      "id": "funding.durable_authenticatedOwner",
+      "message": "funding.persistence_facts",
+      "op": "same",
+      "left": "authenticatedOwner",
+      "right": "owner",
+      "required": true
+    },
+    {
+      "id": "trial.extension_binding_request.owner",
+      "message": "trial.extension_facts",
+      "op": "same",
+      "left": "request.owner",
+      "right": "fault.owner",
+      "required": true
+    },
+    {
+      "id": "trial.extension_binding_request.offerVersion",
+      "message": "trial.extension_facts",
+      "op": "same",
+      "left": "request.offerVersion",
+      "right": "fault.offerVersion",
+      "required": true
+    },
+    {
+      "id": "trial.extension_binding_request.reason",
+      "message": "trial.extension_facts",
+      "op": "same",
+      "left": "request.reason",
+      "right": "fault.reason",
+      "required": true
+    },
+    {
+      "id": "trial.extension_binding_request.faultEvidenceId",
+      "message": "trial.extension_facts",
+      "op": "same",
+      "left": "request.faultEvidenceId",
+      "right": "fault.id",
+      "required": true
+    },
+    {
+      "id": "trial.extension_binding_firstReservationId",
+      "message": "trial.extension_facts",
+      "op": "same",
+      "left": "firstReservationId",
+      "right": "fault.firstReservationId",
+      "required": true
+    },
+    {
+      "id": "trial.extension_before_expiry",
+      "message": "trial.extension_facts",
+      "op": "le",
+      "left": "now",
+      "right": [
+        "before.endsAt"
+      ],
+      "required": true,
+      "offset": -1
+    },
+    {
+      "id": "trial.extension_once_before",
+      "message": "trial.extension_facts",
+      "op": "eq",
+      "left": "before.extendedByMs",
+      "right": [],
+      "required": true,
+      "offset": 0
+    },
+    {
+      "id": "trial.extension_once_after",
+      "message": "trial.extension_facts",
+      "op": "eq",
+      "left": "after.extendedByMs",
+      "right": [],
+      "required": true,
+      "offset": 86400000
+    },
+    {
+      "id": "trial.extension_exact_day",
+      "message": "trial.extension_facts",
+      "op": "eq",
+      "left": "after.endsAt",
+      "right": [
+        "before.endsAt"
+      ],
+      "required": true,
+      "offset": 86400000
+    },
+    {
+      "id": "trial.extension_unchanged_startsAt",
+      "message": "trial.extension_facts",
+      "op": "same",
+      "left": "after.startsAt",
+      "right": "before.startsAt",
+      "required": true
+    },
+    {
+      "id": "trial.extension_unchanged_grantId",
+      "message": "trial.extension_facts",
+      "op": "same",
+      "left": "after.grantId",
+      "right": "before.grantId",
+      "required": true
+    },
+    {
+      "id": "trial.extension_unchanged_grantCount",
+      "message": "trial.extension_facts",
+      "op": "same",
+      "left": "after.grantCount",
+      "right": "before.grantCount",
+      "required": true
+    },
+    {
+      "id": "trial.extension_unchanged_grantedMicroProtons",
+      "message": "trial.extension_facts",
+      "op": "same",
+      "left": "after.grantedMicroProtons",
+      "right": "before.grantedMicroProtons",
+      "required": true
+    },
+    {
+      "id": "trial.extension_unchanged_usedMicroProtons",
+      "message": "trial.extension_facts",
+      "op": "same",
+      "left": "after.usedMicroProtons",
+      "right": "before.usedMicroProtons",
+      "required": true
+    },
+    {
+      "id": "trial.extension_unchanged_heldMicroProtons",
+      "message": "trial.extension_facts",
+      "op": "same",
+      "left": "after.heldMicroProtons",
+      "right": "before.heldMicroProtons",
+      "required": true
+    },
+    {
+      "id": "trial.extension_unchanged_usedComputeSeconds",
+      "message": "trial.extension_facts",
+      "op": "same",
+      "left": "after.usedComputeSeconds",
+      "right": "before.usedComputeSeconds",
+      "required": true
+    },
+    {
+      "id": "trial.extension_unchanged_heldComputeSeconds",
+      "message": "trial.extension_facts",
+      "op": "same",
+      "left": "after.heldComputeSeconds",
+      "right": "before.heldComputeSeconds",
+      "required": true
+    },
+    {
+      "id": "trial.extension_clock_before",
+      "message": "trial.extension_facts",
+      "op": "eq",
+      "left": "before.endsAt",
+      "right": [
+        "before.startsAt",
+        "before.extendedByMs"
+      ],
+      "required": true,
+      "offset": 604800000
+    },
+    {
+      "id": "trial.extension_clock_after",
+      "message": "trial.extension_facts",
+      "op": "eq",
+      "left": "after.endsAt",
+      "right": [
+        "after.startsAt",
+        "after.extendedByMs"
+      ],
+      "required": true,
+      "offset": 604800000
+    },
+    {
+      "id": "trial.extension_immutable_replay",
+      "message": "trial.extension.replay_facts",
+      "op": "same",
+      "left": "original",
+      "right": "retry",
+      "required": true,
+      "when": {
+        "path": "outcome",
+        "equals": "replayed"
+      }
+    },
+    {
+      "id": "trial.preparing_no_clock",
+      "message": "trial.entitlement_facts",
+      "op": "same",
+      "left": "clockStarted",
+      "right": "expectedFalse",
+      "required": true,
+      "when": {
+        "path": "trialStatus",
+        "equals": "preparing"
+      }
+    },
+    {
+      "id": "trial.preparing_no_grant",
+      "message": "trial.entitlement_facts",
+      "op": "eq",
+      "left": "grantCount",
+      "right": [],
+      "required": true,
+      "when": {
+        "path": "trialStatus",
+        "equals": "preparing"
+      },
+      "offset": 0
+    },
+    {
+      "id": "trial.active_clock",
+      "message": "trial.entitlement_facts",
+      "op": "same",
+      "left": "clockStarted",
+      "right": "expectedTrue",
+      "required": true,
+      "when": {
+        "path": "trialStatus",
+        "equals": "active"
+      }
+    },
+    {
+      "id": "trial.active_grant",
+      "message": "trial.entitlement_facts",
+      "op": "eq",
+      "left": "grantCount",
+      "right": [],
+      "required": true,
+      "when": {
+        "path": "trialStatus",
+        "equals": "active"
+      },
+      "offset": 1
+    },
+    {
+      "id": "trial.extension_trial_binding_before.owner",
+      "message": "trial.extension_facts",
+      "op": "same",
+      "left": "before.owner",
+      "right": "request.owner",
+      "required": true
+    },
+    {
+      "id": "trial.extension_trial_binding_before.offerVersion",
+      "message": "trial.extension_facts",
+      "op": "same",
+      "left": "before.offerVersion",
+      "right": "request.offerVersion",
+      "required": true
+    },
+    {
+      "id": "trial.extension_trial_binding_after.owner",
+      "message": "trial.extension_facts",
+      "op": "same",
+      "left": "after.owner",
+      "right": "before.owner",
+      "required": true
+    },
+    {
+      "id": "trial.extension_trial_binding_after.offerVersion",
+      "message": "trial.extension_facts",
+      "op": "same",
+      "left": "after.offerVersion",
+      "right": "before.offerVersion",
+      "required": true
+    },
+    {
+      "id": "status.response.expired_clock_bound",
+      "message": "status.response",
+      "op": "eq",
+      "left": "trial.endsAt",
+      "right": [
+        "trial.startsAt",
+        "trial.extendedByMs"
+      ],
+      "offset": 604800000,
+      "required": true,
+      "when": {
+        "path": "trial.status",
+        "equals": "expired"
+      }
+    },
+    {
+      "id": "trial.response.expired_clock_bound",
+      "message": "trial.response",
+      "op": "eq",
+      "left": "trial.endsAt",
+      "right": [
+        "trial.startsAt",
+        "trial.extendedByMs"
+      ],
+      "offset": 604800000,
+      "required": true,
+      "when": {
+        "path": "trial.status",
+        "equals": "expired"
+      }
+    }
+  ],
+  "state_machines": {
+    "trial_offer": {
+      "states": [
+        "eligible",
+        "preparing",
+        "active",
+        "expired",
+        "declined"
+      ],
+      "initial": [
+        "eligible"
+      ],
+      "terminal": [
+        "expired"
+      ],
+      "transitions": [
+        [
+          "eligible",
+          "preparing",
+          "accept"
+        ],
+        [
+          "eligible",
+          "declined",
+          "decline"
+        ],
+        [
+          "preparing",
+          "declined",
+          "decline"
+        ],
+        [
+          "declined",
+          "preparing",
+          "accept"
+        ],
+        [
+          "preparing",
+          "active",
+          "first_admission"
+        ],
+        [
+          "active",
+          "active",
+          "extend_24h"
+        ],
+        [
+          "active",
+          "expired",
+          "end_reached"
+        ]
+      ]
+    }
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/bootstrap-granted.response.json",
+      "message": "bootstrap.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/bootstrap-deferred.response.json",
+      "message": "bootstrap.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/me.response.json",
+      "message": "me.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/status-new-phone-account.response.json",
+      "message": "status.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/status-cohort-full.response.json",
+      "message": "status.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/status-preparing.response.json",
+      "message": "status.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/status-active.response.json",
+      "message": "status.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/status-active-extended.response.json",
+      "message": "status.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/status-allowance-exhausted.response.json",
+      "message": "status.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/status-expired-local-computer.response.json",
+      "message": "status.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/status-expired-paid.response.json",
+      "message": "status.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/status-active-eight-days.response.json",
+      "message": "status.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/status-remaining-exceeds-grant.response.json",
+      "message": "status.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/status-leaks-token.response.json",
+      "message": "status.response",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/trial-accept.request.json",
+      "message": "trial.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trial-decline.request.json",
+      "message": "trial.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trial-accept-without-disclosure.request.json",
+      "message": "trial.request",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/trial-accept-forged-start.request.json",
+      "message": "trial.request",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/trial-preparing.response.json",
+      "message": "trial.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trial-card-required.response.json",
+      "message": "trial.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/funding-allow-wallet.request.json",
+      "message": "funding.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/funding.response.json",
+      "message": "funding.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/error-cohort-full.response.json",
+      "message": "error.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/browser-request.facts.json",
+      "message": "browser.request_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/browser-wrong-issuer.facts.json",
+      "message": "browser.request_facts",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/browser-native-client-token.facts.json",
+      "message": "browser.request_facts",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/browser-foreign-origin.facts.json",
+      "message": "browser.request_facts",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/browser-wider-scope.facts.json",
+      "message": "browser.request_facts",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/browser-matrix-client-token.facts.json",
+      "message": "browser.request_facts",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/trial-week.sequence.json",
+      "machine": "trial_offer",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trial-decline-then-accept.sequence.json",
+      "machine": "trial_offer",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trial-clock-starts-at-signup.sequence.json",
+      "machine": "trial_offer",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/trial-restarted-after-expiry.sequence.json",
+      "machine": "trial_offer",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/trial-first-admission-grant.sequence.json",
+      "message": "trial.first_admission_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trial-first-admission-denied.sequence.json",
+      "message": "trial.first_admission_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trial-first-admission-duplicate-grant.sequence.json",
+      "message": "trial.first_admission_facts",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/trial-tagged-cloud-source.facts.json",
+      "message": "trial.funding_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trial-generic-promo-not-cloud.sequence.json",
+      "message": "trial.funding_facts",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/trial-generic-hold-refused.facts.json",
+      "message": "trial.funding_facts",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/trial-wallet-opted-in.facts.json",
+      "message": "trial.funding_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trial-wallet-no-opt-in.facts.json",
+      "message": "trial.funding_facts",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/funding-durable-opt-in.facts.json",
+      "message": "funding.persistence_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/funding-other-device-not-persisted.facts.json",
+      "message": "funding.persistence_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/funding-durable-opt-out.facts.json",
+      "message": "funding.persistence_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trial-extension.request.json",
+      "message": "trial.extension.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trial-extension.result.json",
+      "message": "trial.extension.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trial-extension-wrong-state-denied.result.json",
+      "message": "trial.extension.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trial-extension-first-result-already-published-denied.result.json",
+      "message": "trial.extension.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trial-extension-fault-evidence-required-denied.result.json",
+      "message": "trial.extension.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trial-extension-request-conflict-denied.result.json",
+      "message": "trial.extension.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trial-extension-confirmed-fault.sequence.json",
+      "message": "trial.extension_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trial-extension-no-fault-or-success.sequence.json",
+      "message": "trial.extension_facts",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/trial-extension-missing-fault.sequence.json",
+      "message": "trial.extension_facts",
+      "expect": "reject",
+      "violation": "type"
+    },
+    {
+      "file": "fixtures/trial-extension-expired.sequence.json",
+      "message": "trial.extension_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/trial-extension-second-extension.sequence.json",
+      "message": "trial.extension_facts",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/trial-extension-duplicate-evidence.sequence.json",
+      "message": "trial.extension_facts",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/trial-extension-mints-funding.sequence.json",
+      "message": "trial.extension_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/trial-extension-foreign-evidence.sequence.json",
+      "message": "trial.extension_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/trial-extension-identical-replay.facts.json",
+      "message": "trial.extension.replay_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trial-extension-key-conflict.facts.json",
+      "message": "trial.extension.replay_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/trial-entitlement-preparing.facts.json",
+      "message": "trial.entitlement_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trial-entitlement-active.facts.json",
+      "message": "trial.entitlement_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trial-paid-hosting-no-model-funds.facts.json",
+      "message": "trial.paid_hosting_budget_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/trial-paid-hosting-free-model-refused.facts.json",
+      "message": "trial.paid_hosting_budget_facts",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/status-preparing-clock-started.response.json",
+      "message": "status.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/status-preparing-grant-created.response.json",
+      "message": "status.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/status-preparing-wrong-access.response.json",
+      "message": "status.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/status-active-wrong-access.response.json",
+      "message": "status.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/trial-extension-nonservice.sequence.json",
+      "message": "trial.extension_facts",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/trial-extension-not-admitted.sequence.json",
+      "message": "trial.extension_facts",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/trial-extension-not-active.sequence.json",
+      "message": "trial.extension_facts",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/trial-extension-unallowlisted-reason.request.json",
+      "message": "trial.extension.request",
+      "expect": "reject",
+      "violation": "enum"
+    }
+  ]
+}

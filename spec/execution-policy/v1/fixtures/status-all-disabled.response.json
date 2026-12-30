@@ -1,0 +1,29 @@
+{
+  "profile": "atum.execution-status/1",
+  "agentPrincipal": "11111111-1111-4111-8111-111111111111",
+  "policyRevision": 3,
+  "asOf": 1791877000000,
+  "state": "paused",
+  "current": null,
+  "desired": null,
+  "order": [
+    "cloud",
+    "mac:22222222-2222-4222-8222-222222222222"
+  ],
+  "disabled": [
+    "cloud",
+    "mac:22222222-2222-4222-8222-222222222222"
+  ],
+  "destinations": {
+    "cloud": {
+      "state": "disabled",
+      "reason": "owner_disabled",
+      "observedAt": 1791876999000
+    },
+    "mac:22222222-2222-4222-8222-222222222222": {
+      "state": "disabled",
+      "reason": "owner_disabled",
+      "observedAt": 1791876999000
+    }
+  }
+}

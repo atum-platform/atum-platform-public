@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "from": "offered",
+      "to": "claimed_full",
+      "event": "claim_full"
+    },
+    {
+      "from": "claimed_full",
+      "to": "published_reply_only",
+      "event": "publish_reply_only"
+    }
+  ]
+}

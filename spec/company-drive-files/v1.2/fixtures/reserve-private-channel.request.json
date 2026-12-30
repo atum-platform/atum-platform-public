@@ -1,0 +1,15 @@
+{
+  "requestId": "51200000-0000-4000-8000-000000000005",
+  "companyId": "51200000-0000-4000-8000-000000000001",
+  "audience": {
+    "kind": "channel",
+    "channel_id": "51200000-0000-4000-8000-000000000009",
+    "visibility": "private"
+  },
+  "viewerAdmissionEpoch": 2,
+  "audienceGeneration": 7,
+  "name": "brief.pdf",
+  "contentType": "application/pdf",
+  "size": 1024,
+  "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+}

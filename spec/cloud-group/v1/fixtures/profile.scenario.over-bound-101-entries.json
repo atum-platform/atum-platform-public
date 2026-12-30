@@ -1,0 +1,519 @@
+{
+  "facts": {
+    "roomId": "!Gq7Lm0wXzRbT2c:atumplatform.com",
+    "members": [
+      {
+        "userId": "@u0:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u1:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u2:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u3:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u4:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u5:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u6:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u7:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u8:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u9:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u10:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u11:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u12:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u13:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u14:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u15:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u16:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u17:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u18:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u19:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u20:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u21:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u22:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u23:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u24:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u25:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u26:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u27:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u28:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u29:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u30:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u31:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u32:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u33:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u34:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u35:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u36:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u37:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u38:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u39:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u40:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u41:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u42:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u43:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u44:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u45:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u46:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u47:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u48:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u49:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u50:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u51:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u52:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u53:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u54:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u55:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u56:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u57:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u58:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u59:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u60:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u61:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u62:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u63:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u64:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u65:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u66:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u67:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u68:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u69:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u70:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u71:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u72:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u73:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u74:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u75:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u76:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u77:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u78:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u79:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u80:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u81:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u82:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u83:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u84:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u85:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u86:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u87:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u88:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u89:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u90:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u91:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u92:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u93:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u94:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u95:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u96:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u97:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u98:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u99:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      },
+      {
+        "userId": "@u100:atumplatform.com",
+        "membership": "join",
+        "kind": "owner_agent"
+      }
+    ],
+    "audienceComplete": false
+  },
+  "expected": {
+    "profile": "reply_only",
+    "others": 0,
+    "roomMode": "shared",
+    "audienceComplete": false
+  }
+}

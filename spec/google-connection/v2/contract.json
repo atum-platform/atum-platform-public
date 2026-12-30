@@ -1,0 +1,1346 @@
+{
+  "contract_id": "atum.google-connection",
+  "version": 2,
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/callback-connected.result.json",
+    "fixtures/callback-refused.result.json",
+    "fixtures/connect-names-owner.request.json",
+    "fixtures/connect.request.json",
+    "fixtures/connect.response.json",
+    "fixtures/connection.sequence.json",
+    "fixtures/controller-token-names-agent.request.json",
+    "fixtures/controller-token.request.json",
+    "fixtures/custody-sandbox-refresh.vectors.json",
+    "fixtures/custody.vectors.json",
+    "fixtures/disconnect.request.json",
+    "fixtures/disconnect.response.json",
+    "fixtures/hydrate-credentials-extra-name.response.json",
+    "fixtures/hydrate-credentials-missing-client.response.json",
+    "fixtures/hydrate-credentials-refresh-leak.response.json",
+    "fixtures/hydrate-credentials.response.json",
+    "fixtures/latch-unlatch.sequence.json",
+    "fixtures/latch.request.json",
+    "fixtures/latch.response.json",
+    "fixtures/latch.sequence.json",
+    "fixtures/not-eligible.error.json",
+    "fixtures/owner-token.request.json",
+    "fixtures/ready-scopes-seven.vectors.json",
+    "fixtures/ready-scopes.vectors.json",
+    "fixtures/status-ciphertext-leak.response.json",
+    "fixtures/status-disconnected-latched.response.json",
+    "fixtures/status-ready.response.json",
+    "fixtures/token-refresh-leak.response.json",
+    "fixtures/token-seven-scopes.response.json",
+    "fixtures/token.response.json",
+    "fixtures/turn-credential-extra-name.vectors.json",
+    "fixtures/turn-credential-in-home.vectors.json",
+    "fixtures/turn-credential-long-lived.vectors.json",
+    "fixtures/turn-credential-readable.vectors.json",
+    "fixtures/turn-credential.vectors.json",
+    "fixtures/wire-negative-export-access.json",
+    "fixtures/wire-negative-refresh-leak.json",
+    "fixtures/wire-negative.vectors.json"
+  ],
+  "row": "H-G / CP-P4 account-level Google custody: the Shell-held refresh token, the 13-scope owner grant and the turn-scoped access-token file",
+  "providers": [
+    "Platform Shell callback and sealed custody",
+    "DA enrollment/turn authority",
+    "Cloud controller turn-sandbox hydrate header"
+  ],
+  "consumers": [
+    "S-A controller Google broker",
+    "S-B desktop",
+    "mobile"
+  ],
+  "routes": {
+    "owner": {
+      "POST /api/matrix/v1/google/connect": "google.connect.request -> google.connect.response",
+      "GET /api/matrix/v1/google/status": "google.status.response",
+      "POST /api/matrix/v1/google/disconnect": "google.disconnect.request -> google.disconnect.response",
+      "POST /api/matrix/v1/agents/{agent}/google-token": "google.owner-token.request -> google.token.response",
+      "POST /api/matrix/v1/agents/{agent}/google-latch": "google.latch.request -> google.latch.response"
+    },
+    "browser": {
+      "GET /api/matrix/v1/google/callback": "google.callback.result"
+    },
+    "controller": {
+      "POST /api/matrix/v1/cloud/controller/google-token": "google.controller-token.request -> google.token.response"
+    }
+  },
+  "parameters": {
+    "access_token_max_ms": 3600000,
+    "callback_max_ms": 600000,
+    "wire_profile": "atum.google-connection/1",
+    "refresh_credential_scope": "owner",
+    "eligible_agent_scope": "owner_active_non_app",
+    "turn_credential_names": 2,
+    "turn_credential_max_bytes": 16384
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    },
+    "timestamp_ms": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "google_scope": {
+      "enum": [
+        "openid",
+        "https://www.googleapis.com/auth/userinfo.email",
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.send",
+        "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+        "https://www.googleapis.com/auth/calendar.events",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/contacts.readonly",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/documents"
+      ]
+    },
+    "scope_set": {
+      "type": "array",
+      "items": {
+        "ref": "google_scope"
+      },
+      "min": 13,
+      "max": 13,
+      "unique": true
+    },
+    "google_status": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": {
+                "profile": {
+                  "const": "atum.google-connection/1"
+                },
+                "revision": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 9007199254740991
+                },
+                "state": {
+                  "const": "disconnected"
+                },
+                "scopes": {
+                  "type": "array",
+                  "items": {
+                    "ref": "google_scope"
+                  },
+                  "max": 0
+                },
+                "approvedAgents": {
+                  "type": "array",
+                  "items": {
+                    "const": "main"
+                  },
+                  "min": 1,
+                  "max": 1,
+                  "unique": true
+                },
+                "latchState": {
+                  "const": "none"
+                },
+                "modelPolicy": {
+                  "const": "none"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": {
+                "profile": {
+                  "const": "atum.google-connection/1"
+                },
+                "revision": {
+                  "type": "integer",
+                  "min": 1,
+                  "max": 9007199254740991
+                },
+                "state": {
+                  "const": "disconnected"
+                },
+                "scopes": {
+                  "type": "array",
+                  "items": {
+                    "ref": "google_scope"
+                  },
+                  "max": 0
+                },
+                "approvedAgents": {
+                  "type": "array",
+                  "items": {
+                    "const": "main"
+                  },
+                  "min": 1,
+                  "max": 1,
+                  "unique": true
+                },
+                "latchState": {
+                  "const": "latched"
+                },
+                "modelPolicy": {
+                  "const": "google_protected_only"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "required": {
+            "profile": {
+              "const": "atum.google-connection/1"
+            },
+            "revision": {
+              "type": "integer",
+              "min": 1,
+              "max": 9007199254740991
+            },
+            "state": {
+              "const": "ready"
+            },
+            "scopes": {
+              "type": "array",
+              "items": {
+                "ref": "google_scope"
+              },
+              "min": 13,
+              "max": 13,
+              "unique": true
+            },
+            "approvedAgents": {
+              "type": "array",
+              "items": {
+                "const": "main"
+              },
+              "min": 1,
+              "max": 1,
+              "unique": true
+            },
+            "latchState": {
+              "enum": [
+                "none",
+                "latched"
+              ]
+            },
+            "modelPolicy": {
+              "const": "google_protected_only"
+            },
+            "connectedAt": {
+              "ref": "timestamp_ms"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "profile": {
+              "const": "atum.google-connection/1"
+            },
+            "revision": {
+              "type": "integer",
+              "min": 1,
+              "max": 9007199254740991
+            },
+            "state": {
+              "const": "attention"
+            },
+            "scopes": {
+              "type": "array",
+              "items": {
+                "ref": "google_scope"
+              },
+              "min": 13,
+              "max": 13,
+              "unique": true
+            },
+            "approvedAgents": {
+              "type": "array",
+              "items": {
+                "const": "main"
+              },
+              "min": 1,
+              "max": 1,
+              "unique": true
+            },
+            "latchState": {
+              "enum": [
+                "none",
+                "latched"
+              ]
+            },
+            "modelPolicy": {
+              "const": "google_protected_only"
+            },
+            "reason": {
+              "enum": [
+                "revocation_unknown",
+                "provider_unavailable"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "google_error": {
+      "type": "object",
+      "required": {
+        "error": {
+          "enum": [
+            "matrix_400",
+            "matrix_403",
+            "matrix_409",
+            "matrix_503"
+          ]
+        },
+        "details": {
+          "type": "object",
+          "required": {
+            "reason": {
+              "enum": [
+                "invalid",
+                "not_connected",
+                "not_eligible",
+                "stale_revision",
+                "provider_unavailable"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "google_token_file": {
+      "type": "object",
+      "required": {
+        "type": {
+          "const": "authorized_user"
+        },
+        "token": {
+          "type": "string",
+          "min": 20,
+          "max": 4096,
+          "pattern": "[A-Za-z0-9._-]+"
+        },
+        "expiry": {
+          "type": "string",
+          "min": 20,
+          "max": 20,
+          "pattern": "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z"
+        },
+        "refresh_token": {
+          "const": "atum-cloud-managed"
+        },
+        "client_id": {
+          "const": "atum-cloud-managed"
+        },
+        "client_secret": {
+          "const": "atum-cloud-managed"
+        },
+        "token_uri": {
+          "const": "https://oauth2.googleapis.com/token"
+        }
+      },
+      "optional": {
+        "scopes": {
+          "type": "array",
+          "items": {
+            "ref": "google_scope"
+          },
+          "min": 1,
+          "max": 13,
+          "unique": true
+        }
+      }
+    },
+    "google_client_file": {
+      "type": "object",
+      "required": {
+        "installed": {
+          "type": "object",
+          "required": {
+            "client_id": {
+              "const": "atum-cloud-managed"
+            },
+            "client_secret": {
+              "const": "atum-cloud-managed"
+            },
+            "auth_uri": {
+              "const": "https://accounts.google.com/o/oauth2/auth"
+            },
+            "token_uri": {
+              "const": "https://oauth2.googleapis.com/token"
+            },
+            "redirect_uris": {
+              "type": "array",
+              "items": {
+                "const": "http://localhost"
+              },
+              "min": 1,
+              "max": 1,
+              "unique": true
+            }
+          }
+        }
+      }
+    },
+    "hydrate_credentials": {
+      "type": "object",
+      "required": {
+        "google_token.json": {
+          "ref": "google_token_file"
+        },
+        "google_client_secret.json": {
+          "ref": "google_client_file"
+        }
+      }
+    },
+    "turn_credential_name": {
+      "enum": [
+        "google_token.json",
+        "google_client_secret.json"
+      ]
+    },
+    "turn_credential": {
+      "type": "object",
+      "required": {
+        "name": {
+          "enum": [
+            "google_token.json",
+            "google_client_secret.json"
+          ]
+        },
+        "contents": {
+          "enum": [
+            "access_token_plus_placeholders",
+            "placeholders_only"
+          ]
+        },
+        "path": {
+          "const": "hermes_home_root"
+        },
+        "mode": {
+          "const": 384
+        },
+        "maxBytes": {
+          "const": 16384
+        },
+        "lifetimeMs": {
+          "type": "integer",
+          "min": 1,
+          "max": 3600000
+        },
+        "durable": {
+          "const": "none"
+        },
+        "inHomeFiles": {
+          "const": false
+        },
+        "inArchiveFiles": {
+          "const": false
+        },
+        "inExport": {
+          "const": false
+        },
+        "modelContext": {
+          "const": "absent"
+        },
+        "fileToolRead": {
+          "const": "denied"
+        },
+        "toolOutput": {
+          "const": "redacted"
+        },
+        "answer": {
+          "const": "redacted"
+        }
+      }
+    },
+    "wire_negative": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "wire": {
+              "const": "shell_token_response"
+            },
+            "refreshToken": {
+              "const": "absent"
+            },
+            "clientSecret": {
+              "const": "absent"
+            },
+            "accessToken": {
+              "const": "one_hour_bearer"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "wire": {
+              "const": "controller_hydrate_header"
+            },
+            "refreshToken": {
+              "const": "absent"
+            },
+            "clientSecret": {
+              "const": "placeholder_only"
+            },
+            "accessToken": {
+              "const": "one_hour_bearer"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "wire": {
+              "const": "home_export"
+            },
+            "refreshToken": {
+              "const": "absent"
+            },
+            "clientSecret": {
+              "const": "absent"
+            },
+            "accessToken": {
+              "const": "absent"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "wire": {
+              "const": "model_context"
+            },
+            "refreshToken": {
+              "const": "absent"
+            },
+            "clientSecret": {
+              "const": "absent"
+            },
+            "accessToken": {
+              "const": "absent"
+            }
+          }
+        }
+      ]
+    },
+    "ready_scopes": {
+      "type": "object",
+      "required": {
+        "count": {
+          "const": 13
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "ref": "google_scope"
+          },
+          "min": 13,
+          "max": 13,
+          "unique": true
+        }
+      }
+    },
+    "custody_vector": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "location": {
+              "const": "database"
+            },
+            "refreshCredential": {
+              "const": "sealed_ciphertext"
+            },
+            "accessCredential": {
+              "const": "absent"
+            },
+            "durable": {
+              "const": "ciphertext_only"
+            },
+            "maxTtlMs": {
+              "const": 0
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "location": {
+              "const": "shell_memory"
+            },
+            "refreshCredential": {
+              "const": "plaintext_ephemeral"
+            },
+            "accessCredential": {
+              "const": "memory_only"
+            },
+            "durable": {
+              "const": "none"
+            },
+            "maxTtlMs": {
+              "const": 3600000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "location": {
+              "const": "controller_memory"
+            },
+            "refreshCredential": {
+              "const": "absent"
+            },
+            "accessCredential": {
+              "const": "memory_only"
+            },
+            "durable": {
+              "const": "none"
+            },
+            "maxTtlMs": {
+              "const": 3600000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "location": {
+              "const": "turn_sandbox"
+            },
+            "refreshCredential": {
+              "const": "absent"
+            },
+            "accessCredential": {
+              "const": "turn_file_0600"
+            },
+            "durable": {
+              "const": "none"
+            },
+            "maxTtlMs": {
+              "const": 3600000
+            }
+          }
+        }
+      ]
+    }
+  },
+  "directions": {
+    "owner_to_platform": {
+      "description": "Authenticated owner; owner and agent are derived from bearer and path.",
+      "forbidden_fields": [
+        "owner",
+        "ownerPrincipal",
+        "agentPrincipal",
+        "refreshToken",
+        "accessToken",
+        "clientSecret",
+        "sealingKey",
+        "code"
+      ]
+    },
+    "platform_to_owner": {
+      "description": "Connection metadata only.",
+      "forbidden_fields": [
+        "refreshToken",
+        "accessToken",
+        "clientSecret",
+        "sealingKey",
+        "ciphertext",
+        "code"
+      ]
+    },
+    "controller_to_platform": {
+      "description": "Current controller term; owner and agent are derived.",
+      "forbidden_fields": [
+        "owner",
+        "ownerPrincipal",
+        "agentPrincipal",
+        "refreshToken",
+        "accessToken",
+        "clientSecret",
+        "sealingKey",
+        "code"
+      ]
+    },
+    "platform_to_token_consumer": {
+      "description": "The sole direction allowed to carry a short-lived Google access token.",
+      "forbidden_fields": [
+        "refreshToken",
+        "clientSecret",
+        "sealingKey",
+        "ciphertext",
+        "authorizationCode"
+      ]
+    },
+    "browser_result": {
+      "description": "No-store callback result; the authorization code never enters this JSON.",
+      "forbidden_fields": [
+        "code",
+        "refreshToken",
+        "accessToken",
+        "clientSecret",
+        "sealingKey",
+        "ciphertext"
+      ]
+    },
+    "conformance": {
+      "description": "Synthetic custody/state vectors, never wire or storage.",
+      "forbidden_fields": []
+    },
+    "controller_to_turn_sandbox": {
+      "description": "The hydrate header's credentials map, written at the root of the turn's ephemeral HERMES_HOME. The two allowed names; no owner, agent or durable secret.",
+      "forbidden_fields": [
+        "owner",
+        "ownerPrincipal",
+        "agentPrincipal",
+        "refreshToken",
+        "sealingKey",
+        "ciphertext",
+        "code"
+      ]
+    }
+  },
+  "messages": {
+    "google.connect.request": {
+      "direction": "owner_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "profile": {
+            "const": "atum.google-connection/1"
+          },
+          "requestId": {
+            "ref": "uuid"
+          },
+          "returnTo": {
+            "enum": [
+              "desktop",
+              "mobile"
+            ]
+          }
+        }
+      }
+    },
+    "google.connect.response": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "profile": {
+            "const": "atum.google-connection/1"
+          },
+          "state": {
+            "const": "authorization_required"
+          },
+          "operationId": {
+            "ref": "uuid"
+          },
+          "authorizeUrl": {
+            "type": "string",
+            "min": 20,
+            "max": 4096,
+            "pattern": "https://accounts[.]google[.]com/o/oauth2/v2/auth[?][!-~]+"
+          },
+          "expiresAt": {
+            "ref": "timestamp_ms"
+          }
+        }
+      }
+    },
+    "google.callback.result": {
+      "direction": "browser_result",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "profile": {
+                "const": "atum.google-connection/1"
+              },
+              "state": {
+                "const": "connected"
+              },
+              "operationId": {
+                "ref": "uuid"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "profile": {
+                "const": "atum.google-connection/1"
+              },
+              "state": {
+                "const": "refused"
+              },
+              "operationId": {
+                "ref": "uuid"
+              },
+              "reason": {
+                "enum": [
+                  "invalid",
+                  "expired",
+                  "provider_refused",
+                  "provider_unavailable"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "google.status.response": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "ref": "google_status"
+      }
+    },
+    "google.disconnect.request": {
+      "direction": "owner_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "profile": {
+            "const": "atum.google-connection/1"
+          },
+          "requestId": {
+            "ref": "uuid"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "min": 0,
+            "max": 9007199254740991
+          }
+        }
+      }
+    },
+    "google.disconnect.response": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "profile": {
+            "const": "atum.google-connection/1"
+          },
+          "state": {
+            "const": "revoking"
+          },
+          "operationId": {
+            "ref": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "min": 1,
+            "max": 9007199254740991
+          }
+        }
+      }
+    },
+    "google.owner-token.request": {
+      "direction": "owner_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "profile": {
+            "const": "atum.google-connection/1"
+          },
+          "requestId": {
+            "ref": "uuid"
+          }
+        }
+      }
+    },
+    "google.controller-token.request": {
+      "direction": "controller_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "profile": {
+            "const": "atum.google-connection/1"
+          },
+          "operation": {
+            "const": "mint"
+          },
+          "requestId": {
+            "ref": "uuid"
+          },
+          "executorId": {
+            "ref": "uuid"
+          },
+          "leaseToken": {
+            "ref": "uuid"
+          },
+          "invocationId": {
+            "ref": "uuid"
+          }
+        }
+      }
+    },
+    "google.token.response": {
+      "direction": "platform_to_token_consumer",
+      "schema": {
+        "type": "object",
+        "required": {
+          "profile": {
+            "const": "atum.google-connection/1"
+          },
+          "state": {
+            "const": "active"
+          },
+          "accessToken": {
+            "type": "string",
+            "min": 20,
+            "max": 4096,
+            "pattern": "[A-Za-z0-9._-]+"
+          },
+          "expiresAt": {
+            "ref": "timestamp_ms"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "ref": "google_scope"
+            },
+            "min": 13,
+            "max": 13,
+            "unique": true
+          },
+          "latchState": {
+            "const": "latched"
+          },
+          "modelPolicy": {
+            "const": "google_protected_only"
+          }
+        }
+      }
+    },
+    "google.latch.request": {
+      "direction": "owner_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "profile": {
+            "const": "atum.google-connection/1"
+          },
+          "requestId": {
+            "ref": "uuid"
+          }
+        }
+      }
+    },
+    "google.latch.response": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "profile": {
+            "const": "atum.google-connection/1"
+          },
+          "state": {
+            "const": "latched"
+          },
+          "latchedAt": {
+            "ref": "timestamp_ms"
+          },
+          "modelPolicy": {
+            "const": "google_protected_only"
+          }
+        }
+      }
+    },
+    "google.error": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "ref": "google_error"
+      }
+    },
+    "google.custody.vectors": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "vectors": {
+            "type": "array",
+            "items": {
+              "ref": "custody_vector"
+            },
+            "min": 4,
+            "max": 4,
+            "unique": true
+          }
+        }
+      }
+    },
+    "google.hydrate.credentials": {
+      "direction": "controller_to_turn_sandbox",
+      "schema": {
+        "ref": "hydrate_credentials"
+      }
+    },
+    "google.turn-credential.vectors": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "turnMaxMs": {
+            "const": 3600000
+          },
+          "maxLifetimeMs": {
+            "type": "integer",
+            "min": 1,
+            "max": 3600000
+          },
+          "credentials": {
+            "type": "array",
+            "items": {
+              "ref": "turn_credential"
+            },
+            "min": 2,
+            "max": 2
+          }
+        }
+      }
+    },
+    "google.wire-negative.vectors": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "vectors": {
+            "type": "array",
+            "items": {
+              "ref": "wire_negative"
+            },
+            "min": 4,
+            "max": 4
+          }
+        }
+      }
+    },
+    "google.ready-scopes.vectors": {
+      "direction": "conformance",
+      "schema": {
+        "ref": "ready_scopes"
+      }
+    }
+  },
+  "invariants": [
+    {
+      "id": "turn_credential.within_turn",
+      "message": "google.turn-credential.vectors",
+      "op": "le",
+      "left": "maxLifetimeMs",
+      "right": [
+        "turnMaxMs"
+      ],
+      "required": true
+    }
+  ],
+  "state_machines": {
+    "connection": {
+      "states": [
+        "disconnected",
+        "pending",
+        "ready",
+        "revoking",
+        "attention"
+      ],
+      "initial": [
+        "disconnected"
+      ],
+      "terminal": [],
+      "transitions": [
+        [
+          "disconnected",
+          "pending",
+          "connect"
+        ],
+        [
+          "pending",
+          "ready",
+          "callback"
+        ],
+        [
+          "pending",
+          "disconnected",
+          "refuse_or_expire"
+        ],
+        [
+          "ready",
+          "revoking",
+          "disconnect"
+        ],
+        [
+          "revoking",
+          "disconnected",
+          "revoke_confirmed"
+        ],
+        [
+          "revoking",
+          "attention",
+          "revoke_unknown"
+        ],
+        [
+          "attention",
+          "revoking",
+          "retry_disconnect"
+        ]
+      ]
+    },
+    "latch": {
+      "states": [
+        "none",
+        "latched"
+      ],
+      "initial": [
+        "none"
+      ],
+      "terminal": [],
+      "transitions": [
+        [
+          "none",
+          "latched",
+          "first_token_or_desktop_report"
+        ],
+        [
+          "latched",
+          "latched",
+          "replay_or_disconnect"
+        ]
+      ]
+    }
+  },
+  "base": {
+    "contract": "atum.google-connection/1",
+    "path": "spec/google-connection/v1",
+    "sha256": "b67d404ef06dc49b4920c71be82923e433b629889db5944beb082729f730136d",
+    "rule": "major: every /1 route, message name, direction and state machine is kept. Fixtures are carried unchanged except those whose body embeds the scope set (status and token, their leak refusals) and the custody vector, which are regenerated for the 13-scope grant and the turn file; token-seven-scopes is added as a refusal. Because 0290 made /1's \"the sandbox receives neither\" false, 2 replaces the custody conformance vector with the turn-file truth. The wire profile stays atum.google-connection/1 because no message name, route or field set changed; only the scope bound widened"
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/connection.sequence.json",
+      "machine": "connection",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/latch.sequence.json",
+      "machine": "latch",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/latch-unlatch.sequence.json",
+      "machine": "latch",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/status-ready.response.json",
+      "message": "google.status.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/status-disconnected-latched.response.json",
+      "message": "google.status.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/status-ciphertext-leak.response.json",
+      "message": "google.status.response",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/token.response.json",
+      "message": "google.token.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/token-refresh-leak.response.json",
+      "message": "google.token.response",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/token-seven-scopes.response.json",
+      "message": "google.token.response",
+      "expect": "reject",
+      "violation": "bound"
+    },
+    {
+      "file": "fixtures/custody.vectors.json",
+      "message": "google.custody.vectors",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/custody-sandbox-refresh.vectors.json",
+      "message": "google.custody.vectors",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/hydrate-credentials.response.json",
+      "message": "google.hydrate.credentials",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/hydrate-credentials-extra-name.response.json",
+      "message": "google.hydrate.credentials",
+      "expect": "reject",
+      "violation": "unknown_field"
+    },
+    {
+      "file": "fixtures/hydrate-credentials-missing-client.response.json",
+      "message": "google.hydrate.credentials",
+      "expect": "reject",
+      "violation": "missing"
+    },
+    {
+      "file": "fixtures/hydrate-credentials-refresh-leak.response.json",
+      "message": "google.hydrate.credentials",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/turn-credential.vectors.json",
+      "message": "google.turn-credential.vectors",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn-credential-in-home.vectors.json",
+      "message": "google.turn-credential.vectors",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/turn-credential-readable.vectors.json",
+      "message": "google.turn-credential.vectors",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/turn-credential-extra-name.vectors.json",
+      "message": "google.turn-credential.vectors",
+      "expect": "reject",
+      "violation": "enum"
+    },
+    {
+      "file": "fixtures/turn-credential-long-lived.vectors.json",
+      "message": "google.turn-credential.vectors",
+      "expect": "reject",
+      "violation": "bound"
+    },
+    {
+      "file": "fixtures/wire-negative.vectors.json",
+      "message": "google.wire-negative.vectors",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/wire-negative-refresh-leak.json",
+      "message": "google.wire-negative.vectors",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/wire-negative-export-access.json",
+      "message": "google.wire-negative.vectors",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/ready-scopes.vectors.json",
+      "message": "google.ready-scopes.vectors",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/ready-scopes-seven.vectors.json",
+      "message": "google.ready-scopes.vectors",
+      "expect": "reject",
+      "violation": "bound"
+    },
+    {
+      "file": "fixtures/connect.request.json",
+      "message": "google.connect.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/connect-names-owner.request.json",
+      "message": "google.connect.request",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/connect.response.json",
+      "message": "google.connect.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/callback-connected.result.json",
+      "message": "google.callback.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/callback-refused.result.json",
+      "message": "google.callback.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/disconnect.request.json",
+      "message": "google.disconnect.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/disconnect.response.json",
+      "message": "google.disconnect.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/owner-token.request.json",
+      "message": "google.owner-token.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/controller-token.request.json",
+      "message": "google.controller-token.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/controller-token-names-agent.request.json",
+      "message": "google.controller-token.request",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/latch.request.json",
+      "message": "google.latch.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/latch.response.json",
+      "message": "google.latch.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/not-eligible.error.json",
+      "message": "google.error",
+      "expect": "accept"
+    }
+  ]
+}

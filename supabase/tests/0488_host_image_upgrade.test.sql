@@ -1,0 +1,63 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path=public,extensions;
+select no_plan();
+select set_config('s.owner',atum.matrix_resolve_principal('https://dynamic.invalid','OWNER')->>'principal',true);
+select set_config('s.agent',atum.matrix_assign_agent(current_setting('s.owner')::uuid,'https://dynamic.invalid','AGENT','@agent:dynamic.invalid')::text,true);
+insert into atum_private.cloud_disclosures(kind,version,active) values('cloud',999,true) on conflict do nothing;
+insert into atum_private.agent_runtime_hosts values('48000000-0000-4000-8000-000000000001','48000000-0000-4000-8000-000000000002',repeat('a',64));
+insert into atum_private.agent_runtime_placement_hosts(computer,capacity,enabled,image,home_root,credential_binding)
+ values('48000000-0000-4000-8000-000000000001',2,true,'image:test','/owners','binding');
+select atum.agent_runtime_provision(current_setting('s.owner')::uuid,current_setting('s.agent')::uuid);
+update atum_private.agent_runtime_placements set state='active',room_id='!room:dynamic.invalid' where owner=current_setting('s.owner')::uuid;
+update atum_private.agent_runtime set desired='running' where agent=current_setting('s.agent')::uuid;
+select set_config('s.before',(select to_jsonb(r)::text from atum_private.agent_runtime r where agent=current_setting('s.agent')::uuid),true);
+create function pg_temp.upgrade_image(g bigint default 1, d text default repeat('a',64), image text default 'atum/cloud-computer:'||repeat('b',40)) returns jsonb language sql as $$
+ select atum.host_bridge_upgrade('48000000-0000-4000-8000-000000000001','48000000-0000-4000-8000-000000000002',d,current_setting('s.owner')::uuid,current_setting('s.agent')::uuid,g,image)
+$$;
+select throws_ok('select pg_temp.upgrade_image()','P0001','runtime_not_drained','running cannot upgrade');
+select atum.host_bridge_stop('48000000-0000-4000-8000-000000000001','48000000-0000-4000-8000-000000000002',repeat('a',64),current_setting('s.owner')::uuid,current_setting('s.agent')::uuid,1);
+select throws_ok($$select pg_temp.upgrade_image(1,repeat('c',64))$$,'P0001','runtime_host_denied','wrong host secret refused');
+select throws_ok('select pg_temp.upgrade_image(2)','P0001','runtime_stale','stale generation refused');
+select throws_ok($$select pg_temp.upgrade_image(1,repeat('a',64),'atum/cloud-computer:latest')$$,'P0001','runtime_invalid','mutable image refused');
+select throws_ok($$select pg_temp.upgrade_image(1,repeat('a',64),null)$$,'P0001','runtime_invalid','null image refused');
+update atum_private.agent_runtime_placements set state='revoked' where agent=current_setting('s.agent')::uuid;
+select throws_ok('select pg_temp.upgrade_image()','P0001','runtime_binding_invalid','revoked snapshot binding cannot upgrade');
+update atum_private.agent_runtime_placements set state='active' where agent=current_setting('s.agent')::uuid;
+select throws_ok(format('select atum.host_bridge_upgrade(%L,%L,%L,%L,%L,1,%L)','48000000-0000-4000-8000-000000000001','48000000-0000-4000-8000-000000000002',repeat('a',64),gen_random_uuid(),current_setting('s.agent'),'atum/cloud-computer:'||repeat('b',40)),'P0001','runtime_binding_invalid','foreign owner cannot upgrade');
+insert into atum_private.host_runtime_leases select agent,gen_random_uuid(),computer,incarnation,generation,clock_timestamp()+interval '20 seconds' from atum_private.agent_runtime where agent=current_setting('s.agent')::uuid;
+select throws_ok('select pg_temp.upgrade_image()','P0001','runtime_busy','live lease cannot be bypassed');
+update atum_private.host_runtime_leases set expires_at=clock_timestamp()-interval '1 second' where agent=current_setting('s.agent')::uuid;
+insert into atum_private.agent_runtime_credentials select repeat('d',64),agent,generation,computer,incarnation,'owner',clock_timestamp()+interval '60 seconds' from atum_private.agent_runtime where agent=current_setting('s.agent')::uuid;
+select set_config('s.after',pg_temp.upgrade_image()::text,true);
+select is(current_setting('s.after')::jsonb->>'generation','2','epoch bumped once');
+select is(current_setting('s.after')::jsonb->>'desired','running','new image returns to running');
+select is(current_setting('s.after')::jsonb->>'image','atum/cloud-computer:'||repeat('b',40),'image configured');
+select is(current_setting('s.after')::jsonb-array['image','generation','desired','updated_at','ratelimit_override_receipt'],current_setting('s.before')::jsonb-array['image','generation','desired','updated_at','ratelimit_override_receipt'],'all identity/home/credential/move fields unchanged');
+select is((select count(*) from atum_private.agent_runtime_credentials where agent=current_setting('s.agent')::uuid),0::bigint,'old process bearer revoked');
+select throws_ok('select pg_temp.upgrade_image()','P0001','runtime_stale','lost reply retry cannot increment again');
+select ok(not (current_setting('s.after')::jsonb ? 'ratelimit_override_receipt'),'upgrade strips private receipt');
+select is((select count(*) from atum_private.host_upgrade_stops where agent=current_setting('s.agent')::uuid),0::bigint,'stop marker consumed');
+-- Roll each real move path back to the admitted generation-two fixture.
+savepoint aborted;
+select atum.host_bridge_stop('48000000-0000-4000-8000-000000000001','48000000-0000-4000-8000-000000000002',repeat('a',64),current_setting('s.owner')::uuid,current_setting('s.agent')::uuid,2);
+select atum.agent_runtime_begin(current_setting('s.owner')::uuid,current_setting('s.agent')::uuid,2,'controller',null);
+select atum.agent_runtime_abort(owner,agent,generation,handover) from atum_private.agent_runtime where agent=current_setting('s.agent')::uuid;
+select throws_ok('select pg_temp.upgrade_image(3)','P0001','runtime_not_drained','platform aborted stopped epoch cannot upgrade');
+select atum.host_bridge_stop('48000000-0000-4000-8000-000000000001','48000000-0000-4000-8000-000000000002',repeat('a',64),current_setting('s.owner')::uuid,current_setting('s.agent')::uuid,3);
+select throws_ok('select pg_temp.upgrade_image(3)','P0001','runtime_not_drained','host cannot mint marker for platform stop');
+rollback to aborted;
+savepoint expired;
+select atum.host_bridge_stop('48000000-0000-4000-8000-000000000001','48000000-0000-4000-8000-000000000002',repeat('a',64),current_setting('s.owner')::uuid,current_setting('s.agent')::uuid,2);
+select atum.agent_runtime_begin(current_setting('s.owner')::uuid,current_setting('s.agent')::uuid,2,'controller',null);
+update atum_private.agent_runtime set moving_deadline=clock_timestamp()-interval '1 second' where agent=current_setting('s.agent')::uuid;
+-- Snapshot inside upgrade expires the move and advances the generation.
+select throws_ok('select pg_temp.upgrade_image(3)','P0001','runtime_not_drained','platform expired stopped epoch cannot upgrade');
+rollback to expired;
+select lives_ok($$select atum.host_bridge_start('48000000-0000-4000-8000-000000000001','48000000-0000-4000-8000-000000000002',repeat('a',64),current_setting('s.owner')::uuid,current_setting('s.agent')::uuid,'owner',2,gen_random_uuid())$$,'normal native start admits upgraded epoch');
+select ok(not has_function_privilege('authenticated','atum.host_bridge_upgrade(uuid,uuid,text,uuid,uuid,bigint,text)','execute'),'client cannot upgrade');
+select ok(not has_function_privilege('anon','atum.host_bridge_upgrade(uuid,uuid,text,uuid,uuid,bigint,text)','execute'),'anonymous cannot upgrade');
+select ok(has_function_privilege('service_role','atum.host_bridge_upgrade(uuid,uuid,text,uuid,uuid,bigint,text)','execute'),'trusted bridge can upgrade');
+select ok(coalesce((select has_function_privilege(oid,'atum.host_bridge_upgrade(uuid,uuid,text,uuid,uuid,bigint,text)','execute') from pg_roles where rolname='atum_host_bridge'),true),'existing production bridge login can upgrade');
+select * from finish();
+rollback;

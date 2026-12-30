@@ -1,0 +1,9 @@
+{
+  "steps": [
+    {
+      "from": "sent",
+      "to": "working",
+      "event": "agent_typing"
+    }
+  ]
+}

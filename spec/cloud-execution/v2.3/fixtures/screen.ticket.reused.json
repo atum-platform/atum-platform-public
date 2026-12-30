@@ -1,0 +1,24 @@
+{
+  "viewer": {
+    "ticket": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "sessionId": "44444444-1111-4111-8111-111111111111",
+    "mode": "watch",
+    "binding": {
+      "ownerUserId": "@owner:example.test",
+      "agentPrincipal": "22222222-1111-4111-8111-111111111111",
+      "computerId": "33333333-1111-4111-8111-111111111111"
+    },
+    "viewerDeviceId": "PHONE1",
+    "issuedAt": 10000,
+    "expiresAt": 40000
+  },
+  "context": {
+    "ownerUserId": "@owner:example.test",
+    "agentPrincipal": "22222222-1111-4111-8111-111111111111",
+    "computerId": "33333333-1111-4111-8111-111111111111",
+    "viewerDeviceId": "PHONE1",
+    "now": 10001,
+    "used": true
+  },
+  "admission": "reused"
+}

@@ -1,0 +1,10 @@
+{
+  "facts": {
+    "op": "mail.create_draft",
+    "live_owner_turn": true,
+    "external_content_read_in_turn": true,
+    "destination_class": "mail_draft"
+  },
+  "decision": "confirm_required",
+  "reason": "external_content"
+}

@@ -1,0 +1,59 @@
+{
+  "profile": "atum.owner-model-money-source/1",
+  "base": "087aa7bc5e415dd8d22b0391a4cccda78d40ece5",
+  "files": [
+    {
+      "file": "supabase/migrations/0142_proton_ledger_core.sql",
+      "sha256": "61236d33e039cefc6c04a9639bac13d4942280b7c75bd63f7898684bf0050687"
+    },
+    {
+      "file": "supabase/migrations/0143_proton_ledger.sql",
+      "sha256": "702163642221908a645740b7389eafcad32cfe34436f652b4b46df5121733f90"
+    },
+    {
+      "file": "supabase/migrations/0151_matrix_wallet_and_founding_allowance.sql",
+      "sha256": "989bc724d51b1319cd02ef13d50bb6d27ae0402f325fe4162f17985878b87640"
+    },
+    {
+      "file": "supabase/migrations/0167_company_workspace_funding.sql",
+      "sha256": "7daaa8188c195975a07ed79323e63b9d0fa58eee725f33549590c8f4391d5699"
+    },
+    {
+      "file": "supabase/migrations/0190_operator_refunds.sql",
+      "sha256": "735f5fde2a612dd0214826a583a1d37d46f46e15798f10f533a0234ae4021e59"
+    },
+    {
+      "file": "supabase/migrations/0262_brain_embedding_meter.sql",
+      "sha256": "f74807cbc809f123b376c2517be27a34558a2cb82858c844ada97a3073df38aa"
+    },
+    {
+      "file": "supabase/migrations/0314_agent_hire_billing.sql",
+      "sha256": "fe16f36f8b8ea7427120d41216fe95678f3079efc1d2a2510d3133777ecaeb0c"
+    },
+    {
+      "file": "supabase/migrations/0392_company_member_fund.sql",
+      "sha256": "31145891f82a8eaf1d94b4b6788757b8e2fd10a9bd2aadf826d9474ecab20767"
+    },
+    {
+      "file": "supabase/migrations/0393_usage_billing.sql",
+      "sha256": "7d0279902496041c91e77483eb4b0b430f9711eebf1a680f43b59b5d11bcd0e0"
+    },
+    {
+      "file": "supabase/migrations/0420_company_store_payer.sql",
+      "sha256": "7ef2f70a9107d3e35bcb6f30f524aef5974cc7db9905b82698fbe7d266193b26"
+    },
+    {
+      "file": "supabase/migrations/0439_apple_proton_purchases.sql",
+      "sha256": "484c2258e20a8c4f19114c83eb8c4dd12539d9cd1b928f4effd997a6d62a109c"
+    },
+    {
+      "file": "supabase/migrations/0440_apple_sandbox_allowlist.sql",
+      "sha256": "b50177c21cac0bfa9b61e8e08ea253949aed525f9cfd6b9cd4392520ca7dbf40"
+    },
+    {
+      "file": "supabase/migrations/0441_owner_language.sql",
+      "sha256": "09f0832cb6fe7eaf75fc7a61098e3350b62c1da7172685e7d9a3721659cca581"
+    }
+  ],
+  "runtimeProof": "scripts/owner-model-proof.py captures all ledger function definitions/ACLs, roles and money-table authority plus Apple/wallet-history wrappers in one repeatable-read snapshot"
+}

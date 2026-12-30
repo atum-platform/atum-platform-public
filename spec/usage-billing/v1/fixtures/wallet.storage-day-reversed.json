@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "id": "39300000-0000-4000-8000-000000000209",
+  "at": "2026-11-02T17:05:00Z",
+  "category": "agent_home_storage",
+  "unit": "byte_hour",
+  "quantity": 12884901888,
+  "state": "charged",
+  "chargedMicroProtons": 11095890,
+  "promoMicroProtons": 5000000,
+  "rateRevision": "agent_home_storage@20261102.1",
+  "reversed": true
+}

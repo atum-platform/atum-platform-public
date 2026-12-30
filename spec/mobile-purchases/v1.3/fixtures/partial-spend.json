@@ -1,0 +1,8 @@
+{
+  "scenario": "partial-spend",
+  "before": 60,
+  "delta": -100,
+  "after": -40,
+  "spendAllowed": false,
+  "state": "revoked"
+}

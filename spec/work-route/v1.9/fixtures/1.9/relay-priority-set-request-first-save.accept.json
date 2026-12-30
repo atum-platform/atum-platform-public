@@ -1,0 +1,8 @@
+{
+  "operation": "work_relay_priority_set",
+  "expectedRevision": 0,
+  "deviceOrder": [
+    "06730000-0000-4000-8000-000000000002",
+    "06730000-0000-4000-8000-000000000001"
+  ]
+}

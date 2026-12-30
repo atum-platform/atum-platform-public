@@ -1,0 +1,9 @@
+{
+  "steps": [
+    {
+      "from": "erased",
+      "to": "assessing",
+      "event": "restore_requested"
+    }
+  ]
+}

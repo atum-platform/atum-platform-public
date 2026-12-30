@@ -1,0 +1,1704 @@
+{
+  "contract_id": "atum.agent-home",
+  "version": 2,
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/checkpoint.commit.json",
+    "fixtures/checkpoint.committed.json",
+    "fixtures/checkpoint.sequence.json",
+    "fixtures/claim.compatibility.claimed.json",
+    "fixtures/claim.compatibility.update-required.json",
+    "fixtures/home.mount.request.json",
+    "fixtures/home.mount.result.json",
+    "fixtures/home.placement.rollback.json",
+    "fixtures/home.placement.update.json",
+    "fixtures/import-once.first.json",
+    "fixtures/import-once.refused-key.json",
+    "fixtures/import-once.refused-manifest.json",
+    "fixtures/import-once.replay.json",
+    "fixtures/migration.import.json",
+    "fixtures/migration.reconcile.sequence.json",
+    "fixtures/migration.result.already-imported.json",
+    "fixtures/migration.result.imported.json",
+    "fixtures/migration.sequence.json",
+    "fixtures/reject-below-floor-at-floor.json",
+    "fixtures/reject-binding-mismatch-mounted-rw.json",
+    "fixtures/reject-checkpoint-committed-parent.json",
+    "fixtures/reject-checkpoint-parent.json",
+    "fixtures/reject-checkpoint-reopen-sealed.sequence.json",
+    "fixtures/reject-checkpoint-window.json",
+    "fixtures/reject-checkpoint-writable.json",
+    "fixtures/reject-checkpoint-wrong-signer.json",
+    "fixtures/reject-double-import.json",
+    "fixtures/reject-home-mount-window.json",
+    "fixtures/reject-home-mount-wrong-signer.json",
+    "fixtures/reject-home-unencrypted.json",
+    "fixtures/reject-import-case-key-derivation.json",
+    "fixtures/reject-import-key-derivation.json",
+    "fixtures/reject-import-replay-key-derivation.json",
+    "fixtures/reject-import-replay-other-generation.json",
+    "fixtures/reject-import-replay-other-key.json",
+    "fixtures/reject-import-replay-other-manifest.json",
+    "fixtures/reject-migration-double-import.sequence.json",
+    "fixtures/reject-migration-window.json",
+    "fixtures/reject-migration-wrong-signer.json",
+    "fixtures/reject-mounted-below-floor.json",
+    "fixtures/reject-placement-lowers-floor.json",
+    "fixtures/reject-placement-skips-revision.json",
+    "fixtures/reject-placement-window.json",
+    "fixtures/reject-placement-wrong-signer.json",
+    "fixtures/reject-refused-key-with-same-key.json",
+    "fixtures/reject-refused-manifest-with-same-manifest.json",
+    "fixtures/reject-rollback-below-floor-as-applied.json",
+    "fixtures/reject-update-required-mounted-rw.json",
+    "fixtures/reject-working-home-direct-mount.sequence.json",
+    "fixtures/working-home.sequence.json"
+  ],
+  "require_reject_per_invariant": true,
+  "require_illegal_transition_per_machine": true,
+  "dependencies": [
+    {
+      "contract": "atum.device-service/3",
+      "path": "spec/device-service/v3",
+      "sha256": "3b91faa104672cf761b3109b653807c9ebc430dc9a695714b5e94972864bd513"
+    },
+    {
+      "contract": "atum.cloud-execution/2",
+      "path": "spec/cloud-execution/v2",
+      "sha256": "285c5871e43565f1a5eea0c9bdae1afafb43112cfd9ce52839a22dd4ed007b36"
+    }
+  ],
+  "row": "Phase 1 mounted working home and immutable recovery generations",
+  "homeModel": {
+    "working": "one encrypted, mounted, writable home bound to owner/agent/computer/disk",
+    "recovery": "sealed generations are immutable; the one platform placement record carries selectedGeneration and changes by placementRevision",
+    "migration": "one import key has one terminal generation; replay returns already_imported and never imports twice",
+    "generationLineage": "v1.x agent.commit generations and v2 sealed checkpoints are the same monotonic generation lineage; existing state is imported once, never renumbered into a parallel lineage",
+    "importKeyDerivation": "base64url(sha256(utf8('atum.agent-home.v2.import\\0' + deviceServiceId + '\\0' + homeIdentity + '\\0' + generation)))",
+    "processMemory": "not a checkpoint format"
+  },
+  "compatibility": {
+    "minimumDeviceProtocol": 3,
+    "minimumHomeFormat": 2,
+    "rollbackFloor": "declared per home",
+    "oldControllerMigratedAgent": "claim_denied",
+    "oldClient": "update_required"
+  },
+  "signing": {
+    "inheritedFrom": "atum.device-service/3",
+    "domain": "atum.device-service.v3\\u0000",
+    "admission": "same pinned-key, commandId/nonce replay, owner/agent/computer binding and expiry rules as device-service/3",
+    "signers": {
+      "home.mount.request": [
+        "platform_controller"
+      ],
+      "checkpoint.commit": [
+        "cloud_workload"
+      ],
+      "home.placement.update": [
+        "platform_controller"
+      ],
+      "migration.import": [
+        "platform_controller"
+      ]
+    }
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    },
+    "timestamp_ms": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "sha256_hex": {
+      "type": "string",
+      "pattern": "[0-9a-f]{64}"
+    },
+    "b64u_sha256": {
+      "type": "string",
+      "pattern": "[A-Za-z0-9_-]{43}"
+    },
+    "room_id": {
+      "type": "string",
+      "min": 2,
+      "max": 1024,
+      "pattern": "![!-~]+"
+    },
+    "event_id": {
+      "type": "string",
+      "min": 2,
+      "max": 1024,
+      "pattern": "[$][!-~]+"
+    },
+    "user_id": {
+      "type": "string",
+      "min": 4,
+      "max": 1024,
+      "pattern": "@[!-9;-~]+:[!-~]+"
+    },
+    "device_id": {
+      "type": "string",
+      "min": 1,
+      "max": 255,
+      "pattern": "[!-~]+"
+    },
+    "json_value": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additional": true
+        },
+        {
+          "type": "array",
+          "items": {
+            "ref": "json_value"
+          }
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "key_id": {
+      "type": "string",
+      "min": 43,
+      "max": 43,
+      "pattern": "[A-Za-z0-9_-]{43}"
+    },
+    "sig64": {
+      "type": "string",
+      "min": 86,
+      "max": 86,
+      "pattern": "[A-Za-z0-9_-]{86}"
+    },
+    "semver": {
+      "type": "string",
+      "min": 5,
+      "max": 64,
+      "pattern": "[0-9]+[.][0-9]+[.][0-9]+(?:[-+][A-Za-z0-9.-]+)?"
+    },
+    "epoch": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "sequence": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "owner_binding": {
+      "type": "object",
+      "required": {
+        "ownerUserId": {
+          "ref": "user_id"
+        },
+        "agentPrincipal": {
+          "ref": "uuid"
+        },
+        "computerId": {
+          "ref": "uuid"
+        }
+      }
+    },
+    "runtime_epochs": {
+      "type": "object",
+      "required": {
+        "enrollmentEpoch": {
+          "ref": "epoch"
+        },
+        "attachmentEpoch": {
+          "ref": "epoch"
+        },
+        "runtimeEpoch": {
+          "ref": "epoch"
+        }
+      }
+    },
+    "signed_meta": {
+      "type": "object",
+      "required": {
+        "requestId": {
+          "ref": "uuid"
+        },
+        "commandId": {
+          "ref": "uuid"
+        },
+        "signer": {
+          "enum": [
+            "platform_controller",
+            "cloud_workload",
+            "owner_client"
+          ]
+        },
+        "signerKeyId": {
+          "ref": "key_id"
+        },
+        "sequence": {
+          "ref": "sequence"
+        },
+        "issuedAt": {
+          "ref": "timestamp_ms"
+        },
+        "expiresAt": {
+          "ref": "timestamp_ms"
+        },
+        "nonce": {
+          "ref": "b64u_sha256"
+        },
+        "signature": {
+          "ref": "sig64"
+        }
+      }
+    },
+    "platform_meta": {
+      "type": "object",
+      "required": {
+        "requestId": {
+          "ref": "uuid"
+        },
+        "commandId": {
+          "ref": "uuid"
+        },
+        "signer": {
+          "const": "platform_controller"
+        },
+        "signerKeyId": {
+          "ref": "key_id"
+        },
+        "sequence": {
+          "ref": "sequence"
+        },
+        "issuedAt": {
+          "ref": "timestamp_ms"
+        },
+        "expiresAt": {
+          "ref": "timestamp_ms"
+        },
+        "nonce": {
+          "ref": "b64u_sha256"
+        },
+        "signature": {
+          "ref": "sig64"
+        }
+      }
+    },
+    "workload_meta": {
+      "type": "object",
+      "required": {
+        "requestId": {
+          "ref": "uuid"
+        },
+        "commandId": {
+          "ref": "uuid"
+        },
+        "signer": {
+          "const": "cloud_workload"
+        },
+        "signerKeyId": {
+          "ref": "key_id"
+        },
+        "sequence": {
+          "ref": "sequence"
+        },
+        "issuedAt": {
+          "ref": "timestamp_ms"
+        },
+        "expiresAt": {
+          "ref": "timestamp_ms"
+        },
+        "nonce": {
+          "ref": "b64u_sha256"
+        },
+        "signature": {
+          "ref": "sig64"
+        }
+      }
+    },
+    "optional_sha256": {
+      "anyOf": [
+        {
+          "ref": "sha256_hex"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "home_binding": {
+      "type": "object",
+      "required": {
+        "ownerUserId": {
+          "ref": "user_id"
+        },
+        "agentPrincipal": {
+          "ref": "uuid"
+        },
+        "computerId": {
+          "ref": "uuid"
+        },
+        "homeId": {
+          "ref": "uuid"
+        },
+        "diskId": {
+          "ref": "uuid"
+        }
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "required": {
+        "homeFormat": {
+          "type": "integer",
+          "min": 2,
+          "max": 2
+        },
+        "minimumExecutorVersion": {
+          "ref": "semver"
+        },
+        "minimumControllerProtocol": {
+          "type": "integer",
+          "min": 3,
+          "max": 3
+        },
+        "rollbackFloorGeneration": {
+          "ref": "epoch"
+        }
+      }
+    },
+    "mount_request": {
+      "type": "object",
+      "required": {
+        "meta": {
+          "ref": "platform_meta"
+        },
+        "binding": {
+          "ref": "home_binding"
+        },
+        "epochs": {
+          "ref": "runtime_epochs"
+        },
+        "expectedPlacementRevision": {
+          "ref": "epoch"
+        }
+      }
+    },
+    "mount_result": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "requestId": {
+              "ref": "uuid"
+            },
+            "commandId": {
+              "ref": "uuid"
+            },
+            "binding": {
+              "ref": "home_binding"
+            },
+            "epochs": {
+              "ref": "runtime_epochs"
+            },
+            "outcome": {
+              "const": "mounted"
+            },
+            "placementRevision": {
+              "ref": "epoch"
+            },
+            "selectedGeneration": {
+              "ref": "epoch"
+            },
+            "workingHome": {
+              "type": "object",
+              "required": {
+                "mode": {
+                  "const": "mounted_read_write"
+                },
+                "path": {
+                  "const": "/home/atum"
+                },
+                "encrypted": {
+                  "const": true
+                }
+              }
+            },
+            "compatibility": {
+              "ref": "compatibility"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "requestId": {
+              "ref": "uuid"
+            },
+            "commandId": {
+              "ref": "uuid"
+            },
+            "binding": {
+              "ref": "home_binding"
+            },
+            "epochs": {
+              "ref": "runtime_epochs"
+            },
+            "outcome": {
+              "enum": [
+                "update_required",
+                "binding_mismatch",
+                "unavailable"
+              ]
+            },
+            "placementRevision": {
+              "ref": "epoch"
+            },
+            "selectedGeneration": {
+              "ref": "epoch"
+            },
+            "workingHome": {
+              "type": "object",
+              "required": {
+                "mode": {
+                  "const": "not_mounted"
+                },
+                "path": {
+                  "const": "/home/atum"
+                },
+                "encrypted": {
+                  "const": true
+                }
+              }
+            },
+            "compatibility": {
+              "ref": "compatibility"
+            }
+          }
+        }
+      ]
+    },
+    "checkpoint_commit": {
+      "type": "object",
+      "required": {
+        "meta": {
+          "ref": "workload_meta"
+        },
+        "binding": {
+          "ref": "home_binding"
+        },
+        "epochs": {
+          "ref": "runtime_epochs"
+        },
+        "generation": {
+          "ref": "epoch"
+        },
+        "parentGeneration": {
+          "ref": "epoch"
+        },
+        "manifestSha256": {
+          "ref": "sha256_hex"
+        },
+        "reason": {
+          "enum": [
+            "idle_stop",
+            "job_checkpoint",
+            "owner_requested",
+            "migration"
+          ]
+        }
+      }
+    },
+    "checkpoint_committed": {
+      "type": "object",
+      "required": {
+        "requestId": {
+          "ref": "uuid"
+        },
+        "commandId": {
+          "ref": "uuid"
+        },
+        "binding": {
+          "ref": "home_binding"
+        },
+        "generation": {
+          "ref": "epoch"
+        },
+        "parentGeneration": {
+          "ref": "epoch"
+        },
+        "manifestSha256": {
+          "ref": "sha256_hex"
+        },
+        "sealed": {
+          "const": true
+        },
+        "immutable": {
+          "const": true
+        },
+        "writable": {
+          "const": false
+        }
+      }
+    },
+    "placement_update": {
+      "type": "object",
+      "required": {
+        "meta": {
+          "ref": "platform_meta"
+        },
+        "binding": {
+          "ref": "home_binding"
+        },
+        "expectedPlacementRevision": {
+          "ref": "epoch"
+        },
+        "nextPlacementRevision": {
+          "ref": "epoch"
+        },
+        "selectedGeneration": {
+          "ref": "epoch"
+        },
+        "previousRollbackFloorGeneration": {
+          "ref": "epoch"
+        },
+        "rollbackFloorGeneration": {
+          "ref": "epoch"
+        },
+        "generationSealed": {
+          "const": true
+        },
+        "reason": {
+          "enum": [
+            "checkpoint",
+            "restore",
+            "migration",
+            "rollback"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "applied",
+            "below_floor",
+            "stale_revision"
+          ]
+        }
+      }
+    },
+    "migration_import": {
+      "type": "object",
+      "required": {
+        "meta": {
+          "ref": "platform_meta"
+        },
+        "binding": {
+          "ref": "home_binding"
+        },
+        "migrationId": {
+          "ref": "uuid"
+        },
+        "importKey": {
+          "ref": "b64u_sha256"
+        },
+        "source": {
+          "type": "object",
+          "required": {
+            "kind": {
+              "enum": [
+                "mac_home",
+                "legacy_cloud_home",
+                "agent_commit_v1"
+              ]
+            },
+            "deviceServiceId": {
+              "ref": "uuid"
+            },
+            "homeIdentity": {
+              "ref": "uuid"
+            },
+            "generation": {
+              "ref": "epoch"
+            },
+            "manifestSha256": {
+              "ref": "sha256_hex"
+            },
+            "format": {
+              "type": "integer",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        "targetGeneration": {
+          "ref": "epoch"
+        },
+        "minimumCompatibleExecutor": {
+          "ref": "semver"
+        }
+      }
+    },
+    "migration_result": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "requestId": {
+              "ref": "uuid"
+            },
+            "commandId": {
+              "ref": "uuid"
+            },
+            "binding": {
+              "ref": "home_binding"
+            },
+            "migrationId": {
+              "ref": "uuid"
+            },
+            "importKey": {
+              "ref": "b64u_sha256"
+            },
+            "outcome": {
+              "const": "imported"
+            },
+            "generation": {
+              "ref": "epoch"
+            },
+            "manifestSha256": {
+              "ref": "sha256_hex"
+            },
+            "placementRevision": {
+              "ref": "epoch"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "requestId": {
+              "ref": "uuid"
+            },
+            "commandId": {
+              "ref": "uuid"
+            },
+            "binding": {
+              "ref": "home_binding"
+            },
+            "migrationId": {
+              "ref": "uuid"
+            },
+            "importKey": {
+              "ref": "b64u_sha256"
+            },
+            "outcome": {
+              "const": "already_imported"
+            },
+            "generation": {
+              "ref": "epoch"
+            },
+            "manifestSha256": {
+              "ref": "sha256_hex"
+            },
+            "placementRevision": {
+              "ref": "epoch"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "requestId": {
+              "ref": "uuid"
+            },
+            "commandId": {
+              "ref": "uuid"
+            },
+            "binding": {
+              "ref": "home_binding"
+            },
+            "migrationId": {
+              "ref": "uuid"
+            },
+            "importKey": {
+              "ref": "b64u_sha256"
+            },
+            "outcome": {
+              "enum": [
+                "refused",
+                "failed_no_effect",
+                "uncertain"
+              ]
+            },
+            "reason": {
+              "enum": [
+                "binding_mismatch",
+                "source_changed",
+                "executor_too_old",
+                "placement_conflict",
+                "effect_unknown"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "claim_compatibility": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "binding": {
+              "ref": "home_binding"
+            },
+            "migrated": {
+              "type": "boolean"
+            },
+            "controllerProtocol": {
+              "type": "integer",
+              "min": 3,
+              "max": 9007199254740991
+            },
+            "executorVersion": {
+              "ref": "semver"
+            },
+            "clientKind": {
+              "enum": [
+                "desktop",
+                "phone",
+                "controller"
+              ]
+            },
+            "outcome": {
+              "const": "claimed"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "binding": {
+              "ref": "home_binding"
+            },
+            "migrated": {
+              "type": "boolean"
+            },
+            "controllerProtocol": {
+              "type": "integer",
+              "min": 1,
+              "max": 9007199254740991
+            },
+            "executorVersion": {
+              "ref": "semver"
+            },
+            "clientKind": {
+              "enum": [
+                "desktop",
+                "phone",
+                "controller"
+              ]
+            },
+            "outcome": {
+              "const": "update_required"
+            },
+            "reason": {
+              "enum": [
+                "old_controller",
+                "old_client",
+                "executor_too_old",
+                "home_format_too_new"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "import_once_case": {
+      "type": "object",
+      "required": {
+        "request": {
+          "ref": "migration_import"
+        },
+        "prior": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": {
+                "importKey": {
+                  "ref": "b64u_sha256"
+                },
+                "generation": {
+                  "ref": "epoch"
+                },
+                "manifestSha256": {
+                  "ref": "sha256_hex"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nullValue": {
+          "const": null
+        },
+        "expect": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": {
+                "outcome": {
+                  "const": "imported"
+                },
+                "generation": {
+                  "ref": "epoch"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": {
+                "outcome": {
+                  "const": "already_imported"
+                },
+                "generation": {
+                  "ref": "epoch"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": {
+                "outcome": {
+                  "const": "refused"
+                },
+                "generation": {
+                  "const": null
+                },
+                "reason": {
+                  "enum": [
+                    "key_mismatch",
+                    "manifest_mismatch"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "directions": {
+    "cloud_workload_enrollment": {
+      "forbidden_fields": [
+        "ownerUserId",
+        "accessToken",
+        "refreshToken",
+        "privateKey",
+        "leaseToken"
+      ]
+    },
+    "cloud_workload_to_registry": {
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "privateKey",
+        "leaseToken"
+      ]
+    },
+    "controller_to_computer": {
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "privateKey",
+        "leaseToken",
+        "credential",
+        "modelGrant",
+        "grantToken"
+      ]
+    },
+    "computer_to_controller": {
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "privateKey",
+        "leaseToken",
+        "credential",
+        "modelGrant",
+        "grantToken"
+      ]
+    },
+    "owner_to_controller": {
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "privateKey",
+        "leaseToken",
+        "credential",
+        "modelGrant",
+        "grantToken"
+      ]
+    },
+    "platform_internal": {
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "privateKey",
+        "leaseToken",
+        "credential",
+        "modelGrant",
+        "grantToken"
+      ]
+    },
+    "conformance": {
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "privateKey",
+        "leaseToken"
+      ]
+    }
+  },
+  "messages": {
+    "home.mount.request": {
+      "direction": "controller_to_computer",
+      "schema": {
+        "ref": "mount_request"
+      }
+    },
+    "home.mount.result": {
+      "direction": "computer_to_controller",
+      "schema": {
+        "ref": "mount_result"
+      }
+    },
+    "checkpoint.commit": {
+      "direction": "computer_to_controller",
+      "schema": {
+        "ref": "checkpoint_commit"
+      }
+    },
+    "checkpoint.committed": {
+      "direction": "platform_internal",
+      "schema": {
+        "ref": "checkpoint_committed"
+      }
+    },
+    "home.placement.update": {
+      "direction": "controller_to_computer",
+      "schema": {
+        "ref": "placement_update"
+      }
+    },
+    "migration.import": {
+      "direction": "controller_to_computer",
+      "schema": {
+        "ref": "migration_import"
+      }
+    },
+    "migration.result": {
+      "direction": "computer_to_controller",
+      "schema": {
+        "ref": "migration_result"
+      }
+    },
+    "claim.compatibility": {
+      "direction": "platform_internal",
+      "schema": {
+        "ref": "claim_compatibility"
+      }
+    },
+    "case.import_once": {
+      "direction": "conformance",
+      "schema": {
+        "ref": "import_once_case"
+      }
+    }
+  },
+  "invariants": [
+    {
+      "id": "home.mount.expires_within_limit",
+      "message": "home.mount.request",
+      "op": "le",
+      "left": "meta.expiresAt",
+      "right": [
+        "meta.issuedAt"
+      ],
+      "required": true,
+      "offset": 7200000
+    },
+    {
+      "id": "checkpoint.commit.expires_within_limit",
+      "message": "checkpoint.commit",
+      "op": "le",
+      "left": "meta.expiresAt",
+      "right": [
+        "meta.issuedAt"
+      ],
+      "required": true,
+      "offset": 7200000
+    },
+    {
+      "id": "home.placement.expires_within_limit",
+      "message": "home.placement.update",
+      "op": "le",
+      "left": "meta.expiresAt",
+      "right": [
+        "meta.issuedAt"
+      ],
+      "required": true,
+      "offset": 7200000
+    },
+    {
+      "id": "migration.import.expires_within_limit",
+      "message": "migration.import",
+      "op": "le",
+      "left": "meta.expiresAt",
+      "right": [
+        "meta.issuedAt"
+      ],
+      "required": true,
+      "offset": 7200000
+    },
+    {
+      "id": "checkpoint.parent_precedes_generation",
+      "message": "checkpoint.commit",
+      "op": "le",
+      "left": "parentGeneration",
+      "right": [
+        "generation"
+      ],
+      "required": true,
+      "offset": -1
+    },
+    {
+      "id": "committed.parent_precedes_generation",
+      "message": "checkpoint.committed",
+      "op": "le",
+      "left": "parentGeneration",
+      "right": [
+        "generation"
+      ],
+      "required": true,
+      "offset": -1
+    },
+    {
+      "id": "mount.mounted_at_or_above_floor",
+      "message": "home.mount.result",
+      "op": "le",
+      "left": "compatibility.rollbackFloorGeneration",
+      "right": [
+        "selectedGeneration"
+      ],
+      "required": true,
+      "when": {
+        "path": "outcome",
+        "equals": "mounted"
+      }
+    },
+    {
+      "id": "placement.revision_advances",
+      "message": "home.placement.update",
+      "op": "eq",
+      "left": "nextPlacementRevision",
+      "right": [
+        "expectedPlacementRevision"
+      ],
+      "required": true,
+      "offset": 1,
+      "when": {
+        "path": "outcome",
+        "equals": "applied"
+      }
+    },
+    {
+      "id": "placement.applied_at_or_above_floor",
+      "message": "home.placement.update",
+      "op": "le",
+      "left": "rollbackFloorGeneration",
+      "right": [
+        "selectedGeneration"
+      ],
+      "required": true,
+      "when": {
+        "path": "outcome",
+        "equals": "applied"
+      }
+    },
+    {
+      "id": "placement.floor_never_decreases",
+      "message": "home.placement.update",
+      "op": "le",
+      "left": "previousRollbackFloorGeneration",
+      "right": [
+        "rollbackFloorGeneration"
+      ],
+      "required": true
+    },
+    {
+      "id": "placement.below_floor_is_below",
+      "message": "home.placement.update",
+      "op": "le",
+      "left": "selectedGeneration",
+      "right": [
+        "rollbackFloorGeneration"
+      ],
+      "required": true,
+      "offset": -1,
+      "when": {
+        "path": "outcome",
+        "equals": "below_floor"
+      }
+    },
+    {
+      "id": "migration.import_key.derived",
+      "message": "migration.import",
+      "op": "sha256_b64u_join",
+      "output": "importKey",
+      "prefix": "atum.agent-home.v2.import\u0000",
+      "separator": "\u0000",
+      "parts": [
+        "source.deviceServiceId",
+        "source.homeIdentity",
+        "source.generation"
+      ],
+      "required": true
+    },
+    {
+      "id": "import_once.imported_key_derived",
+      "message": "case.import_once",
+      "op": "sha256_b64u_join",
+      "output": "request.importKey",
+      "prefix": "atum.agent-home.v2.import\u0000",
+      "separator": "\u0000",
+      "parts": [
+        "request.source.deviceServiceId",
+        "request.source.homeIdentity",
+        "request.source.generation"
+      ],
+      "when": {
+        "path": "expect.outcome",
+        "equals": "imported"
+      },
+      "required": true
+    },
+    {
+      "id": "import_once.replay_key_derived",
+      "message": "case.import_once",
+      "op": "sha256_b64u_join",
+      "output": "request.importKey",
+      "prefix": "atum.agent-home.v2.import\u0000",
+      "separator": "\u0000",
+      "parts": [
+        "request.source.deviceServiceId",
+        "request.source.homeIdentity",
+        "request.source.generation"
+      ],
+      "when": {
+        "path": "expect.outcome",
+        "equals": "already_imported"
+      },
+      "required": true
+    },
+    {
+      "id": "import_once.first_has_no_prior",
+      "message": "case.import_once",
+      "op": "same",
+      "left": "prior",
+      "right": "nullValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "imported"
+      }
+    },
+    {
+      "id": "import_once.same_key",
+      "message": "case.import_once",
+      "op": "same",
+      "left": "request.importKey",
+      "right": "prior.importKey",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "already_imported"
+      }
+    },
+    {
+      "id": "import_once.same_manifest",
+      "message": "case.import_once",
+      "op": "same",
+      "left": "request.source.manifestSha256",
+      "right": "prior.manifestSha256",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "already_imported"
+      }
+    },
+    {
+      "id": "import_once.same_generation",
+      "message": "case.import_once",
+      "op": "same",
+      "left": "expect.generation",
+      "right": "prior.generation",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "already_imported"
+      }
+    },
+    {
+      "id": "import_once.refused_key_mismatch",
+      "message": "case.import_once",
+      "op": "not_same",
+      "left": "request.importKey",
+      "right": "prior.importKey",
+      "required": true,
+      "when": {
+        "path": "expect.reason",
+        "equals": "key_mismatch"
+      }
+    },
+    {
+      "id": "import_once.refused_manifest_mismatch",
+      "message": "case.import_once",
+      "op": "not_same",
+      "left": "request.source.manifestSha256",
+      "right": "prior.manifestSha256",
+      "required": true,
+      "when": {
+        "path": "expect.reason",
+        "equals": "manifest_mismatch"
+      }
+    }
+  ],
+  "state_machines": {
+    "working_home": {
+      "states": [
+        "unmounted",
+        "mounting",
+        "mounted",
+        "read_only",
+        "unavailable"
+      ],
+      "initial": [
+        "unmounted",
+        "unavailable"
+      ],
+      "terminal": [],
+      "transitions": [
+        [
+          "unmounted",
+          "mounting",
+          "mount_requested"
+        ],
+        [
+          "mounting",
+          "mounted",
+          "binding_and_placement_verified"
+        ],
+        [
+          "mounting",
+          "unavailable",
+          "mount_failed"
+        ],
+        [
+          "mounted",
+          "read_only",
+          "lease_fenced"
+        ],
+        [
+          "read_only",
+          "unmounted",
+          "runtime_stopped"
+        ],
+        [
+          "mounted",
+          "unmounted",
+          "clean_unmount"
+        ],
+        [
+          "unavailable",
+          "unmounted",
+          "storage_repaired"
+        ]
+      ]
+    },
+    "checkpoint": {
+      "states": [
+        "working",
+        "committing",
+        "sealed",
+        "rejected"
+      ],
+      "initial": [
+        "working"
+      ],
+      "terminal": [
+        "sealed",
+        "rejected"
+      ],
+      "transitions": [
+        [
+          "working",
+          "committing",
+          "commit_requested"
+        ],
+        [
+          "committing",
+          "sealed",
+          "manifest_verified"
+        ],
+        [
+          "committing",
+          "rejected",
+          "verification_failed"
+        ]
+      ]
+    },
+    "migration": {
+      "states": [
+        "absent",
+        "importing",
+        "imported",
+        "failed_no_effect",
+        "uncertain"
+      ],
+      "initial": [
+        "absent"
+      ],
+      "terminal": [
+        "imported",
+        "failed_no_effect"
+      ],
+      "transitions": [
+        [
+          "absent",
+          "importing",
+          "import_admitted"
+        ],
+        [
+          "importing",
+          "imported",
+          "placement_updated"
+        ],
+        [
+          "importing",
+          "failed_no_effect",
+          "failed_before_effect"
+        ],
+        [
+          "importing",
+          "uncertain",
+          "effect_unknown"
+        ],
+        [
+          "uncertain",
+          "imported",
+          "reconciled_imported"
+        ],
+        [
+          "uncertain",
+          "failed_no_effect",
+          "reconciled_no_effect"
+        ]
+      ]
+    }
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/home.mount.request.json",
+      "message": "home.mount.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/home.mount.result.json",
+      "message": "home.mount.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/checkpoint.commit.json",
+      "message": "checkpoint.commit",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/checkpoint.committed.json",
+      "message": "checkpoint.committed",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/home.placement.update.json",
+      "message": "home.placement.update",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/migration.import.json",
+      "message": "migration.import",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/migration.result.imported.json",
+      "message": "migration.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/migration.result.already-imported.json",
+      "message": "migration.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/claim.compatibility.claimed.json",
+      "message": "claim.compatibility",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/claim.compatibility.update-required.json",
+      "message": "claim.compatibility",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/home.placement.rollback.json",
+      "message": "home.placement.update",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/import-once.first.json",
+      "message": "case.import_once",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/import-once.replay.json",
+      "message": "case.import_once",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/import-once.refused-key.json",
+      "message": "case.import_once",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/import-once.refused-manifest.json",
+      "message": "case.import_once",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/reject-checkpoint-writable.json",
+      "message": "checkpoint.committed",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/reject-home-mount-window.json",
+      "message": "home.mount.request",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-checkpoint-window.json",
+      "message": "checkpoint.commit",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-placement-window.json",
+      "message": "home.placement.update",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-migration-window.json",
+      "message": "migration.import",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-placement-skips-revision.json",
+      "message": "home.placement.update",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-checkpoint-parent.json",
+      "message": "checkpoint.commit",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-checkpoint-committed-parent.json",
+      "message": "checkpoint.committed",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-rollback-below-floor-as-applied.json",
+      "message": "home.placement.update",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-below-floor-at-floor.json",
+      "message": "home.placement.update",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-placement-lowers-floor.json",
+      "message": "home.placement.update",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-import-replay-other-key.json",
+      "message": "case.import_once",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-import-replay-other-generation.json",
+      "message": "case.import_once",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-import-replay-other-manifest.json",
+      "message": "case.import_once",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-import-key-derivation.json",
+      "message": "migration.import",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-import-case-key-derivation.json",
+      "message": "case.import_once",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-import-replay-key-derivation.json",
+      "message": "case.import_once",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-refused-key-with-same-key.json",
+      "message": "case.import_once",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-refused-manifest-with-same-manifest.json",
+      "message": "case.import_once",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-double-import.json",
+      "message": "case.import_once",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-home-unencrypted.json",
+      "message": "home.mount.result",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/reject-binding-mismatch-mounted-rw.json",
+      "message": "home.mount.result",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/reject-update-required-mounted-rw.json",
+      "message": "home.mount.result",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/reject-mounted-below-floor.json",
+      "message": "home.mount.result",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-home-mount-wrong-signer.json",
+      "message": "home.mount.request",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/reject-checkpoint-wrong-signer.json",
+      "message": "checkpoint.commit",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/reject-placement-wrong-signer.json",
+      "message": "home.placement.update",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/reject-migration-wrong-signer.json",
+      "message": "migration.import",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/working-home.sequence.json",
+      "machine": "working_home",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/checkpoint.sequence.json",
+      "machine": "checkpoint",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/migration.sequence.json",
+      "machine": "migration",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/migration.reconcile.sequence.json",
+      "machine": "migration",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/reject-working-home-direct-mount.sequence.json",
+      "machine": "working_home",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/reject-checkpoint-reopen-sealed.sequence.json",
+      "machine": "checkpoint",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/reject-migration-double-import.sequence.json",
+      "machine": "migration",
+      "expect": "reject",
+      "violation": "transition"
+    }
+  ]
+}

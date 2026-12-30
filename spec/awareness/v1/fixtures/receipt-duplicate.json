@@ -1,0 +1,14 @@
+{
+  "operationId": "0f1e2d3c-4b5a-4968-8776-000000000001",
+  "source": {
+    "kind": "human_group",
+    "id": "!LaunchTeamRmZq7Kp2Wx:atumplatform.com"
+  },
+  "object": {
+    "kind": "message",
+    "id": "$LnchDecisionEvt1aB2cD3eF4gH5iJ6kL7mN8oP9q",
+    "revision": 1
+  },
+  "state": "duplicate",
+  "acceptedRevision": 1
+}

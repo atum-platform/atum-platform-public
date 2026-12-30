@@ -1,0 +1,11 @@
+{
+  "dispatched": true,
+  "statusSource": "none",
+  "upstreamHttpStatus": null,
+  "completeErrorResponse": false,
+  "errorType": "absent",
+  "usage": "generation_zero",
+  "class": "known_charge",
+  "record": "amount",
+  "allocation": "resolved"
+}

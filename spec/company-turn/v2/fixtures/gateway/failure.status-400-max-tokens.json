@@ -1,0 +1,11 @@
+{
+  "dispatched": true,
+  "statusSource": "http_status_line",
+  "upstreamHttpStatus": 400,
+  "completeErrorResponse": true,
+  "errorType": "max_tokens_exceeded",
+  "usage": "none",
+  "class": "ambiguous",
+  "record": "nothing",
+  "allocation": "unresolved"
+}

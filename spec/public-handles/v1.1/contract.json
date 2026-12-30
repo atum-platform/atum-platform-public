@@ -1,0 +1,29 @@
+{
+  "contract_id": "atum.public-handles",
+  "version": "1.1",
+  "status": "frozen",
+  "route": "POST /api/matrix/v1/aliases/contacts",
+  "rpc": "alias_directory_contacts",
+  "migration": "0405",
+  "max_matrix_users": 50,
+  "fixtures": [
+    { "file": "fixtures/request.json", "expect": "accept", "message": "request" },
+    { "file": "fixtures/response.json", "expect": "accept", "message": "response" },
+    { "file": "fixtures/empty.request.json", "expect": "reject", "message": "request" },
+    { "file": "fixtures/duplicate.request.json", "expect": "reject", "message": "request" },
+    { "file": "fixtures/handle-input.request.json", "expect": "reject", "message": "request" },
+    { "file": "fixtures/room-leak.response.json", "expect": "reject", "message": "response" },
+    { "file": "fixtures/not-a-handle.response.json", "expect": "reject", "message": "response" }
+  ],
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/request.json",
+    "fixtures/response.json",
+    "fixtures/empty.request.json",
+    "fixtures/duplicate.request.json",
+    "fixtures/handle-input.request.json",
+    "fixtures/room-leak.response.json",
+    "fixtures/not-a-handle.response.json"
+  ]
+}

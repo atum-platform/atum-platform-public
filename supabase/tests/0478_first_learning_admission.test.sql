@@ -1,0 +1,20 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path=public,extensions;
+select no_plan();
+select set_config('s.owner',atum.matrix_resolve_principal('https://dynamic.invalid','OWNER')->>'principal',true);
+select set_config('s.agent',atum.matrix_assign_agent(current_setting('s.owner')::uuid,'https://dynamic.invalid','AGENT','@agent:dynamic.invalid')::text,true);
+insert into atum_private.cloud_disclosures(kind,version,active) values('cloud',999,true) on conflict do nothing;
+insert into atum_private.agent_runtime_hosts values('47800000-0000-4000-8000-000000000001','47800000-0000-4000-8000-000000000002',repeat('a',64));
+insert into atum_private.agent_runtime_placement_hosts(computer,capacity,enabled,image,home_root,credential_binding)
+ values('47800000-0000-4000-8000-000000000001',1,true,'image:test','/owners','binding');
+select atum.agent_runtime_provision(current_setting('s.owner')::uuid,current_setting('s.agent')::uuid);
+select set_config('s.assistant',(select id::text from atum.assistants where principal=current_setting('s.agent')::uuid),true);
+select is((select count(*) from atum.matrix_executors where agent=current_setting('s.agent')::uuid),0::bigint,'Hermes admission has no desktop executor');
+insert into atum_private.first_run_google(owner,assistant,state) values(current_setting('s.owner')::uuid,current_setting('s.assistant')::uuid,'admitted');
+select is(atum.matrix_first_learning(current_setting('s.owner')::uuid,current_setting('s.assistant')::uuid,'cancel','')->>'state','in_flight','cancel cannot erase admitted learning');
+select is(atum.matrix_first_learning(current_setting('s.owner')::uuid,current_setting('s.assistant')::uuid,'admit','')->>'state','existing','repeated admission is stable');
+select is((select state from atum_private.first_run_google where owner=current_setting('s.owner')::uuid),'admitted','admitted history preserved');
+select ok(not has_function_privilege('authenticated','atum.matrix_first_learning(uuid,uuid,text,text)','execute'),'client cannot write learning authority');
+select * from finish();
+rollback;

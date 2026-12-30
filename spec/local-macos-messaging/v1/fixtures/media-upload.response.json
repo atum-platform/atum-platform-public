@@ -1,0 +1,12 @@
+{
+  "fixture_id": "media-upload-response",
+  "operation_id": "createMediaUpload",
+  "direction": "response",
+  "status": 201,
+  "body": {
+    "attachment_id": "66666666-6666-4666-8666-666666666666",
+    "upload_url": "https://storage.invalid/signed-upload-token",
+    "upload_headers": {"content-type": "image/jpeg"},
+    "expires_at": "2026-08-12T03:05:00.000Z"
+  }
+}

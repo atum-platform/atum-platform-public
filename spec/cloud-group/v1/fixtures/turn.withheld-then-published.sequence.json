@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "from": "offered",
+      "to": "claimed_full",
+      "event": "claim_full"
+    },
+    {
+      "from": "claimed_full",
+      "to": "withheld",
+      "event": "withhold"
+    },
+    {
+      "from": "withheld",
+      "to": "published_full",
+      "event": "publish_full"
+    }
+  ]
+}

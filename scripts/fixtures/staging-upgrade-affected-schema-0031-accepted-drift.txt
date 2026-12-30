@@ -1,0 +1,30 @@
+column|client_version|text|true|||
+column|device_model|text|false|||
+column|display_name|text|true|||
+column|id|uuid|true|gen_random_uuid()||
+column|installation_nonce_digest|bytea|true|||
+column|last_seen_at|timestamp with time zone|false|||
+column|os_version|text|false|||
+column|paired_at|timestamp with time zone|true|now()||
+column|pairing_id|uuid|true|||
+column|revoked_at|timestamp with time zone|false|||
+column|state|text|true|'paired'::text||
+column|unpaired_at|timestamp with time zone|false|||
+column|updated_at|timestamp with time zone|true|now()||
+column|user_id|uuid|true|||
+constraint|device_installations_check|c|true|CHECK ((((state = ANY (ARRAY['paired'::text, 'online'::text])) AND (revoked_at IS NULL) AND (unpaired_at IS NULL)) OR ((state = 'revoked'::text) AND (revoked_at IS NOT NULL) AND (unpaired_at IS NULL)) OR ((state = 'unpaired'::text) AND (revoked_at IS NOT NULL) AND (unpaired_at IS NOT NULL))))
+constraint|device_installations_client_version_check|c|true|CHECK (((char_length(client_version) >= 1) AND (char_length(client_version) <= 100) AND (client_version !~ '[[:space:]]'::text)))
+constraint|device_installations_device_model_check|c|true|CHECK (((device_model IS NULL) OR ((char_length(TRIM(BOTH FROM device_model)) >= 1) AND (char_length(TRIM(BOTH FROM device_model)) <= 100))))
+constraint|device_installations_display_name_check|c|true|CHECK (((char_length(TRIM(BOTH FROM display_name)) >= 1) AND (char_length(TRIM(BOTH FROM display_name)) <= 100)))
+constraint|device_installations_id_user_id_key|u|true|UNIQUE (id, user_id)
+constraint|device_installations_installation_nonce_digest_check|c|true|CHECK ((octet_length(installation_nonce_digest) = 32))
+constraint|device_installations_installation_nonce_digest_key|u|true|UNIQUE (installation_nonce_digest)
+constraint|device_installations_os_version_check|c|true|CHECK (((os_version IS NULL) OR ((char_length(TRIM(BOTH FROM os_version)) >= 1) AND (char_length(TRIM(BOTH FROM os_version)) <= 100))))
+constraint|device_installations_pairing_id_fkey|f|true|FOREIGN KEY (pairing_id) REFERENCES atum.device_pairings(id) ON DELETE RESTRICT
+constraint|device_installations_pairing_id_key|u|true|UNIQUE (pairing_id)
+constraint|device_installations_pkey|p|true|PRIMARY KEY (id)
+constraint|device_installations_state_check|c|true|CHECK ((state = ANY (ARRAY['paired'::text, 'online'::text, 'revoked'::text, 'unpaired'::text])))
+constraint|device_installations_user_id_fkey|f|true|FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
+function|claim_device_execution(target_credential_digest bytea, target_boot_id text, target_capabilities text[], target_client_version text, target_owner_user_ids uuid[])|f71fc7e3792d5c7114a1dcee02a1438e
+function|record_device_heartbeat(target_credential_digest bytea, target_boot_id text, target_presence text, target_client_version text, target_sent_at timestamp with time zone, target_active_execution_id uuid, target_owner_user_ids uuid[])|3ef2c373fc998d59011c5d388d44cf60
+function|resolve_device_installation(target_credential_digest bytea, required_scope text, target_owner_user_ids uuid[])|c61f305eb158c03cc230425c914eb67b

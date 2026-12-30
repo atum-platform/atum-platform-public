@@ -1,0 +1,573 @@
+{
+  "contract_id": "atum.cloud-execution",
+  "version": "2.3",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/screen.handback.json",
+    "fixtures/screen.handback.result.json",
+    "fixtures/screen.open.result.json",
+    "fixtures/screen.redeem.json",
+    "fixtures/screen.route.json",
+    "fixtures/screen.status.json",
+    "fixtures/screen.status.request.json",
+    "fixtures/screen.takeover.json",
+    "fixtures/screen.ticket.accepted.json",
+    "fixtures/screen.ticket.company-member.json",
+    "fixtures/screen.ticket.expired.json",
+    "fixtures/screen.ticket.non-owner.json",
+    "fixtures/screen.ticket.other-agent.json",
+    "fixtures/screen.ticket.reused.json",
+    "fixtures/screen.ticket.wrong-device.json",
+    "fixtures/screen.watch.json"
+  ],
+  "types": {
+    "uuid": {
+      "type": "string",
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    },
+    "timestamp_ms": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "sha256_hex": {
+      "type": "string",
+      "pattern": "[0-9a-f]{64}"
+    },
+    "b64u_sha256": {
+      "type": "string",
+      "pattern": "[A-Za-z0-9_-]{43}"
+    },
+    "room_id": {
+      "type": "string",
+      "min": 2,
+      "max": 1024,
+      "pattern": "![!-~]+"
+    },
+    "event_id": {
+      "type": "string",
+      "min": 2,
+      "max": 1024,
+      "pattern": "[$][!-~]+"
+    },
+    "user_id": {
+      "type": "string",
+      "min": 4,
+      "max": 1024,
+      "pattern": "@[!-9;-~]+:[!-~]+"
+    },
+    "device_id": {
+      "type": "string",
+      "min": 1,
+      "max": 255,
+      "pattern": "[!-~]+"
+    },
+    "json_value": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additional": true
+        },
+        {
+          "type": "array",
+          "items": {
+            "ref": "json_value"
+          }
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "binding": {
+      "type": "object",
+      "required": {
+        "ownerUserId": {
+          "ref": "user_id"
+        },
+        "agentPrincipal": {
+          "ref": "uuid"
+        },
+        "computerId": {
+          "ref": "uuid"
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "required": {
+        "running": {
+          "type": "boolean"
+        },
+        "holder": {
+          "enum": [
+            "agent",
+            "human"
+          ]
+        },
+        "controlRevision": {
+          "ref": "timestamp_ms"
+        },
+        "viewerHasControl": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ticket": {
+      "type": "object",
+      "required": {
+        "ticket": {
+          "ref": "b64u_sha256"
+        },
+        "sessionId": {
+          "ref": "uuid"
+        },
+        "mode": {
+          "enum": [
+            "watch",
+            "control"
+          ]
+        },
+        "binding": {
+          "ref": "binding"
+        },
+        "viewerDeviceId": {
+          "type": "string",
+          "min": 1,
+          "max": 255
+        },
+        "issuedAt": {
+          "ref": "timestamp_ms"
+        },
+        "expiresAt": {
+          "ref": "timestamp_ms"
+        }
+      }
+    }
+  },
+  "base": {
+    "contract": "atum.cloud-execution/2.2",
+    "path": "spec/cloud-execution/v2.2",
+    "sha256": "35d94a709b80f0f3a8fd918e61180d5c71da89042659c9d0a94b893886328886",
+    "rule": "DR-3 native screen overlay. Use screen.* for native browser viewing and takeover."
+  },
+  "row": "2026-11-28 Agent browser S2 contract",
+  "directions": {
+    "conformance": {
+      "description": "Viewer request, result or conformance vector"
+    }
+  },
+  "messages": {
+    "screen.route": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "display": {
+            "const": "hermes_bot_desktop_v1"
+          },
+          "stream": {
+            "const": "rfb"
+          },
+          "transport": {
+            "const": "authenticated_device_hub_tunnel"
+          },
+          "publicEndpoint": {
+            "const": false
+          }
+        }
+      }
+    },
+    "screen.open": {
+      "direction": "conformance",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "op": {
+                "const": "open"
+              },
+              "ownerPrincipal": {
+                "ref": "uuid"
+              },
+              "agentPrincipal": {
+                "ref": "uuid"
+              },
+              "accessToken": {
+                "type": "string",
+                "min": 1,
+                "max": 4096
+              },
+              "mode": {
+                "const": "watch"
+              }
+            },
+            "optional": {
+              "sessionId": {
+                "ref": "uuid"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "op": {
+                "const": "open"
+              },
+              "ownerPrincipal": {
+                "ref": "uuid"
+              },
+              "agentPrincipal": {
+                "ref": "uuid"
+              },
+              "accessToken": {
+                "type": "string",
+                "min": 1,
+                "max": 4096
+              },
+              "sessionId": {
+                "ref": "uuid"
+              },
+              "expectedControlRevision": {
+                "ref": "timestamp_ms"
+              },
+              "mode": {
+                "const": "control"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "screen.status.request": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "op": {
+            "const": "status"
+          },
+          "ownerPrincipal": {
+            "ref": "uuid"
+          },
+          "agentPrincipal": {
+            "ref": "uuid"
+          },
+          "accessToken": {
+            "type": "string",
+            "min": 1,
+            "max": 4096
+          }
+        },
+        "optional": {
+          "sessionId": {
+            "ref": "uuid"
+          }
+        }
+      }
+    },
+    "screen.status": {
+      "direction": "conformance",
+      "schema": {
+        "ref": "status"
+      }
+    },
+    "screen.open.result": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "viewer": {
+            "ref": "ticket"
+          },
+          "status": {
+            "ref": "status"
+          }
+        }
+      }
+    },
+    "screen.release": {
+      "direction": "conformance",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "op": {
+                "const": "release"
+              },
+              "ownerPrincipal": {
+                "ref": "uuid"
+              },
+              "agentPrincipal": {
+                "ref": "uuid"
+              },
+              "accessToken": {
+                "type": "string",
+                "min": 1,
+                "max": 4096
+              },
+              "sessionId": {
+                "ref": "uuid"
+              },
+              "expectedControlRevision": {
+                "ref": "timestamp_ms"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "op": {
+                "const": "handback"
+              },
+              "ownerPrincipal": {
+                "ref": "uuid"
+              },
+              "agentPrincipal": {
+                "ref": "uuid"
+              },
+              "accessToken": {
+                "type": "string",
+                "min": 1,
+                "max": 4096
+              },
+              "sessionId": {
+                "ref": "uuid"
+              },
+              "expectedControlRevision": {
+                "ref": "timestamp_ms"
+              },
+              "askEventId": {
+                "type": "string",
+                "min": 2,
+                "max": 512,
+                "pattern": "[$][^\\s]+"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "op": {
+                "const": "force_release"
+              },
+              "ownerPrincipal": {
+                "ref": "uuid"
+              },
+              "agentPrincipal": {
+                "ref": "uuid"
+              },
+              "accessToken": {
+                "type": "string",
+                "min": 1,
+                "max": 4096
+              },
+              "expectedControlRevision": {
+                "ref": "timestamp_ms"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "screen.release.result": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "released": {
+            "const": true
+          },
+          "status": {
+            "ref": "status"
+          }
+        },
+        "optional": {
+          "continuation": {
+            "type": "object",
+            "required": {
+              "askEventId": {
+                "type": "string",
+                "min": 2,
+                "max": 512,
+                "pattern": "[$][^\\s]+"
+              },
+              "roomId": {
+                "type": "string",
+                "min": 2,
+                "max": 512,
+                "pattern": "![^\\s]+"
+              },
+              "transactionId": {
+                "ref": "b64u_sha256"
+              }
+            }
+          }
+        }
+      }
+    },
+    "screen.redeem": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "op": {
+            "const": "redeem"
+          },
+          "accessToken": {
+            "type": "string",
+            "min": 1,
+            "max": 4096
+          },
+          "ticket": {
+            "ref": "b64u_sha256"
+          }
+        }
+      }
+    },
+    "screen.ticket.vector": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "viewer": {
+            "ref": "ticket"
+          },
+          "context": {
+            "type": "object",
+            "required": {
+              "ownerUserId": {
+                "ref": "user_id"
+              },
+              "agentPrincipal": {
+                "ref": "uuid"
+              },
+              "computerId": {
+                "ref": "uuid"
+              },
+              "viewerDeviceId": {
+                "type": "string",
+                "min": 1,
+                "max": 255
+              },
+              "now": {
+                "ref": "timestamp_ms"
+              },
+              "used": {
+                "type": "boolean"
+              }
+            }
+          },
+          "admission": {
+            "enum": [
+              "accepted",
+              "wrong_owner",
+              "wrong_agent",
+              "wrong_computer",
+              "wrong_device",
+              "reused",
+              "expired"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": [
+    {
+      "file": "fixtures/screen.route.json",
+      "message": "screen.route",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/screen.watch.json",
+      "message": "screen.open",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/screen.takeover.json",
+      "message": "screen.open",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/screen.status.request.json",
+      "message": "screen.status.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/screen.status.json",
+      "message": "screen.status",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/screen.open.result.json",
+      "message": "screen.open.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/screen.handback.json",
+      "message": "screen.release",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/screen.handback.result.json",
+      "message": "screen.release.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/screen.redeem.json",
+      "message": "screen.redeem",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/screen.ticket.accepted.json",
+      "message": "screen.ticket.vector",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/screen.ticket.non-owner.json",
+      "message": "screen.ticket.vector",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/screen.ticket.company-member.json",
+      "message": "screen.ticket.vector",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/screen.ticket.other-agent.json",
+      "message": "screen.ticket.vector",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/screen.ticket.reused.json",
+      "message": "screen.ticket.vector",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/screen.ticket.expired.json",
+      "message": "screen.ticket.vector",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/screen.ticket.wrong-device.json",
+      "message": "screen.ticket.vector",
+      "expect": "accept"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "acknowledgement": {
+    "meta": {
+      "deviceServiceId": "15151515-1515-4515-8515-151515151515",
+      "signer": "device_identity",
+      "signerKeyId": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "sequence": 4,
+      "issuedAt": 1799999999000,
+      "expiresAt": 1800000015000,
+      "nonce": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "signature": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+    },
+    "removalId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "deviceId": "15151515-1515-4515-8515-151515151515",
+    "acknowledgedAt": 1800000000000,
+    "scope": {
+      "kind": "sites",
+      "sitesDigest": "HSj1ZVCownrlVgkuBR5Ui-G8gNWhhzKuJ6h4Q0i98gw",
+      "siteCount": 1
+    },
+    "valuesRecorded": false
+  },
+  "trusted": {
+    "removalId": "13131313-1313-4313-8313-131313131313",
+    "scope": {
+      "kind": "sites",
+      "sitesDigest": "HSj1ZVCownrlVgkuBR5Ui-G8gNWhhzKuJ6h4Q0i98gw",
+      "siteCount": 1
+    },
+    "pendingAcknowledgements": [
+      "15151515-1515-4515-8515-151515151515"
+    ],
+    "ackSequenceFloors": [
+      {
+        "deviceId": "15151515-1515-4515-8515-151515151515",
+        "sequence": 4
+      }
+    ],
+    "verifiedSignature": {
+      "valid": true,
+      "signerState": "active",
+      "deviceServiceId": "15151515-1515-4515-8515-151515151515",
+      "signerKeyId": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+  },
+  "expect": {
+    "outcome": "refused",
+    "reason": "wrong_removal"
+  }
+}

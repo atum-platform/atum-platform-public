@@ -1,0 +1,23 @@
+{
+  "room_ref": "!panel-context-0672:chat.example",
+  "event_ref": "$panel-context-0672",
+  "source_kind": "message",
+  "admitted_room_ref": "!panel-context-0672:chat.example",
+  "draft": {
+    "sender_principal_ref": "@panel_person_0672:atumplatform.com",
+    "display_name": "Panel Person 0672",
+    "timestamp": 1766391000,
+    "kind": "text",
+    "text": "Tóm tắt giúp mình nhé",
+    "panel_context": {
+      "surface": "panel",
+      "route_id": "reports",
+      "path": "/bao-cao/3f2b6c1e-7a54-4d0e-9a51-0c2f6d1b8e77",
+      "entity": {
+        "kind": "report",
+        "id": "3f2b6c1e-7a54-4d0e-9a51-0c2f6d1b8e77",
+        "label": "Báo cáo tuần 51"
+      }
+    }
+  }
+}

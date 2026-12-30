@@ -1,0 +1,27 @@
+[Unit]
+Description=Atum account-bound live chat collector daemon (%i)
+After=network-online.target
+Wants=network-online.target
+# Never give up permanently on transient crashes (Postgres restart, network flap).
+# Exponential restart backoff below bounds churn.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=atum-memory
+Group=atum-memory
+WorkingDirectory=/opt/atum/platform
+EnvironmentFile=/etc/atum/memory-collector/%i.env
+ExecStart=/usr/bin/node --experimental-strip-types scripts/matrix-authority/memory-collector-once.mjs --record /etc/atum/memory-collector/%i.json --daemon
+Restart=on-failure
+RestartSec=15
+RestartSteps=5
+RestartMaxDelaySec=120
+TimeoutStopSec=30
+KillMode=control-group
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

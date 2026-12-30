@@ -1,0 +1,27 @@
+{
+  "message": "owner.home.move.request",
+  "meta": {
+    "requestId": "44444444-4444-4444-8444-444444444444",
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "signer": "owner_client",
+    "signerKeyId": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "sequence": 12,
+    "issuedAt": 1800000000000,
+    "expiresAt": 1800000015000,
+    "nonce": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "signature": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "surface": "desktop",
+    "authenticatedChannel": "desktop"
+  },
+  "authenticated": {
+    "ownerUserId": "@owner:atum.example",
+    "surface": "desktop",
+    "nowPlatform": 1800000000000
+  },
+  "resolvedKey": {
+    "state": "active",
+    "ownerUserId": "@other:atum.example",
+    "signerKeyId": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "signatureValid": true
+  }
+}

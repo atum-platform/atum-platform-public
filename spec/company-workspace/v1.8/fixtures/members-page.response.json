@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 9,
+  "collection": "members",
+  "items": [
+    {
+      "memberRef": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "role": "owner",
+      "state": "active",
+      "admissionEpoch": 1
+    }
+  ],
+  "nextCursor": "eyJ2IjoxfQ"
+}

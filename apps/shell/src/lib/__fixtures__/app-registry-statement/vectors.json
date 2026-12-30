@@ -1,0 +1,1505 @@
+{
+  "profile": "atum.app-registry-statement-vectors/1",
+  "contract": "docs/operations/app-registration.md, section \"Registry approval contract (frozen, not yet enforced)\"",
+  "note": "Frozen vectors for atum.app-registration-approval/1. `statement` is the exact signed text. Every signature is reproducible: sign with the named RFC 8032 test key over the named domain prefix followed by the UTF-8 bytes of the statement named by `over` (`self` is the case's own statement), then apply `signature_mutation`. The keys are the public RFC 8032 section 7.1 test keys and protect nothing.",
+  "signing": {
+    "algorithm": "Ed25519, pure (no prehash)",
+    "domain_prefix_hex": {
+      "standard": "6174756d2e6170702d726567697374726174696f6e2d617070726f76616c2e763100",
+      "separator_01": "6174756d2e6170702d726567697374726174696f6e2d617070726f76616c2e763101",
+      "text_v2": "6174756d2e6170702d726567697374726174696f6e2d617070726f76616c2e763200",
+      "none": ""
+    },
+    "keys": {
+      "a": {
+        "source": "RFC 8032 section 7.1 TEST 1",
+        "seed_hex": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+        "public_key": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo"
+      },
+      "b": {
+        "source": "RFC 8032 section 7.1 TEST 2",
+        "seed_hex": "4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb",
+        "public_key": "PUAXw-hDiVqStwqnTRt-vJyYLM8uxJaMwM1V8Sr0Zgw"
+      }
+    }
+  },
+  "trust": {
+    "text": "{\"profile\":\"atum.app-registry-trust/1\",\"environment\":\"atum-prod\",\"project\":\"vectorprojectref01\",\"keys\":[{\"key_id\":\"reg-vector-a\",\"public_key\":\"11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo\",\"state\":\"signing\"},{\"key_id\":\"reg-vector-b\",\"public_key\":\"PUAXw-hDiVqStwqnTRt-vJyYLM8uxJaMwM1V8Sr0Zgw\",\"state\":\"verify_only\"}],\"revoked_approvals\":[\"0a000000-0000-4000-8000-0000000000ff\"]}",
+    "generation": "5924a322269e319cd23841d70b81e6cacf84d9c6be14ab6b85c3d46a87bf123a"
+  },
+  "cases": [
+    {
+      "name": "valid_remote",
+      "rule": "accepted",
+      "note": "A remote runtime, operator origin, stored row equal to the statement.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "Jpphz0VK9WE4WDpAJfgLS0BkBvlucZ80ckSCT5ONrTA--zzqNFRU7JEiir5R9e0EbaqurJPijKpwUgddaYADBg",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": {
+        "approval_id": "0a000000-0000-4000-8000-000000000001",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "generation": 1,
+        "supersedes": null,
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "key_id": "reg-vector-a",
+        "signer": "vector-signer",
+        "statement_sha256": "660a8293e7f35506f2afa462418fc2b7a593f735596d47a995c389bc01b34f0c"
+      },
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "valid_internal_null_url",
+      "rule": "accepted",
+      "note": "An internal runtime with a null URL, legacy_backfill origin with a null review_digest, checked before any row exists.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000002\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000002\",\"approval_id\":\"0a000000-0000-4000-8000-000000000002\",\"config_digest\":\"3855d22664b17086b7397a3315c8c18605b71fb46dbcb0a619f610e1e820e367\",\"declarations_digest\":\"cfb91ecbd6f70a5751a1e2c971264fa9a911d07486f35567745c1fd680631b94\",\"environment\":\"atum-prod\",\"evidence_digest\":\"57406b01dd114e825e3e77573c70932001c14b7c8d817658f1f8bb4e6af4392c\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"34aad9b2f52b3e0b0d3ef6107eb940c8f25c24bdd234ca3772a7d60b794f4b10\",\"origin\":\"legacy_backfill\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":null,\"runtime_base_url\":null,\"runtime_kind\":\"internal\",\"signer\":\"vector-signer\",\"slug\":\"vectorinternal\",\"supersedes\":null}",
+      "signature": "iEvzL3GYECqdIa4m5QA1mEAcnOIR5z4cexBbSPMrZapoRWFJIiXpgYzkcOPI7Js8RxlY0xMlGTDaH25U4pN0Dg",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorinternal",
+        "app_id": "0b000000-0000-4000-8000-000000000002",
+        "app_version_id": "0c000000-0000-4000-8000-000000000002",
+        "manifest_digest": "34aad9b2f52b3e0b0d3ef6107eb940c8f25c24bdd234ca3772a7d60b794f4b10",
+        "runtime_kind": "internal",
+        "runtime_base_url": null,
+        "protocol_version": 0,
+        "config_digest": "3855d22664b17086b7397a3315c8c18605b71fb46dbcb0a619f610e1e820e367",
+        "declarations_digest": "cfb91ecbd6f70a5751a1e2c971264fa9a911d07486f35567745c1fd680631b94",
+        "evidence_digest": "57406b01dd114e825e3e77573c70932001c14b7c8d817658f1f8bb4e6af4392c"
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "valid_second_generation_verify_only_key",
+      "rule": "accepted",
+      "note": "A second generation that supersedes the first, signed by the verify_only key.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000003\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":2,\"issued_at\":\"2026-12-15T08:30:00Z\",\"key_id\":\"reg-vector-b\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"submission\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":\"0a000000-0000-4000-8000-000000000001\"}",
+      "signature": "6wlAnIfKzfah8cdZBJHm-JcMFqpr-eWh4OnGkYt-glGAutTstchbvU9DXil1hQGroXfnDazpdw_opObApxkBBg",
+      "signing": {
+        "key": "b",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": {
+        "approval_id": "0a000000-0000-4000-8000-000000000003",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "generation": 2,
+        "supersedes": "0a000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "key_id": "reg-vector-b",
+        "signer": "vector-signer",
+        "statement_sha256": "b2bef5c9b7d38ce9a44a5cdf38ba8b2c81437e503223d7dfeedc741a8c1b4a21"
+      },
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "trailing_newline",
+      "rule": "1 canonical",
+      "note": "The signature is valid over these exact bytes; the text is not its own canonical JSON.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}\n",
+      "signature": "ILLTjrXGiPhZGUDVgWmABqaxMEvvFqQYzIrO3mZwu-KYxgLDdr6b_qKyjXUUmAhxIJFIEuJORvKq5r0Nf7xMAA",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_signature_invalid",
+        "detail": "statement_not_canonical"
+      }
+    },
+    {
+      "name": "reordered_keys",
+      "rule": "1 canonical",
+      "note": "Same members, with profile first instead of in sorted position.",
+      "statement": "{\"profile\":\"atum.app-registration-approval/1\",\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "k8qLserOytUjdArWKLKsubMGpG69jRwbD7eP9u4Q673dsOP_42H9uDNZEkbUIxYYD7Q304o0067zf0v3AqCAAg",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_signature_invalid",
+        "detail": "statement_not_canonical"
+      }
+    },
+    {
+      "name": "insignificant_whitespace",
+      "rule": "1 canonical",
+      "note": "One space after the first colon.",
+      "statement": "{\"app_id\": \"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "p0WZcnUu1yOLLNzXDVG57c8STr1viMEK5iWosBhIzXjW3LE4ZL_FiemrW58f6PuFWS6Epk5A_Qnr4G6st1aiAA",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_signature_invalid",
+        "detail": "statement_not_canonical"
+      }
+    },
+    {
+      "name": "duplicate_key",
+      "rule": "1 canonical",
+      "note": "generation appears twice with the same value.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "-K-3e_O_ul9bhNZ40YVzo9atZQdbpMWIeDnc92GO4eY96e8xW4PxS4jba9Ux6UnsIiB1_4b9cFFyGkj7hSXnBA",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_signature_invalid",
+        "detail": "statement_not_canonical"
+      }
+    },
+    {
+      "name": "number_not_shortest_form",
+      "rule": "1 canonical",
+      "note": "generation written as 1.0.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1.0,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "EiQG6STDd7BFwpwoCgTIh-17ko1zG1eDG6bUOQJl7PmPGxM9HaxrVZwceXlO_hUElSeaG2XMS_IkV9rqJtFhAw",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_signature_invalid",
+        "detail": "statement_not_canonical"
+      }
+    },
+    {
+      "name": "byte_order_mark",
+      "rule": "1 canonical",
+      "note": "A leading U+FEFF.",
+      "statement": "\ufeff{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "TtwL8q5eaBLyFIGhoj3l6iCicMjAQCVl9wxsIqfVukFParg2E5-fsELfOqDb9Xu17geRH5oLe9cW6eIdF9nmCw",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_signature_invalid",
+        "detail": "statement_bom"
+      }
+    },
+    {
+      "name": "unknown_key",
+      "rule": "2 schema",
+      "note": "Canonical text with one extra member.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"note\":\"extra\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "kuemJrzlN-rayA83aMTTabYbCH6TTRwYL5xsVrxzLB-UX6YUHJrmjHmK5KLT6xbHR1fA2cQeTvks1L1Kbk-CDQ",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_signature_invalid",
+        "detail": "statement_schema"
+      }
+    },
+    {
+      "name": "missing_key",
+      "rule": "2 schema",
+      "note": "Canonical text without issued_at.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "04bD9oUzIiTcxBqYnPg21SqQRz9rubFkk18DS6P_VVWvq2hNOE1OTTEFl9-vibve_YmQFO4F29f-d4C8ve-EDQ",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_signature_invalid",
+        "detail": "statement_schema"
+      }
+    },
+    {
+      "name": "internal_runtime_with_url",
+      "rule": "2 schema",
+      "note": "runtime_kind internal with a URL present.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000002\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000002\",\"approval_id\":\"0a000000-0000-4000-8000-000000000002\",\"config_digest\":\"3855d22664b17086b7397a3315c8c18605b71fb46dbcb0a619f610e1e820e367\",\"declarations_digest\":\"cfb91ecbd6f70a5751a1e2c971264fa9a911d07486f35567745c1fd680631b94\",\"environment\":\"atum-prod\",\"evidence_digest\":\"57406b01dd114e825e3e77573c70932001c14b7c8d817658f1f8bb4e6af4392c\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"34aad9b2f52b3e0b0d3ef6107eb940c8f25c24bdd234ca3772a7d60b794f4b10\",\"origin\":\"legacy_backfill\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":null,\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"internal\",\"signer\":\"vector-signer\",\"slug\":\"vectorinternal\",\"supersedes\":null}",
+      "signature": "A8f4huPXJp4vKrp8j1B36LxMognmGE_SdilHx1SK8norhhVLwnpCdTnUhI_cs0pQCIRHdusfT1I-0JPvKbncAA",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorinternal",
+        "app_id": "0b000000-0000-4000-8000-000000000002",
+        "app_version_id": "0c000000-0000-4000-8000-000000000002",
+        "manifest_digest": "34aad9b2f52b3e0b0d3ef6107eb940c8f25c24bdd234ca3772a7d60b794f4b10",
+        "runtime_kind": "internal",
+        "runtime_base_url": null,
+        "protocol_version": 0,
+        "config_digest": "3855d22664b17086b7397a3315c8c18605b71fb46dbcb0a619f610e1e820e367",
+        "declarations_digest": "cfb91ecbd6f70a5751a1e2c971264fa9a911d07486f35567745c1fd680631b94",
+        "evidence_digest": "57406b01dd114e825e3e77573c70932001c14b7c8d817658f1f8bb4e6af4392c"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_signature_invalid",
+        "detail": "statement_schema"
+      }
+    },
+    {
+      "name": "remote_runtime_without_url",
+      "rule": "2 schema",
+      "note": "runtime_kind remote with a null URL.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":null,\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "Wf6H7GvWxIAfi5eGvl3J3cXkA1H3mWTaSM--UiVN7-uXcBl6sGJZtdpdzkCQRklw7P44x5VB6iQf-AnZXw3gAg",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_signature_invalid",
+        "detail": "statement_schema"
+      }
+    },
+    {
+      "name": "legacy_backfill_with_review_digest",
+      "rule": "2 schema",
+      "note": "legacy_backfill must carry a null review_digest.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000002\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000002\",\"approval_id\":\"0a000000-0000-4000-8000-000000000002\",\"config_digest\":\"3855d22664b17086b7397a3315c8c18605b71fb46dbcb0a619f610e1e820e367\",\"declarations_digest\":\"cfb91ecbd6f70a5751a1e2c971264fa9a911d07486f35567745c1fd680631b94\",\"environment\":\"atum-prod\",\"evidence_digest\":\"57406b01dd114e825e3e77573c70932001c14b7c8d817658f1f8bb4e6af4392c\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"34aad9b2f52b3e0b0d3ef6107eb940c8f25c24bdd234ca3772a7d60b794f4b10\",\"origin\":\"legacy_backfill\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"bcf7690127d5b0c019c22e0472b2bb4e8d98784c6e7414f29436513a1c60853f\",\"runtime_base_url\":null,\"runtime_kind\":\"internal\",\"signer\":\"vector-signer\",\"slug\":\"vectorinternal\",\"supersedes\":null}",
+      "signature": "A18v0k5tAgLf42J3LJBDA3cPkRYAJYsYdi2iChpT9biV0cCp6OlVkxd9ysOMa41_C3prms6j4OLPhscqFhTzCg",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorinternal",
+        "app_id": "0b000000-0000-4000-8000-000000000002",
+        "app_version_id": "0c000000-0000-4000-8000-000000000002",
+        "manifest_digest": "34aad9b2f52b3e0b0d3ef6107eb940c8f25c24bdd234ca3772a7d60b794f4b10",
+        "runtime_kind": "internal",
+        "runtime_base_url": null,
+        "protocol_version": 0,
+        "config_digest": "3855d22664b17086b7397a3315c8c18605b71fb46dbcb0a619f610e1e820e367",
+        "declarations_digest": "cfb91ecbd6f70a5751a1e2c971264fa9a911d07486f35567745c1fd680631b94",
+        "evidence_digest": "57406b01dd114e825e3e77573c70932001c14b7c8d817658f1f8bb4e6af4392c"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_signature_invalid",
+        "detail": "statement_schema"
+      }
+    },
+    {
+      "name": "operator_without_review_digest",
+      "rule": "2 schema",
+      "note": "operator and submission origins must carry a review_digest.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":null,\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "lgsoB0BC-WAphqdCtlODrdMK6rft-xRHMHj98rlqnZBMo5iU4N3ilE_bpY1XMnKOIH3J6DcJmF5oZaCVG4gcAA",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_signature_invalid",
+        "detail": "statement_schema"
+      }
+    },
+    {
+      "name": "uppercase_uuid",
+      "rule": "2 schema",
+      "note": "Identifiers are the lower-case text the database prints.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0A000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "VZSUWRP9_q4GM8YFjB19HlP9A0vrk_Y6G-QrExteg3sm8T-mAAb0KsAO8dcuDFVFZRg6K6zzU6qunhXFF54JCQ",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_signature_invalid",
+        "detail": "statement_schema"
+      }
+    },
+    {
+      "name": "issued_at_with_fraction",
+      "rule": "2 schema",
+      "note": "issued_at carries no fractional seconds.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00.000Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "PwgXbueKesQ_GcTjAzPWr7VvTrcUDISU2GM_r9dgb6Qby9mvoYlM1YzOMCY1UMdGAHhGfddAV9DxCXPvZ3frCA",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_signature_invalid",
+        "detail": "statement_schema"
+      }
+    },
+    {
+      "name": "signature_63_bytes",
+      "rule": "3 encoding",
+      "note": "The valid signature cut to 63 bytes (84 characters).",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "Jpphz0VK9WE4WDpAJfgLS0BkBvlucZ80ckSCT5ONrTA--zzqNFRU7JEiir5R9e0EbaqurJPijKpwUgddaYAD",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": "truncate_to_63_bytes"
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_signature_invalid",
+        "detail": "signature_encoding"
+      }
+    },
+    {
+      "name": "signature_padding_characters",
+      "rule": "3 encoding",
+      "note": "The valid signature with == appended.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "Jpphz0VK9WE4WDpAJfgLS0BkBvlucZ80ckSCT5ONrTA--zzqNFRU7JEiir5R9e0EbaqurJPijKpwUgddaYADBg==",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": "append_padding"
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_signature_invalid",
+        "detail": "signature_encoding"
+      }
+    },
+    {
+      "name": "signature_noncanonical_final_character",
+      "rule": "3 encoding",
+      "note": "The final character changed so the unused low bits are set; it decodes to the same 64 bytes and does not re-encode to itself.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "Jpphz0VK9WE4WDpAJfgLS0BkBvlucZ80ckSCT5ONrTA--zzqNFRU7JEiir5R9e0EbaqurJPijKpwUgddaYADBh",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": "noncanonical_final_character"
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_signature_invalid",
+        "detail": "signature_encoding"
+      }
+    },
+    {
+      "name": "wrong_domain_separator_byte",
+      "rule": "4 signature",
+      "note": "Signed with 0x01 between the domain and the statement instead of 0x00.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "Oyd1zu5QumMjxSYQ3zsKRCq5gcVf9aSKw5ksNkIvzYbfsHm5fhr_e5J4gjRnw4QVodNQ5DkfObRCymRG9Z6ZAw",
+      "signing": {
+        "key": "a",
+        "domain": "separator_01",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_signature_invalid",
+        "detail": "signature_mismatch"
+      }
+    },
+    {
+      "name": "wrong_domain_text",
+      "rule": "4 signature",
+      "note": "Signed under the domain atum.app-registration-approval.v2.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "9RKBYG6VYR2XeBKOoOEaoAdYwK8dgj_gbPzyGkHHvG8sVE36Xmc2rnv3apj3g0WknnHMZrFlw59PCfWNmXxvAw",
+      "signing": {
+        "key": "a",
+        "domain": "text_v2",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_signature_invalid",
+        "detail": "signature_mismatch"
+      }
+    },
+    {
+      "name": "no_domain_prefix",
+      "rule": "4 signature",
+      "note": "Signed over the bare statement bytes.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "NHoPtUnspRaB2lyVbPVumNXgL8a-ApNC55lva1yHu5QsaJW2JoAzTfuFLMBJcI_TEeHpsDNP9YNmaX1XW8FUDg",
+      "signing": {
+        "key": "a",
+        "domain": "none",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_signature_invalid",
+        "detail": "signature_mismatch"
+      }
+    },
+    {
+      "name": "statement_changed_after_signing",
+      "rule": "4 signature",
+      "note": "The signature of valid_remote presented with a statement whose runtime URL was changed.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://other.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "Jpphz0VK9WE4WDpAJfgLS0BkBvlucZ80ckSCT5ONrTA--zzqNFRU7JEiir5R9e0EbaqurJPijKpwUgddaYADBg",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "valid_remote",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://other.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_signature_invalid",
+        "detail": "signature_mismatch"
+      }
+    },
+    {
+      "name": "signed_by_other_trusted_key",
+      "rule": "4 signature",
+      "note": "The statement names key a; key b signed it.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "2K_2MU16Kq370OdBWZgxq3SToGoFLmNNG8yk-1-okAXHuXCfFxuiBh_RATdgUxtUTv-28coAanaM0g1a_81oCg",
+      "signing": {
+        "key": "b",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_signature_invalid",
+        "detail": "signature_mismatch"
+      }
+    },
+    {
+      "name": "unknown_key_id",
+      "rule": "trust",
+      "note": "A valid statement naming a key the trust configuration does not list.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-unlisted\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "79mIIHS7ny4l4so8LGluqYTYNzbP9q0OKIr7bVlYUyNkISgIqR_G0ezIwOHHcVUuBGhxwNXfABjPVSjv5OOuBQ",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_key_unknown",
+        "detail": "key_unknown"
+      }
+    },
+    {
+      "name": "revoked_approval",
+      "rule": "trust",
+      "note": "The signed approval_id is in revoked_approvals.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-0000000000ff\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "V2xoRYj3Yj5grAx98xPP4ofJTlSJq175eDQSWx8-UQaAtv9CbQJHpPMZifxZwIsuAwS-_BeNMsfKUnnSqbewDQ",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_approval_revoked",
+        "detail": "approval_revoked"
+      }
+    },
+    {
+      "name": "revoked_approval_stored",
+      "rule": "trust",
+      "note": "The same revoked statement with a faithful stored row.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-0000000000ff\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "V2xoRYj3Yj5grAx98xPP4ofJTlSJq175eDQSWx8-UQaAtv9CbQJHpPMZifxZwIsuAwS-_BeNMsfKUnnSqbewDQ",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": {
+        "approval_id": "0a000000-0000-4000-8000-0000000000ff",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "generation": 1,
+        "supersedes": null,
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "key_id": "reg-vector-a",
+        "signer": "vector-signer",
+        "statement_sha256": "a447f504d3b3acf94b261788ade9328d782d27306a2070b9ca15ed269bf0aa2b"
+      },
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_approval_revoked",
+        "detail": "approval_revoked"
+      }
+    },
+    {
+      "name": "revoked_approval_row_relabelled",
+      "rule": "row",
+      "note": "The revoked statement stored under a different row id. Row equality refuses it; a relabelled row never reaches the deny list as a different id.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-0000000000ff\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "V2xoRYj3Yj5grAx98xPP4ofJTlSJq175eDQSWx8-UQaAtv9CbQJHpPMZifxZwIsuAwS-_BeNMsfKUnnSqbewDQ",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": {
+        "approval_id": "0a000000-0000-4000-8000-0000000000aa",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "generation": 1,
+        "supersedes": null,
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "key_id": "reg-vector-a",
+        "signer": "vector-signer",
+        "statement_sha256": "a447f504d3b3acf94b261788ade9328d782d27306a2070b9ca15ed269bf0aa2b"
+      },
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_statement_mismatch",
+        "detail": "row_mismatch:approval_id"
+      }
+    },
+    {
+      "name": "row_approval_id_differs",
+      "rule": "row",
+      "note": "The row's approval_id column is not the signed approval_id.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "Jpphz0VK9WE4WDpAJfgLS0BkBvlucZ80ckSCT5ONrTA--zzqNFRU7JEiir5R9e0EbaqurJPijKpwUgddaYADBg",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": {
+        "approval_id": "0a000000-0000-4000-8000-0000000000aa",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "generation": 1,
+        "supersedes": null,
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "key_id": "reg-vector-a",
+        "signer": "vector-signer",
+        "statement_sha256": "660a8293e7f35506f2afa462418fc2b7a593f735596d47a995c389bc01b34f0c"
+      },
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_statement_mismatch",
+        "detail": "row_mismatch:approval_id"
+      }
+    },
+    {
+      "name": "row_generation_differs",
+      "rule": "row",
+      "note": "The row's generation column is not the signed generation.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "Jpphz0VK9WE4WDpAJfgLS0BkBvlucZ80ckSCT5ONrTA--zzqNFRU7JEiir5R9e0EbaqurJPijKpwUgddaYADBg",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": {
+        "approval_id": "0a000000-0000-4000-8000-000000000001",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "generation": 2,
+        "supersedes": null,
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "key_id": "reg-vector-a",
+        "signer": "vector-signer",
+        "statement_sha256": "660a8293e7f35506f2afa462418fc2b7a593f735596d47a995c389bc01b34f0c"
+      },
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_statement_mismatch",
+        "detail": "row_mismatch:generation"
+      }
+    },
+    {
+      "name": "row_statement_digest_differs",
+      "rule": "row",
+      "note": "statement_sha256 is not the digest of the statement text.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "Jpphz0VK9WE4WDpAJfgLS0BkBvlucZ80ckSCT5ONrTA--zzqNFRU7JEiir5R9e0EbaqurJPijKpwUgddaYADBg",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": {
+        "approval_id": "0a000000-0000-4000-8000-000000000001",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "generation": 1,
+        "supersedes": null,
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "key_id": "reg-vector-a",
+        "signer": "vector-signer",
+        "statement_sha256": "322d9892eafcbde49b1d108276c3cc3b6864d3eced99361353f589bb4a1e73c3"
+      },
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_statement_mismatch",
+        "detail": "row_mismatch:statement_sha256"
+      }
+    },
+    {
+      "name": "wrong_environment",
+      "rule": "binding",
+      "note": "Validly signed for atum-nonprod; the trust configuration is atum-prod.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-nonprod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "bFXD_YwtflzXBMnxjK0Gt9WTO1p9nS5ix-fuPG7F1mMxBTU0_Yj8JSOr_hWuoKofZLXyJoTjSxM0R8kq_901CA",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_statement_mismatch",
+        "detail": "environment_mismatch"
+      }
+    },
+    {
+      "name": "wrong_project",
+      "rule": "binding",
+      "note": "Validly signed for another project.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"otherprojectref02\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "BNPHf1m_o3OGjwo2LAUemMsau5cf37RjA5iAXvYIUeACIXMp9LpauAFuSHz2ZiO9jdQAqD83TQyaaml1JMuCCQ",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_statement_mismatch",
+        "detail": "project_mismatch"
+      }
+    },
+    {
+      "name": "live_runtime_url_differs",
+      "rule": "binding",
+      "note": "The live tuple's runtime URL is not the approved one.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "Jpphz0VK9WE4WDpAJfgLS0BkBvlucZ80ckSCT5ONrTA--zzqNFRU7JEiir5R9e0EbaqurJPijKpwUgddaYADBg",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://other.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_statement_mismatch",
+        "detail": "tuple_mismatch:runtime_base_url"
+      }
+    },
+    {
+      "name": "live_evidence_digest_differs",
+      "rule": "binding",
+      "note": "The live tuple differs only in evidence_digest.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "Jpphz0VK9WE4WDpAJfgLS0BkBvlucZ80ckSCT5ONrTA--zzqNFRU7JEiir5R9e0EbaqurJPijKpwUgddaYADBg",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+        "evidence_digest": "20c228dbb67d5b43ae174b0a4c58bd15ede09a9b4cd1279eddb8af90406d3a59"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_statement_mismatch",
+        "detail": "tuple_mismatch:evidence_digest"
+      }
+    },
+    {
+      "name": "live_declarations_digest_differs",
+      "rule": "binding",
+      "note": "The live declarations digest is not the approved one.",
+      "statement": "{\"app_id\":\"0b000000-0000-4000-8000-000000000001\",\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"approval_id\":\"0a000000-0000-4000-8000-000000000001\",\"config_digest\":\"df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b\",\"declarations_digest\":\"c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959\",\"environment\":\"atum-prod\",\"evidence_digest\":\"8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d\",\"generation\":1,\"issued_at\":\"2026-12-14T00:00:00Z\",\"key_id\":\"reg-vector-a\",\"manifest_digest\":\"312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483\",\"origin\":\"operator\",\"profile\":\"atum.app-registration-approval/1\",\"project\":\"vectorprojectref01\",\"protocol_version\":0,\"review_digest\":\"0234501c16efe2bee854bcb893df513c66e9aea43a766f07a02a06fbe93fc8ed\",\"runtime_base_url\":\"https://vectorapp.example/atum\",\"runtime_kind\":\"remote\",\"signer\":\"vector-signer\",\"slug\":\"vectorapp\",\"supersedes\":null}",
+      "signature": "Jpphz0VK9WE4WDpAJfgLS0BkBvlucZ80ckSCT5ONrTA--zzqNFRU7JEiir5R9e0EbaqurJPijKpwUgddaYADBg",
+      "signing": {
+        "key": "a",
+        "domain": "standard",
+        "over": "self",
+        "signature_mutation": null
+      },
+      "row": null,
+      "expected": {
+        "slug": "vectorapp",
+        "app_id": "0b000000-0000-4000-8000-000000000001",
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+        "runtime_kind": "remote",
+        "runtime_base_url": "https://vectorapp.example/atum",
+        "protocol_version": 0,
+        "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+        "declarations_digest": "cfb91ecbd6f70a5751a1e2c971264fa9a911d07486f35567745c1fd680631b94",
+        "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "registry_statement_mismatch",
+        "detail": "tuple_mismatch:declarations_digest"
+      }
+    }
+  ],
+  "declarations": [
+    {
+      "name": "full_remote",
+      "note": "Every declaration present. Sets are given out of order; session_route_ids and panel pages keep declared order.",
+      "input": {
+        "app_version_id": "0c000000-0000-4000-8000-000000000001",
+        "return_uris": [
+          "https://vectorapp.example/atum/return",
+          "https://vectorapp.example/atum/callback"
+        ],
+        "lifecycle": {
+          "issuer": "https://atum.example",
+          "audience": "https://vectorapp.example",
+          "delivery_url": "https://vectorapp.example/atum/lifecycle",
+          "credential_id": "0d000000-0000-4000-8000-000000000001",
+          "accepted_profiles": [
+            "atum.app-lifecycle/2",
+            "atum.app-lifecycle/1"
+          ]
+        },
+        "launch": {
+          "profile": "atum.app-launch/2",
+          "path": "/atum/launch",
+          "session_route_ids": [
+            "readings",
+            "chat"
+          ],
+          "audience": "https://vectorapp.example",
+          "embed": true
+        },
+        "network_origins": [
+          {
+            "origin": "https://cdn.vectorapp.example",
+            "kinds": [
+              "media",
+              "frame"
+            ]
+          },
+          {
+            "origin": "https://api.vectorapp.example",
+            "kinds": [
+              "connect"
+            ]
+          }
+        ],
+        "action_capabilities": [
+          {
+            "action_kind": "vector.send",
+            "action_domain": "outbound",
+            "executor_kind": "provider",
+            "policy_expires_at": "2027-06-30T00:00:00.000000Z"
+          },
+          {
+            "action_kind": "vector.read",
+            "action_domain": "self",
+            "executor_kind": "device",
+            "policy_expires_at": "2027-01-01T12:30:00.250000Z"
+          }
+        ],
+        "panel": {
+          "profile": "atum.app-panel/1",
+          "pages": [
+            {
+              "route_id": "readings",
+              "title": {
+                "vi": "Bài đọc",
+                "en": "Readings"
+              }
+            },
+            {
+              "route_id": "chat",
+              "title": {
+                "vi": "Trò chuyện",
+                "en": "Chat"
+              }
+            }
+          ]
+        }
+      },
+      "canonical": "{\"action_capabilities\":[{\"action_domain\":\"self\",\"action_kind\":\"vector.read\",\"executor_kind\":\"device\",\"policy_expires_at\":\"2027-01-01T12:30:00.250000Z\"},{\"action_domain\":\"outbound\",\"action_kind\":\"vector.send\",\"executor_kind\":\"provider\",\"policy_expires_at\":\"2027-06-30T00:00:00.000000Z\"}],\"app_version_id\":\"0c000000-0000-4000-8000-000000000001\",\"launch\":{\"audience\":\"https://vectorapp.example\",\"embed\":true,\"path\":\"/atum/launch\",\"profile\":\"atum.app-launch/2\",\"session_route_ids\":[\"readings\",\"chat\"]},\"lifecycle\":{\"accepted_profiles\":[\"atum.app-lifecycle/1\",\"atum.app-lifecycle/2\"],\"audience\":\"https://vectorapp.example\",\"credential_id\":\"0d000000-0000-4000-8000-000000000001\",\"delivery_url\":\"https://vectorapp.example/atum/lifecycle\",\"issuer\":\"https://atum.example\"},\"network_origins\":[{\"kinds\":[\"connect\"],\"origin\":\"https://api.vectorapp.example\"},{\"kinds\":[\"frame\",\"media\"],\"origin\":\"https://cdn.vectorapp.example\"}],\"panel\":{\"pages\":[{\"route_id\":\"readings\",\"title\":{\"en\":\"Readings\",\"vi\":\"Bài đọc\"}},{\"route_id\":\"chat\",\"title\":{\"en\":\"Chat\",\"vi\":\"Trò chuyện\"}}],\"profile\":\"atum.app-panel/1\"},\"profile\":\"atum.app-version-declarations/1\",\"return_uris\":[\"https://vectorapp.example/atum/callback\",\"https://vectorapp.example/atum/return\"]}",
+      "digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959"
+    },
+    {
+      "name": "none",
+      "note": "No declarations: empty sets and null single declarations.",
+      "input": {
+        "app_version_id": "0c000000-0000-4000-8000-000000000002",
+        "return_uris": [],
+        "lifecycle": null,
+        "launch": null,
+        "network_origins": [],
+        "action_capabilities": [],
+        "panel": null
+      },
+      "canonical": "{\"action_capabilities\":[],\"app_version_id\":\"0c000000-0000-4000-8000-000000000002\",\"launch\":null,\"lifecycle\":null,\"network_origins\":[],\"panel\":null,\"profile\":\"atum.app-version-declarations/1\",\"return_uris\":[]}",
+      "digest": "cfb91ecbd6f70a5751a1e2c971264fa9a911d07486f35567745c1fd680631b94"
+    },
+    {
+      "name": "empty_panel",
+      "note": "As none, with an empty panel object. A present-but-empty panel is not an absent one.",
+      "input": {
+        "app_version_id": "0c000000-0000-4000-8000-000000000002",
+        "return_uris": [],
+        "lifecycle": null,
+        "launch": null,
+        "network_origins": [],
+        "action_capabilities": [],
+        "panel": {}
+      },
+      "canonical": "{\"action_capabilities\":[],\"app_version_id\":\"0c000000-0000-4000-8000-000000000002\",\"launch\":null,\"lifecycle\":null,\"network_origins\":[],\"panel\":{},\"profile\":\"atum.app-version-declarations/1\",\"return_uris\":[]}",
+      "digest": "e9aee1bcf49aba5318b5519edbba58252e5eb89cd52ebbb9c5e026aaa7a6c27b"
+    },
+    {
+      "name": "launch_v1_plan_spelling",
+      "note": "A v1 launch given with the plan's embed null; digested as embed false, the stored column.",
+      "input": {
+        "app_version_id": "0c000000-0000-4000-8000-000000000002",
+        "return_uris": [],
+        "lifecycle": null,
+        "launch": {
+          "profile": "atum.app-launch/1",
+          "path": "/atum/launch",
+          "session_route_ids": [
+            "chat"
+          ],
+          "audience": null,
+          "embed": null
+        },
+        "network_origins": [],
+        "action_capabilities": [],
+        "panel": null
+      },
+      "canonical": "{\"action_capabilities\":[],\"app_version_id\":\"0c000000-0000-4000-8000-000000000002\",\"launch\":{\"audience\":null,\"embed\":false,\"path\":\"/atum/launch\",\"profile\":\"atum.app-launch/1\",\"session_route_ids\":[\"chat\"]},\"lifecycle\":null,\"network_origins\":[],\"panel\":null,\"profile\":\"atum.app-version-declarations/1\",\"return_uris\":[]}",
+      "digest": "08a0d91d0c2fcb1b7f544b05bb377e0f8ee17f6cea316172831f8b31322aba45"
+    }
+  ],
+  "legacy": {
+    "allowlist": {
+      "profile": "atum.app-registry-legacy/1",
+      "not_after": "2027-03-01T00:00:00Z",
+      "tuples": {
+        "vectorprojectref01": [
+          {
+            "slug": "vectorapp",
+            "app_id": "0b000000-0000-4000-8000-000000000001",
+            "app_version_id": "0c000000-0000-4000-8000-000000000001",
+            "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+            "runtime_kind": "remote",
+            "runtime_base_url": "https://vectorapp.example/atum",
+            "protocol_version": 0,
+            "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+            "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+            "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+          },
+          {
+            "slug": "vectorinternal",
+            "app_id": "0b000000-0000-4000-8000-000000000002",
+            "app_version_id": "0c000000-0000-4000-8000-000000000002",
+            "manifest_digest": "34aad9b2f52b3e0b0d3ef6107eb940c8f25c24bdd234ca3772a7d60b794f4b10",
+            "runtime_kind": "internal",
+            "runtime_base_url": null,
+            "protocol_version": 0,
+            "config_digest": "3855d22664b17086b7397a3315c8c18605b71fb46dbcb0a619f610e1e820e367",
+            "declarations_digest": "cfb91ecbd6f70a5751a1e2c971264fa9a911d07486f35567745c1fd680631b94",
+            "evidence_digest": "57406b01dd114e825e3e77573c70932001c14b7c8d817658f1f8bb4e6af4392c"
+          }
+        ]
+      }
+    },
+    "decisions": [
+      {
+        "name": "listed_one_second_before_expiry",
+        "project": "vectorprojectref01",
+        "tuple": {
+          "slug": "vectorapp",
+          "app_id": "0b000000-0000-4000-8000-000000000001",
+          "app_version_id": "0c000000-0000-4000-8000-000000000001",
+          "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+          "runtime_kind": "remote",
+          "runtime_base_url": "https://vectorapp.example/atum",
+          "protocol_version": 0,
+          "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+          "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+          "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+        },
+        "now": "2027-02-28T23:59:59Z",
+        "expect": "listed"
+      },
+      {
+        "name": "internal_tuple_listed",
+        "project": "vectorprojectref01",
+        "tuple": {
+          "slug": "vectorinternal",
+          "app_id": "0b000000-0000-4000-8000-000000000002",
+          "app_version_id": "0c000000-0000-4000-8000-000000000002",
+          "manifest_digest": "34aad9b2f52b3e0b0d3ef6107eb940c8f25c24bdd234ca3772a7d60b794f4b10",
+          "runtime_kind": "internal",
+          "runtime_base_url": null,
+          "protocol_version": 0,
+          "config_digest": "3855d22664b17086b7397a3315c8c18605b71fb46dbcb0a619f610e1e820e367",
+          "declarations_digest": "cfb91ecbd6f70a5751a1e2c971264fa9a911d07486f35567745c1fd680631b94",
+          "evidence_digest": "57406b01dd114e825e3e77573c70932001c14b7c8d817658f1f8bb4e6af4392c"
+        },
+        "now": "2026-12-14T00:00:00Z",
+        "expect": "listed"
+      },
+      {
+        "name": "expired_at_not_after",
+        "project": "vectorprojectref01",
+        "tuple": {
+          "slug": "vectorapp",
+          "app_id": "0b000000-0000-4000-8000-000000000001",
+          "app_version_id": "0c000000-0000-4000-8000-000000000001",
+          "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+          "runtime_kind": "remote",
+          "runtime_base_url": "https://vectorapp.example/atum",
+          "protocol_version": 0,
+          "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+          "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+          "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+        },
+        "now": "2027-03-01T00:00:00Z",
+        "expect": "expired"
+      },
+      {
+        "name": "evidence_digest_differs",
+        "project": "vectorprojectref01",
+        "tuple": {
+          "slug": "vectorapp",
+          "app_id": "0b000000-0000-4000-8000-000000000001",
+          "app_version_id": "0c000000-0000-4000-8000-000000000001",
+          "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+          "runtime_kind": "remote",
+          "runtime_base_url": "https://vectorapp.example/atum",
+          "protocol_version": 0,
+          "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+          "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+          "evidence_digest": "20c228dbb67d5b43ae174b0a4c58bd15ede09a9b4cd1279eddb8af90406d3a59"
+        },
+        "now": "2026-12-14T00:00:00Z",
+        "expect": "not_listed"
+      },
+      {
+        "name": "other_project",
+        "project": "otherprojectref02",
+        "tuple": {
+          "slug": "vectorapp",
+          "app_id": "0b000000-0000-4000-8000-000000000001",
+          "app_version_id": "0c000000-0000-4000-8000-000000000001",
+          "manifest_digest": "312e2e8cbd89305fd6ed48e2c9c96ffb248ddd3eefba77837b9214c866ecf483",
+          "runtime_kind": "remote",
+          "runtime_base_url": "https://vectorapp.example/atum",
+          "protocol_version": 0,
+          "config_digest": "df5ed1ba1ab38a73e033bcff3eac8ef78c8c6b5248e9aa3d6a14b3381797743b",
+          "declarations_digest": "c593b5550e107afb8821dfa4045f5304100926fd893bebd1f4138796dde08959",
+          "evidence_digest": "8afa11d123efa123653bd1478db2e85d069b081853c559d7bbf9a9c84357850d"
+        },
+        "now": "2026-12-14T00:00:00Z",
+        "expect": "not_listed"
+      }
+    ]
+  }
+}

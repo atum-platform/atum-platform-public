@@ -1,0 +1,278 @@
+{
+  "contract_id": "atum.app-manage",
+  "version": "1",
+  "status": "frozen",
+  "protocol_release": "0.11.0",
+  "pack_files": [
+    "README.md",
+    "WIRE-FIXTURES.md",
+    "contract.json",
+    "fixtures/composer-only-route.json",
+    "fixtures/duplicate-role.json",
+    "fixtures/empty.json",
+    "fixtures/open-route.json",
+    "fixtures/session-free-route.json",
+    "fixtures/unknown-route.json",
+    "fixtures/valid.json",
+    "fixtures/wire/desktop-manifest-bot-api-v1-dropped.json",
+    "fixtures/wire/desktop-manifest-bot-api-v2-manage.json",
+    "fixtures/wire/desktop-manifest-dropped-session-free.json",
+    "fixtures/wire/desktop-manifest-manage.json",
+    "fixtures/wire/desktop-manifest-no-manage-header.json",
+    "fixtures/wire/ios-manifest-bot-api-v1-dropped.json",
+    "fixtures/wire/ios-manifest-bot-api-v2-manage.json",
+    "fixtures/wire/ios-manifest-dropped-unlisted.json",
+    "fixtures/wire/ios-manifest-manage-without-review.json",
+    "fixtures/wire/ios-manifest-review-manage.json"
+  ],
+  "profile": "atum.app-manage/1",
+  "negotiation": {
+    "header": "Atum-App-Manage-Profile",
+    "value": "atum.app-manage/1",
+    "response_sibling": "app_manage",
+    "absent": "omit",
+    "ios_requires_route_review": "ios-non-commerce/1"
+  },
+  "producer": "packages/protocol/src/app-manage.ts#appManageSchemaForRoutes",
+  "providers": [
+    "Platform Shell authenticated Matrix workspace manifest (GET /api/matrix/v1/apps/{slug}/manifest)"
+  ],
+  "consumers": [
+    "Atum desktop",
+    "Atum phone"
+  ],
+  "types": {
+    "route_id": {
+      "type": "string",
+      "min": 1,
+      "max": 64,
+      "pattern": "[a-z][a-z0-9_-]{0,63}"
+    },
+    "app_manage": {
+      "type": "object",
+      "minProperties": 2,
+      "required": {
+        "profile": {
+          "const": "atum.app-manage/1"
+        }
+      },
+      "optional": {
+        "account_route_id": {
+          "ref": "route_id"
+        },
+        "settings_route_id": {
+          "ref": "route_id"
+        }
+      },
+      "additional": false
+    },
+    "open_object": {
+      "type": "object",
+      "required": {},
+      "optional": {},
+      "additional": true
+    },
+    "wire_workspace_with_manage": {
+      "type": "object",
+      "required": {
+        "profile": {
+          "const": "atum.app-workspace/1"
+        },
+        "descriptor": {
+          "ref": "open_object"
+        },
+        "manifest": {
+          "ref": "open_object"
+        },
+        "web_origin": {
+          "type": "string",
+          "min": 1
+        },
+        "network_origins": {
+          "type": "array",
+          "items": {
+            "ref": "open_object"
+          }
+        },
+        "app_manage": {
+          "ref": "app_manage"
+        }
+      },
+      "optional": {
+        "app_panel": {
+          "ref": "open_object"
+        }
+      },
+      "additional": false
+    },
+    "wire_workspace_without_manage": {
+      "type": "object",
+      "required": {
+        "profile": {
+          "const": "atum.app-workspace/1"
+        },
+        "descriptor": {
+          "ref": "open_object"
+        },
+        "manifest": {
+          "ref": "open_object"
+        },
+        "web_origin": {
+          "type": "string",
+          "min": 1
+        },
+        "network_origins": {
+          "type": "array",
+          "items": {
+            "ref": "open_object"
+          }
+        }
+      },
+      "optional": {
+        "app_panel": {
+          "ref": "open_object"
+        }
+      },
+      "additional": false
+    }
+  },
+  "directions": {
+    "shell_to_client": {
+      "forbidden_fields": [
+        "token",
+        "digest",
+        "secret_token",
+        "webhook_url",
+        "issuer",
+        "mas_user",
+        "session_id"
+      ]
+    }
+  },
+  "messages": {
+    "app_manage.sibling": {
+      "direction": "shell_to_client",
+      "schema": {
+        "ref": "app_manage"
+      }
+    },
+    "wire.app_workspace.with_manage.response": {
+      "direction": "shell_to_client",
+      "schema": {
+        "ref": "wire_workspace_with_manage"
+      }
+    },
+    "wire.app_workspace.without_manage.response": {
+      "direction": "shell_to_client",
+      "schema": {
+        "ref": "wire_workspace_without_manage"
+      }
+    }
+  },
+  "invariants": [
+    {
+      "id": "distinct_manage_roles",
+      "message": "app_manage.sibling",
+      "op": "not_same",
+      "left": "account_route_id",
+      "right": "settings_route_id"
+    },
+    {
+      "id": "distinct_wire_manage_roles",
+      "message": "wire.app_workspace.with_manage.response",
+      "op": "not_same",
+      "left": "app_manage.account_route_id",
+      "right": "app_manage.settings_route_id"
+    }
+  ],
+  "state_machines": {},
+  "fixtures": [
+    {
+      "file": "fixtures/composer-only-route.json",
+      "message": "app_manage.sibling",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/duplicate-role.json",
+      "message": "app_manage.sibling",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/empty.json",
+      "message": "app_manage.sibling",
+      "expect": "reject",
+      "violation": "bound"
+    },
+    {
+      "file": "fixtures/open-route.json",
+      "message": "app_manage.sibling",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/session-free-route.json",
+      "message": "app_manage.sibling",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/unknown-route.json",
+      "message": "app_manage.sibling",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/valid.json",
+      "message": "app_manage.sibling",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/wire/desktop-manifest-bot-api-v1-dropped.json",
+      "message": "wire.app_workspace.without_manage.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/wire/desktop-manifest-bot-api-v2-manage.json",
+      "message": "wire.app_workspace.with_manage.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/wire/desktop-manifest-dropped-session-free.json",
+      "message": "wire.app_workspace.with_manage.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/wire/desktop-manifest-manage.json",
+      "message": "wire.app_workspace.with_manage.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/wire/desktop-manifest-no-manage-header.json",
+      "message": "wire.app_workspace.without_manage.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/wire/ios-manifest-bot-api-v1-dropped.json",
+      "message": "wire.app_workspace.without_manage.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/wire/ios-manifest-bot-api-v2-manage.json",
+      "message": "wire.app_workspace.with_manage.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/wire/ios-manifest-dropped-unlisted.json",
+      "message": "wire.app_workspace.without_manage.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/wire/ios-manifest-manage-without-review.json",
+      "message": "wire.app_workspace.without_manage.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/wire/ios-manifest-review-manage.json",
+      "message": "wire.app_workspace.with_manage.response",
+      "expect": "accept"
+    }
+  ]
+}

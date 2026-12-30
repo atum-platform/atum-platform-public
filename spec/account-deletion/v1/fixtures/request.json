@@ -1,0 +1,5 @@
+{
+  "confirmation": "delete_account",
+  "reauthIdToken": "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiIwMUpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWkEifQ.c2lnbmF0dXJl",
+  "idempotencyKey": "del-2026-10-05-a"
+}

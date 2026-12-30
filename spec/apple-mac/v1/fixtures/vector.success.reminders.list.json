@@ -1,0 +1,42 @@
+{
+  "request": {
+    "v": 1,
+    "id": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c07",
+    "effect_id": "11223344-5566-4778-899a-aabbccdde007",
+    "op": "reminders.list",
+    "args": {
+      "scope": "due",
+      "list_id": "REM-LOCAL-1A2B3C4D",
+      "days": 7,
+      "limit": 20
+    },
+    "owner_turn_id": "$m8Rp2yW0dXf3MnS9tZa5ZqB7oVeK4iHgP6jLuCs1FxN",
+    "expires_at": 1797818465000
+  },
+  "response": {
+    "v": 1,
+    "id": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c07",
+    "effect_id": "11223344-5566-4778-899a-aabbccdde007",
+    "status": "ok",
+    "result": {
+      "reminders": [
+        {
+          "id": "REM-MAC-A3C5E7F9",
+          "title": "Buy filter coffee beans",
+          "list": "On My Mac",
+          "list_id": "REM-LOCAL-1A2B3C4D",
+          "due": "2026-12-22T18:00:00+07:00",
+          "notes": "Medium roast, whole bean."
+        },
+        {
+          "id": "REM-MAC-B4D6F801",
+          "title": "File quarterly VAT receipt",
+          "list": "On My Mac",
+          "list_id": "REM-LOCAL-1A2B3C4D",
+          "due": "2026-12-28"
+        }
+      ],
+      "more": false
+    }
+  }
+}

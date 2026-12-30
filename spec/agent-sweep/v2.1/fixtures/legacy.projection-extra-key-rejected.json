@@ -1,0 +1,19 @@
+{
+  "profile": "atum.agent-sweep/2.1",
+  "sourceCursors": {
+    "app:550e8400-e29b-41d4-a716-446655440000:chat": "opaque:unknown",
+    "atum_chats": "legacy:chats",
+    "conversation": "legacy:conversation",
+    "google_calendar": "legacy:mixed-calendar-drive",
+    "google_drive": "opaque:drive:first-independent",
+    "google_mail": "legacy:mail"
+  },
+  "legacySourceWatermarks": {
+    "googleMail": "legacy:mail",
+    "googleCalendar": "legacy:mixed-calendar-drive",
+    "atumChats": "legacy:chats",
+    "conversation": "legacy:conversation",
+    "memory": null,
+    "googleDrive": "must-not-widen-legacy-wire"
+  }
+}

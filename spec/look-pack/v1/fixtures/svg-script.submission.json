@@ -1,0 +1,21 @@
+{
+  "profile": "atum.look-pack/1",
+  "name": { "en": "Script" },
+  "accent": null,
+  "chat": {
+    "background": {
+      "light": {
+        "tone": "dark",
+        "base": "#101828",
+        "layers": [
+          { "asset": { "file": "script.svg" }, "fit": "cover", "tile_px": null, "position": "center", "opacity": 0.2 }
+        ]
+      },
+      "dark": null
+    },
+    "tokens": null
+  },
+  "start_card": null,
+  "regions": {}
+}
+

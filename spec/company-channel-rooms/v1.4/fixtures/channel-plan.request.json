@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 5,
+  "companyId": "15400000-0000-4000-8000-000000000001",
+  "target": {
+    "kind": "channel",
+    "channelId": "15400000-0000-4000-8000-000000000002"
+  },
+  "assignmentEpoch": 1
+}

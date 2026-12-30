@@ -1,0 +1,32 @@
+{
+  "vectors": [
+    {
+      "location": "database",
+      "refreshCredential": "sealed_ciphertext",
+      "accessCredential": "absent",
+      "durable": "ciphertext_only",
+      "maxTtlMs": 0
+    },
+    {
+      "location": "shell_memory",
+      "refreshCredential": "plaintext_ephemeral",
+      "accessCredential": "memory_only",
+      "durable": "none",
+      "maxTtlMs": 3600000
+    },
+    {
+      "location": "controller_memory",
+      "refreshCredential": "absent",
+      "accessCredential": "memory_only",
+      "durable": "none",
+      "maxTtlMs": 3600000
+    },
+    {
+      "location": "sandbox",
+      "refreshCredential": "absent",
+      "accessCredential": "absent",
+      "durable": "none",
+      "maxTtlMs": 0
+    }
+  ]
+}

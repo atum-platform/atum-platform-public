@@ -1,0 +1,21 @@
+{
+  "id": "MSG-MAC-55D9E1A4",
+  "account_id": "MAIL-ACCT-LOTUS-01",
+  "mailbox": "INBOX",
+  "subject": "Revised studio floorplan",
+  "from": "linh.tran@lotus-lane.example",
+  "to": [
+    "minh@lotus-lane.example"
+  ],
+  "cc": [
+    "ops@lotus-lane.example"
+  ],
+  "received_at": "2026-12-21T07:40:00+07:00",
+  "body": "Hi Minh,\n\nAttached is the revised studio floorplan for Friday's walk-through.\n\nBest,\nLinh",
+  "body_bytes": 32769,
+  "truncated": false,
+  "attachment_names": [
+    "floorplan-v4.pdf",
+    "lighting-notes.png"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 4,
+  "superseded": {
+    "id": "13000000-0000-4000-8000-00000000000b",
+    "companyId": "13000000-0000-4000-8000-000000000001",
+    "targetHandle": "lan_nguyen",
+    "role": "member",
+    "state": "superseded",
+    "createdAt": 1800000000,
+    "expiresAt": 1800604800,
+    "inviter": {
+      "handle": "minh",
+      "displayName": "Minh"
+    },
+    "supersededByInvitationId": "13000000-0000-4000-8000-00000000000b"
+  },
+  "replacement": {
+    "id": "13000000-0000-4000-8000-00000000000b",
+    "companyId": "13000000-0000-4000-8000-000000000001",
+    "targetHandle": "lan_nguyen",
+    "role": "member",
+    "state": "pending",
+    "createdAt": 1800000000,
+    "expiresAt": 1800604800,
+    "inviter": {
+      "handle": "minh",
+      "displayName": "Minh"
+    }
+  },
+  "authorityGeneration": 12,
+  "replayed": false
+}

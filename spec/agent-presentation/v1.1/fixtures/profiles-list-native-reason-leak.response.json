@@ -1,0 +1,31 @@
+{
+  "originPrincipal": "a1000000-0000-4000-8000-000000000001",
+  "originIsMain": true,
+  "agents": [
+    {
+      "principal": "a1000000-0000-4000-8000-000000000001",
+      "displayName": "Moon",
+      "title": null,
+      "isMain": true,
+      "definitionRevision": 0,
+      "identityRevision": 1,
+      "avatarUrl": null,
+      "placement": {
+        "failoverOrder": [
+          {
+            "kind": "cloud",
+            "online": true,
+            "leaseHolder": false
+          },
+          {
+            "kind": "mac",
+            "name": "Studio Mac",
+            "online": true,
+            "leaseHolder": true
+          }
+        ]
+      },
+      "reason": "internal-only"
+    }
+  ]
+}

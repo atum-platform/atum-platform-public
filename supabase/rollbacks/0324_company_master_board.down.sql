@@ -1,0 +1,30 @@
+begin;
+set local lock_timeout='10s';
+
+drop trigger if exists company_board_suppressions_append_only on atum_private.company_board_suppressions;
+drop trigger if exists company_board_events_append_only on atum_private.company_board_events;
+drop trigger if exists company_board_workspace_insert on atum_private.company_workspaces;
+drop function if exists atum.company_board_command(uuid,uuid,jsonb);
+drop function if exists atum_private.company_board_member_from_ref(uuid,text);
+drop function if exists atum_private.company_board_event_change(text,jsonb,jsonb,jsonb);
+drop function if exists atum.company_board_list(uuid,uuid,jsonb);
+drop function if exists atum.company_board_card_read(uuid,uuid,uuid);
+drop function if exists atum_private.company_board_card_document(uuid,uuid,uuid);
+drop function if exists atum_private.company_board_member_current(uuid,uuid,uuid);
+drop function if exists atum_private.company_board_card_visible(uuid,atum_private.company_board_cards);
+drop function if exists atum_private.company_board_provenance(uuid,uuid,text,uuid,timestamptz);
+drop function if exists atum_private.company_board_actor_json(uuid,uuid,text);
+drop function if exists atum_private.company_board_due_at(jsonb);
+alter table atum_private.company_board_cards drop constraint if exists company_board_cards_due_shape_check;
+drop function if exists atum_private.company_board_due_valid(jsonb);
+drop function if exists atum_private.company_board_append_only();
+drop function if exists atum_private.company_board_ensure();
+drop table atum_private.company_board_suppressions;
+drop table atum_private.company_board_requests;
+drop table atum_private.company_board_events;
+drop table atum_private.company_board_evidence;
+drop table atum_private.company_board_card_members;
+drop table atum_private.company_board_cards;
+drop table atum_private.company_boards;
+
+commit;

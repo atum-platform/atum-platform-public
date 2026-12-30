@@ -1,0 +1,29 @@
+{
+  "facts": {
+    "roomId": "!Gq7Lm0wXzRbT2c:atumplatform.com",
+    "members": [
+      {
+        "userId": "@linh:atumplatform.com",
+        "membership": "join",
+        "kind": "human"
+      },
+      {
+        "userId": "@phat:atumplatform.com",
+        "membership": "invite",
+        "kind": "human"
+      },
+      {
+        "userId": "@moon:atumplatform.com",
+        "membership": "join",
+        "kind": "app_bot"
+      }
+    ],
+    "audienceComplete": true
+  },
+  "expected": {
+    "profile": "reply_only",
+    "others": 2,
+    "roomMode": "shared",
+    "audienceComplete": true
+  }
+}

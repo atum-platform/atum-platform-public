@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "from": "empty",
+      "to": "published",
+      "event": "initial_put"
+    },
+    {
+      "from": "published",
+      "to": "published",
+      "event": "exact_replay"
+    }
+  ]
+}

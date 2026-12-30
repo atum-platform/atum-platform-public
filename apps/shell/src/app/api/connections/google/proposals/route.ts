@@ -1,0 +1,4 @@
+import { handleGoogleProposals } from '@/lib/matrix-domain-server';
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+export const GET = (request: Request) => handleGoogleProposals(request);

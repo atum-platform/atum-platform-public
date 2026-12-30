@@ -1,0 +1,24 @@
+{
+  "steps": [
+    {
+      "from": "queued",
+      "to": "provisioning",
+      "event": "start"
+    },
+    {
+      "from": "provisioning",
+      "to": "failed",
+      "event": "fail"
+    },
+    {
+      "from": "failed",
+      "to": "provisioning",
+      "event": "resume_same_attempt"
+    },
+    {
+      "from": "provisioning",
+      "to": "ready",
+      "event": "complete"
+    }
+  ]
+}

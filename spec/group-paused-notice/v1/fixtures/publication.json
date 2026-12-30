@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "state": "publish",
+  "owner": "20600000-0000-4000-8000-000000000001",
+  "roomId": "!room:test",
+  "day": "2026-10-07",
+  "cap": 3,
+  "executorId": "20600000-0000-4000-8000-000000000001",
+  "agentPrincipal": "20600000-0000-4000-8000-000000000001",
+  "agentUserId": "@agent:test",
+  "deviceId": "MAC",
+  "transactionId": "atum-gd-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}

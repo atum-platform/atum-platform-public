@@ -1,0 +1,18 @@
+{
+  "owner": "44600000-0000-4000-8000-000000000001",
+  "requestId": "44600000-0000-4000-8000-000000000001",
+  "proposalId": "44600000-0000-4000-8000-000000000001",
+  "definitionDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "confirmedBy": "44600000-0000-4000-8000-000000000001",
+  "confirmedAt": "2026-11-11T00:00:00Z",
+  "expiresAt": "2026-11-12T00:00:00Z",
+  "quote": {
+    "amountMicroProtons": 60000000000,
+    "periodDays": 30,
+    "policyVersion": "0314/1",
+    "renews": true
+  },
+  "state": "finished",
+  "chargedMicroProtons": 60000000001,
+  "agentPrincipal": "44600000-0000-4000-8000-000000000001"
+}

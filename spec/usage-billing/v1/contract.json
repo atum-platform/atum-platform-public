@@ -1,0 +1,1958 @@
+{
+  "contract_id": "atum.usage-billing",
+  "version": 1,
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/line-charged-with-shortfall.reject.json",
+    "fixtures/line-split-mismatch.reject.json",
+    "fixtures/line-trial-charged.reject.json",
+    "fixtures/line-unaccounted-cost.reject.json",
+    "fixtures/line.company-drive-storage.unfunded.json",
+    "fixtures/line.company-invite-email.charged.json",
+    "fixtures/line.company-turn-compute.charged.json",
+    "fixtures/line.paid-access-turn-compute.covered.json",
+    "fixtures/line.personal-drive-storage.partial.json",
+    "fixtures/line.personal-home-storage.charged.json",
+    "fixtures/line.personal-home-storage.reversed.json",
+    "fixtures/line.personal-turn-compute.charged.json",
+    "fixtures/line.trial-turn-compute.covered.json",
+    "fixtures/notice-suspended-without-due.reject.json",
+    "fixtures/notice-with-amount.reject.json",
+    "fixtures/notice.low-balance.json",
+    "fixtures/notice.purge-in-1-day.json",
+    "fixtures/notice.purge-in-7-days.json",
+    "fixtures/notice.suspended.json",
+    "fixtures/rate-cloud-computer-reserved.reject.json",
+    "fixtures/rate-marked-up.reject.json",
+    "fixtures/rate-unit-mismatch.reject.json",
+    "fixtures/rate.agent-home-storage.json",
+    "fixtures/rate.cloud-compute.json",
+    "fixtures/rate.drive-storage.json",
+    "fixtures/rate.embeddings.json",
+    "fixtures/rate.invite-email.json",
+    "fixtures/record-names-rate.reject.json",
+    "fixtures/record-priced-by-meter.reject.json",
+    "fixtures/record-zero-quantity.reject.json",
+    "fixtures/record.company-drive-storage.request.json",
+    "fixtures/record.company-invite-email.request.json",
+    "fixtures/record.personal-home-storage.request.json",
+    "fixtures/result-recorded-bad-split.reject.json",
+    "fixtures/result-recorded-without-line.reject.json",
+    "fixtures/result.nothing-due.json",
+    "fixtures/result.recorded.json",
+    "fixtures/standing.low-suspend-reinstate.sequence.json",
+    "fixtures/standing.purge.sequence.json",
+    "fixtures/standing.purged-revived.reject.sequence.json",
+    "fixtures/standing.suspended-skips-purge-wait.reject.sequence.json",
+    "fixtures/wallet-leaks-balance.reject.json",
+    "fixtures/wallet-leaks-payer.reject.json",
+    "fixtures/wallet-promo-exceeds-charge.reject.json",
+    "fixtures/wallet.cloud-time.json",
+    "fixtures/wallet.storage-day-reversed.json",
+    "fixtures/wallet.storage-day.json"
+  ],
+  "row": "COST-PT slice C0. Owner rulings 2026-11-01/02: pass through only costs a user directly uses, at cost (markup 10,000 bps); inference keeps 1.5x; never overdraw; low warning, suspension at zero, data kept one month.",
+  "providers": [
+    "platform migration 0393: ledger.usage_rates, ledger.usage_lines, ledger.charge_usage"
+  ],
+  "consumers": [
+    "P3 compute settle",
+    "P4 daily storage/email meter",
+    "P5 promotion reserve report",
+    "P6 standing",
+    "P8 wallet history"
+  ],
+  "parameters": {
+    "micro_protons_per_proton": 1000000,
+    "at_cost_markup_bps": 10000,
+    "usd_vnd_rate": 27000,
+    "gib_bytes": 1073741824,
+    "month_hours": 730,
+    "gib_month_byte_hours": 783831531520,
+    "category_units": {
+      "cloud_compute": "slot_second",
+      "agent_home_storage": "byte_hour",
+      "drive_storage": "byte_hour",
+      "embeddings": "token",
+      "invite_email": "message"
+    },
+    "reserved_categories": [
+      "cloud_computer"
+    ],
+    "direct_charge_kinds": {
+      "agent_home_storage": "usage_storage",
+      "drive_storage": "usage_storage",
+      "invite_email": "usage_email"
+    },
+    "spend_order": [
+      "promo",
+      "earned",
+      "paid"
+    ]
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "min": 36,
+      "max": 36,
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    },
+    "timestamp": {
+      "type": "string",
+      "min": 20,
+      "max": 27,
+      "pattern": "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,6})?Z"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "min": 1,
+      "max": 160,
+      "pattern": "[A-Za-z0-9][A-Za-z0-9._:-]*"
+    },
+    "source_reference": {
+      "type": "string",
+      "min": 3,
+      "max": 200,
+      "pattern": "[a-z_]+:[A-Za-z0-9._:-]+"
+    },
+    "rate_revision": {
+      "type": "string",
+      "min": 12,
+      "max": 60,
+      "pattern": "[a-z_]+@[0-9]{8}[.][0-9]{1,3}"
+    },
+    "payer_kind": {
+      "enum": [
+        "personal",
+        "company"
+      ]
+    },
+    "category": {
+      "enum": [
+        "cloud_compute",
+        "agent_home_storage",
+        "drive_storage",
+        "embeddings",
+        "invite_email",
+        "cloud_computer"
+      ]
+    },
+    "funding": {
+      "enum": [
+        "wallet",
+        "trial",
+        "included"
+      ]
+    },
+    "line_state": {
+      "enum": [
+        "charged",
+        "partial",
+        "unfunded",
+        "covered"
+      ]
+    },
+    "quantity": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "usage_line": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "v": {
+              "const": 1
+            },
+            "lineId": {
+              "ref": "uuid"
+            },
+            "idempotencyKey": {
+              "ref": "idempotency_key"
+            },
+            "payerKind": {
+              "ref": "payer_kind"
+            },
+            "payer": {
+              "ref": "uuid"
+            },
+            "quantity": {
+              "ref": "quantity"
+            },
+            "usageStart": {
+              "ref": "timestamp"
+            },
+            "usageEnd": {
+              "ref": "timestamp"
+            },
+            "sourceReference": {
+              "ref": "source_reference"
+            },
+            "rateRevision": {
+              "ref": "rate_revision"
+            },
+            "funding": {
+              "ref": "funding"
+            },
+            "state": {
+              "ref": "line_state"
+            },
+            "costMicroProtons": {
+              "type": "integer",
+              "min": 1,
+              "max": 9007199254740991
+            },
+            "chargedMicroProtons": {
+              "type": "integer",
+              "min": 0,
+              "max": 9007199254740991
+            },
+            "coveredMicroProtons": {
+              "type": "integer",
+              "min": 0,
+              "max": 9007199254740991
+            },
+            "shortfallMicroProtons": {
+              "type": "integer",
+              "min": 0,
+              "max": 9007199254740991
+            },
+            "split": {
+              "type": "object",
+              "required": {
+                "promo": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 9007199254740991
+                },
+                "earned": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 9007199254740991
+                },
+                "paid": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 9007199254740991
+                }
+              }
+            },
+            "operation": {
+              "anyOf": [
+                {
+                  "ref": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reversal": {
+              "anyOf": [
+                {
+                  "ref": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "recordedAt": {
+              "ref": "timestamp"
+            },
+            "category": {
+              "const": "cloud_compute"
+            },
+            "unit": {
+              "const": "slot_second"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "v": {
+              "const": 1
+            },
+            "lineId": {
+              "ref": "uuid"
+            },
+            "idempotencyKey": {
+              "ref": "idempotency_key"
+            },
+            "payerKind": {
+              "ref": "payer_kind"
+            },
+            "payer": {
+              "ref": "uuid"
+            },
+            "quantity": {
+              "ref": "quantity"
+            },
+            "usageStart": {
+              "ref": "timestamp"
+            },
+            "usageEnd": {
+              "ref": "timestamp"
+            },
+            "sourceReference": {
+              "ref": "source_reference"
+            },
+            "rateRevision": {
+              "ref": "rate_revision"
+            },
+            "funding": {
+              "ref": "funding"
+            },
+            "state": {
+              "ref": "line_state"
+            },
+            "costMicroProtons": {
+              "type": "integer",
+              "min": 1,
+              "max": 9007199254740991
+            },
+            "chargedMicroProtons": {
+              "type": "integer",
+              "min": 0,
+              "max": 9007199254740991
+            },
+            "coveredMicroProtons": {
+              "type": "integer",
+              "min": 0,
+              "max": 9007199254740991
+            },
+            "shortfallMicroProtons": {
+              "type": "integer",
+              "min": 0,
+              "max": 9007199254740991
+            },
+            "split": {
+              "type": "object",
+              "required": {
+                "promo": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 9007199254740991
+                },
+                "earned": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 9007199254740991
+                },
+                "paid": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 9007199254740991
+                }
+              }
+            },
+            "operation": {
+              "anyOf": [
+                {
+                  "ref": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reversal": {
+              "anyOf": [
+                {
+                  "ref": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "recordedAt": {
+              "ref": "timestamp"
+            },
+            "category": {
+              "const": "agent_home_storage"
+            },
+            "unit": {
+              "const": "byte_hour"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "v": {
+              "const": 1
+            },
+            "lineId": {
+              "ref": "uuid"
+            },
+            "idempotencyKey": {
+              "ref": "idempotency_key"
+            },
+            "payerKind": {
+              "ref": "payer_kind"
+            },
+            "payer": {
+              "ref": "uuid"
+            },
+            "quantity": {
+              "ref": "quantity"
+            },
+            "usageStart": {
+              "ref": "timestamp"
+            },
+            "usageEnd": {
+              "ref": "timestamp"
+            },
+            "sourceReference": {
+              "ref": "source_reference"
+            },
+            "rateRevision": {
+              "ref": "rate_revision"
+            },
+            "funding": {
+              "ref": "funding"
+            },
+            "state": {
+              "ref": "line_state"
+            },
+            "costMicroProtons": {
+              "type": "integer",
+              "min": 1,
+              "max": 9007199254740991
+            },
+            "chargedMicroProtons": {
+              "type": "integer",
+              "min": 0,
+              "max": 9007199254740991
+            },
+            "coveredMicroProtons": {
+              "type": "integer",
+              "min": 0,
+              "max": 9007199254740991
+            },
+            "shortfallMicroProtons": {
+              "type": "integer",
+              "min": 0,
+              "max": 9007199254740991
+            },
+            "split": {
+              "type": "object",
+              "required": {
+                "promo": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 9007199254740991
+                },
+                "earned": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 9007199254740991
+                },
+                "paid": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 9007199254740991
+                }
+              }
+            },
+            "operation": {
+              "anyOf": [
+                {
+                  "ref": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reversal": {
+              "anyOf": [
+                {
+                  "ref": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "recordedAt": {
+              "ref": "timestamp"
+            },
+            "category": {
+              "const": "drive_storage"
+            },
+            "unit": {
+              "const": "byte_hour"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "v": {
+              "const": 1
+            },
+            "lineId": {
+              "ref": "uuid"
+            },
+            "idempotencyKey": {
+              "ref": "idempotency_key"
+            },
+            "payerKind": {
+              "ref": "payer_kind"
+            },
+            "payer": {
+              "ref": "uuid"
+            },
+            "quantity": {
+              "ref": "quantity"
+            },
+            "usageStart": {
+              "ref": "timestamp"
+            },
+            "usageEnd": {
+              "ref": "timestamp"
+            },
+            "sourceReference": {
+              "ref": "source_reference"
+            },
+            "rateRevision": {
+              "ref": "rate_revision"
+            },
+            "funding": {
+              "ref": "funding"
+            },
+            "state": {
+              "ref": "line_state"
+            },
+            "costMicroProtons": {
+              "type": "integer",
+              "min": 1,
+              "max": 9007199254740991
+            },
+            "chargedMicroProtons": {
+              "type": "integer",
+              "min": 0,
+              "max": 9007199254740991
+            },
+            "coveredMicroProtons": {
+              "type": "integer",
+              "min": 0,
+              "max": 9007199254740991
+            },
+            "shortfallMicroProtons": {
+              "type": "integer",
+              "min": 0,
+              "max": 9007199254740991
+            },
+            "split": {
+              "type": "object",
+              "required": {
+                "promo": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 9007199254740991
+                },
+                "earned": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 9007199254740991
+                },
+                "paid": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 9007199254740991
+                }
+              }
+            },
+            "operation": {
+              "anyOf": [
+                {
+                  "ref": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reversal": {
+              "anyOf": [
+                {
+                  "ref": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "recordedAt": {
+              "ref": "timestamp"
+            },
+            "category": {
+              "const": "embeddings"
+            },
+            "unit": {
+              "const": "token"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "v": {
+              "const": 1
+            },
+            "lineId": {
+              "ref": "uuid"
+            },
+            "idempotencyKey": {
+              "ref": "idempotency_key"
+            },
+            "payerKind": {
+              "ref": "payer_kind"
+            },
+            "payer": {
+              "ref": "uuid"
+            },
+            "quantity": {
+              "ref": "quantity"
+            },
+            "usageStart": {
+              "ref": "timestamp"
+            },
+            "usageEnd": {
+              "ref": "timestamp"
+            },
+            "sourceReference": {
+              "ref": "source_reference"
+            },
+            "rateRevision": {
+              "ref": "rate_revision"
+            },
+            "funding": {
+              "ref": "funding"
+            },
+            "state": {
+              "ref": "line_state"
+            },
+            "costMicroProtons": {
+              "type": "integer",
+              "min": 1,
+              "max": 9007199254740991
+            },
+            "chargedMicroProtons": {
+              "type": "integer",
+              "min": 0,
+              "max": 9007199254740991
+            },
+            "coveredMicroProtons": {
+              "type": "integer",
+              "min": 0,
+              "max": 9007199254740991
+            },
+            "shortfallMicroProtons": {
+              "type": "integer",
+              "min": 0,
+              "max": 9007199254740991
+            },
+            "split": {
+              "type": "object",
+              "required": {
+                "promo": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 9007199254740991
+                },
+                "earned": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 9007199254740991
+                },
+                "paid": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 9007199254740991
+                }
+              }
+            },
+            "operation": {
+              "anyOf": [
+                {
+                  "ref": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reversal": {
+              "anyOf": [
+                {
+                  "ref": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "recordedAt": {
+              "ref": "timestamp"
+            },
+            "category": {
+              "const": "invite_email"
+            },
+            "unit": {
+              "const": "message"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "directions": {
+    "operator_to_ledger": {
+      "forbidden_fields": []
+    },
+    "meter_to_ledger": {
+      "forbidden_fields": [
+        "rateRevision",
+        "markupBps",
+        "usdVndRate",
+        "supplierMicroUsd",
+        "perUnits",
+        "split",
+        "operation",
+        "funding",
+        "*microprotons*",
+        "*micro_protons*",
+        "balance*",
+        "available*"
+      ]
+    },
+    "ledger_to_platform": {
+      "forbidden_fields": [
+        "balance*",
+        "available*"
+      ]
+    },
+    "platform_to_owner": {
+      "forbidden_fields": [
+        "payer",
+        "payerKind",
+        "idempotencyKey",
+        "sourceReference",
+        "operation",
+        "supplierMicroUsd",
+        "perUnits",
+        "usdVndRate",
+        "balance*",
+        "available*",
+        "remaining*"
+      ]
+    },
+    "standing_to_owner": {
+      "forbidden_fields": [
+        "*proton*",
+        "balance*",
+        "available*",
+        "remaining*"
+      ]
+    }
+  },
+  "messages": {
+    "usage.rate": {
+      "direction": "operator_to_ledger",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "v": {
+                "const": 1
+              },
+              "revision": {
+                "ref": "rate_revision"
+              },
+              "supplierMicroUsd": {
+                "type": "integer",
+                "min": 1,
+                "max": 9007199254740991
+              },
+              "perUnits": {
+                "type": "integer",
+                "min": 1,
+                "max": 9007199254740991
+              },
+              "usdVndRate": {
+                "type": "integer",
+                "min": 1,
+                "max": 1000000
+              },
+              "markupBps": {
+                "const": 10000
+              },
+              "effectiveFrom": {
+                "ref": "timestamp"
+              },
+              "category": {
+                "const": "cloud_compute"
+              },
+              "unit": {
+                "const": "slot_second"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "v": {
+                "const": 1
+              },
+              "revision": {
+                "ref": "rate_revision"
+              },
+              "supplierMicroUsd": {
+                "type": "integer",
+                "min": 1,
+                "max": 9007199254740991
+              },
+              "perUnits": {
+                "type": "integer",
+                "min": 1,
+                "max": 9007199254740991
+              },
+              "usdVndRate": {
+                "type": "integer",
+                "min": 1,
+                "max": 1000000
+              },
+              "markupBps": {
+                "const": 10000
+              },
+              "effectiveFrom": {
+                "ref": "timestamp"
+              },
+              "category": {
+                "const": "agent_home_storage"
+              },
+              "unit": {
+                "const": "byte_hour"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "v": {
+                "const": 1
+              },
+              "revision": {
+                "ref": "rate_revision"
+              },
+              "supplierMicroUsd": {
+                "type": "integer",
+                "min": 1,
+                "max": 9007199254740991
+              },
+              "perUnits": {
+                "type": "integer",
+                "min": 1,
+                "max": 9007199254740991
+              },
+              "usdVndRate": {
+                "type": "integer",
+                "min": 1,
+                "max": 1000000
+              },
+              "markupBps": {
+                "const": 10000
+              },
+              "effectiveFrom": {
+                "ref": "timestamp"
+              },
+              "category": {
+                "const": "drive_storage"
+              },
+              "unit": {
+                "const": "byte_hour"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "v": {
+                "const": 1
+              },
+              "revision": {
+                "ref": "rate_revision"
+              },
+              "supplierMicroUsd": {
+                "type": "integer",
+                "min": 1,
+                "max": 9007199254740991
+              },
+              "perUnits": {
+                "type": "integer",
+                "min": 1,
+                "max": 9007199254740991
+              },
+              "usdVndRate": {
+                "type": "integer",
+                "min": 1,
+                "max": 1000000
+              },
+              "markupBps": {
+                "const": 10000
+              },
+              "effectiveFrom": {
+                "ref": "timestamp"
+              },
+              "category": {
+                "const": "embeddings"
+              },
+              "unit": {
+                "const": "token"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "v": {
+                "const": 1
+              },
+              "revision": {
+                "ref": "rate_revision"
+              },
+              "supplierMicroUsd": {
+                "type": "integer",
+                "min": 1,
+                "max": 9007199254740991
+              },
+              "perUnits": {
+                "type": "integer",
+                "min": 1,
+                "max": 9007199254740991
+              },
+              "usdVndRate": {
+                "type": "integer",
+                "min": 1,
+                "max": 1000000
+              },
+              "markupBps": {
+                "const": 10000
+              },
+              "effectiveFrom": {
+                "ref": "timestamp"
+              },
+              "category": {
+                "const": "invite_email"
+              },
+              "unit": {
+                "const": "message"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "usage.record.request": {
+      "direction": "meter_to_ledger",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "v": {
+                "const": 1
+              },
+              "idempotencyKey": {
+                "ref": "idempotency_key"
+              },
+              "payerKind": {
+                "ref": "payer_kind"
+              },
+              "payer": {
+                "ref": "uuid"
+              },
+              "quantity": {
+                "ref": "quantity"
+              },
+              "usageStart": {
+                "ref": "timestamp"
+              },
+              "usageEnd": {
+                "ref": "timestamp"
+              },
+              "sourceReference": {
+                "ref": "source_reference"
+              },
+              "category": {
+                "const": "cloud_compute"
+              },
+              "unit": {
+                "const": "slot_second"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "v": {
+                "const": 1
+              },
+              "idempotencyKey": {
+                "ref": "idempotency_key"
+              },
+              "payerKind": {
+                "ref": "payer_kind"
+              },
+              "payer": {
+                "ref": "uuid"
+              },
+              "quantity": {
+                "ref": "quantity"
+              },
+              "usageStart": {
+                "ref": "timestamp"
+              },
+              "usageEnd": {
+                "ref": "timestamp"
+              },
+              "sourceReference": {
+                "ref": "source_reference"
+              },
+              "category": {
+                "const": "agent_home_storage"
+              },
+              "unit": {
+                "const": "byte_hour"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "v": {
+                "const": 1
+              },
+              "idempotencyKey": {
+                "ref": "idempotency_key"
+              },
+              "payerKind": {
+                "ref": "payer_kind"
+              },
+              "payer": {
+                "ref": "uuid"
+              },
+              "quantity": {
+                "ref": "quantity"
+              },
+              "usageStart": {
+                "ref": "timestamp"
+              },
+              "usageEnd": {
+                "ref": "timestamp"
+              },
+              "sourceReference": {
+                "ref": "source_reference"
+              },
+              "category": {
+                "const": "drive_storage"
+              },
+              "unit": {
+                "const": "byte_hour"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "v": {
+                "const": 1
+              },
+              "idempotencyKey": {
+                "ref": "idempotency_key"
+              },
+              "payerKind": {
+                "ref": "payer_kind"
+              },
+              "payer": {
+                "ref": "uuid"
+              },
+              "quantity": {
+                "ref": "quantity"
+              },
+              "usageStart": {
+                "ref": "timestamp"
+              },
+              "usageEnd": {
+                "ref": "timestamp"
+              },
+              "sourceReference": {
+                "ref": "source_reference"
+              },
+              "category": {
+                "const": "embeddings"
+              },
+              "unit": {
+                "const": "token"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "v": {
+                "const": 1
+              },
+              "idempotencyKey": {
+                "ref": "idempotency_key"
+              },
+              "payerKind": {
+                "ref": "payer_kind"
+              },
+              "payer": {
+                "ref": "uuid"
+              },
+              "quantity": {
+                "ref": "quantity"
+              },
+              "usageStart": {
+                "ref": "timestamp"
+              },
+              "usageEnd": {
+                "ref": "timestamp"
+              },
+              "sourceReference": {
+                "ref": "source_reference"
+              },
+              "category": {
+                "const": "invite_email"
+              },
+              "unit": {
+                "const": "message"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "usage.line": {
+      "direction": "ledger_to_platform",
+      "schema": {
+        "ref": "usage_line"
+      }
+    },
+    "usage.record.result": {
+      "direction": "ledger_to_platform",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "v": {
+                "const": 1
+              },
+              "state": {
+                "const": "recorded"
+              },
+              "line": {
+                "ref": "usage_line"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "v": {
+                "const": 1
+              },
+              "state": {
+                "const": "nothing_due"
+              },
+              "line": {
+                "type": "null"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "wallet.usage.entry": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "v": {
+                "const": 1
+              },
+              "id": {
+                "ref": "uuid"
+              },
+              "at": {
+                "ref": "timestamp"
+              },
+              "quantity": {
+                "ref": "quantity"
+              },
+              "state": {
+                "ref": "line_state"
+              },
+              "chargedMicroProtons": {
+                "type": "integer",
+                "min": 0,
+                "max": 9007199254740991
+              },
+              "promoMicroProtons": {
+                "type": "integer",
+                "min": 0,
+                "max": 9007199254740991
+              },
+              "rateRevision": {
+                "ref": "rate_revision"
+              },
+              "reversed": {
+                "type": "boolean"
+              },
+              "category": {
+                "const": "cloud_compute"
+              },
+              "unit": {
+                "const": "slot_second"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "v": {
+                "const": 1
+              },
+              "id": {
+                "ref": "uuid"
+              },
+              "at": {
+                "ref": "timestamp"
+              },
+              "quantity": {
+                "ref": "quantity"
+              },
+              "state": {
+                "ref": "line_state"
+              },
+              "chargedMicroProtons": {
+                "type": "integer",
+                "min": 0,
+                "max": 9007199254740991
+              },
+              "promoMicroProtons": {
+                "type": "integer",
+                "min": 0,
+                "max": 9007199254740991
+              },
+              "rateRevision": {
+                "ref": "rate_revision"
+              },
+              "reversed": {
+                "type": "boolean"
+              },
+              "category": {
+                "const": "agent_home_storage"
+              },
+              "unit": {
+                "const": "byte_hour"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "v": {
+                "const": 1
+              },
+              "id": {
+                "ref": "uuid"
+              },
+              "at": {
+                "ref": "timestamp"
+              },
+              "quantity": {
+                "ref": "quantity"
+              },
+              "state": {
+                "ref": "line_state"
+              },
+              "chargedMicroProtons": {
+                "type": "integer",
+                "min": 0,
+                "max": 9007199254740991
+              },
+              "promoMicroProtons": {
+                "type": "integer",
+                "min": 0,
+                "max": 9007199254740991
+              },
+              "rateRevision": {
+                "ref": "rate_revision"
+              },
+              "reversed": {
+                "type": "boolean"
+              },
+              "category": {
+                "const": "drive_storage"
+              },
+              "unit": {
+                "const": "byte_hour"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "v": {
+                "const": 1
+              },
+              "id": {
+                "ref": "uuid"
+              },
+              "at": {
+                "ref": "timestamp"
+              },
+              "quantity": {
+                "ref": "quantity"
+              },
+              "state": {
+                "ref": "line_state"
+              },
+              "chargedMicroProtons": {
+                "type": "integer",
+                "min": 0,
+                "max": 9007199254740991
+              },
+              "promoMicroProtons": {
+                "type": "integer",
+                "min": 0,
+                "max": 9007199254740991
+              },
+              "rateRevision": {
+                "ref": "rate_revision"
+              },
+              "reversed": {
+                "type": "boolean"
+              },
+              "category": {
+                "const": "embeddings"
+              },
+              "unit": {
+                "const": "token"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "v": {
+                "const": 1
+              },
+              "id": {
+                "ref": "uuid"
+              },
+              "at": {
+                "ref": "timestamp"
+              },
+              "quantity": {
+                "ref": "quantity"
+              },
+              "state": {
+                "ref": "line_state"
+              },
+              "chargedMicroProtons": {
+                "type": "integer",
+                "min": 0,
+                "max": 9007199254740991
+              },
+              "promoMicroProtons": {
+                "type": "integer",
+                "min": 0,
+                "max": 9007199254740991
+              },
+              "rateRevision": {
+                "ref": "rate_revision"
+              },
+              "reversed": {
+                "type": "boolean"
+              },
+              "category": {
+                "const": "invite_email"
+              },
+              "unit": {
+                "const": "message"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "standing.notice": {
+      "direction": "standing_to_owner",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "v": {
+                "const": 1
+              },
+              "kind": {
+                "const": "low_balance"
+              },
+              "payerKind": {
+                "ref": "payer_kind"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "v": {
+                "const": 1
+              },
+              "kind": {
+                "const": "suspended"
+              },
+              "payerKind": {
+                "ref": "payer_kind"
+              },
+              "purgeDueAt": {
+                "ref": "timestamp"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "v": {
+                "const": 1
+              },
+              "kind": {
+                "const": "purge_in_7_days"
+              },
+              "payerKind": {
+                "ref": "payer_kind"
+              },
+              "purgeDueAt": {
+                "ref": "timestamp"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "v": {
+                "const": 1
+              },
+              "kind": {
+                "const": "purge_in_1_day"
+              },
+              "payerKind": {
+                "ref": "payer_kind"
+              },
+              "purgeDueAt": {
+                "ref": "timestamp"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "invariants": [
+    {
+      "id": "cost_is_accounted",
+      "message": "usage.line",
+      "op": "eq",
+      "left": "costMicroProtons",
+      "right": [
+        "chargedMicroProtons",
+        "coveredMicroProtons",
+        "shortfallMicroProtons"
+      ]
+    },
+    {
+      "id": "split_is_the_charge",
+      "message": "usage.line",
+      "op": "eq",
+      "left": "chargedMicroProtons",
+      "right": [
+        "split.promo",
+        "split.earned",
+        "split.paid"
+      ]
+    },
+    {
+      "id": "charged_has_no_shortfall",
+      "message": "usage.line",
+      "op": "le",
+      "left": "shortfallMicroProtons",
+      "right": [],
+      "when": {
+        "path": "state",
+        "equals": "charged"
+      }
+    },
+    {
+      "id": "unfunded_charges_nothing",
+      "message": "usage.line",
+      "op": "le",
+      "left": "chargedMicroProtons",
+      "right": [],
+      "when": {
+        "path": "state",
+        "equals": "unfunded"
+      }
+    },
+    {
+      "id": "covered_charges_nothing",
+      "message": "usage.line",
+      "op": "le",
+      "left": "chargedMicroProtons",
+      "right": [],
+      "when": {
+        "path": "state",
+        "equals": "covered"
+      }
+    },
+    {
+      "id": "covered_has_no_shortfall",
+      "message": "usage.line",
+      "op": "le",
+      "left": "shortfallMicroProtons",
+      "right": [],
+      "when": {
+        "path": "state",
+        "equals": "covered"
+      }
+    },
+    {
+      "id": "wallet_covers_nothing",
+      "message": "usage.line",
+      "op": "le",
+      "left": "coveredMicroProtons",
+      "right": [],
+      "when": {
+        "path": "funding",
+        "equals": "wallet"
+      }
+    },
+    {
+      "id": "result_cost_is_accounted",
+      "message": "usage.record.result",
+      "op": "eq",
+      "left": "line.costMicroProtons",
+      "right": [
+        "line.chargedMicroProtons",
+        "line.coveredMicroProtons",
+        "line.shortfallMicroProtons"
+      ]
+    },
+    {
+      "id": "result_split_is_the_charge",
+      "message": "usage.record.result",
+      "op": "eq",
+      "left": "line.chargedMicroProtons",
+      "right": [
+        "line.split.promo",
+        "line.split.earned",
+        "line.split.paid"
+      ]
+    },
+    {
+      "id": "result_charged_has_no_shortfall",
+      "message": "usage.record.result",
+      "op": "le",
+      "left": "line.shortfallMicroProtons",
+      "right": [],
+      "when": {
+        "path": "line.state",
+        "equals": "charged"
+      }
+    },
+    {
+      "id": "result_unfunded_charges_nothing",
+      "message": "usage.record.result",
+      "op": "le",
+      "left": "line.chargedMicroProtons",
+      "right": [],
+      "when": {
+        "path": "line.state",
+        "equals": "unfunded"
+      }
+    },
+    {
+      "id": "result_covered_charges_nothing",
+      "message": "usage.record.result",
+      "op": "le",
+      "left": "line.chargedMicroProtons",
+      "right": [],
+      "when": {
+        "path": "line.state",
+        "equals": "covered"
+      }
+    },
+    {
+      "id": "result_covered_has_no_shortfall",
+      "message": "usage.record.result",
+      "op": "le",
+      "left": "line.shortfallMicroProtons",
+      "right": [],
+      "when": {
+        "path": "line.state",
+        "equals": "covered"
+      }
+    },
+    {
+      "id": "result_wallet_covers_nothing",
+      "message": "usage.record.result",
+      "op": "le",
+      "left": "line.coveredMicroProtons",
+      "right": [],
+      "when": {
+        "path": "line.funding",
+        "equals": "wallet"
+      }
+    },
+    {
+      "id": "promo_within_charge",
+      "message": "wallet.usage.entry",
+      "op": "le",
+      "left": "promoMicroProtons",
+      "right": [
+        "chargedMicroProtons"
+      ]
+    }
+  ],
+  "state_machines": {
+    "payer_standing": {
+      "states": [
+        "active",
+        "low",
+        "suspended",
+        "purging",
+        "purged"
+      ],
+      "initial": [
+        "active"
+      ],
+      "terminal": [
+        "purged"
+      ],
+      "transitions": [
+        [
+          "active",
+          "low",
+          "below_low_threshold"
+        ],
+        [
+          "low",
+          "active",
+          "topped_up"
+        ],
+        [
+          "active",
+          "suspended",
+          "unfunded"
+        ],
+        [
+          "low",
+          "suspended",
+          "unfunded"
+        ],
+        [
+          "suspended",
+          "active",
+          "topped_up"
+        ],
+        [
+          "suspended",
+          "purging",
+          "retention_elapsed"
+        ],
+        [
+          "purging",
+          "active",
+          "topped_up"
+        ],
+        [
+          "purging",
+          "purged",
+          "erase_receipts_complete"
+        ]
+      ]
+    }
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/line-charged-with-shortfall.reject.json",
+      "message": "usage.line",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/line-split-mismatch.reject.json",
+      "message": "usage.line",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/line-trial-charged.reject.json",
+      "message": "usage.line",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/line-unaccounted-cost.reject.json",
+      "message": "usage.line",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/line.company-drive-storage.unfunded.json",
+      "message": "usage.line",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/line.company-invite-email.charged.json",
+      "message": "usage.line",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/line.company-turn-compute.charged.json",
+      "message": "usage.line",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/line.paid-access-turn-compute.covered.json",
+      "message": "usage.line",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/line.personal-drive-storage.partial.json",
+      "message": "usage.line",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/line.personal-home-storage.charged.json",
+      "message": "usage.line",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/line.personal-home-storage.reversed.json",
+      "message": "usage.line",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/line.personal-turn-compute.charged.json",
+      "message": "usage.line",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/line.trial-turn-compute.covered.json",
+      "message": "usage.line",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/notice-suspended-without-due.reject.json",
+      "message": "standing.notice",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/notice-with-amount.reject.json",
+      "message": "standing.notice",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/notice.low-balance.json",
+      "message": "standing.notice",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/notice.purge-in-1-day.json",
+      "message": "standing.notice",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/notice.purge-in-7-days.json",
+      "message": "standing.notice",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/notice.suspended.json",
+      "message": "standing.notice",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/rate-cloud-computer-reserved.reject.json",
+      "message": "usage.rate",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/rate-marked-up.reject.json",
+      "message": "usage.rate",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/rate-unit-mismatch.reject.json",
+      "message": "usage.rate",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/rate.agent-home-storage.json",
+      "message": "usage.rate",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/rate.cloud-compute.json",
+      "message": "usage.rate",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/rate.drive-storage.json",
+      "message": "usage.rate",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/rate.embeddings.json",
+      "message": "usage.rate",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/rate.invite-email.json",
+      "message": "usage.rate",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/record-names-rate.reject.json",
+      "message": "usage.record.request",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/record-priced-by-meter.reject.json",
+      "message": "usage.record.request",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/record-zero-quantity.reject.json",
+      "message": "usage.record.request",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/record.company-drive-storage.request.json",
+      "message": "usage.record.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/record.company-invite-email.request.json",
+      "message": "usage.record.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/record.personal-home-storage.request.json",
+      "message": "usage.record.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/result-recorded-bad-split.reject.json",
+      "message": "usage.record.result",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/result-recorded-without-line.reject.json",
+      "message": "usage.record.result",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/result.nothing-due.json",
+      "message": "usage.record.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/result.recorded.json",
+      "message": "usage.record.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/standing.low-suspend-reinstate.sequence.json",
+      "machine": "payer_standing",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/standing.purge.sequence.json",
+      "machine": "payer_standing",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/standing.purged-revived.reject.sequence.json",
+      "machine": "payer_standing",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/standing.suspended-skips-purge-wait.reject.sequence.json",
+      "machine": "payer_standing",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/wallet-leaks-balance.reject.json",
+      "message": "wallet.usage.entry",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/wallet-leaks-payer.reject.json",
+      "message": "wallet.usage.entry",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/wallet-promo-exceeds-charge.reject.json",
+      "message": "wallet.usage.entry",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/wallet.cloud-time.json",
+      "message": "wallet.usage.entry",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/wallet.storage-day-reversed.json",
+      "message": "wallet.usage.entry",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/wallet.storage-day.json",
+      "message": "wallet.usage.entry",
+      "expect": "accept"
+    }
+  ]
+}

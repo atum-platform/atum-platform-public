@@ -1,0 +1,365 @@
+{
+  "profile": "atum.affordance.conformance/1",
+  "wire": {
+    "profile": "atum.affordance/1",
+    "maximum_document_bytes": 16384,
+    "canonical_json": "utf8_nfc_sorted_keys_no_bom_no_duplicate_keys_safe_integers_only",
+    "document_fields": ["profile", "affordances"],
+    "affordance_fields": ["id", "kind", "surface", "order", "action_domain", "label", "hint", "icon", "emits", "entitlement", "availability"],
+    "surfaces": ["composer_plus"],
+    "action_domains": ["self", "platform", "outbound", "machine"],
+    "visibilities": ["always", "when_gate_met", "when_gate_unmet", "locked_when_unmet"],
+    "icons": ["document", "sparkles", "people", "wallet", "link", "calendar", "chart", "message", "shield", "gift", "compass", "note"],
+    "capabilities": ["intake.modal", "panel.artifact", "panel.embed", "panel.progress", "response.streaming", "actions.confirm"],
+    "required_locale": "vi",
+    "maximum_locales": 8,
+    "maximum_label_length": 40,
+    "maximum_hint_length": 120,
+    "maximum_affordances": 12,
+    "forbidden_keys": [
+      "accent", "amount", "app_id", "app_version_id", "color", "confirmation_tier", "consent_text",
+      "conversation_id", "copy_key", "cost_text", "css", "currency", "discount", "executor_kind",
+      "href", "html", "icon_url", "image", "image_url", "installation_id", "link", "markdown",
+      "onclick", "price", "product_code", "reversibility_text", "risk_text", "script", "style",
+      "subject_id", "svg", "turn_id", "url", "user_id"
+    ],
+    "platform_authored_copy_keys": [
+      "proposal.proposed", "proposal.approving", "proposal.declined", "proposal.expired", "proposal.cancelled",
+      "execution.queued", "execution.waiting", "execution.running", "execution.partial",
+      "execution.uncertain", "execution.succeeded", "execution.failed", "execution.cancelled"
+    ]
+  },
+  "positive_vectors": [
+    {
+      "name": "moon_composer_plus_set",
+      "note": "Moon's live 5-entry '+' menu, declared. Entry 2 splits into two declarations because v1 has no state-dependent label mutation.",
+      "value": {
+        "profile": "atum.affordance/1",
+        "affordances": [
+          {
+            "id": "luan_giai",
+            "kind": "moon.affordance.luangiai",
+            "surface": "composer_plus",
+            "order": 0,
+            "action_domain": "self",
+            "label": { "vi": "Luận Giải", "en": "Readings" },
+            "hint": { "vi": "Chọn một luận giải để bắt đầu", "en": "Pick a reading to start" },
+            "icon": "document",
+            "emits": { "envelope": "action.request", "action_kind": "moon.reading.request" },
+            "entitlement": { "gate_key": "moon.gate.reading_catalogue" },
+            "availability": { "visibility": "locked_when_unmet", "requires_intake": true, "requires_capabilities": ["actions.confirm", "panel.artifact"] }
+          },
+          {
+            "id": "tarot_daily",
+            "kind": "moon.affordance.tarotdaily",
+            "surface": "composer_plus",
+            "order": 1,
+            "action_domain": "self",
+            "label": { "vi": "Tarot", "en": "Tarot" },
+            "hint": { "vi": "Rút bài mỗi ngày", "en": "Draw your daily card" },
+            "icon": "sparkles",
+            "emits": { "envelope": "action.request", "action_kind": "moon.tarot.pulldaily" },
+            "entitlement": { "gate_key": "moon.gate.tarot_session_active" },
+            "availability": { "visibility": "when_gate_unmet", "requires_intake": false, "requires_capabilities": ["actions.confirm"] }
+          },
+          {
+            "id": "tarot_session",
+            "kind": "moon.affordance.tarotsession",
+            "surface": "composer_plus",
+            "order": 2,
+            "action_domain": "self",
+            "label": { "vi": "Rút thêm Tarot", "en": "Draw another card" },
+            "hint": { "vi": "Phiên Tarot đang mở", "en": "A Tarot session is open" },
+            "icon": "sparkles",
+            "emits": { "envelope": "action.request", "action_kind": "moon.tarot.pullsession" },
+            "entitlement": { "gate_key": "moon.gate.tarot_session_active" },
+            "availability": { "visibility": "when_gate_met", "requires_intake": false, "requires_capabilities": ["actions.confirm"] }
+          },
+          {
+            "id": "nhan_duyen",
+            "kind": "moon.affordance.nhanduyen",
+            "surface": "composer_plus",
+            "order": 3,
+            "action_domain": "outbound",
+            "label": { "vi": "Nhân Duyên", "en": "Matchmaking" },
+            "hint": { "vi": "Mở hộp duyên và tìm người hợp", "en": "Open the box and find a match" },
+            "icon": "people",
+            "emits": { "envelope": "action.request", "action_kind": "moon.nhanduyen.optin" },
+            "entitlement": null,
+            "availability": { "visibility": "always", "requires_intake": true, "requires_capabilities": ["actions.confirm"] }
+          },
+          {
+            "id": "nap_tin_nhan",
+            "kind": "moon.affordance.messagetopup",
+            "surface": "composer_plus",
+            "order": 4,
+            "action_domain": "platform",
+            "label": { "vi": "Nạp tin nhắn", "en": "Add messages" },
+            "hint": null,
+            "icon": "wallet",
+            "emits": { "envelope": "action.request", "action_kind": "moon.entitlement.topup" },
+            "entitlement": { "gate_key": "moon.gate.messages_remaining" },
+            "availability": { "visibility": "when_gate_unmet", "requires_intake": false, "requires_capabilities": ["actions.confirm"] }
+          },
+          {
+            "id": "lien_ket_zalo",
+            "kind": "moon.affordance.linkzalo",
+            "surface": "composer_plus",
+            "order": 5,
+            "action_domain": "self",
+            "label": { "vi": "Liên kết Zalo", "en": "Connect Zalo" },
+            "hint": { "vi": "Nhận trả lời trên Zalo", "en": "Get replies on Zalo" },
+            "icon": "link",
+            "emits": { "envelope": "action.request", "action_kind": "moon.channel.linkzalo" },
+            "entitlement": { "gate_key": "moon.gate.zalo_linked" },
+            "availability": { "visibility": "when_gate_unmet", "requires_intake": false, "requires_capabilities": ["actions.confirm"] }
+          }
+        ]
+      }
+    },
+    {
+      "name": "andy_composer_plus_set",
+      "note": "Andy's artifact ladder, declared. Zero client change relative to the Moon set is the acceptance test.",
+      "value": {
+        "profile": "atum.affordance/1",
+        "affordances": [
+          {
+            "id": "ho_so_tam_ly",
+            "kind": "andy.affordance.intakeprofile",
+            "surface": "composer_plus",
+            "order": 0,
+            "action_domain": "self",
+            "label": { "vi": "Hồ sơ tâm lý", "en": "Psychological profile" },
+            "hint": { "vi": "Bản đọc đầu tiên từ câu chuyện của bạn", "en": "Your first read, from your own words" },
+            "icon": "note",
+            "emits": { "envelope": "action.request", "action_kind": "andy.artifact.intake" },
+            "entitlement": { "gate_key": "andy.gate.intake_available" },
+            "availability": { "visibility": "locked_when_unmet", "requires_intake": false, "requires_capabilities": ["actions.confirm", "panel.artifact"] }
+          },
+          {
+            "id": "the_andy",
+            "kind": "andy.affordance.sharecard",
+            "surface": "composer_plus",
+            "order": 1,
+            "action_domain": "self",
+            "label": { "vi": "Tấm thẻ Andy", "en": "Andy card" },
+            "hint": null,
+            "icon": "gift",
+            "emits": { "envelope": "action.request", "action_kind": "andy.artifact.sharecard" },
+            "entitlement": { "gate_key": "andy.gate.intake_done" },
+            "availability": { "visibility": "when_gate_met", "requires_intake": false, "requires_capabilities": ["actions.confirm", "panel.artifact"] }
+          },
+          {
+            "id": "nhin_lai_30_ngay",
+            "kind": "andy.affordance.reportmonthly",
+            "surface": "composer_plus",
+            "order": 2,
+            "action_domain": "self",
+            "label": { "vi": "Nhìn lại 30 ngày", "en": "Your last 30 days" },
+            "hint": { "vi": "Bản tổng kết hằng tháng", "en": "A monthly look back" },
+            "icon": "calendar",
+            "emits": { "envelope": "action.request", "action_kind": "andy.artifact.reportmonthly" },
+            "entitlement": { "gate_key": "andy.gate.report_monthly_ready" },
+            "availability": { "visibility": "locked_when_unmet", "requires_intake": false, "requires_capabilities": ["actions.confirm", "panel.artifact"] }
+          },
+          {
+            "id": "ban_do_cac_phan",
+            "kind": "andy.affordance.reportpartsmap",
+            "surface": "composer_plus",
+            "order": 3,
+            "action_domain": "self",
+            "label": { "vi": "Bản đồ những phần trong bạn", "en": "Map of your parts" },
+            "hint": { "vi": "Cần đủ chiều sâu trò chuyện", "en": "Needs enough conversation depth" },
+            "icon": "compass",
+            "emits": { "envelope": "action.request", "action_kind": "andy.artifact.reportpartsmap" },
+            "entitlement": { "gate_key": "andy.gate.report_parts_map_ready" },
+            "availability": { "visibility": "locked_when_unmet", "requires_intake": false, "requires_capabilities": ["actions.confirm", "panel.artifact"] }
+          },
+          {
+            "id": "ho_so_gan_bo",
+            "kind": "andy.affordance.reportattachment",
+            "surface": "composer_plus",
+            "order": 4,
+            "action_domain": "self",
+            "label": { "vi": "Hồ sơ gắn bó", "en": "Attachment profile" },
+            "hint": null,
+            "icon": "people",
+            "emits": { "envelope": "action.request", "action_kind": "andy.artifact.reportattachment" },
+            "entitlement": { "gate_key": "andy.gate.report_attachment_ready" },
+            "availability": { "visibility": "locked_when_unmet", "requires_intake": false, "requires_capabilities": ["actions.confirm", "panel.artifact"] }
+          },
+          {
+            "id": "cuon_so_mot_nam",
+            "kind": "andy.affordance.reportannual",
+            "surface": "composer_plus",
+            "order": 5,
+            "action_domain": "self",
+            "label": { "vi": "Cuốn sổ một năm", "en": "The year book" },
+            "hint": { "vi": "Bản tổng kết cả năm", "en": "A whole year, gathered" },
+            "icon": "document",
+            "emits": { "envelope": "action.request", "action_kind": "andy.artifact.reportannual" },
+            "entitlement": { "gate_key": "andy.gate.report_annual_ready" },
+            "availability": { "visibility": "locked_when_unmet", "requires_intake": false, "requires_capabilities": ["actions.confirm", "panel.artifact"] }
+          }
+        ]
+      }
+    },
+    {
+      "name": "minimal_single_affordance",
+      "note": "Smallest conformant document: one always-visible, ungated, hintless, iconless self-domain entry with vi only.",
+      "value": {
+        "profile": "atum.affordance/1",
+        "affordances": [
+          {
+            "id": "tom_tat",
+            "kind": "app.affordance.summarise",
+            "surface": "composer_plus",
+            "order": 0,
+            "action_domain": "self",
+            "label": { "vi": "Tóm tắt" },
+            "hint": null,
+            "icon": null,
+            "emits": { "envelope": "action.request", "action_kind": "app.turn.summarise" },
+            "entitlement": null,
+            "availability": { "visibility": "always", "requires_intake": false, "requires_capabilities": [] }
+          }
+        ]
+      }
+    },
+    {
+      "name": "machine_domain_affordance",
+      "note": "The highest-risk domain still carries no app-authored risk sentence. Consent copy for a machine-domain action is platform-authored from action_domain plus the reversible/cancellable facts declared on the proposal.",
+      "value": {
+        "profile": "atum.affordance/1",
+        "affordances": [
+          {
+            "id": "don_dep_tai_lieu",
+            "kind": "app.affordance.tidydocuments",
+            "surface": "composer_plus",
+            "order": 0,
+            "action_domain": "machine",
+            "label": { "vi": "Dọn dẹp tài liệu", "en": "Tidy documents" },
+            "hint": { "vi": "Sắp xếp lại thư mục tài liệu", "en": "Reorganise the documents folder" },
+            "icon": "document",
+            "emits": { "envelope": "action.request", "action_kind": "app.machine.tidydocuments" },
+            "entitlement": null,
+            "availability": { "visibility": "always", "requires_intake": false, "requires_capabilities": ["actions.confirm"] }
+          }
+        ]
+      }
+    },
+    {
+      "name": "eight_locale_label",
+      "note": "Locale ceiling honoured; vi present; every value independently satisfies the text rules.",
+      "value": {
+        "profile": "atum.affordance/1",
+        "affordances": [
+          {
+            "id": "moi_ban_be",
+            "kind": "app.affordance.invite",
+            "surface": "composer_plus",
+            "order": 7,
+            "action_domain": "outbound",
+            "label": {
+              "vi": "Mời bạn bè",
+              "en": "Invite a friend",
+              "en-GB": "Invite a friend",
+              "fr": "Inviter un ami",
+              "de": "Freund einladen",
+              "ja": "友達を招待",
+              "ko": "친구 초대",
+              "zh-CN": "邀请朋友"
+            },
+            "hint": { "vi": "Gửi lời mời qua ứng dụng" },
+            "icon": "people",
+            "emits": { "envelope": "action.request", "action_kind": "app.outbound.invite" },
+            "entitlement": { "gate_key": "app.gate.invite_quota" },
+            "availability": { "visibility": "locked_when_unmet", "requires_intake": false, "requires_capabilities": ["actions.confirm"] }
+          }
+        ]
+      }
+    }
+  ],
+  "negative_vectors": [
+    { "name": "label_too_long", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": "Tóm tắt toàn bộ cuộc trò chuyện của bạn ngay bây giờ" },
+    { "name": "hint_too_long", "source_vector": "moon_composer_plus_set", "mutation": "set_hint", "field": "vi", "value": "Chọn một luận giải để bắt đầu, sau đó nhập thông tin của người cần xem, rồi chờ hệ thống tạo ra bản đọc đầy đủ cho bạn trong ít phút nữa nhé" },
+    { "name": "label_missing_vi", "source_vector": "minimal_single_affordance", "mutation": "delete_label_locale", "field": "vi", "value": null },
+    { "name": "label_empty_string", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": "" },
+    { "name": "label_whitespace_only", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": "   " },
+    { "name": "label_leading_whitespace", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": " Tóm tắt" },
+    { "name": "label_doubled_whitespace", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": "Tóm  tắt" },
+    { "name": "label_html_markup", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": "<b>Tóm tắt</b>" },
+    { "name": "label_markdown_link", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": "Xem [ở đây](abc)" },
+    { "name": "label_html_entity", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": "T&oacute;m t&#97;t" },
+    { "name": "label_https_url", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": "Mở https://moon.example" },
+    { "name": "label_javascript_scheme", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": "javascript:void" },
+    { "name": "label_bare_authority", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": "Mở moon.vn ngay" },
+    { "name": "label_www_authority", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": "Vào www.moon" },
+    { "name": "label_host_with_path", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": "Mở moon.example/a" },
+    { "name": "label_interpolation_token", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": "Chào {name}" },
+    { "name": "label_percent_format_token", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": "Giảm 50% hôm nay" },
+    { "name": "label_currency_token", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": "Mua 90K $" },
+    { "name": "label_template_expression", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": "Xem <%= x %>" },
+    { "name": "label_backtick_template", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": "Tóm tắt `x`" },
+    { "name": "label_bidi_override", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": "Tóm\u202etắt" },
+    { "name": "label_zero_width_space", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": "Tóm\u200btắt" },
+    { "name": "label_hangul_filler_padding", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": "Tóm tắt\u3164\u3164" },
+    { "name": "label_control_character", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": "Tóm\u0007tắt" },
+    { "name": "label_not_nfc", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": "Tóm tắt" },
+    { "name": "label_locale_key_not_bcp47", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "Vietnamese", "value": "Tóm tắt" },
+    { "name": "label_too_many_locales", "source_vector": "eight_locale_label", "mutation": "set_label", "field": "es", "value": "Invitar" },
+    { "name": "label_is_not_a_map", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "label", "value": "Tóm tắt" },
+    { "name": "label_impersonates_platform_copy_key", "source_vector": "minimal_single_affordance", "mutation": "set_label", "field": "vi", "value": "execution.running" },
+    { "name": "hint_impersonates_platform_copy_key", "source_vector": "moon_composer_plus_set", "mutation": "set_hint", "field": "vi", "value": "proposal.proposed" },
+    { "name": "unknown_action_domain", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "action_domain", "value": "payment" },
+    { "name": "executor_kind_smuggled_as_domain", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "action_domain", "value": "provider" },
+    { "name": "device_smuggled_as_domain", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "action_domain", "value": "device" },
+    { "name": "bad_kind_pattern_single_segment", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "kind", "value": "summarise" },
+    { "name": "bad_kind_pattern_uppercase", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "kind", "value": "App.Affordance.Summarise" },
+    { "name": "bad_kind_pattern_trailing_dot", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "kind", "value": "app.affordance." },
+    { "name": "bad_kind_pattern_underscore", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "kind", "value": "app.affordance.summarise_now" },
+    { "name": "bad_emitted_action_kind", "source_vector": "minimal_single_affordance", "mutation": "set_emits", "field": "action_kind", "value": "app_turn_summarise" },
+    { "name": "unknown_emission_envelope", "source_vector": "minimal_single_affordance", "mutation": "set_emits", "field": "envelope", "value": "webhook.post" },
+    { "name": "unknown_surface", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "surface", "value": "panel_tab" },
+    { "name": "unknown_icon_token", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "icon", "value": "moon-logo" },
+    { "name": "icon_as_data_uri", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "icon", "value": "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=" },
+    { "name": "icon_url_key_added", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "icon_url", "value": "https://moon.example/icon.png" },
+    { "name": "url_key_added", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "url", "value": "https://moon.example/messages" },
+    { "name": "copy_key_added", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "copy_key", "value": "proposal.proposed" },
+    { "name": "consent_text_added", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "consent_text", "value": "Không thể hoàn tác" },
+    { "name": "price_added", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "price", "value": 90000 },
+    { "name": "executor_kind_added", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "executor_kind", "value": "device" },
+    { "name": "app_version_id_added", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "app_version_id", "value": "50000000-0000-4000-8000-000000000001" },
+    { "name": "style_added", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "style", "value": "color:red" },
+    { "name": "forbidden_key_nested_in_entitlement", "source_vector": "moon_composer_plus_set", "mutation": "set_entitlement", "field": "price", "value": 90000 },
+    { "name": "gate_key_carries_price", "source_vector": "moon_composer_plus_set", "mutation": "set_entitlement", "field": "gate_key", "value": "90000 VND" },
+    { "name": "gated_visibility_without_entitlement", "source_vector": "moon_composer_plus_set", "mutation": "set_affordance", "field": "entitlement", "value": null },
+    { "name": "always_visibility_with_entitlement", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "entitlement", "value": { "gate_key": "app.gate.anything" } },
+    { "name": "unknown_capability_requirement", "source_vector": "minimal_single_affordance", "mutation": "set_availability", "field": "requires_capabilities", "value": ["panel.custom_tab"] },
+    { "name": "duplicate_capability_requirement", "source_vector": "minimal_single_affordance", "mutation": "set_availability", "field": "requires_capabilities", "value": ["actions.confirm", "actions.confirm"] },
+    { "name": "app_authored_visibility_predicate", "source_vector": "minimal_single_affordance", "mutation": "set_availability", "field": "visibility", "value": "user.messages_remaining < 5" },
+    { "name": "missing_availability_field", "source_vector": "minimal_single_affordance", "mutation": "delete_affordance_key", "field": "availability", "value": null },
+    { "name": "missing_hint_field", "source_vector": "minimal_single_affordance", "mutation": "delete_affordance_key", "field": "hint", "value": null },
+    { "name": "order_out_of_range", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "order", "value": 100 },
+    { "name": "order_fractional", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "order", "value": 1.5 },
+    { "name": "id_uppercase", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "id", "value": "TomTat" },
+    { "name": "id_too_short", "source_vector": "minimal_single_affordance", "mutation": "set_affordance", "field": "id", "value": "ab" },
+    { "name": "duplicate_affordance_ids", "source_vector": "moon_composer_plus_set", "mutation": "duplicate_first_affordance", "field": null, "value": null },
+    { "name": "duplicate_surface_order", "source_vector": "moon_composer_plus_set", "mutation": "collide_order", "field": null, "value": null },
+    { "name": "duplicate_affordance_kinds", "source_vector": "moon_composer_plus_set", "mutation": "collide_kind", "field": null, "value": null },
+    { "name": "duplicate_emitted_action_kinds", "source_vector": "moon_composer_plus_set", "mutation": "collide_action_kind", "field": null, "value": null },
+    { "name": "too_many_affordances", "source_vector": "minimal_single_affordance", "mutation": "repeat_affordances", "field": null, "value": 13 },
+    { "name": "empty_affordance_list", "source_vector": "minimal_single_affordance", "mutation": "repeat_affordances", "field": null, "value": 0 },
+    { "name": "unknown_profile", "source_vector": "minimal_single_affordance", "mutation": "set_document", "field": "profile", "value": "atum.affordance/2" },
+    { "name": "unknown_document_key", "source_vector": "minimal_single_affordance", "mutation": "set_document", "field": "tabs", "value": [] },
+    { "name": "document_carries_app_id", "source_vector": "minimal_single_affordance", "mutation": "set_document", "field": "app_id", "value": "moon" },
+    { "name": "raw_bom_prefix", "source_vector": "minimal_single_affordance", "byte_mutation": "prepend_bom" },
+    { "name": "raw_unsorted_keys", "source_vector": "minimal_single_affordance", "byte_mutation": "unsorted_keys" },
+    { "name": "raw_duplicate_key", "source_vector": "minimal_single_affordance", "byte_mutation": "duplicate_profile_key" },
+    { "name": "raw_pretty_printed", "source_vector": "minimal_single_affordance", "byte_mutation": "indented" },
+    { "name": "raw_escaped_non_ascii", "source_vector": "minimal_single_affordance", "byte_mutation": "ascii_escaped" },
+    { "name": "raw_invalid_utf8", "source_vector": "minimal_single_affordance", "byte_mutation": "invalid_utf8" },
+    { "name": "raw_oversize_document", "source_vector": "minimal_single_affordance", "byte_mutation": "repeat_512" },
+    { "name": "raw_not_json", "raw_utf8": "profile=atum.affordance/1" }
+  ]
+}

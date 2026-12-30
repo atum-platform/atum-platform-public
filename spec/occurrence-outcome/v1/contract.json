@@ -1,0 +1,161 @@
+{
+  "contract_id": "atum.occurrence-outcome",
+  "version": 1,
+  "status": "frozen",
+  "protocol_release": "0.7.59",
+  "row": "Owner 2026-10-30/31 scheduling slice 2: one typed occurrence outcome for scheduled and follow-up sweep receipts",
+  "compatibility": {
+    "rule": "absence means a legacy record; consumers decode terminal legacy outcome, deliveryDisposition and skipReason without rewriting history",
+    "rollout": "agent-home/1.8 and agent-sweep/2 stay byte-frozen; only agent-home/1.9 and agent-sweep/2.1 carry this object"
+  },
+  "types": {
+    "native_execution": {
+      "type": "object",
+      "required": {
+        "jobId": {
+          "type": "string",
+          "min": 1,
+          "max": 128,
+          "pattern": "[A-Za-z0-9][A-Za-z0-9._:-]*"
+        },
+        "executionId": {
+          "type": "string",
+          "min": 1,
+          "max": 128,
+          "pattern": "[A-Za-z0-9][A-Za-z0-9._:-]*"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "occurrence_outcome": {
+      "type": "object",
+      "required": {
+        "profile": {
+          "const": "atum.occurrence-outcome/1"
+        },
+        "stage": {
+          "enum": [
+            "policy",
+            "script",
+            "preflight",
+            "model",
+            "delivery"
+          ]
+        },
+        "code": {
+          "enum": [
+            "completed",
+            "legacy_unclassified",
+            "disabled",
+            "not_due",
+            "owner_active",
+            "pending_work",
+            "missing_time_zone",
+            "audience_unavailable",
+            "source_denied",
+            "source_unavailable",
+            "source_failed",
+            "no_change",
+            "model_budget_exhausted",
+            "compute_budget_exhausted",
+            "unfunded",
+            "lease_lost",
+            "definition_stale",
+            "tools_policy_mismatch",
+            "script_failed",
+            "script_timeout",
+            "preflight_failed",
+            "model_failed",
+            "result_invalid",
+            "submission_unknown",
+            "delivery_pending",
+            "delivery_failed",
+            "stopped"
+          ]
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "disposition": {
+          "enum": [
+            "deferred",
+            "silent",
+            "offer",
+            "delivered",
+            "failed",
+            "stopped",
+            "uncertain"
+          ]
+        },
+        "native": {
+          "anyOf": [
+            {
+              "ref": "native_execution"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "optional": {},
+      "additional": false
+    }
+  },
+  "directions": {
+    "runtime_to_platform": {
+      "forbidden_fields": [
+        "*credential*",
+        "*password*",
+        "*secret*",
+        "*token*",
+        "*prompt*",
+        "*answer*",
+        "*evidence*",
+        "*exception*",
+        "*tool*argument*"
+      ]
+    }
+  },
+  "messages": {
+    "receipt": {
+      "direction": "runtime_to_platform",
+      "schema": {
+        "ref": "occurrence_outcome"
+      }
+    }
+  },
+  "invariants": [],
+  "fixtures": [
+    {
+      "file": "fixtures/delivered.json",
+      "message": "receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/native-script-failed.json",
+      "message": "receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/preflight-tools-policy.json",
+      "message": "receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/unknown-code-rejected.json",
+      "message": "receipt",
+      "expect": "reject",
+      "violation": "enum"
+    }
+  ],
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/delivered.json",
+    "fixtures/native-script-failed.json",
+    "fixtures/preflight-tools-policy.json",
+    "fixtures/unknown-code-rejected.json"
+  ]
+}

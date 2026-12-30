@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "from": "none",
+      "to": "latched",
+      "event": "first_token_or_desktop_report"
+    },
+    {
+      "from": "latched",
+      "to": "none",
+      "event": "disconnect"
+    }
+  ]
+}

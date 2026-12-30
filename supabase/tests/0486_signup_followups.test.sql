@@ -1,0 +1,43 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path=public,extensions;
+select no_plan();
+select set_config('s.owner',atum.matrix_resolve_principal('https://signup486.invalid','OWNER')->>'principal',true);
+select set_config('s.agent',atum.matrix_assign_agent(current_setting('s.owner')::uuid,'https://signup486.invalid','AGENT','@agent:signup486.invalid')::text,true);
+insert into atum_private.cloud_disclosures(kind,version,active) values('cloud',986,true) on conflict do nothing;
+-- Use the real seeder, independent of held 0449. It needs an owner time zone.
+insert into atum_private.owner_time_zones(owner,zone) values(current_setting('s.owner')::uuid,'Asia/Ho_Chi_Minh') on conflict(owner) do update set zone=excluded.zone;
+select atum_private.ensure_default_routines(current_setting('s.agent')::uuid);
+select is((select count(*) from atum_private.agent_routines where agent=current_setting('s.agent')::uuid),2::bigint,'real seeder creates morning brief and weekly roundup');
+select is(atum.agent_runtime_provision(current_setting('s.owner')::uuid,current_setting('s.agent')::uuid)->>'state','capacity','untouched seeds are not history');
+update atum_private.agent_routines set revision=revision+1 where agent=current_setting('s.agent')::uuid;
+select is(atum.agent_runtime_provision(current_setting('s.owner')::uuid,current_setting('s.agent')::uuid)->>'state','legacy','edited seed is history');
+update atum_private.agent_routines set revision=1,last_claimed_at=clock_timestamp() where agent=current_setting('s.agent')::uuid;
+select is(atum.agent_runtime_provision(current_setting('s.owner')::uuid,current_setting('s.agent')::uuid)->>'state','legacy','claimed seed is history');
+update atum_private.agent_routines set last_claimed_at=null,manual_run_at=clock_timestamp() where agent=current_setting('s.agent')::uuid;
+select is(atum.agent_runtime_provision(current_setting('s.owner')::uuid,current_setting('s.agent')::uuid)->>'state','legacy','manual run is history');
+update atum_private.agent_routines set manual_run_at=null,updated_at=clock_timestamp() where agent=current_setting('s.agent')::uuid;
+select is(atum.agent_runtime_provision(current_setting('s.owner')::uuid,current_setting('s.agent')::uuid)->>'state','legacy','updated seed is history even without revision bump');
+update atum_private.agent_routines set updated_at=created_at where agent=current_setting('s.agent')::uuid;
+delete from atum_private.agent_routine_seeds where agent=current_setting('s.agent')::uuid;
+select is(atum.agent_runtime_provision(current_setting('s.owner')::uuid,current_setting('s.agent')::uuid)->>'state','legacy','unseeded routine is history');
+delete from atum_private.agent_routines where agent=current_setting('s.agent')::uuid;
+insert into atum_private.agent_routine_requests(owner,request,assistant,routine,fingerprint,result)
+select owner_principal,gen_random_uuid(),id,gen_random_uuid(),repeat('a',64),'{}'::jsonb from atum.assistants where principal=current_setting('s.agent')::uuid;
+select is(atum.agent_runtime_provision(current_setting('s.owner')::uuid,current_setting('s.agent')::uuid)->>'state','legacy','routine command receipt retains deleted or adopted user history');
+delete from atum_private.agent_routine_requests where owner=current_setting('s.owner')::uuid;
+select atum_private.ensure_default_routines(current_setting('s.agent')::uuid);
+insert into atum_private.agent_runtime_hosts values('48600000-0000-4000-8000-000000000001','48600000-0000-4000-8000-000000000002',repeat('a',64));
+insert into atum_private.agent_runtime_placement_hosts(computer,capacity,enabled,image,home_root,credential_binding)
+values('48600000-0000-4000-8000-000000000001',1,true,'image:test','/owners','binding');
+select is(atum.cloud_signup_eligible(current_setting('s.owner')::uuid,current_setting('s.agent')::uuid)->>'eligible','true','untouched seed default eligible before placement');
+select is(atum.agent_runtime_provision(current_setting('s.owner')::uuid,current_setting('s.agent')::uuid)->>'state','placed','real seeded fresh default places on Hermes');
+select is(atum.cloud_signup_eligible(current_setting('s.owner')::uuid,current_setting('s.agent')::uuid)->>'reason','has_history','preparing Hermes placement fences controller enrollment');
+update atum_private.agent_runtime_placements set state='revoked';
+select is(atum.cloud_signup_eligible(current_setting('s.owner')::uuid,current_setting('s.agent')::uuid)->>'reason','has_history','Hermes runtime alone fences controller enrollment');
+update atum_private.agent_runtime set runtime='controller' where agent=current_setting('s.agent')::uuid;
+select is(atum.cloud_signup_eligible(current_setting('s.owner')::uuid,current_setting('s.agent')::uuid)->>'eligible','true','controller configuration and revoked placement alone do not fence signup');
+update atum_private.agent_runtime_placements set state='active';
+select is(atum.cloud_signup_eligible(current_setting('s.owner')::uuid,current_setting('s.agent')::uuid)->>'reason','has_history','live placement independently fences even with controller runtime');
+select * from finish();
+rollback;

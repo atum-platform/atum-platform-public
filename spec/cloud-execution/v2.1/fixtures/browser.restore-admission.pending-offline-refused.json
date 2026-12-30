@@ -1,0 +1,19 @@
+{
+  "input": {
+    "now": 1800000000000,
+    "eraseState": "pending_offline",
+    "retainedSessionPresent": true,
+    "recoveryAvailable": true,
+    "lastUsedAt": 1799999999000,
+    "serverRevoked": false,
+    "retainedSites": [
+      "github.com",
+      "google.com"
+    ],
+    "removedSites": []
+  },
+  "expect": {
+    "outcome": "refused",
+    "reason": "erase_pending_offline"
+  }
+}

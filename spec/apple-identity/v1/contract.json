@@ -1,0 +1,607 @@
+{
+  "contract_id": "atum.apple-identity",
+  "version": 1,
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/apple-link-lifecycle.sequence.json",
+    "fixtures/apple-link-revoked-before-linking.sequence.json",
+    "fixtures/apple-provider-email-linking.config.json",
+    "fixtures/apple-provider-inline-key.config.json",
+    "fixtures/apple-provider-unchecked-email.config.json",
+    "fixtures/apple-provider.config.json",
+    "fixtures/notification-consent-revoked.facts.json",
+    "fixtures/notification-keeps-email.facts.json",
+    "fixtures/revocation-native-with-web-client.facts.json",
+    "fixtures/revocation-native.facts.json",
+    "fixtures/revocation-other-apple-account.facts.json",
+    "fixtures/revocation-web-state-expired.facts.json",
+    "fixtures/revocation-web-without-state.facts.json",
+    "fixtures/revocation-web.facts.json",
+    "fixtures/signin-methods-duplicate.response.json",
+    "fixtures/signin-methods-paused.response.json",
+    "fixtures/signin-methods-restricted.response.json",
+    "fixtures/signin-methods.response.json"
+  ],
+  "row": "iPhone plan §9.1 contract d2",
+  "providers": [
+    "ID",
+    "DA"
+  ],
+  "consumers": [
+    "iOS",
+    "desktop",
+    "web"
+  ],
+  "pins": {
+    "mas": "1.24.0 (deploy/chat/compose.yaml line 44)",
+    "team_id": "7D5FC62RXD",
+    "apple_provider_id": "01J0000000000000000000000A (proposed)",
+    "google_provider_id": "01J00000000000000000000005"
+  },
+  "routes": {
+    "advertised_methods": [
+      "GET https://api.atumplatform.com/api/public/v1/sign-in",
+      "signin.methods.response"
+    ],
+    "apple_notifications": "POST https://api.atumplatform.com/api/public/v1/apple/sign-in-notifications",
+    "revoke_callback": "GET https://api.atumplatform.com/api/public/v1/apple/revoke-callback",
+    "mas_return_url": "https://auth.atumplatform.com/upstream/callback/01J0000000000000000000000A",
+    "public_base": "/api/public/v1 is proposed by this pack and atum.account-deletion/1 section 2; it is not built"
+  },
+  "types": {
+    "mas_ulid": {
+      "type": "string",
+      "min": 26,
+      "max": 26,
+      "pattern": "[0-9A-HJKMNP-TV-Z]{26}"
+    },
+    "https_url": {
+      "type": "string",
+      "min": 9,
+      "max": 2048,
+      "pattern": "https://[!-~]+"
+    }
+  },
+  "directions": {
+    "configuration": {
+      "description": "MAS's upstream provider entry, as ID deploys it. The key is a file, never inline.",
+      "forbidden_fields": [
+        "private_key",
+        "client_secret",
+        "accessToken",
+        "refreshToken",
+        "token",
+        "credential",
+        "password",
+        "leaseToken",
+        "recoveryKey"
+      ]
+    },
+    "public_to_client": {
+      "description": "Credential-free routes on /api/public/v1 (proposed, not built).",
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "token",
+        "credential",
+        "password",
+        "leaseToken",
+        "recoveryKey",
+        "email",
+        "subject"
+      ]
+    },
+    "apple_to_platform": {
+      "description": "What the receiver keeps of a verified Apple server notification. No email is kept.",
+      "forbidden_fields": [
+        "email",
+        "is_private_email"
+      ]
+    },
+    "revocation_facts": {
+      "description": "What the shell checks of a token it obtained only to revoke it at deletion. Never a token or code value.",
+      "forbidden_fields": [
+        "code",
+        "authorizationCode",
+        "accessToken",
+        "refreshToken",
+        "idToken",
+        "client_secret",
+        "email"
+      ]
+    }
+  },
+  "messages": {
+    "mas.apple_provider": {
+      "direction": "configuration",
+      "schema": {
+        "type": "object",
+        "required": {
+          "id": {
+            "const": "01J0000000000000000000000A"
+          },
+          "issuer": {
+            "const": "https://appleid.apple.com"
+          },
+          "human_name": {
+            "const": "Apple"
+          },
+          "brand_name": {
+            "const": "apple"
+          },
+          "client_id": {
+            "type": "string",
+            "min": 10,
+            "max": 80,
+            "pattern": "com[.]atum[.][a-z0-9.]+"
+          },
+          "scope": {
+            "const": "openid name email"
+          },
+          "response_mode": {
+            "const": "form_post"
+          },
+          "token_endpoint_auth_method": {
+            "const": "sign_in_with_apple"
+          },
+          "sign_in_with_apple": {
+            "type": "object",
+            "required": {
+              "private_key_file": {
+                "const": "/config/apple-siwa-key"
+              },
+              "team_id": {
+                "const": "7D5FC62RXD"
+              },
+              "key_id": {
+                "type": "string",
+                "min": 10,
+                "max": 10,
+                "pattern": "[A-Z0-9]{10}"
+              }
+            }
+          },
+          "claims_imports": {
+            "type": "object",
+            "required": {
+              "skip_confirmation": {
+                "const": true
+              },
+              "localpart": {
+                "type": "object",
+                "required": {
+                  "action": {
+                    "const": "require"
+                  },
+                  "template": {
+                    "type": "string",
+                    "min": 1,
+                    "max": 2000
+                  },
+                  "on_conflict": {
+                    "const": "fail"
+                  }
+                }
+              },
+              "displayname": {
+                "type": "object",
+                "required": {
+                  "action": {
+                    "const": "force"
+                  },
+                  "template": {
+                    "const": "{%- if extra_callback_parameters[\"user\"] -%}{%- set u = extra_callback_parameters[\"user\"] | from_json -%}{{- u.name.firstName }} {{ u.name.lastName -}}{%- endif -%}"
+                  }
+                }
+              },
+              "email": {
+                "type": "object",
+                "required": {
+                  "action": {
+                    "const": "require"
+                  },
+                  "template": {
+                    "const": "{% if user.email_verified == true or user.email_verified == \"true\" %}{{ user.email }}{% endif %}"
+                  }
+                }
+              },
+              "account_name": {
+                "type": "object",
+                "required": {
+                  "template": {
+                    "const": "Apple"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "optional": {
+          "additional_authorization_parameters": {
+            "type": "object",
+            "required": {},
+            "optional": {
+              "prompt": {
+                "type": "string",
+                "min": 1,
+                "max": 200
+              }
+            }
+          }
+        }
+      }
+    },
+    "signin.methods.response": {
+      "direction": "public_to_client",
+      "schema": {
+        "type": "object",
+        "required": {
+          "version": {
+            "const": 1
+          },
+          "issuer": {
+            "ref": "https_url"
+          },
+          "signup": {
+            "enum": [
+              "open",
+              "paused"
+            ]
+          },
+          "methods": {
+            "type": "array",
+            "min": 1,
+            "max": 8,
+            "unique": true,
+            "items": {
+              "type": "object",
+              "required": {
+                "id": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 32,
+                  "pattern": "[a-z][a-z0-9_]*"
+                }
+              },
+              "optional": {
+                "provider": {
+                  "ref": "mas_ulid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "apple.server_notification.facts": {
+      "direction": "apple_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "issuer": {
+            "const": "https://appleid.apple.com"
+          },
+          "audienceIsOurs": {
+            "const": true
+          },
+          "signatureValid": {
+            "const": true
+          },
+          "type": {
+            "enum": [
+              "consent-revoked",
+              "account-delete",
+              "email-disabled",
+              "email-enabled"
+            ]
+          },
+          "sub": {
+            "type": "string",
+            "min": 1,
+            "max": 255,
+            "pattern": "[!-~]+"
+          },
+          "eventTimeMs": {
+            "type": "integer",
+            "min": 0,
+            "max": 9007199254740991
+          }
+        }
+      }
+    },
+    "apple.revocation.facts": {
+      "direction": "revocation_facts",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "source": {
+                "const": "native"
+              },
+              "now": {
+                "type": "integer",
+                "min": 0,
+                "max": 9007199254740991
+              },
+              "exchangeClientId": {
+                "const": "com.atum.mobile"
+              },
+              "appleLinkSub": {
+                "type": "string",
+                "min": 1,
+                "max": 255
+              },
+              "token": {
+                "type": "object",
+                "required": {
+                  "iss": {
+                    "const": "https://appleid.apple.com"
+                  },
+                  "aud": {
+                    "enum": [
+                      "com.atum.mobile",
+                      "com.atum.signin.revoke"
+                    ]
+                  },
+                  "sub": {
+                    "type": "string",
+                    "min": 1,
+                    "max": 255
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "source": {
+                "const": "web"
+              },
+              "now": {
+                "type": "integer",
+                "min": 0,
+                "max": 9007199254740991
+              },
+              "exchangeClientId": {
+                "const": "com.atum.signin.revoke"
+              },
+              "appleLinkSub": {
+                "type": "string",
+                "min": 1,
+                "max": 255
+              },
+              "token": {
+                "type": "object",
+                "required": {
+                  "iss": {
+                    "const": "https://appleid.apple.com"
+                  },
+                  "aud": {
+                    "enum": [
+                      "com.atum.mobile",
+                      "com.atum.signin.revoke"
+                    ]
+                  },
+                  "sub": {
+                    "type": "string",
+                    "min": 1,
+                    "max": 255
+                  }
+                }
+              },
+              "state": {
+                "type": "object",
+                "required": {
+                  "expiresAt": {
+                    "type": "integer",
+                    "min": 0,
+                    "max": 9007199254740991
+                  },
+                  "consumed": {
+                    "const": false
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "invariants": [
+    {
+      "id": "revocation.same_apple_account",
+      "message": "apple.revocation.facts",
+      "op": "same",
+      "left": "token.sub",
+      "right": "appleLinkSub",
+      "required": true
+    },
+    {
+      "id": "revocation.exchanging_client",
+      "message": "apple.revocation.facts",
+      "op": "same",
+      "left": "token.aud",
+      "right": "exchangeClientId",
+      "required": true
+    },
+    {
+      "id": "revocation.web_state_unexpired",
+      "message": "apple.revocation.facts",
+      "op": "le",
+      "left": "now",
+      "right": [
+        "state.expiresAt"
+      ],
+      "offset": 0,
+      "when": {
+        "path": "source",
+        "equals": "web"
+      },
+      "required": true
+    }
+  ],
+  "state_machines": {
+    "apple_link": {
+      "states": [
+        "none",
+        "linked",
+        "disconnected",
+        "revoked"
+      ],
+      "initial": [
+        "none"
+      ],
+      "terminal": [],
+      "transitions": [
+        [
+          "none",
+          "linked",
+          "sign_up_with_apple"
+        ],
+        [
+          "none",
+          "linked",
+          "connect_existing_account"
+        ],
+        [
+          "linked",
+          "disconnected",
+          "operator_disconnect"
+        ],
+        [
+          "linked",
+          "revoked",
+          "consent_revoked"
+        ],
+        [
+          "linked",
+          "revoked",
+          "account_delete_notice"
+        ],
+        [
+          "linked",
+          "revoked",
+          "deletion_revoke"
+        ],
+        [
+          "disconnected",
+          "linked",
+          "connect_existing_account"
+        ],
+        [
+          "revoked",
+          "linked",
+          "sign_in_again"
+        ]
+      ]
+    }
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/apple-provider.config.json",
+      "message": "mas.apple_provider",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/apple-provider-inline-key.config.json",
+      "message": "mas.apple_provider",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/apple-provider-unchecked-email.config.json",
+      "message": "mas.apple_provider",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/apple-provider-email-linking.config.json",
+      "message": "mas.apple_provider",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/signin-methods.response.json",
+      "message": "signin.methods.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/signin-methods-paused.response.json",
+      "message": "signin.methods.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/signin-methods-restricted.response.json",
+      "message": "signin.methods.response",
+      "expect": "reject",
+      "violation": "enum"
+    },
+    {
+      "file": "fixtures/signin-methods-duplicate.response.json",
+      "message": "signin.methods.response",
+      "expect": "reject",
+      "violation": "unique"
+    },
+    {
+      "file": "fixtures/notification-consent-revoked.facts.json",
+      "message": "apple.server_notification.facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/notification-keeps-email.facts.json",
+      "message": "apple.server_notification.facts",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/revocation-native.facts.json",
+      "message": "apple.revocation.facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/revocation-web.facts.json",
+      "message": "apple.revocation.facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/revocation-other-apple-account.facts.json",
+      "message": "apple.revocation.facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/revocation-web-state-expired.facts.json",
+      "message": "apple.revocation.facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/revocation-web-without-state.facts.json",
+      "message": "apple.revocation.facts",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/revocation-native-with-web-client.facts.json",
+      "message": "apple.revocation.facts",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/apple-link-lifecycle.sequence.json",
+      "machine": "apple_link",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/apple-link-revoked-before-linking.sequence.json",
+      "machine": "apple_link",
+      "expect": "reject",
+      "violation": "transition"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "steps": [
+    {
+      "from": "provisioning",
+      "to": "active",
+      "event": "provisioned"
+    },
+    {
+      "from": "active",
+      "to": "suspended",
+      "event": "principal_suspended"
+    },
+    {
+      "from": "suspended",
+      "to": "active",
+      "event": "principal_restored"
+    },
+    {
+      "from": "active",
+      "to": "deleting",
+      "event": "account_deleted"
+    },
+    {
+      "from": "deleting",
+      "to": "deleted",
+      "event": "purge_complete"
+    }
+  ]
+}

@@ -1,0 +1,585 @@
+{
+  "contract_id": "atum.mobile-purchases",
+  "directions": {
+    "owner_to_platform": {
+      "description": "The app to CM's routes, with the domain grant. The owner is introspected.",
+      "forbidden_fields": [
+        "owner",
+        "principal",
+        "payer",
+        "appAccountToken",
+        "environment",
+        "credited",
+        "balances",
+        "accessToken",
+        "refreshToken",
+        "token",
+        "credential",
+        "password",
+        "leaseToken",
+        "recoveryKey"
+      ]
+    },
+    "platform_to_owner": {
+      "description": "CM's routes to the app.",
+      "forbidden_fields": [
+        "signedTransaction",
+        "signedPayload",
+        "jws",
+        "accessToken",
+        "refreshToken",
+        "token",
+        "credential",
+        "password",
+        "leaseToken",
+        "recoveryKey",
+        "paid",
+        "earned",
+        "promo",
+        "paidMicroProtons",
+        "bonusMicroProtons",
+        "exchangeRate"
+      ]
+    },
+    "apple_to_platform": {
+      "description": "App Store Server Notifications V2. Apple signs the payload.",
+      "forbidden_fields": []
+    },
+    "verification_facts": {
+      "description": "What the server checks in a verified, decoded transaction, against its own environment.",
+      "forbidden_fields": []
+    },
+    "platform_to_legacy_owner": {
+      "description": "Default response when X-Atum-Wallet-Projection is absent or not exactly 1.3. Legacy balances are nonnegative and sum correctly.",
+      "forbidden_fields": [
+        "signedTransaction",
+        "signedPayload",
+        "jws",
+        "accessToken",
+        "refreshToken",
+        "token",
+        "credential",
+        "password",
+        "leaseToken",
+        "recoveryKey",
+        "exchangeRate"
+      ]
+    }
+  },
+  "version": "1.3",
+  "status": "frozen",
+  "base": {
+    "contract": "atum.mobile-purchases/1.2",
+    "path": "spec/mobile-purchases/v1.2",
+    "sha256": "6a00de03f1dc5343e2d8dd812d241f47858d2e29380b19048153bda3ebf03f29",
+    "rule": "Owner O2: exact refund clawback may create debt; new spends refuse negative wallets, existing holds may settle. Header X-Atum-Wallet-Projection: 1.3 opts in to total-only projections; default legacy keys and types remain compatible. Production remains closed."
+  },
+  "types": {
+    "micro_protons": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "server_environment": {
+      "enum": [
+        "production",
+        "sandbox"
+      ]
+    },
+    "product_id": {
+      "type": "string",
+      "min": 25,
+      "max": 80,
+      "pattern": "com[.]atum[.]mobile[.]protons[.][a-z0-9_]{1,40}"
+    },
+    "transaction_id": {
+      "type": "string",
+      "min": 1,
+      "max": 32,
+      "pattern": "[0-9]+"
+    },
+    "signed_micro_protons": {
+      "type": "integer",
+      "min": -9007199254740991,
+      "max": 9007199254740991
+    },
+    "balances": {
+      "type": "object",
+      "required": {
+        "available": {
+          "ref": "signed_micro_protons"
+        },
+        "held": {
+          "ref": "micro_protons"
+        }
+      }
+    },
+    "legacy_balances": {
+      "type": "object",
+      "required": {
+        "available": {
+          "ref": "micro_protons"
+        },
+        "paid": {
+          "ref": "micro_protons"
+        },
+        "earned": {
+          "ref": "micro_protons"
+        },
+        "promo": {
+          "ref": "micro_protons"
+        },
+        "held": {
+          "ref": "micro_protons"
+        }
+      }
+    }
+  },
+  "messages": {
+    "apple.products.response": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "catalogVersion": {
+            "type": "integer",
+            "min": 1,
+            "max": 9007199254740991
+          },
+          "environment": {
+            "ref": "server_environment"
+          },
+          "checkoutOpen": {
+            "type": "boolean"
+          },
+          "products": {
+            "type": "array",
+            "max": 20,
+            "items": {
+              "type": "object",
+              "required": {
+                "productId": {
+                  "ref": "product_id"
+                },
+                "packId": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 40,
+                  "pattern": "[a-z0-9_]+"
+                },
+                "microProtons": {
+                  "ref": "micro_protons"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "apple.transaction.response": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "transactionId": {
+            "ref": "transaction_id"
+          },
+          "state": {
+            "enum": [
+              "credited",
+              "already_credited",
+              "credited_to_other_account",
+              "revoked",
+              "needs_support"
+            ]
+          },
+          "finish": {
+            "type": "boolean"
+          },
+          "credited": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": {
+                  "microProtons": {
+                    "ref": "micro_protons"
+                  }
+                }
+              }
+            ]
+          },
+          "balances": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "ref": "balances"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "apple.refund.effect.facts": {
+      "direction": "verification_facts",
+      "schema": {
+        "type": "object",
+        "required": {
+          "scenario": {
+            "type": "string",
+            "min": 1,
+            "max": 80
+          },
+          "before": {
+            "ref": "signed_micro_protons"
+          },
+          "delta": {
+            "ref": "signed_micro_protons"
+          },
+          "after": {
+            "ref": "signed_micro_protons"
+          },
+          "spendAllowed": {
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "credited",
+              "revoked"
+            ]
+          }
+        }
+      }
+    },
+    "apple.products.legacy.response": {
+      "direction": "platform_to_legacy_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "catalogVersion": {
+            "type": "integer",
+            "min": 1,
+            "max": 9007199254740991
+          },
+          "environment": {
+            "ref": "server_environment"
+          },
+          "checkoutOpen": {
+            "type": "boolean"
+          },
+          "products": {
+            "type": "array",
+            "max": 20,
+            "items": {
+              "type": "object",
+              "required": {
+                "productId": {
+                  "ref": "product_id"
+                },
+                "packId": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 40,
+                  "pattern": "[a-z0-9_]+"
+                },
+                "paidMicroProtons": {
+                  "ref": "micro_protons"
+                },
+                "bonusMicroProtons": {
+                  "ref": "micro_protons"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "apple.transaction.legacy.response": {
+      "direction": "platform_to_legacy_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "transactionId": {
+            "ref": "transaction_id"
+          },
+          "state": {
+            "enum": [
+              "credited",
+              "already_credited",
+              "credited_to_other_account",
+              "revoked",
+              "needs_support"
+            ]
+          },
+          "finish": {
+            "type": "boolean"
+          },
+          "credited": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": {
+                  "paidMicroProtons": {
+                    "ref": "micro_protons"
+                  },
+                  "bonusMicroProtons": {
+                    "ref": "micro_protons"
+                  }
+                }
+              }
+            ]
+          },
+          "balances": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "ref": "legacy_balances"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "wallet.response": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "unit": {
+            "enum": [
+              "micro_proton"
+            ]
+          },
+          "balances": {
+            "ref": "balances"
+          },
+          "allowance": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": {
+                  "kind": {
+                    "enum": [
+                      "founding",
+                      "standard"
+                    ]
+                  },
+                  "state": {
+                    "enum": [
+                      "granted",
+                      "deferred"
+                    ]
+                  },
+                  "amount": {
+                    "type": "integer",
+                    "min": 1,
+                    "max": 9007199254740991
+                  },
+                  "grantedAt": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "string",
+                        "min": 1,
+                        "max": 40
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "checkoutOpen": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "wallet.legacy.response": {
+      "direction": "platform_to_legacy_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "unit": {
+            "enum": [
+              "micro_proton"
+            ]
+          },
+          "balances": {
+            "ref": "legacy_balances"
+          },
+          "allowance": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": {
+                  "kind": {
+                    "enum": [
+                      "founding",
+                      "standard"
+                    ]
+                  },
+                  "state": {
+                    "enum": [
+                      "granted",
+                      "deferred"
+                    ]
+                  },
+                  "amount": {
+                    "type": "integer",
+                    "min": 1,
+                    "max": 9007199254740991
+                  },
+                  "grantedAt": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "string",
+                        "min": 1,
+                        "max": 40
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "checkoutOpen": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "state_machines": {},
+  "invariants": [
+    {
+      "id": "refund.conserves_exact_amount",
+      "message": "apple.refund.effect.facts",
+      "op": "eq",
+      "left": "after",
+      "right": [
+        "before",
+        "delta"
+      ],
+      "required": true
+    }
+  ],
+  "fixtures": [
+    {
+      "file": "fixtures/partial-spend.json",
+      "message": "apple.refund.effect.facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/full-spend.json",
+      "message": "apple.refund.effect.facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/never-seen.json",
+      "message": "apple.refund.effect.facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/redelivery.json",
+      "message": "apple.refund.effect.facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/concurrent-delivery.json",
+      "message": "apple.refund.effect.facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/reversal.json",
+      "message": "apple.refund.effect.facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/negative-spend-refused.json",
+      "message": "apple.refund.effect.facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/reject-short-refund.json",
+      "message": "apple.refund.effect.facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/credited-debt.json",
+      "message": "apple.transaction.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/reject-bucket-leak.json",
+      "message": "apple.transaction.response",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/products-total.json",
+      "message": "apple.products.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/legacy-products.json",
+      "message": "apple.products.legacy.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/legacy-credited-debt.json",
+      "message": "apple.transaction.legacy.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/legacy-wallet-debt.json",
+      "message": "wallet.legacy.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/wallet-debt.json",
+      "message": "wallet.response",
+      "expect": "accept"
+    }
+  ],
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/concurrent-delivery.json",
+    "fixtures/credited-debt.json",
+    "fixtures/full-spend.json",
+    "fixtures/legacy-credited-debt.json",
+    "fixtures/legacy-products.json",
+    "fixtures/legacy-wallet-debt.json",
+    "fixtures/negative-spend-refused.json",
+    "fixtures/never-seen.json",
+    "fixtures/partial-spend.json",
+    "fixtures/products-total.json",
+    "fixtures/redelivery.json",
+    "fixtures/reject-bucket-leak.json",
+    "fixtures/reject-short-refund.json",
+    "fixtures/reversal.json",
+    "fixtures/wallet-debt.json"
+  ]
+}

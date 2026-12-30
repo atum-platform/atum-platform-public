@@ -1,0 +1,16 @@
+{
+  "facts": {
+    "roomId": "!Gq7Lm0wXzRbT2c:atumplatform.com",
+    "historyVisibility": "shared",
+    "encrypted": true,
+    "ownerAgentJoined": true,
+    "added": {
+      "userId": "@phat:atumplatform.com",
+      "membership": "invite",
+      "kind": "human"
+    }
+  },
+  "expected": {
+    "warn": false
+  }
+}

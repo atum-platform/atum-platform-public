@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "from": "active",
+      "to": "draining",
+      "event": "reassign"
+    },
+    {
+      "from": "draining",
+      "to": "released",
+      "event": "old_epoch_fenced"
+    }
+  ]
+}

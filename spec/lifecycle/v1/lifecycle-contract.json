@@ -1,0 +1,56 @@
+{
+  "profile": "atum.app-lifecycle/1",
+  "protocol_release": "0.7.11",
+  "encoding": "UTF-8",
+  "signing": {
+    "algorithm": "Ed25519",
+    "domain": "atum.app-lifecycle.v1\u0000",
+    "input": "domain ASCII bytes followed by exact decoded payload bytes"
+  },
+  "wire": {
+    "required_keys": ["profile", "event_id", "key_id", "signature", "payload_base64url"],
+    "verification_order": [
+      "strictly parse the five-key outer wire",
+      "decode canonical unpadded base64url",
+      "resolve key_id and verify Ed25519 over domain plus exact decoded bytes",
+      "strictly scan UTF-8 JSON",
+      "validate the signed payload and claim.redeemed event",
+      "bind outer echoes to signed fields",
+      "bind issuer audience app version and time window",
+      "record event_id replay and apply the effect in one transaction"
+    ]
+  },
+  "bounds": {
+    "decoded_payload_utf8_bytes": [1, 16384],
+    "key_id_visible_ascii_bytes": [1, 128],
+    "signature_base64url_chars": 86,
+    "maximum_ttl_seconds": 600,
+    "issued_at_future_skew_seconds": 120
+  },
+  "invariants": {
+    "LD-1": "PostgreSQL-authored signed bytes are the sole authority; consumers never normalize or reserialize them",
+    "LD-2": "signature verification precedes any JSON scan parse projection or payload logging",
+    "LD-3": "a valid bearer with an absent or invalid signature is rejected and never downgraded",
+    "LD-4": "outer profile key_id and event_id equal their signed counterparts",
+    "LD-5": "issuer audience app_id and app_version_id mismatches are hard rejections",
+    "LD-6": "replay is keyed by event.event_id and recorded atomically with the effect",
+    "LD-7": "pairwise_subject is exactly ps_ plus 43 unpadded base64url characters"
+  },
+  "fixture": {
+    "key_id": "fixture-lifecycle-key-1",
+    "private_key_seed_base64url": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+    "public_key_base64url": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+    "event_id": "44444444-4444-4444-8444-444444444444",
+    "payload_base64url": "eyJhcHBfaWQiOiI1NTU1NTU1NS01NTU1LTQ1NTUtODU1NS01NTU1NTU1NTU1NTUiLCJhcHBfdmVyc2lvbl9pZCI6IjY2NjY2NjY2LTY2NjYtNDY2Ni04NjY2LTY2NjY2NjY2NjY2NiIsImF1ZGllbmNlIjoiaHR0cHM6Ly9tb29uLmV4YW1wbGUiLCJldmVudCI6eyJhcHBfaWQiOiI1NTU1NTU1NS01NTU1LTQ1NTUtODU1NS01NTU1NTU1NTU1NTUiLCJhcHBfdmVyc2lvbl9pZCI6IjY2NjY2NjY2LTY2NjYtNDY2Ni04NjY2LTY2NjY2NjY2NjY2NiIsImRhdGEiOnsiY2xhaW1faWQiOiIxMTExMTExMS0xMTExLTQxMTEtODExMS0xMTExMTExMTExMTEiLCJleHRlcm5hbF9hY2NvdW50X3JlZl9oYXNoIjoiZDhtMWpmVjhvbERQN2hkejR2dzZLbjVUczB3VGZDcklMNzZfcnRsQTZrSSIsImluc3RhbGxhdGlvbl9pZCI6IjMzMzMzMzMzLTMzMzMtNDMzMy04MzMzLTMzMzMzMzMzMzMzMyIsInBhaXJ3aXNlX3N1YmplY3QiOiJwc19BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBIn0sImV2ZW50X2lkIjoiNDQ0NDQ0NDQtNDQ0NC00NDQ0LTg0NDQtNDQ0NDQ0NDQ0NDQ0Iiwib2NjdXJyZWRfYXQiOiIyMDI2LTA4LTIwVDA1OjAwOjAwLjAwMFoiLCJwcm9maWxlIjoiYXR1bS5jbGFpbXMvMSIsInR5cGUiOiJjbGFpbS5yZWRlZW1lZCJ9LCJleHBpcmVzX2F0IjoiMjAyNi0wOC0yMFQwNTowNTowMC4wMDBaIiwiaXNzdWVkX2F0IjoiMjAyNi0wOC0yMFQwNTowMDowMC4wMDBaIiwiaXNzdWVyIjoiaHR0cHM6Ly9hdHVtLmV4YW1wbGUiLCJrZXlfaWQiOiJmaXh0dXJlLWxpZmVjeWNsZS1rZXktMSIsIm9wZXJhdGlvbiI6ImNsYWltLnJlZGVlbWVkIiwicHJvZmlsZSI6ImF0dW0uYXBwLWxpZmVjeWNsZS8xIiwicHJvdG9jb2xfdmVyc2lvbiI6MCwicHVycG9zZSI6ImFwcF9saWZlY3ljbGUifQ",
+    "signature_base64url": "gc4OdcMuPQrgni6as2FD6bGxjNJLjiGNmXSsG1EGR7q4NrOruyiNsH3ouIYmYLhrtGMejBmGbK2_dvdumCCNAw"
+  },
+  "mandatory_negative_vectors": [
+    "altered signature", "unknown key_id", "wrong audience", "wrong issuer",
+    "expired envelope", "issued_at beyond skew", "TTL over 600 seconds",
+    "wrong profile", "wrong operation", "wrong app_id", "wrong app_version_id",
+    "padded base64url", "non-alphabet base64url", "wrong signature length",
+    "duplicate signed JSON key", "invalid UTF-8", "BOM", "trailing JSON data",
+    "outer event_id mismatch", "outer key_id mismatch", "legacy UUID pairwise subject",
+    "Unicode normalization byte change", "signature from a different signing domain"
+  ]
+}

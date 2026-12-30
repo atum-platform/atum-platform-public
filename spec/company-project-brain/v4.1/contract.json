@@ -1,0 +1,178 @@
+{
+  "contract_id": "atum.company-project-brain",
+  "version": "4.1",
+  "status": "frozen",
+  "protocol_release": "0.7.53",
+  "migration": "0329_company_reader_controller_facts.sql",
+  "base": {
+    "contract": "atum.company-project-brain/4",
+    "path": "spec/company-project-brain/v4",
+    "sha256": "5204596756aee7ece87f3b9690e516f88f0b4e4aab87adc23fa48a561f340c77",
+    "rule": "additive negotiated profile: v4 messages remain byte-identical; v4.1 adds the controller project snapshot, trusted source checkpoint and v2 file-grant adapter"
+  },
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/checkpoint.request.json",
+    "fixtures/checkpoint.response.json",
+    "fixtures/checkpoint.sync-gap.response.json",
+    "fixtures/checkpoint.unavailable.response.json",
+    "fixtures/file-grant.authority.request.json",
+    "fixtures/file-grant.request.json",
+    "fixtures/file-grant.response.json",
+    "fixtures/snapshot.authority.response.json",
+    "fixtures/snapshot.request.json",
+    "fixtures/snapshot.response.json"
+  ],
+  "types": {
+    "uuid": {"type":"string","min":36,"max":36,"pattern":"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"},
+    "generation": {"type":"integer","min":1,"max":9007199254740991},
+    "counter": {"type":"integer","min":0,"max":9007199254740991},
+    "timestamp": {"type":"string","min":20,"max":40,"pattern":"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,9})?Z"},
+    "digest": {"type":"string","min":64,"max":64,"pattern":"[0-9a-f]{64}"},
+    "event_id": {"type":"string","min":2,"max":512,"pattern":"[$][!-~]+"},
+    "member_ref": {"type":"string","min":43,"max":43,"pattern":"[A-Za-z0-9_-]{43}"},
+    "lease_token": {"type":"string","min":32,"max":512,"pattern":"[A-Za-z0-9_-]{32,512}"},
+    "column": {"enum":["suggested","to_do","in_progress","blocked","done"]},
+    "due_date": {"type":"object","required":{"kind":{"const":"date"},"date":{"type":"string","min":10,"max":10,"pattern":"[0-9]{4}-[0-9]{2}-[0-9]{2}"},"timeZone":{"type":"string","min":3,"max":64},"originalText":{"type":"string","min":1,"max":160}},"optional":{},"additional":false},
+    "due_instant": {"type":"object","required":{"kind":{"const":"instant"},"at":{"ref":"timestamp"},"timeZone":{"type":"string","min":3,"max":64},"originalText":{"type":"string","min":1,"max":160}},"optional":{},"additional":false},
+    "due": {"anyOf":[{"ref":"due_date"},{"ref":"due_instant"}]},
+    "task_ref": {
+      "type":"object",
+      "required":{
+        "cardId":{"ref":"uuid"},"cardRevision":{"ref":"generation"},"title":{"type":"string","min":1,"max":160},
+        "status":{"ref":"column"},"accepted":{"type":"boolean"},
+        "primaryOwner":{"anyOf":[{"ref":"member_ref"},{"type":"null"}]},
+        "due":{"anyOf":[{"ref":"due"},{"type":"null"}]},
+        "sourceThreadEventId":{"anyOf":[{"ref":"event_id"},{"type":"null"}]}
+      },
+      "optional":{},"additional":false
+    },
+    "work_binding": {
+      "type":"object",
+      "required":{
+        "schemaVersion":{"const":4},"companyId":{"ref":"uuid"},"projectId":{"ref":"uuid"},
+        "authorityGeneration":{"ref":"generation"},"sourceGeneration":{"ref":"generation"},
+        "publicationGeneration":{"ref":"generation"},"assignmentEpoch":{"ref":"generation"},
+        "executorId":{"ref":"uuid"}
+      },
+      "optional":{},"additional":false
+    },
+    "snapshot_request": {"ref":"work_binding"},
+    "snapshot_response": {
+      "type":"object",
+      "required":{
+        "schemaVersion":{"const":4},"companyId":{"ref":"uuid"},"projectId":{"ref":"uuid"},
+        "displayName":{"type":"string","min":1,"max":120},
+        "boardRevision":{"ref":"generation"},"projectionRevision":{"ref":"generation"},
+        "boardAsOf":{"ref":"timestamp"},"overdueAcceptedCount":{"ref":"counter"},
+        "cardRevisionDigest":{"ref":"digest"},
+        "acceptedTasks":{"type":"array","items":{"ref":"task_ref"},"min":0,"max":100,"unique":true},
+        "suggestedTasks":{"type":"array","items":{"ref":"task_ref"},"min":0,"max":40,"unique":true}
+      },
+      "optional":{},"additional":false
+    },
+    "checkpoint_request": {
+      "type":"object",
+      "required":{
+        "schemaVersion":{"const":4},"companyId":{"ref":"uuid"},"projectId":{"ref":"uuid"},
+        "sourceId":{"ref":"uuid"},"sourceEpoch":{"ref":"generation"},
+        "authorityGeneration":{"ref":"generation"},
+        "sourceGeneration":{"ref":"generation"},"publicationGeneration":{"ref":"generation"},
+        "assignmentEpoch":{"ref":"generation"},"executorId":{"ref":"uuid"}
+      },
+      "optional":{},"additional":false
+    },
+    "checkpoint_caught_up": {
+      "type":"object",
+      "required":{
+        "schemaVersion":{"const":4},"state":{"const":"caught_up"},"companyId":{"ref":"uuid"},
+        "projectId":{"ref":"uuid"},"sourceId":{"ref":"uuid"},"sourceEpoch":{"ref":"generation"},
+        "publicationGeneration":{"ref":"generation"},"observedStreamPosition":{"ref":"counter"},
+        "factsStreamPosition":{"ref":"counter"},"checkpointValidUntil":{"ref":"timestamp"},
+        "observedAt":{"ref":"timestamp"}
+      },
+      "optional":{},"additional":false
+    },
+    "checkpoint_unavailable": {
+      "type":"object",
+      "required":{
+        "schemaVersion":{"const":4},"state":{"const":"unavailable"},"companyId":{"ref":"uuid"},
+        "projectId":{"ref":"uuid"},"sourceId":{"ref":"uuid"},"sourceEpoch":{"ref":"generation"},
+        "publicationGeneration":{"ref":"generation"},
+        "observedStreamPosition":{"type":"null"},"factsStreamPosition":{"type":"null"},
+        "checkpointValidUntil":{"type":"null"},"observedAt":{"type":"null"},
+        "reason":{"enum":["checkpoint_expired","stream_positions_unavailable","room_not_joined","sync_gap"]}
+      },
+      "optional":{},"additional":false
+    },
+    "checkpoint_response": {"anyOf":[{"ref":"checkpoint_caught_up"},{"ref":"checkpoint_unavailable"}]},
+    "file_ref_v1": {"type":"object","required":{"v":{"const":1},"company_id":{"ref":"uuid"},"channel_id":{"ref":"uuid"},"file_id":{"ref":"uuid"},"revision":{"const":1},"name":{"type":"string","min":1,"max":255},"content_type":{"type":"string","min":3,"max":128},"size":{"type":"integer","min":0,"max":20971520},"sha256":{"ref":"digest"}},"optional":{},"additional":false},
+    "file_ref_v2": {"type":"object","required":{"v":{"const":2},"company_id":{"ref":"uuid"},"audience":{"type":"object","required":{"kind":{"const":"channel"},"channel_id":{"ref":"uuid"},"visibility":{"enum":["public","private"]}},"optional":{},"additional":false},"file_id":{"ref":"uuid"},"revision":{"const":1},"name":{"type":"string","min":1,"max":255},"content_type":{"type":"string","min":3,"max":128},"size":{"type":"integer","min":0,"max":20971520},"sha256":{"ref":"digest"}},"optional":{},"additional":false},
+    "file_ref": {"anyOf":[{"ref":"file_ref_v1"},{"ref":"file_ref_v2"}]},
+    "file_grant_request": {
+      "type":"object",
+      "required":{
+        "schemaVersion":{"const":4},"companyId":{"ref":"uuid"},"projectId":{"ref":"uuid"},
+        "sourceId":{"ref":"uuid"},"authorityGeneration":{"ref":"generation"},
+        "sourceGeneration":{"ref":"generation"},"publicationGeneration":{"ref":"generation"},
+        "sourceEpoch":{"ref":"generation"},"assignmentEpoch":{"ref":"generation"},
+        "holderId":{"ref":"uuid"},"leaseToken":{"ref":"lease_token"},"file":{"ref":"file_ref"}
+      },
+      "optional":{},"additional":false
+    },
+    "file_grant_response": {
+      "type":"object",
+      "required":{
+        "schemaVersion":{"const":4},"state":{"const":"ready"},"sourceId":{"ref":"uuid"},
+        "file":{"ref":"file_ref"},
+        "serverUrl":{"type":"string","min":8,"max":2048,"pattern":"https://[^/?#]+"},
+        "downloadGrant":{
+          "type":"object",
+          "required":{
+            "token":{"type":"string","min":32,"max":512,"pattern":"([A-Za-z0-9_-]{32,512}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"},
+            "expiresAtMs":{"ref":"generation"}
+          },
+          "optional":{},"additional":false
+        }
+      },
+      "optional":{},"additional":false
+    }
+  },
+  "directions": {
+    "controller_to_platform": {
+      "from":"Atum company project reader controller",
+      "to":"Atum platform",
+      "forbidden_fields":["actor","ownerUserId","memberRef","humanBearer","payer","publicationScope","verifiedEvent","roomId","accessToken","credential","sourceText"]
+    },
+    "platform_to_controller": {
+      "from":"Atum platform",
+      "to":"Atum company project reader controller",
+      "forbidden_fields":["humanBearer","ownerMasUser","payer","personalWallet","roomId","syncToken","accessToken","credential","sourceText","fileBytes","hiddenCount"]
+    }
+  },
+  "messages": {
+    "project-snapshot.request":{"direction":"controller_to_platform","schema":{"ref":"snapshot_request"}},
+    "project-snapshot.response":{"direction":"platform_to_controller","schema":{"ref":"snapshot_response"}},
+    "source-checkpoint.request":{"direction":"controller_to_platform","schema":{"ref":"checkpoint_request"}},
+    "source-checkpoint.response":{"direction":"platform_to_controller","schema":{"ref":"checkpoint_response"}},
+    "file-grant.request":{"direction":"controller_to_platform","schema":{"ref":"file_grant_request"}},
+    "file-grant.response":{"direction":"platform_to_controller","schema":{"ref":"file_grant_response"}}
+  },
+  "invariants": [
+    {"id":"caught-up-facts","message":"source-checkpoint.response","when":{"path":"state","equals":"caught_up"},"op":"le","left":"observedStreamPosition","right":["factsStreamPosition"]}
+  ],
+  "state_machines": {},
+  "fixtures": [
+    {"file":"fixtures/checkpoint.request.json","message":"source-checkpoint.request","expect":"accept"},
+    {"file":"fixtures/checkpoint.response.json","message":"source-checkpoint.response","expect":"accept"},
+    {"file":"fixtures/checkpoint.sync-gap.response.json","message":"source-checkpoint.response","expect":"reject","violation":"invariant"},
+    {"file":"fixtures/checkpoint.unavailable.response.json","message":"source-checkpoint.response","expect":"accept"},
+    {"file":"fixtures/file-grant.authority.request.json","message":"file-grant.request","expect":"reject","violation":"forbidden_field"},
+    {"file":"fixtures/file-grant.request.json","message":"file-grant.request","expect":"accept"},
+    {"file":"fixtures/file-grant.response.json","message":"file-grant.response","expect":"accept"},
+    {"file":"fixtures/snapshot.authority.response.json","message":"project-snapshot.response","expect":"reject","violation":"unknown_field"},
+    {"file":"fixtures/snapshot.request.json","message":"project-snapshot.request","expect":"accept"},
+    {"file":"fixtures/snapshot.response.json","message":"project-snapshot.response","expect":"accept"}
+  ]
+}

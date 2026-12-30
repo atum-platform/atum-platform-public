@@ -1,0 +1,103 @@
+-- Roll 0274 back to 0273's seeding path. Existing routines and receipts are deliberately
+-- untouched: a routine already moved to v3 keeps that text (it is plain owner data now), and a
+-- customized or deleted routine stays as it is. Repeatable.
+begin;
+
+do $$ begin
+  if to_regprocedure('atum_private.hoi_tham_instruction_v2(text)') is null then
+    raise exception '0274 rollback refused: 0273 prompt helper is missing';
+  end if;
+end $$;
+
+drop trigger if exists morning_brief_v3_write_guard on atum_private.agent_routines;
+drop function if exists atum_private.morning_brief_v3_write_guard();
+drop function if exists atum_private.morning_brief_v3_repair();
+
+-- 0273's bodies, verbatim from supabase/migrations/0273_main_agent_morning_brief.sql.
+create or replace function atum_private.ensure_default_routines(p_agent uuid)
+returns integer language plpgsql security definer set search_path=pg_catalog,pg_temp as $$
+declare a atum.assistants; v_key constant text:='hoi_tham';
+  v_schedule constant jsonb:='{"kind":"daily","hour":8,"minute":0}';
+  v_enabled boolean; v_routine uuid; v_zone text; v_next timestamptz; v_locale text; v_title text; r atum_private.agent_routines;
+begin
+  select * into a from atum.assistants s where s.principal=p_agent and s.is_default and s.status='active';
+  if not found then return 0; end if;
+  select s.enabled into v_enabled from atum_private.agent_routine_seed_settings s where s.seed_key=v_key and s.agent=p_agent;
+  if not found then
+    select s.enabled into v_enabled from atum_private.agent_routine_seed_settings s where s.seed_key=v_key and s.agent is null;
+  end if;
+  if not coalesce(v_enabled,false) then return 0; end if;
+
+  perform pg_advisory_xact_lock(hashtextextended('atum.agent-routine-seed:'||p_agent::text,228));
+  if exists(select 1 from atum_private.agent_routine_seeds where agent=p_agent and seed_key=v_key) then return 0; end if;
+  perform pg_advisory_xact_lock(hashtextextended('atum.agent-routine-quota:'||a.id::text,228));
+
+  select id into v_routine from atum_private.agent_routines
+    where owner=a.owner_principal and assistant=a.id and title in ('Hỏi thăm','Morning brief') order by created_at,id limit 1;
+  if found then
+    insert into atum_private.agent_routine_seeds(agent,seed_key,routine) values(p_agent,v_key,v_routine);
+    return 0;
+  end if;
+  if (select count(*) from atum_private.agent_routines where owner=a.owner_principal and assistant=a.id)>=64 then
+    return 0;
+  end if;
+
+  select z.zone into v_zone from atum_private.owner_time_zones z
+    where z.owner=a.owner_principal and exists(select 1 from pg_timezone_names n where n.name=z.zone);
+  -- A missing/unknown zone is not permission to mint a permanent Vietnam fallback.
+  -- The owner-time-zone trigger below retries after a later accepted report.
+  if not found then return 0; end if;
+  v_locale:=case when v_zone in ('Asia/Ho_Chi_Minh','Asia/Saigon') then 'vi' else 'en' end;
+  v_title:=case when v_locale='vi' then 'Hỏi thăm' else 'Morning brief' end;
+  v_next:=atum_private.agent_routine_next_at(v_schedule,v_zone,clock_timestamp());
+  if v_next is null then return 0; end if;
+  insert into atum_private.agent_routines(owner,assistant,agent,title,instruction,schedule,timezone,
+    enabled,notifications,next_run_at)
+  values(a.owner_principal,a.id,p_agent,v_title,atum_private.hoi_tham_instruction_v2(v_locale),v_schedule,v_zone,true,true,v_next)
+  returning * into r;
+  insert into atum_private.agent_routine_seeds(agent,seed_key,routine) values(p_agent,v_key,r.id);
+  return 1;
+end $$;
+
+create or replace function atum_private.morning_brief_zone_reconcile(p_owner uuid,p_zone text)
+returns integer language plpgsql security definer set search_path=pg_catalog,pg_temp as $$
+declare a atum.assistants; r atum_private.agent_routines; v_locale text; v_next timestamptz;
+  v_v2 boolean:=false; changed integer:=0; made integer:=0;
+begin
+  if p_owner is null or p_zone is null
+    or not exists(select 1 from pg_timezone_names n where n.name=p_zone) then return 0; end if;
+  select * into a from atum.assistants s
+    where s.owner_principal=p_owner and s.is_default and s.status='active';
+  if not found then return 0; end if;
+
+  select routine.* into r from atum_private.agent_routine_seeds seed
+    join atum_private.agent_routines routine on routine.id=seed.routine
+    where seed.agent=a.principal and seed.seed_key='hoi_tham'
+      and routine.owner=a.owner_principal and routine.assistant=a.id and routine.agent=a.principal
+    for update of routine;
+  if found and p_zone<>r.timezone and r.revision=1 and r.timezone='Asia/Ho_Chi_Minh'
+    and r.title='Hỏi thăm' and r.schedule='{"kind":"daily","hour":8,"minute":0}'::jsonb
+    and r.enabled and r.notifications and r.manual_run_at is null
+    and r.instruction in (atum_private.hoi_tham_instruction('vi'),atum_private.hoi_tham_instruction_v2('vi')) then
+    v_v2:=r.instruction=atum_private.hoi_tham_instruction_v2('vi');
+    v_locale:=case when p_zone in ('Asia/Ho_Chi_Minh','Asia/Saigon') then 'vi' else 'en' end;
+    v_next:=atum_private.agent_routine_next_at(r.schedule,p_zone,clock_timestamp());
+    if v_next is not null then
+      update atum_private.agent_routines set
+        title=case when v_locale='vi' then 'Hỏi thăm' else 'Morning brief' end,
+        instruction=case when v_v2 then atum_private.hoi_tham_instruction_v2(v_locale)
+          else atum_private.hoi_tham_instruction(v_locale) end,
+        timezone=p_zone,next_run_at=v_next,revision=revision+1,updated_at=clock_timestamp()
+        where id=r.id;
+      changed:=1;
+    end if;
+  end if;
+  made:=atum_private.ensure_default_routines(a.principal);
+  return changed+made;
+end $$;
+
+drop function if exists atum_private.hoi_tham_instruction_v3(text);
+-- The repair log only mattered to 0274's reconcile; routines themselves are untouched.
+drop table if exists atum_private.morning_brief_v3_repairs;
+
+commit;

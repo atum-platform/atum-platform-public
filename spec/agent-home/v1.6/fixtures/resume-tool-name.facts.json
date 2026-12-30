@@ -1,0 +1,7 @@
+{
+  "attempt": 1,
+  "effect": "read_only",
+  "tools": [
+    "rm -rf /"
+  ]
+}

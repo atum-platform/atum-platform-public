@@ -1,0 +1,8 @@
+{
+  "trialStatus": "active",
+  "effective": "trial",
+  "clockStarted": true,
+  "grantCount": 1,
+  "expectedFalse": false,
+  "expectedTrue": true
+}

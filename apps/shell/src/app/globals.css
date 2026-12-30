@@ -1,0 +1,1056 @@
+@import "./design-tokens.generated.css";
+@import "tailwindcss";
+
+/*
+ * Tokens re-derived 2026-08-01 from "Atum Platform - thiết kế.html".
+ * Sources, in order:
+ *   1. The brand palette table (six named colours, "Mực … Xám vành").
+ *   2. Lượt 2 — "1b nâng lên mức premium", shell mockup 2a and theme "e".
+ *   3. apps/shell/public/brand/README.md (identical palette, logo rules).
+ * Every literal below appears verbatim in one of those sources. Values that
+ * required interpretation are marked INTERPRETED.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* --- The six brand colours (design doc palette table) --- */
+  --desk: var(--atum-desk);        /* Mặt bàn — nền ngoài cùng của ứng dụng */
+  --panel: var(--atum-panel);       /* Nền phụ — cột trái, bảng phải */
+  --card: var(--atum-card);        /* Trắng ngà — mặt thẻ, chữ trên nền tối */
+  --ink: var(--atum-ink);         /* Mực — chữ, đĩa logo, nút chính */
+  --ink-deep: var(--atum-ink-deep);    /* Nền tối — nền chính của logo, ảnh chia sẻ */
+  --ink-muted: var(--atum-ink-muted);   /* Xám vành — vành trên nền sáng, chữ phụ */
+
+  /* --- Surface ramp (Lượt 2 mockup 2a) --- */
+  --chat: var(--atum-chat);        /* chat pane body */
+  --chat-veil: var(--atum-chat-veil); /* translucent chat header */
+  --sunk: var(--atum-sunk);        /* composer status strip */
+  --card-head: var(--atum-card-head);   /* artifact card header */
+
+  /* --- Text ramp (Lượt 2 mockup 2a) --- */
+  --ink-soft: var(--atum-ink-soft);    /* secondary text, control labels */
+  --ink-faint: var(--atum-ink-faint);   /* uppercase kickers, receipts, hints */
+  --ink-strong: var(--atum-ink-strong);  /* own message bubble */
+
+  /* --- Neutral fills (Lượt 2 mockup 2a) --- */
+  --avatar: var(--atum-avatar);      /* untinted avatar background */
+  --chip: var(--atum-chip);        /* account chip in nav rail and roster footer */
+
+  /* --- Status (Lượt 2 mockup 2a) --- */
+  --online: var(--atum-online);      /* presence dot, "Sẵn sàng" pill */
+  --progress: var(--atum-progress);    /* "đang dựng" pulse dot */
+  /*
+   * INTERPRETED. The design document renders no verification badge anywhere,
+   * and defines no gold in the shell palette. D9 requires a gold check, so it
+   * is bound to #a9701c — the one gold the document uses — rather than the
+   * unsourced #b99232 the previous pass invented. See the session log.
+   */
+  --verify: var(--atum-verify);
+
+  --danger: var(--atum-danger);
+
+  /* --- Hairlines. The document uses pure-black alpha, not ink alpha. --- */
+  --line: var(--atum-line);
+  --line-card: var(--atum-line-card);
+  --line-bubble: var(--atum-line-bubble);
+  --line-strong: var(--atum-line-strong);
+  --hover: var(--atum-hover);
+  --pressed: var(--atum-pressed);
+  --focus: var(--atum-focus);
+
+  /* --- Radii (Lượt 2 mockup 2a) --- */
+  --r-surface: var(--atum-r-surface);   /* floating panes */
+  --r-composer: var(--atum-r-composer);  /* composer block, message bubbles */
+  --r-card: var(--atum-r-card);      /* artifact cards, action bar */
+  --r-row: var(--atum-r-row);       /* roster rows */
+  --r-control: var(--atum-r-control);   /* nav buttons, segmented group */
+  --r-sm: var(--atum-r-sm);         /* icon buttons, small controls */
+  --r-avatar: var(--atum-r-avatar);    /* specialist avatar squircle */
+  --r-tile: var(--atum-r-tile);       /* logo tile at 30px */
+
+  /* --- Elevation (Lượt 2 mockup 2a) --- */
+  --shadow-panel: var(--atum-shadow-panel);
+  --shadow-chat: var(--atum-shadow-chat);
+  --shadow-card: var(--atum-shadow-card);
+  --shadow-row: var(--atum-shadow-row);
+  --shadow-composer: var(--atum-shadow-composer);
+  --shadow-bubble-own: var(--atum-shadow-bubble-own);
+  --shadow-bubble-other: var(--atum-shadow-bubble-other);
+  --shadow-tile: var(--atum-shadow-tile);
+  --shadow-dialog: var(--atum-shadow-dialog);
+
+  /* Legacy aliases — retargeted to document values. */
+  --surface-shadow: var(--atum-surface-shadow);
+  --lifted-shadow: var(--atum-lifted-shadow);
+  --bubble-shadow: var(--atum-bubble-shadow);
+  --picker-shadow: var(--atum-picker-shadow);
+
+  /* --- Motion (D8 polish bar) --- */
+  --ease: var(--atum-ease);
+  --dur-fast: var(--atum-dur-fast);
+  --dur: var(--atum-dur);
+  --dur-slow: var(--atum-dur-slow);
+
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Helvetica, Arial, sans-serif;
+  font-size: 14px;          /* document type scale: 14 body · 11 phụ · 10 nhãn */
+  letter-spacing: -0.006em; /* document body tracking */
+  background: var(--desk);
+  color: var(--ink);
+}
+
+@theme inline {
+  --color-desk: var(--desk);
+  --color-panel: var(--panel);
+  --color-chat: var(--chat);
+  --color-card: var(--card);
+  --color-sunk: var(--sunk);
+  --color-card-head: var(--card-head);
+  --color-ink: var(--ink);
+  --color-ink-strong: var(--ink-strong);
+  --color-ink-deep: var(--ink-deep);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-avatar: var(--avatar);
+  --color-chip: var(--chip);
+  --color-online: var(--online);
+  --color-progress: var(--progress);
+  --color-verify: var(--verify);
+  --color-line: var(--line);
+  --color-line-card: var(--line-card);
+  --color-line-bubble: var(--line-bubble);
+  --color-line-strong: var(--line-strong);
+  --color-hover: var(--hover);
+  --color-pressed: var(--pressed);
+  --color-danger: var(--danger);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--desk);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow var(--dur) ease,
+    opacity 180ms ease,
+    transform var(--dur) var(--ease);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+button:not(:disabled):active,
+a:active {
+  transform: scale(.98);
+}
+
+/* ---------- Shell surfaces ---------- */
+
+/*
+ * Every region is a plate floating on the desk: thin hairline, 16px corner,
+ * very light shadow. Lượt 2's stated premise — "mỗi vùng là một tấm nổi trên
+ * nền bàn làm việc … thay vì các cột chia bằng đường kẻ".
+ */
+.floating-surface {
+  border: 1px solid var(--line);
+  border-radius: var(--r-surface);
+  background: var(--card);
+  box-shadow: var(--shadow-panel);
+}
+
+.shell-surface {
+  contain: layout paint;
+  will-change: transform;
+}
+
+/* The chat plate carries more elevation than the flanking panels. */
+.chat-surface {
+  border: 1px solid var(--line);
+  border-radius: var(--r-surface);
+  background: var(--chat);
+  box-shadow: var(--shadow-chat);
+}
+
+/*
+ * Translucent header. The blur is applied with Tailwind's backdrop utilities
+ * on the element rather than declared here: Lightning CSS strips a raw
+ * `backdrop-filter` declaration from this file (verified in-browser).
+ */
+.chat-header {
+  background: var(--chat-veil);
+  border-bottom: 1px solid var(--line);
+}
+
+/* 10px uppercase kicker, .09em — the document's only label style. */
+.label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* ---------- Logo tile ---------- */
+
+/*
+ * The mark is never set raw on a light surface. It always sits inside a
+ * rounded square of Nền tối #141311 — the app-icon treatment, matching
+ * brand/atum-appicon-1024.svg and the document's nav rail.
+ */
+.atum-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--ink-deep);
+  box-shadow: var(--shadow-tile);
+}
+
+/* ---------- Desktop OAuth completion ---------- */
+
+/*
+ * The browser handoff belongs to the current Atum desktop product, whose
+ * shell moved from the original warm platform palette to a cool monochrome
+ * ground. Keep the palette scoped here so the retained hosted shell does not
+ * change underneath existing users.
+ */
+.atum-oauth-page {
+  --atum-oauth-bg: #f4f5f7;
+  --atum-oauth-bg-high: #fbfbfc;
+  --atum-oauth-bg-low: #eef0f3;
+  --atum-oauth-ink: #1b1d22;
+  --atum-oauth-muted: #5f646d;
+  --atum-oauth-line: rgb(23 25 31 / 12%);
+  color: var(--atum-oauth-ink);
+  background: radial-gradient(1200px 760px at 18% -10%, var(--atum-oauth-bg-high) 0%, var(--atum-oauth-bg) 50%, var(--atum-oauth-bg-low) 100%);
+}
+
+.atum-oauth-surface {
+  border: 1px solid var(--atum-oauth-line);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 82%);
+  box-shadow: 0 40px 90px -30px rgb(23 25 31 / 45%);
+}
+
+.atum-oauth-brand-tile {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  border-radius: 13px;
+  background: var(--atum-oauth-ink);
+  box-shadow: 0 1px 3px rgb(23 25 31 / 28%);
+}
+
+.atum-oauth-brand-tile img {
+  width: 32px;
+  height: 32px;
+}
+
+.atum-oauth-action {
+  border-radius: 10px;
+  background: var(--atum-oauth-ink);
+  color: var(--atum-oauth-bg);
+  text-decoration: none;
+}
+
+.atum-oauth-action:hover {
+  background: #3b3f47;
+}
+
+.atum-oauth-action:focus-visible {
+  outline-color: var(--atum-oauth-muted);
+}
+
+/* ---------- Icon buttons ---------- */
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.icon-button:hover,
+.icon-button:focus-visible {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.icon-button[aria-pressed="true"] {
+  background: var(--pressed);
+  color: var(--ink);
+}
+
+/* ---------- Audience-of-one trust surfaces ---------- */
+
+.trust-card {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-card);
+  background: var(--card);
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.trust-dialog {
+  border: 1px solid var(--line);
+  border-radius: var(--r-surface);
+  background: var(--card);
+  box-shadow: var(--shadow-dialog);
+}
+
+/* Rule 8a.3 — the command block. Always rendered, never truncated, never behind
+   a disclosure control. It scrolls inside the dialog rather than clipping, and
+   it is focusable so the scroll is reachable from the keyboard. */
+.trust-command {
+  margin: 0;
+  max-height: 15rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-card);
+  background: var(--sunk);
+  padding: 12px 14px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+  scrollbar-gutter: stable;
+}
+
+.trust-command:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* The refusal band. Marked by the same amber Atum uses for "verify", because
+   this is exactly the state where verification is unavailable. */
+.trust-unverified {
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--verify);
+  border-radius: var(--r-card);
+  background: var(--sunk);
+  padding: 14px 16px;
+  text-wrap: pretty;
+}
+
+.trust-primary,
+.trust-secondary {
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 9px 14px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.trust-primary {
+  border: 1px solid var(--ink-strong);
+  background: var(--ink-strong);
+  color: var(--card);
+}
+
+.trust-secondary {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+}
+
+.trust-primary:disabled,
+.trust-secondary:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trust-card,
+  .trust-dialog,
+  .trust-primary,
+  .trust-secondary {
+    scroll-behavior: auto;
+    transition: none !important;
+  }
+}
+
+/* ---------- Message viewport ---------- */
+
+.message-viewport {
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.shimmer {
+  position: relative;
+  overflow: hidden;
+  background: var(--panel);
+}
+
+.shimmer::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(250 249 247 / 78%), transparent);
+  animation: shimmer 1.35s ease-in-out infinite;
+}
+
+.history-loader {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--ink-faint);
+  font-size: 11px;
+}
+
+.history-loader-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ink-muted);
+  animation: loader-pulse 900ms ease-in-out infinite alternate;
+}
+
+.message-row,
+.message-bubble,
+.message-content,
+.message-quote,
+.reaction-chips,
+.unread-badge {
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    opacity 180ms ease,
+    transform 220ms var(--ease),
+    box-shadow 220ms ease;
+}
+
+/* ---------- Message bubbles (Lượt 2 theme "e") ---------- */
+
+.message-bubble {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.bubble-own {
+  border: 1px solid transparent;
+  border-radius: 18px 18px 6px 18px;
+  padding: 11px 15px;
+  background: var(--ink-strong);
+  color: var(--card);
+  box-shadow: var(--shadow-bubble-own);
+}
+
+.bubble-other {
+  border: 1px solid var(--line-bubble);
+  border-radius: 18px 18px 18px 6px;
+  padding: 12px 16px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-bubble-other);
+}
+
+.message-quote {
+  display: block;
+  width: 100%;
+  margin-bottom: 9px;
+  border: 0;
+  border-left: 2px solid;
+  border-radius: 11px;
+  padding: 7px 11px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bubble-other .message-quote {
+  border-left-color: var(--ink-muted);
+  background: rgb(0 0 0 / 3.5%);
+}
+
+.bubble-own .message-quote {
+  border-left-color: rgb(255 255 255 / 45%);
+  background: rgb(255 255 255 / 10%);
+}
+
+.message-quote-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.bubble-other .message-quote-label { color: var(--ink-muted); }
+.bubble-own .message-quote-label { color: rgb(255 255 255 / 62%); }
+
+.message-quote-text {
+  display: block;
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.bubble-other .message-quote-text { color: var(--ink-soft); }
+.bubble-own .message-quote-text { color: rgb(255 255 255 / 86%); }
+
+/* Delivery receipt line under a bubble — 10px, .03em, faint. */
+.message-receipt {
+  margin: 6px 0 0;
+  font-size: 10px;
+  letter-spacing: .03em;
+  color: var(--ink-faint);
+}
+
+.roster-row {
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    opacity 180ms ease,
+    transform 220ms var(--ease),
+    box-shadow 220ms ease;
+}
+
+.roster-row:active {
+  transform: scale(.985);
+}
+
+.roster-row-selected {
+  background: var(--card);
+  box-shadow: var(--shadow-row);
+}
+
+.bio-card-stage {
+  animation: fade-in 180ms ease-out;
+}
+
+.bio-card {
+  animation: bio-card-in 360ms var(--ease);
+}
+
+.message-highlight .message-bubble {
+  box-shadow: 0 0 0 4px var(--focus), var(--shadow-bubble-other);
+  transform: scale(1.015);
+}
+
+/* ---------- Message affordances (Lượt 2 mockup 2a) ---------- */
+
+.message-actions {
+  position: absolute;
+  top: -40px;
+  z-index: 4;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: var(--lifted-shadow);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px) scale(.97);
+  transition: opacity var(--dur-fast) ease, transform 180ms var(--ease);
+}
+
+.message-actions button {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--r-sm);
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.message-actions button:hover,
+.message-actions button:focus-visible {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.message-row:hover .message-actions,
+.message-row:focus-within .message-actions,
+.message-actions-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.reaction-picker {
+  position: absolute;
+  top: -84px;
+  z-index: 5;
+  display: flex;
+  gap: 2px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--picker-shadow);
+  transform-origin: bottom;
+  animation: picker-in 180ms var(--ease);
+}
+
+.reaction-picker button {
+  width: 31px;
+  height: 31px;
+  border-radius: 999px;
+  font-size: 17px;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.reaction-picker button:hover,
+.reaction-picker button:focus-visible {
+  background: var(--hover);
+  transform: translateY(-2px) scale(1.12);
+}
+
+.reaction-chip {
+  display: flex;
+  min-height: 24px;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-soft);
+  font-size: 11px;
+  box-shadow: var(--shadow-card);
+  animation: chip-in 180ms var(--ease);
+  transition: transform 140ms ease, border-color 140ms ease, background-color 140ms ease;
+}
+
+.reaction-chip:hover {
+  transform: translateY(-1px);
+}
+
+.reaction-chip-own {
+  border-color: var(--line-strong);
+  background: var(--panel);
+  color: var(--ink);
+}
+
+/* ---------- Composer (Lượt 2 mockup 2a) ---------- */
+
+/*
+ * One finished block, not a bare input beside a button: a contextual status
+ * strip on top, the writing row beneath, 18px corner, its own elevation.
+ */
+.composer {
+  margin: 0 auto;
+  max-width: 700px;
+  overflow: hidden;
+  border: 1px solid var(--line-bubble);
+  border-radius: var(--r-composer);
+  background: var(--card);
+  box-shadow: var(--shadow-composer);
+  transition: border-color 180ms ease, box-shadow var(--dur) ease;
+}
+
+.composer:focus-within {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-composer), 0 0 0 3px var(--hover);
+}
+
+.composer-strip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px;
+  background: var(--sunk);
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.composer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 12px 12px 12px 16px;
+}
+
+.composer-input {
+  min-height: 26px;
+  max-height: 168px;
+  flex: 1;
+  resize: none;
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  outline: none;
+  color: var(--ink);
+}
+
+.composer-input::placeholder {
+  color: var(--ink-faint);
+}
+
+.composer-input:focus,
+.composer-input:focus-visible {
+  outline: none;
+  outline-offset: 0;
+}
+
+.composer-send {
+  height: 32px;
+  width: 32px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--card);
+  cursor: pointer;
+  box-shadow: var(--shadow-tile);
+}
+
+.composer-send:not(:disabled):hover {
+  background: var(--ink-deep);
+}
+
+.composer-send:disabled {
+  background: var(--avatar);
+  color: var(--ink-faint);
+  box-shadow: none;
+  cursor: default;
+}
+
+/* In-progress language: 6px pulsing dot + optional spinner, per the document. */
+.progress-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--progress);
+  animation: atum-pulse 1.4s ease-in-out infinite;
+}
+
+.progress-spinner {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  border-radius: 999px;
+  border: 2px solid rgb(0 0 0 / 10%);
+  border-top-color: var(--ink-soft);
+  animation: atum-spin 900ms linear infinite;
+}
+
+/* ---------- Right pane, "Màn hình" ---------- */
+
+.dock-tabs {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+  border-radius: var(--r-control);
+  background: rgb(0 0 0 / 4.5%);
+  padding: 3px;
+}
+
+.dock-tab {
+  flex: 1;
+  border: 0;
+  border-radius: 8px;
+  padding: 5px 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dock-tab:hover {
+  color: var(--ink);
+}
+
+.dock-tab[aria-selected="true"] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+}
+
+.dock-card {
+  overflow: hidden;
+  border: 1px solid var(--line-card);
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+.dock-card-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  background: var(--card-head);
+  border-bottom: 1px solid var(--line);
+}
+
+/*
+ * Empty states are a single dashed plate with one sentence — the document's
+ * treatment. Not a grey placeholder box with a heading above it.
+ */
+.dock-empty {
+  margin: 0;
+  border: 1px dashed rgb(0 0 0 / 12%);
+  border-radius: var(--r-card);
+  padding: 20px 16px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-faint);
+  text-wrap: pretty;
+}
+
+.dialog-backdrop {
+  animation: fade-in 160ms ease-out;
+}
+
+.dialog-panel {
+  animation: dialog-in 220ms var(--ease);
+}
+
+.typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.typing-dots i {
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: currentColor;
+  animation: typing-dot 900ms ease-in-out infinite alternate;
+}
+
+.typing-dots i:nth-child(2) { animation-delay: 150ms; }
+.typing-dots i:nth-child(3) { animation-delay: 300ms; }
+
+@keyframes shimmer {
+  to { transform: translateX(100%); }
+}
+
+@keyframes loader-pulse {
+  to { opacity: .3; transform: scale(.75); }
+}
+
+@keyframes typing-dot {
+  to { opacity: .25; transform: translateY(-2px); }
+}
+
+@keyframes picker-in {
+  from { opacity: 0; transform: translateY(5px) scale(.92); }
+}
+
+@keyframes chip-in {
+  from { opacity: 0; transform: translateY(-3px) scale(.88); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+}
+
+@keyframes bio-card-in {
+  from { opacity: 0; transform: translateY(12px) scale(.985); }
+}
+
+/* Named exactly as in the design document. */
+@keyframes atum-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .35; }
+}
+
+@keyframes atum-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* P3 action-workspace arrival. Width motion is phase-scoped so pointer and
+   keyboard resizing remain direct once the panel is open. */
+.action-panel--entering {
+  transition: width var(--dur-slow) var(--ease), margin-left var(--dur-slow) var(--ease);
+  will-change: width;
+}
+
+.action-panel--exiting {
+  transition: width var(--dur-slow) var(--ease) var(--dur-fast), margin-left var(--dur-slow) var(--ease) var(--dur-fast);
+  will-change: width;
+}
+
+.action-panel-content {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  height: 100%;
+  opacity: 0;
+}
+
+.action-panel-content[data-visible="true"] {
+  opacity: 1;
+}
+
+.action-panel--entering .action-panel-content {
+  transition: opacity var(--dur-fast) var(--ease) var(--dur-fast);
+}
+
+.action-panel--exiting .action-panel-content {
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+@keyframes session-bar-in {
+  from { grid-template-rows: 0fr; opacity: 0; }
+  to { grid-template-rows: 1fr; opacity: 1; }
+}
+
+@keyframes session-bar-out {
+  from { grid-template-rows: 1fr; opacity: 1; }
+  to { grid-template-rows: 0fr; opacity: 0; }
+}
+
+@keyframes session-running-pulse {
+  50% { opacity: .45; }
+}
+
+.session-bar {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: session-bar-in var(--dur) var(--ease) both;
+}
+
+.session-bar-content {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.session-bar[data-exiting="true"] {
+  animation: session-bar-out var(--dur) var(--ease) both;
+}
+
+.session-running-dot {
+  animation: session-running-pulse var(--dur-slow) var(--ease) 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+
+  .action-panel--entering,
+  .action-panel--exiting {
+    transition: none !important;
+  }
+
+  .action-panel--entering .action-panel-content,
+  .action-panel--exiting .action-panel-content {
+    transition-duration: var(--dur-fast) !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session-bar,
+  .session-bar[data-exiting="true"] {
+    grid-template-rows: 1fr;
+    animation-name: fade-in !important;
+    animation-duration: var(--dur-fast) !important;
+  }
+}
+
+/* Embedded-webview hardening: some webviews (in-app browser panes, and the
+   future Tauri desktop shell) mis-resolve dvh. Give the app shell a vh
+   fallback and let dvh win where it is trustworthy. */
+main.app-shell-root { height: 100vh; }
+@supports (height: 100dvh) { main.app-shell-root { height: 100dvh; } }
+
+/*
+ * Owner console only (/admin/dashboard, /admin/people): a dark palette that follows the OS,
+ * derived from the same brand ramp (Nền tối as the desk, Trắng ngà as the ink). Scoped with
+ * :has() so no other Shell page changes. Status hues are lifted for contrast on dark surfaces.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:has(.admin-console) {
+    color-scheme: dark;
+    --desk: #141311;
+    --panel: #22211e;
+    --card: #1b1a18;
+    --chat: #1b1a18;
+    --sunk: #22211e;
+    --card-head: #201f1c;
+    --ink: #ecebe7;
+    --ink-strong: #f4f3ef;
+    --ink-deep: #0d0c0b;
+    --ink-soft: #b9b7b0;
+    --ink-muted: #918f89;
+    --ink-faint: #6c6a65;
+    --avatar: #2a2926;
+    --chip: #2e2d2a;
+    --online: #5cbcb2;
+    --progress: #d9a24a;
+    --verify: #d9a24a;
+    --danger: #e58585;
+    --line: rgb(255 255 255 / 7%);
+    --line-card: rgb(255 255 255 / 7.5%);
+    --line-bubble: rgb(255 255 255 / 9%);
+    --line-strong: rgb(255 255 255 / 14%);
+    --hover: rgb(255 255 255 / 4.5%);
+    --pressed: rgb(255 255 255 / 8%);
+    --focus: rgb(236 235 231 / 35%);
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 40%);
+  }
+}

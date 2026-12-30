@@ -1,0 +1,8 @@
+{
+  "profile": "atum.occurrence-outcome/1",
+  "stage": "delivery",
+  "code": "completed",
+  "retryable": false,
+  "disposition": "delivered",
+  "native": null
+}

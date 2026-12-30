@@ -1,0 +1,17 @@
+{
+  "serverEnvironment": "Sandbox",
+  "chainVerified": true,
+  "transaction": {
+    "bundleId": "com.atum.mobile",
+    "appAppleId": 6819235537,
+    "environment": "Sandbox",
+    "type": "Consumable",
+    "productId": "com.atum.mobile.protons.pack_100k",
+    "transactionId": "2000000123456789",
+    "originalTransactionId": "2000000123456789",
+    "appAccountToken": "e2d3c4b5-a697-4887-9a6b-5c4d3e2f1a0b",
+    "purchaseDate": 1791200000000,
+    "quantity": 1,
+    "storefront": "VNM"
+  }
+}

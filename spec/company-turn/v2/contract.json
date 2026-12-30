@@ -1,0 +1,2607 @@
+{
+  "contract_id": "atum.company-turn",
+  "version": 2,
+  "status": "frozen",
+  "require_reject_per_invariant": true,
+  "require_illegal_transition_per_machine": true,
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/gateway/failure.body-429-called-free.reject.json",
+    "fixtures/gateway/failure.client-gone-before-dispatch.json",
+    "fixtures/gateway/failure.connection-reset-called-free.reject.json",
+    "fixtures/gateway/failure.connection-reset.json",
+    "fixtures/gateway/failure.dispatched-called-non-dispatch.reject.json",
+    "fixtures/gateway/failure.error-429-inside-a-200-body.json",
+    "fixtures/gateway/failure.failure-then-positive-generation.json",
+    "fixtures/gateway/failure.generation-missing.json",
+    "fixtures/gateway/failure.generation-zero-called-charge.reject.json",
+    "fixtures/gateway/failure.generation-zero-is-not-proof.json",
+    "fixtures/gateway/failure.refused-at-reserve.json",
+    "fixtures/gateway/failure.sdk-synthetic-400.json",
+    "fixtures/gateway/failure.status-400-context-length.json",
+    "fixtures/gateway/failure.status-400-invalid-request.json",
+    "fixtures/gateway/failure.status-400-max-tokens.json",
+    "fixtures/gateway/failure.status-400-unreadable-body.json",
+    "fixtures/gateway/failure.status-400-untyped-called-free.reject.json",
+    "fixtures/gateway/failure.status-400-untyped.json",
+    "fixtures/gateway/failure.status-401.json",
+    "fixtures/gateway/failure.status-402.json",
+    "fixtures/gateway/failure.status-403-content-policy.json",
+    "fixtures/gateway/failure.status-403-permission-denied.json",
+    "fixtures/gateway/failure.status-403-refusal-called-free.reject.json",
+    "fixtures/gateway/failure.status-403-refusal.json",
+    "fixtures/gateway/failure.status-403-untyped-called-free.reject.json",
+    "fixtures/gateway/failure.status-403-untyped.json",
+    "fixtures/gateway/failure.status-404.json",
+    "fixtures/gateway/failure.status-408.json",
+    "fixtures/gateway/failure.status-413.json",
+    "fixtures/gateway/failure.status-422.json",
+    "fixtures/gateway/failure.status-429-called-ambiguous.reject.json",
+    "fixtures/gateway/failure.status-429.json",
+    "fixtures/gateway/failure.status-451.json",
+    "fixtures/gateway/failure.status-500-called-free.reject.json",
+    "fixtures/gateway/failure.status-500.json",
+    "fixtures/gateway/failure.status-502.json",
+    "fixtures/gateway/failure.status-503.json",
+    "fixtures/gateway/failure.status-504.json",
+    "fixtures/gateway/failure.success-with-usage.json",
+    "fixtures/gateway/failure.truncated-429.json",
+    "fixtures/gateway/request-headers.company-work.reject.json",
+    "fixtures/gateway/request-headers.cookie.reject.json",
+    "fixtures/gateway/request-headers.digest-as-capability.reject.json",
+    "fixtures/gateway/request-headers.json",
+    "fixtures/gateway/request-headers.no-capability.reject.json",
+    "fixtures/gateway/request-headers.other-bearer.reject.json",
+    "fixtures/gateway/request-headers.principal.reject.json",
+    "fixtures/gateway/request-headers.store-task.reject.json",
+    "fixtures/machine/publication.complete-reopens.reject.json",
+    "fixtures/machine/publication.normal-reply.json",
+    "fixtures/machine/publication.pause-before-settle.json",
+    "fixtures/machine/publication.pause-between-chunks.json",
+    "fixtures/machine/publication.refused-notice-cancelled.json",
+    "fixtures/machine/publication.refused-notice.json",
+    "fixtures/machine/publication.reply-to-notice.reject.json",
+    "fixtures/machine/publication.reserve-opens-reply.reject.json",
+    "fixtures/machine/publication.resume-revives-window.reject.json",
+    "fixtures/machine/publication.timeout-notice.json",
+    "fixtures/machine/spending.close.json",
+    "fixtures/machine/spending.reopen.reject.json",
+    "fixtures/machine/spending.skip-closing.reject.json",
+    "fixtures/projection/account.company.definition-revision.reject.json",
+    "fixtures/projection/account.company.json",
+    "fixtures/projection/account.company.other-room.reject.json",
+    "fixtures/projection/account.company.persona.reject.json",
+    "fixtures/projection/account.company.provider-model-id.reject.json",
+    "fixtures/projection/account.member.json",
+    "fixtures/projection/account.member.no-audience-user.reject.json",
+    "fixtures/projection/account.member.other-room.reject.json",
+    "fixtures/projection/matrix-session.company.access-token.reject.json",
+    "fixtures/projection/matrix-session.company.hyphenated-device.reject.json",
+    "fixtures/projection/matrix-session.company.json",
+    "fixtures/projection/matrix-session.member.json",
+    "fixtures/projection/matrix-session.member.no-incarnation.reject.json",
+    "fixtures/row/admitted-cancelled-closing.json",
+    "fixtures/row/admitted-complete-settled.json",
+    "fixtures/row/admitted-notice-busy.reject.json",
+    "fixtures/row/admitted-notice-interrupted.json",
+    "fixtures/row/admitted-pending-closing-money-only.json",
+    "fixtures/row/admitted-pending-open.json",
+    "fixtures/row/admitted-reply-closing.json",
+    "fixtures/row/admitted-reply-settled.json",
+    "fixtures/row/open-reply.reject.json",
+    "fixtures/row/refused-busy.json",
+    "fixtures/row/refused-daily-limit.json",
+    "fixtures/row/refused-insufficient-funds.json",
+    "fixtures/row/refused-interrupted.reject.json",
+    "fixtures/row/refused-notice-complete.json",
+    "fixtures/row/refused-pending.reject.json",
+    "fixtures/row/refused-unavailable.json",
+    "fixtures/row/refused-with-spending.reject.json",
+    "fixtures/turn/check.receipt.busy-is-not-a-check-state.reject.json",
+    "fixtures/turn/check.receipt.checked.company.json",
+    "fixtures/turn/check.receipt.checked.member.json",
+    "fixtures/turn/check.receipt.closed.json",
+    "fixtures/turn/check.request.company.notice-busy.json",
+    "fixtures/turn/check.request.company.notice-daily_limit.json",
+    "fixtures/turn/check.request.company.notice-insufficient_funds.json",
+    "fixtures/turn/check.request.company.notice-interrupted.json",
+    "fixtures/turn/check.request.company.notice-unavailable.json",
+    "fixtures/turn/check.request.company.reply-chunk-0.json",
+    "fixtures/turn/check.request.company.reply-chunk-1.json",
+    "fixtures/turn/check.request.company.reply-chunk-2.json",
+    "fixtures/turn/check.request.index-at-count.reject.json",
+    "fixtures/turn/check.request.member.notice-busy.json",
+    "fixtures/turn/check.request.member.notice-daily_limit.json",
+    "fixtures/turn/check.request.member.notice-insufficient_funds.json",
+    "fixtures/turn/check.request.member.notice-interrupted.json",
+    "fixtures/turn/check.request.member.notice-unavailable.json",
+    "fixtures/turn/check.request.member.reply-chunk-0.json",
+    "fixtures/turn/check.request.member.reply-chunk-1.json",
+    "fixtures/turn/check.request.member.reply-chunk-2.json",
+    "fixtures/turn/check.request.no-payload-digest.reject.json",
+    "fixtures/turn/check.request.notice-two-chunks.reject.json",
+    "fixtures/turn/reserve.receipt.busy.json",
+    "fixtures/turn/reserve.receipt.daily_limit.json",
+    "fixtures/turn/reserve.receipt.duplicate.json",
+    "fixtures/turn/reserve.receipt.insufficient_funds.json",
+    "fixtures/turn/reserve.receipt.payer_stopped.json",
+    "fixtures/turn/reserve.receipt.policy-refused-busy-line.reject.json",
+    "fixtures/turn/reserve.receipt.policy_refused.json",
+    "fixtures/turn/reserve.receipt.reserved-with-notice.reject.json",
+    "fixtures/turn/reserve.receipt.reserved.company.json",
+    "fixtures/turn/reserve.receipt.reserved.member.json",
+    "fixtures/turn/reserve.receipt.settled-is-not-a-reserve-state.reject.json",
+    "fixtures/turn/reserve.request.company.json",
+    "fixtures/turn/reserve.request.member.json",
+    "fixtures/turn/reserve.request.names-its-sender.reject.json",
+    "fixtures/turn/reserve.request.raw-capability.reject.json",
+    "fixtures/turn/reserve.request.token-as-digest.reject.json",
+    "fixtures/turn/settle.receipt.closed.json",
+    "fixtures/turn/settle.receipt.none.json",
+    "fixtures/turn/settle.receipt.notice-busy.json",
+    "fixtures/turn/settle.receipt.notice-daily_limit.json",
+    "fixtures/turn/settle.receipt.notice-insufficient_funds.json",
+    "fixtures/turn/settle.receipt.notice-interrupted.json",
+    "fixtures/turn/settle.receipt.notice-unavailable.json",
+    "fixtures/turn/settle.receipt.reply.json",
+    "fixtures/turn/settle.receipt.returns-capability.reject.json",
+    "fixtures/turn/settle.request.company.answered.json",
+    "fixtures/turn/settle.request.company.no-answer.json",
+    "fixtures/turn/settle.request.member.answered.json",
+    "fixtures/turn/settle.request.member.no-answer.json",
+    "fixtures/turn/settle.request.operation-id.reject.json",
+    "fixtures/vector/capability-digest.json",
+    "fixtures/vector/notice-line.busy.en.json",
+    "fixtures/vector/notice-line.busy.vi.json",
+    "fixtures/vector/notice-line.daily_limit.en.json",
+    "fixtures/vector/notice-line.daily_limit.vi.json",
+    "fixtures/vector/notice-line.insufficient_funds.en.json",
+    "fixtures/vector/notice-line.insufficient_funds.vi.json",
+    "fixtures/vector/notice-line.interrupted.en.json",
+    "fixtures/vector/notice-line.interrupted.vi.json",
+    "fixtures/vector/notice-line.unavailable.en.json",
+    "fixtures/vector/notice-line.unavailable.vi.json",
+    "fixtures/vector/notice-line.unknown-kind.reject.json",
+    "fixtures/vector/payload-digest.reply-chunk-0.json",
+    "fixtures/vector/payload-digest.reply-chunk-1.json",
+    "fixtures/vector/payload-digest.reply-chunk-2.json"
+  ],
+  "parameters": {
+    "wire": "atum.company-turn/2",
+    "phases": [
+      "reserve",
+      "check",
+      "settle"
+    ],
+    "spending_states": [
+      "open",
+      "closing",
+      "settled"
+    ],
+    "publication_dispositions": [
+      "pending",
+      "reply",
+      "notice",
+      "cancelled",
+      "complete"
+    ],
+    "notice_kinds": [
+      "busy",
+      "insufficient_funds",
+      "daily_limit",
+      "unavailable",
+      "interrupted"
+    ],
+    "reserve_refusal_notice_kind": {
+      "busy": "busy",
+      "insufficient_funds": "insufficient_funds",
+      "daily_limit": "daily_limit",
+      "policy_refused": "unavailable",
+      "payer_stopped": "unavailable"
+    },
+    "audiences": [
+      "company",
+      "member"
+    ],
+    "company_roles": {
+      "company": "company-cos",
+      "member": "member-pair"
+    },
+    "denied_code": "matrix_denied",
+    "turn_deadline_seconds": 600,
+    "call_grace_seconds": 600,
+    "reply_window_seconds": 120,
+    "notice_window_seconds": 60,
+    "event_freshness_seconds": 180,
+    "event_future_skew_ms": 5000,
+    "capability_random_bytes": 32,
+    "capability_characters": 43,
+    "capability_digest": "sha256_hex(ascii(capability))",
+    "payload_digest": {
+      "reply": "sha256_hex(utf8(messageType + U+0000 + body))",
+      "notice": "sha256_hex(utf8(exact_locked_nfc_body))"
+    },
+    "notice_copy_status": "locked",
+    "gateway_capability_header": "x-atum-company-turn",
+    "gateway_placeholder_bearer": "atum-company-turn-unbillable",
+    "gateway_flag": "ATUM_COMPANY_TURN_ENABLED",
+    "model_alias": "nguyet-thuc",
+    "provider_model": "openai/gpt-6-luna",
+    "matrix_device_id_prefix": "ATUM_HERMES_",
+    "provider_refusal_evidence": "upstream_http_status_line_of_a_complete_error_response",
+    "provider_refusal_statuses": [
+      401,
+      402,
+      404,
+      413,
+      422,
+      429
+    ],
+    "provider_refusal_guarded_statuses": {
+      "400": [
+        "max_tokens_exceeded"
+      ],
+      "403": [
+        "content_policy_violation",
+        "refusal"
+      ]
+    },
+    "provider_refusal_strict_fallback_statuses": [
+      401,
+      402,
+      404,
+      413,
+      422,
+      429
+    ],
+    "failed_call_generation_id": "not_surfaced_before_provider_acceptance"
+  },
+  "directions": {
+    "guest_to_platform": {
+      "from": "company_guest_plugin",
+      "to": "platform",
+      "forbidden_fields": [
+        "capability",
+        "*token*",
+        "*secret*",
+        "company",
+        "agent",
+        "owner",
+        "sender",
+        "audience",
+        "thread",
+        "noticeKind",
+        "generation",
+        "computer",
+        "incarnation",
+        "contextEpoch",
+        "operationId",
+        "amount",
+        "payer"
+      ]
+    },
+    "platform_to_guest": {
+      "from": "platform",
+      "to": "company_guest_plugin",
+      "forbidden_fields": [
+        "capability",
+        "capabilityDigest",
+        "*token*",
+        "*secret*",
+        "hold",
+        "reservation",
+        "balance",
+        "amount",
+        "payer",
+        "operationId"
+      ]
+    },
+    "platform_to_host": {
+      "from": "platform",
+      "to": "s2_host",
+      "forbidden_fields": [
+        "definitionRevision",
+        "persona",
+        "identityRevision",
+        "*token*",
+        "*secret*",
+        "providerKey",
+        "capability"
+      ]
+    },
+    "guest_to_gateway": {
+      "from": "company_guest_model_request",
+      "to": "gateway",
+      "forbidden_fields": [
+        "cookie",
+        "origin",
+        "x-atum-principal",
+        "x-atum-controller",
+        "x-atum-mac-job-signature",
+        "x-atum-model-grant",
+        "x-atum-agent",
+        "x-atum-company-work",
+        "x-atum-store-*",
+        "x-atum-pet-operation"
+      ]
+    },
+    "platform_internal": {
+      "from": "platform",
+      "to": "platform",
+      "forbidden_fields": [
+        "capability",
+        "*token*",
+        "*secret*"
+      ]
+    },
+    "reference_vector": {
+      "from": "fixture",
+      "to": "every_lane",
+      "forbidden_fields": []
+    }
+  },
+  "types": {
+    "room_id": {
+      "type": "string",
+      "min": 3,
+      "max": 512,
+      "pattern": "![^ \\t\\r\\n]+"
+    },
+    "event_id": {
+      "type": "string",
+      "min": 2,
+      "max": 512,
+      "pattern": "[$][^ \\t\\r\\n]+"
+    },
+    "mxid": {
+      "type": "string",
+      "min": 4,
+      "max": 255,
+      "pattern": "@[^ \\t\\r\\n:]+:[^ \\t\\r\\n]+"
+    },
+    "uuid": {
+      "type": "string",
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    },
+    "sha256_hex": {
+      "type": "string",
+      "pattern": "[0-9a-f]{64}"
+    },
+    "capability_token": {
+      "type": "string",
+      "pattern": "[A-Za-z0-9_-]{43}"
+    },
+    "notice_kind": {
+      "enum": [
+        "busy",
+        "insufficient_funds",
+        "daily_limit",
+        "unavailable",
+        "interrupted"
+      ]
+    },
+    "counter": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "company_definition": {
+      "type": "object",
+      "required": {
+        "revision": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        },
+        "displayName": {
+          "type": "string",
+          "min": 1,
+          "max": 200
+        },
+        "companyName": {
+          "type": "string",
+          "min": 1,
+          "max": 200
+        },
+        "instructions": {
+          "type": "string",
+          "min": 0,
+          "max": 100000
+        }
+      },
+      "optional": {},
+      "additional": false
+    }
+  },
+  "messages": {
+    "turn.reserve.request": {
+      "direction": "guest_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "room": {
+            "ref": "room_id"
+          },
+          "event": {
+            "ref": "event_id"
+          },
+          "phase": {
+            "const": "reserve"
+          },
+          "request": {
+            "type": "object",
+            "required": {
+              "capabilityDigest": {
+                "ref": "sha256_hex"
+              }
+            },
+            "optional": {},
+            "additional": false
+          }
+        },
+        "optional": {},
+        "additional": false
+      }
+    },
+    "turn.check.request": {
+      "direction": "guest_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "room": {
+            "ref": "room_id"
+          },
+          "event": {
+            "ref": "event_id"
+          },
+          "phase": {
+            "const": "check"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": {
+                  "capabilityDigest": {
+                    "ref": "sha256_hex"
+                  },
+                  "kind": {
+                    "const": "reply"
+                  },
+                  "chunkIndex": {
+                    "type": "integer",
+                    "min": 0,
+                    "max": 255
+                  },
+                  "chunkCount": {
+                    "type": "integer",
+                    "min": 1,
+                    "max": 256
+                  },
+                  "payloadDigest": {
+                    "ref": "sha256_hex"
+                  }
+                },
+                "optional": {},
+                "additional": false
+              },
+              {
+                "type": "object",
+                "required": {
+                  "capabilityDigest": {
+                    "ref": "sha256_hex"
+                  },
+                  "kind": {
+                    "const": "notice"
+                  },
+                  "chunkIndex": {
+                    "const": 0
+                  },
+                  "chunkCount": {
+                    "const": 1
+                  },
+                  "payloadDigest": {
+                    "ref": "sha256_hex"
+                  }
+                },
+                "optional": {},
+                "additional": false
+              }
+            ]
+          }
+        },
+        "optional": {},
+        "additional": false
+      }
+    },
+    "turn.settle.request": {
+      "direction": "guest_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "room": {
+            "ref": "room_id"
+          },
+          "event": {
+            "ref": "event_id"
+          },
+          "phase": {
+            "const": "settle"
+          },
+          "request": {
+            "type": "object",
+            "required": {
+              "capabilityDigest": {
+                "ref": "sha256_hex"
+              },
+              "answered": {
+                "type": "boolean"
+              }
+            },
+            "optional": {},
+            "additional": false
+          }
+        },
+        "optional": {},
+        "additional": false
+      }
+    },
+    "turn.reserve.receipt": {
+      "direction": "platform_to_guest",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "reserved"
+              },
+              "thread": {
+                "ref": "event_id"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "reserved"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "duplicate"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "busy"
+              },
+              "noticeKind": {
+                "const": "busy"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "insufficient_funds"
+              },
+              "noticeKind": {
+                "const": "insufficient_funds"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "daily_limit"
+              },
+              "noticeKind": {
+                "const": "daily_limit"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "policy_refused"
+              },
+              "noticeKind": {
+                "const": "unavailable"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "payer_stopped"
+              },
+              "noticeKind": {
+                "const": "unavailable"
+              }
+            },
+            "optional": {},
+            "additional": false
+          }
+        ]
+      }
+    },
+    "turn.check.receipt": {
+      "direction": "platform_to_guest",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "checked"
+              },
+              "thread": {
+                "ref": "event_id"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "checked"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "closed"
+              }
+            },
+            "optional": {},
+            "additional": false
+          }
+        ]
+      }
+    },
+    "turn.settle.receipt": {
+      "direction": "platform_to_guest",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "settled"
+              },
+              "publication": {
+                "const": "reply"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "settled"
+              },
+              "publication": {
+                "const": "notice"
+              },
+              "noticeKind": {
+                "ref": "notice_kind"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "settled"
+              },
+              "publication": {
+                "const": "none"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "state": {
+                "const": "closed"
+              }
+            },
+            "optional": {},
+            "additional": false
+          }
+        ]
+      }
+    },
+    "turn.row": {
+      "direction": "platform_internal",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "admitted": {
+                "const": true
+              },
+              "spending": {
+                "const": "open"
+              },
+              "disposition": {
+                "const": "pending"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "admitted": {
+                "const": true
+              },
+              "spending": {
+                "enum": [
+                  "closing",
+                  "settled"
+                ]
+              },
+              "disposition": {
+                "enum": [
+                  "pending",
+                  "reply",
+                  "cancelled",
+                  "complete"
+                ]
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "admitted": {
+                "const": true
+              },
+              "spending": {
+                "enum": [
+                  "closing",
+                  "settled"
+                ]
+              },
+              "disposition": {
+                "enum": [
+                  "notice",
+                  "cancelled",
+                  "complete"
+                ]
+              },
+              "noticeKind": {
+                "const": "interrupted"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "admitted": {
+                "const": false
+              },
+              "spending": {
+                "type": "null"
+              },
+              "disposition": {
+                "enum": [
+                  "notice",
+                  "cancelled",
+                  "complete"
+                ]
+              },
+              "noticeKind": {
+                "enum": [
+                  "busy",
+                  "insufficient_funds",
+                  "daily_limit",
+                  "unavailable"
+                ]
+              }
+            },
+            "optional": {},
+            "additional": false
+          }
+        ]
+      }
+    },
+    "projection.account.company": {
+      "direction": "platform_to_host",
+      "schema": {
+        "type": "object",
+        "required": {
+          "companyRole": {
+            "const": "company-cos"
+          },
+          "model": {
+            "const": "nguyet-thuc"
+          },
+          "ownerRoom": {
+            "ref": "room_id"
+          },
+          "companyDefinition": {
+            "ref": "company_definition"
+          },
+          "homeIdentity": {
+            "type": "object",
+            "required": {
+              "company": {
+                "ref": "uuid"
+              },
+              "agent": {
+                "ref": "uuid"
+              },
+              "role": {
+                "const": "company-cos"
+              },
+              "audienceKind": {
+                "const": "company"
+              },
+              "audienceId": {
+                "ref": "uuid"
+              },
+              "room": {
+                "ref": "room_id"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          "contextEpoch": {
+            "ref": "counter"
+          }
+        },
+        "optional": {},
+        "additional": true
+      }
+    },
+    "projection.account.member": {
+      "direction": "platform_to_host",
+      "schema": {
+        "type": "object",
+        "required": {
+          "companyRole": {
+            "const": "member-pair"
+          },
+          "model": {
+            "const": "nguyet-thuc"
+          },
+          "ownerRoom": {
+            "ref": "room_id"
+          },
+          "companyDefinition": {
+            "ref": "company_definition"
+          },
+          "homeIdentity": {
+            "type": "object",
+            "required": {
+              "company": {
+                "ref": "uuid"
+              },
+              "agent": {
+                "ref": "uuid"
+              },
+              "role": {
+                "const": "member-pair"
+              },
+              "audienceKind": {
+                "const": "member"
+              },
+              "audienceId": {
+                "ref": "uuid"
+              },
+              "room": {
+                "ref": "room_id"
+              },
+              "membershipIncarnation": {
+                "ref": "uuid"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          "contextEpoch": {
+            "ref": "counter"
+          },
+          "audienceUserId": {
+            "ref": "mxid"
+          }
+        },
+        "optional": {},
+        "additional": true
+      }
+    },
+    "projection.matrix_session.company": {
+      "direction": "platform_to_host",
+      "schema": {
+        "type": "object",
+        "required": {
+          "companyRole": {
+            "const": "company-cos"
+          },
+          "owner": {
+            "ref": "uuid"
+          },
+          "agent": {
+            "ref": "uuid"
+          },
+          "masUser": {
+            "type": "string",
+            "min": 1,
+            "max": 255
+          },
+          "deviceId": {
+            "type": "string",
+            "pattern": "ATUM_HERMES_[0-9a-f]{32}"
+          },
+          "generation": {
+            "ref": "counter"
+          },
+          "computer": {
+            "ref": "uuid"
+          },
+          "incarnation": {
+            "ref": "uuid"
+          }
+        },
+        "optional": {},
+        "additional": false
+      }
+    },
+    "projection.matrix_session.member": {
+      "direction": "platform_to_host",
+      "schema": {
+        "type": "object",
+        "required": {
+          "companyRole": {
+            "const": "member-pair"
+          },
+          "owner": {
+            "ref": "uuid"
+          },
+          "agent": {
+            "ref": "uuid"
+          },
+          "masUser": {
+            "type": "string",
+            "min": 1,
+            "max": 255
+          },
+          "deviceId": {
+            "type": "string",
+            "pattern": "ATUM_HERMES_[0-9a-f]{32}"
+          },
+          "generation": {
+            "ref": "counter"
+          },
+          "computer": {
+            "ref": "uuid"
+          },
+          "incarnation": {
+            "ref": "uuid"
+          },
+          "membershipIncarnation": {
+            "ref": "uuid"
+          }
+        },
+        "optional": {},
+        "additional": false
+      }
+    },
+    "gateway.request_headers": {
+      "direction": "guest_to_gateway",
+      "schema": {
+        "type": "object",
+        "required": {
+          "authorization": {
+            "const": "Bearer atum-company-turn-unbillable"
+          },
+          "x-atum-company-turn": {
+            "ref": "capability_token"
+          }
+        },
+        "optional": {},
+        "additional": true
+      }
+    },
+    "gateway.failure_classification": {
+      "direction": "platform_internal",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "dispatched": {
+                "const": false
+              },
+              "statusSource": {
+                "enum": [
+                  "none",
+                  "http_status_line",
+                  "body_error_code",
+                  "sdk_synthetic"
+                ]
+              },
+              "upstreamHttpStatus": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "min": 100,
+                    "max": 599
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "completeErrorResponse": {
+                "type": "boolean"
+              },
+              "errorType": {
+                "type": "string",
+                "min": 1,
+                "max": 64,
+                "pattern": "[a-z_]+"
+              },
+              "usage": {
+                "enum": [
+                  "none",
+                  "success_callback",
+                  "generation_positive",
+                  "generation_zero",
+                  "generation_missing"
+                ]
+              },
+              "class": {
+                "const": "proved_non_dispatch"
+              },
+              "record": {
+                "const": "zero"
+              },
+              "allocation": {
+                "const": "released"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "dispatched": {
+                "const": true
+              },
+              "statusSource": {
+                "enum": [
+                  "none",
+                  "http_status_line",
+                  "body_error_code",
+                  "sdk_synthetic"
+                ]
+              },
+              "upstreamHttpStatus": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "min": 100,
+                    "max": 599
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "completeErrorResponse": {
+                "type": "boolean"
+              },
+              "errorType": {
+                "type": "string",
+                "min": 1,
+                "max": 64,
+                "pattern": "[a-z_]+"
+              },
+              "usage": {
+                "enum": [
+                  "success_callback",
+                  "generation_positive"
+                ]
+              },
+              "class": {
+                "const": "known_charge"
+              },
+              "record": {
+                "const": "amount"
+              },
+              "allocation": {
+                "const": "resolved"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "dispatched": {
+                "const": true
+              },
+              "statusSource": {
+                "const": "http_status_line"
+              },
+              "upstreamHttpStatus": {
+                "anyOf": [
+                  {
+                    "const": 401
+                  },
+                  {
+                    "const": 402
+                  },
+                  {
+                    "const": 404
+                  },
+                  {
+                    "const": 413
+                  },
+                  {
+                    "const": 422
+                  },
+                  {
+                    "const": 429
+                  }
+                ]
+              },
+              "completeErrorResponse": {
+                "const": true
+              },
+              "errorType": {
+                "type": "string",
+                "min": 1,
+                "max": 64,
+                "pattern": "[a-z_]+"
+              },
+              "usage": {
+                "enum": [
+                  "none",
+                  "generation_zero",
+                  "generation_missing"
+                ]
+              },
+              "class": {
+                "const": "definitive_no_charge"
+              },
+              "record": {
+                "const": "zero"
+              },
+              "allocation": {
+                "const": "released"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "dispatched": {
+                "const": true
+              },
+              "statusSource": {
+                "const": "http_status_line"
+              },
+              "upstreamHttpStatus": {
+                "const": 400
+              },
+              "completeErrorResponse": {
+                "const": true
+              },
+              "errorType": {
+                "type": "string",
+                "min": 1,
+                "max": 64,
+                "pattern": "[a-z_]+",
+                "notValues": [
+                  "max_tokens_exceeded",
+                  "absent",
+                  "unreadable"
+                ]
+              },
+              "usage": {
+                "enum": [
+                  "none",
+                  "generation_zero",
+                  "generation_missing"
+                ]
+              },
+              "class": {
+                "const": "definitive_no_charge"
+              },
+              "record": {
+                "const": "zero"
+              },
+              "allocation": {
+                "const": "released"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "dispatched": {
+                "const": true
+              },
+              "statusSource": {
+                "const": "http_status_line"
+              },
+              "upstreamHttpStatus": {
+                "const": 403
+              },
+              "completeErrorResponse": {
+                "const": true
+              },
+              "errorType": {
+                "type": "string",
+                "min": 1,
+                "max": 64,
+                "pattern": "[a-z_]+",
+                "notValues": [
+                  "content_policy_violation",
+                  "refusal",
+                  "absent",
+                  "unreadable"
+                ]
+              },
+              "usage": {
+                "enum": [
+                  "none",
+                  "generation_zero",
+                  "generation_missing"
+                ]
+              },
+              "class": {
+                "const": "definitive_no_charge"
+              },
+              "record": {
+                "const": "zero"
+              },
+              "allocation": {
+                "const": "released"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "dispatched": {
+                "const": true
+              },
+              "statusSource": {
+                "enum": [
+                  "none",
+                  "body_error_code",
+                  "sdk_synthetic"
+                ]
+              },
+              "upstreamHttpStatus": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "min": 100,
+                    "max": 599
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "completeErrorResponse": {
+                "type": "boolean"
+              },
+              "errorType": {
+                "type": "string",
+                "min": 1,
+                "max": 64,
+                "pattern": "[a-z_]+"
+              },
+              "usage": {
+                "enum": [
+                  "none",
+                  "generation_zero",
+                  "generation_missing"
+                ]
+              },
+              "class": {
+                "const": "ambiguous"
+              },
+              "record": {
+                "const": "nothing"
+              },
+              "allocation": {
+                "const": "unresolved"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "dispatched": {
+                "const": true
+              },
+              "statusSource": {
+                "const": "http_status_line"
+              },
+              "upstreamHttpStatus": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "min": 100,
+                    "max": 599
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "completeErrorResponse": {
+                "const": false
+              },
+              "errorType": {
+                "type": "string",
+                "min": 1,
+                "max": 64,
+                "pattern": "[a-z_]+"
+              },
+              "usage": {
+                "enum": [
+                  "none",
+                  "generation_zero",
+                  "generation_missing"
+                ]
+              },
+              "class": {
+                "const": "ambiguous"
+              },
+              "record": {
+                "const": "nothing"
+              },
+              "allocation": {
+                "const": "unresolved"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "dispatched": {
+                "const": true
+              },
+              "statusSource": {
+                "const": "http_status_line"
+              },
+              "upstreamHttpStatus": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "min": 100,
+                    "max": 399
+                  },
+                  {
+                    "type": "integer",
+                    "min": 405,
+                    "max": 412
+                  },
+                  {
+                    "type": "integer",
+                    "min": 414,
+                    "max": 421
+                  },
+                  {
+                    "type": "integer",
+                    "min": 423,
+                    "max": 428
+                  },
+                  {
+                    "type": "integer",
+                    "min": 430,
+                    "max": 599
+                  }
+                ]
+              },
+              "completeErrorResponse": {
+                "type": "boolean"
+              },
+              "errorType": {
+                "type": "string",
+                "min": 1,
+                "max": 64,
+                "pattern": "[a-z_]+"
+              },
+              "usage": {
+                "enum": [
+                  "none",
+                  "generation_zero",
+                  "generation_missing"
+                ]
+              },
+              "class": {
+                "const": "ambiguous"
+              },
+              "record": {
+                "const": "nothing"
+              },
+              "allocation": {
+                "const": "unresolved"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "dispatched": {
+                "const": true
+              },
+              "statusSource": {
+                "const": "http_status_line"
+              },
+              "upstreamHttpStatus": {
+                "const": 400
+              },
+              "completeErrorResponse": {
+                "type": "boolean"
+              },
+              "errorType": {
+                "enum": [
+                  "max_tokens_exceeded",
+                  "absent",
+                  "unreadable"
+                ]
+              },
+              "usage": {
+                "enum": [
+                  "none",
+                  "generation_zero",
+                  "generation_missing"
+                ]
+              },
+              "class": {
+                "const": "ambiguous"
+              },
+              "record": {
+                "const": "nothing"
+              },
+              "allocation": {
+                "const": "unresolved"
+              }
+            },
+            "optional": {},
+            "additional": false
+          },
+          {
+            "type": "object",
+            "required": {
+              "dispatched": {
+                "const": true
+              },
+              "statusSource": {
+                "const": "http_status_line"
+              },
+              "upstreamHttpStatus": {
+                "const": 403
+              },
+              "completeErrorResponse": {
+                "type": "boolean"
+              },
+              "errorType": {
+                "enum": [
+                  "content_policy_violation",
+                  "refusal",
+                  "absent",
+                  "unreadable"
+                ]
+              },
+              "usage": {
+                "enum": [
+                  "none",
+                  "generation_zero",
+                  "generation_missing"
+                ]
+              },
+              "class": {
+                "const": "ambiguous"
+              },
+              "record": {
+                "const": "nothing"
+              },
+              "allocation": {
+                "const": "unresolved"
+              }
+            },
+            "optional": {},
+            "additional": false
+          }
+        ]
+      }
+    },
+    "vector.capability_digest": {
+      "direction": "reference_vector",
+      "schema": {
+        "type": "object",
+        "required": {
+          "capability": {
+            "ref": "capability_token"
+          },
+          "capabilityDigest": {
+            "ref": "sha256_hex"
+          }
+        },
+        "optional": {},
+        "additional": false
+      }
+    },
+    "vector.payload_digest": {
+      "direction": "reference_vector",
+      "schema": {
+        "type": "object",
+        "required": {
+          "messageType": {
+            "const": "m.text"
+          },
+          "body": {
+            "type": "string",
+            "min": 1,
+            "max": 65536
+          },
+          "payloadDigest": {
+            "ref": "sha256_hex"
+          }
+        },
+        "optional": {},
+        "additional": false
+      }
+    },
+    "vector.notice_line": {
+      "direction": "reference_vector",
+      "schema": {
+        "type": "object",
+        "required": {
+          "kind": {
+            "ref": "notice_kind"
+          },
+          "language": {
+            "enum": [
+              "en",
+              "vi"
+            ]
+          },
+          "messageType": {
+            "const": "m.text"
+          },
+          "body": {
+            "type": "string",
+            "min": 1,
+            "max": 2000,
+            "normalization": "NFC",
+            "pattern": "[^\\r\\n]+"
+          },
+          "payloadDigest": {
+            "ref": "sha256_hex"
+          }
+        },
+        "optional": {},
+        "additional": false
+      }
+    }
+  },
+  "invariants": [
+    {
+      "id": "check_chunk_inside_plan",
+      "message": "turn.check.request",
+      "op": "le",
+      "left": "request.chunkIndex",
+      "right": [
+        "request.chunkCount"
+      ],
+      "offset": -1,
+      "required": true
+    },
+    {
+      "id": "account_company_room_is_partition",
+      "message": "projection.account.company",
+      "op": "same",
+      "left": "ownerRoom",
+      "right": "homeIdentity.room",
+      "required": true
+    },
+    {
+      "id": "account_member_room_is_partition",
+      "message": "projection.account.member",
+      "op": "same",
+      "left": "ownerRoom",
+      "right": "homeIdentity.room",
+      "required": true
+    }
+  ],
+  "state_machines": {
+    "spending": {
+      "states": [
+        "open",
+        "closing",
+        "settled"
+      ],
+      "initial": [
+        "open"
+      ],
+      "terminal": [
+        "settled"
+      ],
+      "transitions": [
+        [
+          "open",
+          "closing",
+          "close_begun"
+        ],
+        [
+          "closing",
+          "settled",
+          "hold_settled_once"
+        ]
+      ]
+    },
+    "publication": {
+      "states": [
+        "pending",
+        "reply",
+        "notice",
+        "cancelled",
+        "complete"
+      ],
+      "initial": [
+        "pending",
+        "notice"
+      ],
+      "terminal": [
+        "cancelled",
+        "complete"
+      ],
+      "transitions": [
+        [
+          "pending",
+          "reply",
+          "settle_from_reserving_execution_with_answer"
+        ],
+        [
+          "pending",
+          "notice",
+          "eligible_interruption"
+        ],
+        [
+          "pending",
+          "cancelled",
+          "publication_authority_lost"
+        ],
+        [
+          "reply",
+          "cancelled",
+          "publication_authority_lost"
+        ],
+        [
+          "reply",
+          "complete",
+          "window_ended"
+        ],
+        [
+          "notice",
+          "cancelled",
+          "publication_authority_lost"
+        ],
+        [
+          "notice",
+          "complete",
+          "window_ended"
+        ]
+      ]
+    }
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/gateway/failure.body-429-called-free.reject.json",
+      "message": "gateway.failure_classification",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/gateway/failure.client-gone-before-dispatch.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.connection-reset-called-free.reject.json",
+      "message": "gateway.failure_classification",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/gateway/failure.connection-reset.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.dispatched-called-non-dispatch.reject.json",
+      "message": "gateway.failure_classification",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/gateway/failure.error-429-inside-a-200-body.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.failure-then-positive-generation.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.generation-missing.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.generation-zero-called-charge.reject.json",
+      "message": "gateway.failure_classification",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/gateway/failure.generation-zero-is-not-proof.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.refused-at-reserve.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.sdk-synthetic-400.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-400-context-length.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-400-invalid-request.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-400-max-tokens.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-400-unreadable-body.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-400-untyped-called-free.reject.json",
+      "message": "gateway.failure_classification",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-400-untyped.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-401.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-402.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-403-content-policy.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-403-permission-denied.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-403-refusal-called-free.reject.json",
+      "message": "gateway.failure_classification",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-403-refusal.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-403-untyped-called-free.reject.json",
+      "message": "gateway.failure_classification",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-403-untyped.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-404.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-408.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-413.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-422.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-429-called-ambiguous.reject.json",
+      "message": "gateway.failure_classification",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-429.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-451.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-500-called-free.reject.json",
+      "message": "gateway.failure_classification",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-500.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-502.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-503.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.status-504.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.success-with-usage.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/failure.truncated-429.json",
+      "message": "gateway.failure_classification",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/request-headers.company-work.reject.json",
+      "message": "gateway.request_headers",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/gateway/request-headers.cookie.reject.json",
+      "message": "gateway.request_headers",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/gateway/request-headers.digest-as-capability.reject.json",
+      "message": "gateway.request_headers",
+      "expect": "reject",
+      "violation": "pattern"
+    },
+    {
+      "file": "fixtures/gateway/request-headers.json",
+      "message": "gateway.request_headers",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/gateway/request-headers.no-capability.reject.json",
+      "message": "gateway.request_headers",
+      "expect": "reject",
+      "violation": "missing"
+    },
+    {
+      "file": "fixtures/gateway/request-headers.other-bearer.reject.json",
+      "message": "gateway.request_headers",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/gateway/request-headers.principal.reject.json",
+      "message": "gateway.request_headers",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/gateway/request-headers.store-task.reject.json",
+      "message": "gateway.request_headers",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/machine/publication.complete-reopens.reject.json",
+      "machine": "publication",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/machine/publication.normal-reply.json",
+      "machine": "publication",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/machine/publication.pause-before-settle.json",
+      "machine": "publication",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/machine/publication.pause-between-chunks.json",
+      "machine": "publication",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/machine/publication.refused-notice-cancelled.json",
+      "machine": "publication",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/machine/publication.refused-notice.json",
+      "machine": "publication",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/machine/publication.reply-to-notice.reject.json",
+      "machine": "publication",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/machine/publication.reserve-opens-reply.reject.json",
+      "machine": "publication",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/machine/publication.resume-revives-window.reject.json",
+      "machine": "publication",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/machine/publication.timeout-notice.json",
+      "machine": "publication",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/machine/spending.close.json",
+      "machine": "spending",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/machine/spending.reopen.reject.json",
+      "machine": "spending",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/machine/spending.skip-closing.reject.json",
+      "machine": "spending",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/projection/account.company.definition-revision.reject.json",
+      "message": "projection.account.company",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/projection/account.company.json",
+      "message": "projection.account.company",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/projection/account.company.other-room.reject.json",
+      "message": "projection.account.company",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/projection/account.company.persona.reject.json",
+      "message": "projection.account.company",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/projection/account.company.provider-model-id.reject.json",
+      "message": "projection.account.company",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/projection/account.member.json",
+      "message": "projection.account.member",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/projection/account.member.no-audience-user.reject.json",
+      "message": "projection.account.member",
+      "expect": "reject",
+      "violation": "missing"
+    },
+    {
+      "file": "fixtures/projection/account.member.other-room.reject.json",
+      "message": "projection.account.member",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/projection/matrix-session.company.access-token.reject.json",
+      "message": "projection.matrix_session.company",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/projection/matrix-session.company.hyphenated-device.reject.json",
+      "message": "projection.matrix_session.company",
+      "expect": "reject",
+      "violation": "pattern"
+    },
+    {
+      "file": "fixtures/projection/matrix-session.company.json",
+      "message": "projection.matrix_session.company",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/projection/matrix-session.member.json",
+      "message": "projection.matrix_session.member",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/projection/matrix-session.member.no-incarnation.reject.json",
+      "message": "projection.matrix_session.member",
+      "expect": "reject",
+      "violation": "missing"
+    },
+    {
+      "file": "fixtures/row/admitted-cancelled-closing.json",
+      "message": "turn.row",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/row/admitted-complete-settled.json",
+      "message": "turn.row",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/row/admitted-notice-busy.reject.json",
+      "message": "turn.row",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/row/admitted-notice-interrupted.json",
+      "message": "turn.row",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/row/admitted-pending-closing-money-only.json",
+      "message": "turn.row",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/row/admitted-pending-open.json",
+      "message": "turn.row",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/row/admitted-reply-closing.json",
+      "message": "turn.row",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/row/admitted-reply-settled.json",
+      "message": "turn.row",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/row/open-reply.reject.json",
+      "message": "turn.row",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/row/refused-busy.json",
+      "message": "turn.row",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/row/refused-daily-limit.json",
+      "message": "turn.row",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/row/refused-insufficient-funds.json",
+      "message": "turn.row",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/row/refused-interrupted.reject.json",
+      "message": "turn.row",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/row/refused-notice-complete.json",
+      "message": "turn.row",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/row/refused-pending.reject.json",
+      "message": "turn.row",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/row/refused-unavailable.json",
+      "message": "turn.row",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/row/refused-with-spending.reject.json",
+      "message": "turn.row",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/turn/check.receipt.busy-is-not-a-check-state.reject.json",
+      "message": "turn.check.receipt",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/turn/check.receipt.checked.company.json",
+      "message": "turn.check.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/check.receipt.checked.member.json",
+      "message": "turn.check.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/check.receipt.closed.json",
+      "message": "turn.check.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/check.request.company.notice-busy.json",
+      "message": "turn.check.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/check.request.company.notice-daily_limit.json",
+      "message": "turn.check.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/check.request.company.notice-insufficient_funds.json",
+      "message": "turn.check.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/check.request.company.notice-interrupted.json",
+      "message": "turn.check.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/check.request.company.notice-unavailable.json",
+      "message": "turn.check.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/check.request.company.reply-chunk-0.json",
+      "message": "turn.check.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/check.request.company.reply-chunk-1.json",
+      "message": "turn.check.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/check.request.company.reply-chunk-2.json",
+      "message": "turn.check.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/check.request.index-at-count.reject.json",
+      "message": "turn.check.request",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/turn/check.request.member.notice-busy.json",
+      "message": "turn.check.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/check.request.member.notice-daily_limit.json",
+      "message": "turn.check.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/check.request.member.notice-insufficient_funds.json",
+      "message": "turn.check.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/check.request.member.notice-interrupted.json",
+      "message": "turn.check.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/check.request.member.notice-unavailable.json",
+      "message": "turn.check.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/check.request.member.reply-chunk-0.json",
+      "message": "turn.check.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/check.request.member.reply-chunk-1.json",
+      "message": "turn.check.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/check.request.member.reply-chunk-2.json",
+      "message": "turn.check.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/check.request.no-payload-digest.reject.json",
+      "message": "turn.check.request",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/turn/check.request.notice-two-chunks.reject.json",
+      "message": "turn.check.request",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/turn/reserve.receipt.busy.json",
+      "message": "turn.reserve.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/reserve.receipt.daily_limit.json",
+      "message": "turn.reserve.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/reserve.receipt.duplicate.json",
+      "message": "turn.reserve.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/reserve.receipt.insufficient_funds.json",
+      "message": "turn.reserve.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/reserve.receipt.payer_stopped.json",
+      "message": "turn.reserve.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/reserve.receipt.policy-refused-busy-line.reject.json",
+      "message": "turn.reserve.receipt",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/turn/reserve.receipt.policy_refused.json",
+      "message": "turn.reserve.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/reserve.receipt.reserved-with-notice.reject.json",
+      "message": "turn.reserve.receipt",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/turn/reserve.receipt.reserved.company.json",
+      "message": "turn.reserve.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/reserve.receipt.reserved.member.json",
+      "message": "turn.reserve.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/reserve.receipt.settled-is-not-a-reserve-state.reject.json",
+      "message": "turn.reserve.receipt",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/turn/reserve.request.company.json",
+      "message": "turn.reserve.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/reserve.request.member.json",
+      "message": "turn.reserve.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/reserve.request.names-its-sender.reject.json",
+      "message": "turn.reserve.request",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/turn/reserve.request.raw-capability.reject.json",
+      "message": "turn.reserve.request",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/turn/reserve.request.token-as-digest.reject.json",
+      "message": "turn.reserve.request",
+      "expect": "reject",
+      "violation": "pattern"
+    },
+    {
+      "file": "fixtures/turn/settle.receipt.closed.json",
+      "message": "turn.settle.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/settle.receipt.none.json",
+      "message": "turn.settle.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/settle.receipt.notice-busy.json",
+      "message": "turn.settle.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/settle.receipt.notice-daily_limit.json",
+      "message": "turn.settle.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/settle.receipt.notice-insufficient_funds.json",
+      "message": "turn.settle.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/settle.receipt.notice-interrupted.json",
+      "message": "turn.settle.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/settle.receipt.notice-unavailable.json",
+      "message": "turn.settle.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/settle.receipt.reply.json",
+      "message": "turn.settle.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/settle.receipt.returns-capability.reject.json",
+      "message": "turn.settle.receipt",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/turn/settle.request.company.answered.json",
+      "message": "turn.settle.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/settle.request.company.no-answer.json",
+      "message": "turn.settle.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/settle.request.member.answered.json",
+      "message": "turn.settle.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/settle.request.member.no-answer.json",
+      "message": "turn.settle.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn/settle.request.operation-id.reject.json",
+      "message": "turn.settle.request",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/vector/capability-digest.json",
+      "message": "vector.capability_digest",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/vector/notice-line.busy.en.json",
+      "message": "vector.notice_line",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/vector/notice-line.busy.vi.json",
+      "message": "vector.notice_line",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/vector/notice-line.daily_limit.en.json",
+      "message": "vector.notice_line",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/vector/notice-line.daily_limit.vi.json",
+      "message": "vector.notice_line",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/vector/notice-line.insufficient_funds.en.json",
+      "message": "vector.notice_line",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/vector/notice-line.insufficient_funds.vi.json",
+      "message": "vector.notice_line",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/vector/notice-line.interrupted.en.json",
+      "message": "vector.notice_line",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/vector/notice-line.interrupted.vi.json",
+      "message": "vector.notice_line",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/vector/notice-line.unavailable.en.json",
+      "message": "vector.notice_line",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/vector/notice-line.unavailable.vi.json",
+      "message": "vector.notice_line",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/vector/notice-line.unknown-kind.reject.json",
+      "message": "vector.notice_line",
+      "expect": "reject",
+      "violation": "enum"
+    },
+    {
+      "file": "fixtures/vector/payload-digest.reply-chunk-0.json",
+      "message": "vector.payload_digest",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/vector/payload-digest.reply-chunk-1.json",
+      "message": "vector.payload_digest",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/vector/payload-digest.reply-chunk-2.json",
+      "message": "vector.payload_digest",
+      "expect": "accept"
+    }
+  ]
+}

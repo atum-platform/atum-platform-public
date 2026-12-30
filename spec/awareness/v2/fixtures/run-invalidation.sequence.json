@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "from": "active",
+      "to": "invalidated",
+      "event": "authority_event"
+    },
+    {
+      "from": "invalidated",
+      "to": "cancelling",
+      "event": "cancel"
+    },
+    {
+      "from": "cancelling",
+      "to": "retired",
+      "event": "retire_lineage"
+    }
+  ]
+}

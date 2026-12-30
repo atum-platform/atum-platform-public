@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "issuer": "https://auth.atumplatform.com/",
+  "signup": "open",
+  "methods": [
+    {
+      "id": "google",
+      "provider": "01J00000000000000000000005"
+    },
+    {
+      "id": "apple",
+      "provider": "01J0000000000000000000000A"
+    },
+    {
+      "id": "email"
+    }
+  ]
+}

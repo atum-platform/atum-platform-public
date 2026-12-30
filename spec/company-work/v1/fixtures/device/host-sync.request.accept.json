@@ -1,0 +1,20 @@
+{
+  "linkEpoch": 12,
+  "lastAppliedSeq": 7,
+  "hostProof": {
+    "proof": {
+      "op": "company_work_host_sync",
+      "deviceServiceId": "c5555555-5555-4555-8555-555555555551",
+      "enrollmentEpoch": 3,
+      "designation": {
+        "id": "c3333333-3333-4333-8333-333333333333",
+        "epoch": 2
+      },
+      "linkEpoch": 12,
+      "bodySha256": "916cea649d09a738ff85c0bc1e8c40f3d43437bcf2e658c06964912e86088cfd",
+      "nonce": "Y3dfaG9zdG9wX25vbmNlXzAw2",
+      "iat": 1797200002
+    },
+    "signature": "3aio7SLC1BFGFC9NTIuwSbHq-dZFSdtadXfWMsDm-ILKVlG83DUO67pgLYJLK-R7NX1M2VlH_8H4t5bRvtNSAg"
+  }
+}

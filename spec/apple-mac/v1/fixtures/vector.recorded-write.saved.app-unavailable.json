@@ -1,0 +1,9 @@
+{
+  "facts": {
+    "gate_status": "app_unavailable",
+    "kind": "write",
+    "record": "done",
+    "same_write": true
+  },
+  "status": "outcome_unknown"
+}

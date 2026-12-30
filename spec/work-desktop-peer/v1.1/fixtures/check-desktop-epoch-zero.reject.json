@@ -1,0 +1,26 @@
+{
+  "operation": "work_desktop_peer_check",
+  "contract": "1.1",
+  "deviceServiceId": "06740000-0000-4000-8000-000000000002",
+  "binding": {
+    "assertionId": "06740000-0000-4000-8000-000000000005",
+    "callerKind": "desktop",
+    "callerId": "06740000-0000-4000-8000-000000000003",
+    "callerEpoch": 0,
+    "targetEnrollmentEpoch": 4,
+    "routeEpoch": 9,
+    "environmentId": "06740000-0000-4000-8000-000000000004"
+  },
+  "proof": {
+    "payload": {
+      "operation": "work_desktop_peer_check",
+      "owner": "06740000-0000-4000-8000-000000000001",
+      "deviceServiceId": "06740000-0000-4000-8000-000000000002",
+      "enrollmentEpoch": 4,
+      "bodyDigest": "d0d9ea289a3c28cce1c877f3b40c3a2052ac88dada9a4c8b3ce5ccf0f20faf1d",
+      "nonce": "vector-nonce-000000000003",
+      "expiresAt": 1800000060
+    },
+    "signature": "eIr-YOFvGy4wAx8fwtf3ybLvnLEEP1XC-fzSBWHzFrPaghvjoM4TYWJzWV5UjSapGGogpWYtD6CYj0IvT-AZWw"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "from": "retained",
+      "to": "assessing",
+      "event": "restore_requested"
+    },
+    {
+      "from": "assessing",
+      "to": "restored",
+      "event": "current_and_recoverable"
+    }
+  ]
+}

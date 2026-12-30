@@ -1,0 +1,29 @@
+{
+  "steps": [
+    {
+      "from": "consented",
+      "to": "sealed",
+      "event": "hpke_sealed"
+    },
+    {
+      "from": "sealed",
+      "to": "delivered",
+      "event": "recipient_authenticated"
+    },
+    {
+      "from": "delivered",
+      "to": "loading",
+      "event": "current_epoch_admitted"
+    },
+    {
+      "from": "loading",
+      "to": "loaded",
+      "event": "counts_receipted"
+    },
+    {
+      "from": "loaded",
+      "to": "loading",
+      "event": "current_epoch_admitted"
+    }
+  ]
+}

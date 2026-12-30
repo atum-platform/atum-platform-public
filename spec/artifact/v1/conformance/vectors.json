@@ -1,0 +1,350 @@
+{
+  "profile": "atum.artifact.conformance/1",
+  "wire": {
+    "profile": "atum.artifact/1",
+    "maximum_document_bytes": 65536,
+    "canonical_json": "utf8_nfc_sorted_keys_no_bom_no_duplicate_keys_safe_integers_only",
+    "document_fields": ["profile", "artifacts"],
+    "artifact_fields": ["artifact_id", "kind", "state", "reference", "presentation", "panel", "failure", "requirement"],
+    "states": ["start_required", "generating", "ready", "failed"],
+    "panel_intents": ["none", "open", "open_focused"],
+    "panel_views": ["interactive_view", "document", "image", "file"],
+    "failure_reasons": ["provider_error", "timed_out", "policy_denied", "input_incomplete", "entitlement_required", "cancelled", "unsupported"],
+    "required_locale": "vi",
+    "maximum_locales": 8,
+    "maximum_title_length": 80,
+    "maximum_body_length": 240,
+    "maximum_cta_length": 24,
+    "maximum_artifacts": 100,
+    "superseded": {
+      "ResourcePresentationIntent": "{intent:\"open\"}",
+      "ArtifactStatus": ["generating", "ready"]
+    },
+    "forbidden_keys": [
+      "accent", "amount", "app_id", "app_version_id", "color", "confirmation_tier", "consent_text",
+      "conversation_id", "copy_key", "cost_text", "css", "currency", "discount", "embed",
+      "executor_kind", "filesystem_path", "href", "html", "image_url", "installation_id", "link",
+      "markdown", "onclick", "path", "price", "product_code", "reversibility_text", "risk_text",
+      "script", "share_token", "style", "subject_id", "svg", "turn_id", "url", "user_id"
+    ],
+    "platform_authored_copy_keys": [
+      "proposal.proposed", "proposal.approving", "proposal.declined", "proposal.expired", "proposal.cancelled",
+      "execution.queued", "execution.waiting", "execution.running", "execution.partial",
+      "execution.uncertain", "execution.succeeded", "execution.failed", "execution.cancelled"
+    ]
+  },
+  "positive_vectors": [
+    {
+      "name": "moon_library_set",
+      "note": "Moon's five producible artifact kinds, plus the two states today's wire cannot carry: the failed reading that /thu-vien renders as 'Loi', and the paid-but-unstarted Birth Time Explorer row that has no artifact yet.",
+      "value": {
+        "profile": "atum.artifact/1",
+        "artifacts": [
+          {
+            "artifact_id": "moon_reading_0001",
+            "kind": "moon.artifact.reading",
+            "state": "ready",
+            "reference": { "resource_id": "moon_reading_0001", "revision": "revision0003" },
+            "presentation": {
+              "title": { "vi": "Lá số của Minh", "en": "Minh's chart reading" },
+              "body": { "vi": "Tử Vi, Bát Tự, Chiêm Tinh và phần kết luận", "en": "Tu Vi, Bat Tu, astrology and the closing synthesis" },
+              "cta": { "vi": "Mở lá số", "en": "Open" }
+            },
+            "panel": { "intent": "open", "view": "interactive_view" },
+            "failure": null,
+            "requirement": null
+          },
+          {
+            "artifact_id": "moon_compat_0002",
+            "kind": "moon.artifact.compatibility",
+            "state": "ready",
+            "reference": { "resource_id": "moon_compat_0002", "revision": null },
+            "presentation": {
+              "title": { "vi": "Hợp giữa Minh và Lan" },
+              "body": { "vi": "Điểm hợp theo tình cảm, công việc và tình bạn" },
+              "cta": { "vi": "Xem báo cáo" }
+            },
+            "panel": { "intent": "open", "view": "interactive_view" },
+            "failure": null,
+            "requirement": null
+          },
+          {
+            "artifact_id": "moon_luanmenh_0003",
+            "kind": "moon.artifact.luanmenh",
+            "state": "generating",
+            "reference": { "resource_id": "moon_luanmenh_0003", "revision": null },
+            "presentation": {
+              "title": { "vi": "Bát Tự Luận Mệnh" },
+              "body": { "vi": "Bản luận mười hai phần, đang được viết" },
+              "cta": null
+            },
+            "panel": { "intent": "none", "view": null },
+            "failure": null,
+            "requirement": null
+          },
+          {
+            "artifact_id": "moon_bte_0004",
+            "kind": "moon.artifact.birthtimeexplorer",
+            "state": "start_required",
+            "reference": null,
+            "presentation": {
+              "title": { "vi": "Dò giờ sinh" },
+              "body": { "vi": "Cần thêm dữ kiện trước khi bắt đầu" },
+              "cta": { "vi": "Bắt đầu" }
+            },
+            "panel": { "intent": "none", "view": null },
+            "failure": null,
+            "requirement": { "affordance_id": "luan_giai", "gate_key": "moon.gate.birthtime_paid" }
+          },
+          {
+            "artifact_id": "moon_chart_0005",
+            "kind": "moon.artifact.chart",
+            "state": "ready",
+            "reference": { "resource_id": "moon_chart_0005", "revision": "revision0012" },
+            "presentation": {
+              "title": { "vi": "Lá số gốc" },
+              "body": null,
+              "cta": { "vi": "Mở" }
+            },
+            "panel": { "intent": "none", "view": null },
+            "failure": null,
+            "requirement": null
+          },
+          {
+            "artifact_id": "moon_reading_0006",
+            "kind": "moon.artifact.reading",
+            "state": "failed",
+            "reference": { "resource_id": "moon_reading_0006", "revision": null },
+            "presentation": {
+              "title": { "vi": "Lá số của Hà" },
+              "body": null,
+              "cta": null
+            },
+            "panel": { "intent": "none", "view": null },
+            "failure": { "reason": "provider_error", "retryable": true },
+            "requirement": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "andy_ladder_set",
+      "note": "Andy's artifact ladder under the same descriptor. No client code names Andy; this is the acceptance test for the framework.",
+      "value": {
+        "profile": "atum.artifact/1",
+        "artifacts": [
+          {
+            "artifact_id": "andy_intake_0001",
+            "kind": "andy.artifact.intake",
+            "state": "ready",
+            "reference": { "resource_id": "andy_intake_0001", "revision": "revision0002" },
+            "presentation": {
+              "title": { "vi": "Hồ sơ tâm lý", "en": "Psychological profile" },
+              "body": { "vi": "Bản đọc đầu tiên, viết từ chính lời bạn kể", "en": "Your first read, written from your own words" },
+              "cta": { "vi": "Mở hồ sơ", "en": "Open" }
+            },
+            "panel": { "intent": "open_focused", "view": "document" },
+            "failure": null,
+            "requirement": null
+          },
+          {
+            "artifact_id": "andy_sharecard_0002",
+            "kind": "andy.artifact.sharecard",
+            "state": "ready",
+            "reference": { "resource_id": "andy_sharecard_0002", "revision": null },
+            "presentation": {
+              "title": { "vi": "Tấm thẻ Andy", "en": "Andy card" },
+              "body": null,
+              "cta": { "vi": "Xem thẻ", "en": "View" }
+            },
+            "panel": { "intent": "open", "view": "image" },
+            "failure": null,
+            "requirement": null
+          },
+          {
+            "artifact_id": "andy_monthly_0003",
+            "kind": "andy.artifact.reportmonthly",
+            "state": "start_required",
+            "reference": null,
+            "presentation": {
+              "title": { "vi": "Nhìn lại 30 ngày", "en": "Your last 30 days" },
+              "body": { "vi": "Chưa đủ dữ kiện để viết bản tổng kết", "en": "Not enough material yet" },
+              "cta": { "vi": "Bắt đầu", "en": "Start" }
+            },
+            "panel": { "intent": "none", "view": null },
+            "failure": null,
+            "requirement": { "affordance_id": "nhin_lai_30_ngay", "gate_key": "andy.gate.reportmonthly_ready" }
+          },
+          {
+            "artifact_id": "andy_partsmap_0004",
+            "kind": "andy.artifact.reportpartsmap",
+            "state": "failed",
+            "reference": null,
+            "presentation": {
+              "title": { "vi": "Bản đồ những phần trong bạn", "en": "Map of your parts" },
+              "body": null,
+              "cta": null
+            },
+            "panel": { "intent": "none", "view": null },
+            "failure": { "reason": "input_incomplete", "retryable": false },
+            "requirement": null
+          },
+          {
+            "artifact_id": "andy_annual_0005",
+            "kind": "andy.artifact.reportannual",
+            "state": "generating",
+            "reference": { "resource_id": "andy_annual_0005", "revision": null },
+            "presentation": {
+              "title": { "vi": "Cuốn sổ một năm", "en": "The year book" },
+              "body": { "vi": "Đang tập hợp cả năm trò chuyện", "en": "Gathering a year of conversation" },
+              "cta": null
+            },
+            "panel": { "intent": "none", "view": null },
+            "failure": null,
+            "requirement": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "minimal_ready_artifact",
+      "note": "Smallest conformant document: one ready artifact, vi only, no body, no cta, no panel intent.",
+      "value": {
+        "profile": "atum.artifact/1",
+        "artifacts": [
+          {
+            "artifact_id": "app_doc_00000001",
+            "kind": "app.artifact.note",
+            "state": "ready",
+            "reference": { "resource_id": "app_doc_00000001", "revision": null },
+            "presentation": { "title": { "vi": "Ghi chú" }, "body": null, "cta": null },
+            "panel": { "intent": "none", "view": null },
+            "failure": null,
+            "requirement": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "every_failure_reason",
+      "note": "All seven closed reason codes. The app supplies the code; the platform authors the sentence.",
+      "value": {
+        "profile": "atum.artifact/1",
+        "artifacts": [
+          { "artifact_id": "fail_provider_001", "kind": "app.artifact.note", "state": "failed", "reference": null, "presentation": { "title": { "vi": "Một" }, "body": null, "cta": null }, "panel": { "intent": "none", "view": null }, "failure": { "reason": "provider_error", "retryable": true }, "requirement": null },
+          { "artifact_id": "fail_timeout_001", "kind": "app.artifact.note", "state": "failed", "reference": null, "presentation": { "title": { "vi": "Hai" }, "body": null, "cta": null }, "panel": { "intent": "none", "view": null }, "failure": { "reason": "timed_out", "retryable": true }, "requirement": null },
+          { "artifact_id": "fail_policy_0001", "kind": "app.artifact.note", "state": "failed", "reference": null, "presentation": { "title": { "vi": "Ba" }, "body": null, "cta": null }, "panel": { "intent": "none", "view": null }, "failure": { "reason": "policy_denied", "retryable": false }, "requirement": null },
+          { "artifact_id": "fail_input_00001", "kind": "app.artifact.note", "state": "failed", "reference": null, "presentation": { "title": { "vi": "Bốn" }, "body": null, "cta": null }, "panel": { "intent": "none", "view": null }, "failure": { "reason": "input_incomplete", "retryable": false }, "requirement": null },
+          { "artifact_id": "fail_entitle_001", "kind": "app.artifact.note", "state": "failed", "reference": null, "presentation": { "title": { "vi": "Năm" }, "body": null, "cta": null }, "panel": { "intent": "none", "view": null }, "failure": { "reason": "entitlement_required", "retryable": false }, "requirement": null },
+          { "artifact_id": "fail_cancel_0001", "kind": "app.artifact.note", "state": "failed", "reference": null, "presentation": { "title": { "vi": "Sáu" }, "body": null, "cta": null }, "panel": { "intent": "none", "view": null }, "failure": { "reason": "cancelled", "retryable": false }, "requirement": null },
+          { "artifact_id": "fail_unsupp_0001", "kind": "app.artifact.note", "state": "failed", "reference": null, "presentation": { "title": { "vi": "Bảy" }, "body": null, "cta": null }, "panel": { "intent": "none", "view": null }, "failure": { "reason": "unsupported", "retryable": false }, "requirement": null }
+        ]
+      }
+    },
+    {
+      "name": "every_panel_view",
+      "note": "The four closed view kinds against a ready artifact, exercising both non-none panel intents.",
+      "value": {
+        "profile": "atum.artifact/1",
+        "artifacts": [
+          { "artifact_id": "view_interact_01", "kind": "app.artifact.chart", "state": "ready", "reference": { "resource_id": "view_interact_01", "revision": null }, "presentation": { "title": { "vi": "Biểu đồ" }, "body": null, "cta": null }, "panel": { "intent": "open", "view": "interactive_view" }, "failure": null, "requirement": null },
+          { "artifact_id": "view_document_01", "kind": "app.artifact.brief", "state": "ready", "reference": { "resource_id": "view_document_01", "revision": null }, "presentation": { "title": { "vi": "Tài liệu" }, "body": null, "cta": null }, "panel": { "intent": "open_focused", "view": "document" }, "failure": null, "requirement": null },
+          { "artifact_id": "view_image_0001", "kind": "app.artifact.card", "state": "ready", "reference": { "resource_id": "view_image_0001", "revision": null }, "presentation": { "title": { "vi": "Ảnh" }, "body": null, "cta": null }, "panel": { "intent": "open", "view": "image" }, "failure": null, "requirement": null },
+          { "artifact_id": "view_file_00001", "kind": "app.artifact.export", "state": "ready", "reference": { "resource_id": "view_file_00001", "revision": null }, "presentation": { "title": { "vi": "Tệp" }, "body": null, "cta": null }, "panel": { "intent": "open", "view": "file" }, "failure": null, "requirement": null }
+        ]
+      }
+    }
+  ],
+  "negative_vectors": [
+    { "name": "title_too_long", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "Ghi chú đầy đủ về toàn bộ cuộc trò chuyện của bạn từ đầu năm cho tới tận hôm nay luôn nhé" },
+    { "name": "body_too_long", "source_vector": "moon_library_set", "mutation": "set_body", "field": "vi", "value": "Tử Vi, Bát Tự, Chiêm Tinh và phần kết luận, cùng với toàn bộ phần luận giải chi tiết cho từng cung, từng trụ, từng hành tinh, kèm theo các ghi chú bổ sung, các trích dẫn từ những lần trò chuyện trước, và một phần tổng kết dài cho cả năm nay nữa nhé bạn ơi" },
+    { "name": "cta_too_long", "source_vector": "moon_library_set", "mutation": "set_cta", "field": "vi", "value": "Mở lá số của bạn ngay bây giờ" },
+    { "name": "title_missing_vi", "source_vector": "minimal_ready_artifact", "mutation": "delete_title_locale", "field": "vi", "value": null },
+    { "name": "title_empty_string", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "" },
+    { "name": "title_whitespace_only", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "   " },
+    { "name": "title_leading_whitespace", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": " Ghi chú" },
+    { "name": "title_doubled_whitespace", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "Ghi  chú" },
+    { "name": "title_html_markup", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "<i>Ghi chú</i>" },
+    { "name": "title_script_tag", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "<script>x</script>" },
+    { "name": "title_markdown_link", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "Xem [ở đây](abc)" },
+    { "name": "title_html_entity", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "Ghi ch&uacute;" },
+    { "name": "title_https_url", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "Mở https://moon.example" },
+    { "name": "title_javascript_scheme", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "javascript:void" },
+    { "name": "title_bare_authority", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "Mở moon.vn ngay" },
+    { "name": "title_www_authority", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "Vào www.moon" },
+    { "name": "title_host_with_path", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "Mở moon.example/a" },
+    { "name": "title_interpolation_token", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "Ghi chú của {name}" },
+    { "name": "title_percent_format_token", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "Hoàn tất 80%" },
+    { "name": "title_currency_token", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "Giá 90K $" },
+    { "name": "title_template_expression", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "Ghi chú <%= x %>" },
+    { "name": "title_backtick_template", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "Ghi chú `x`" },
+    { "name": "title_bidi_override", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "Ghi\u202echú" },
+    { "name": "title_zero_width_space", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "Ghi\u200bchú" },
+    { "name": "title_hangul_filler_padding", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "Ghi chú\u3164\u3164" },
+    { "name": "title_control_character", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "Ghi\u0007chú" },
+    { "name": "title_not_nfc", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "Ghi chú" },
+    { "name": "title_locale_key_not_bcp47", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "Vietnamese", "value": "Ghi chú" },
+    { "name": "title_is_not_a_map", "source_vector": "minimal_ready_artifact", "mutation": "set_presentation", "field": "title", "value": "Ghi chú" },
+    { "name": "title_impersonates_platform_copy_key", "source_vector": "minimal_ready_artifact", "mutation": "set_title", "field": "vi", "value": "execution.succeeded" },
+    { "name": "cta_impersonates_platform_copy_key", "source_vector": "moon_library_set", "mutation": "set_cta", "field": "vi", "value": "proposal.proposed" },
+    { "name": "unknown_state", "source_vector": "minimal_ready_artifact", "mutation": "set_artifact", "field": "state", "value": "paid_unstarted" },
+    { "name": "legacy_status_value", "source_vector": "minimal_ready_artifact", "mutation": "set_artifact", "field": "state", "value": "completed" },
+    { "name": "state_is_null", "source_vector": "minimal_ready_artifact", "mutation": "set_artifact", "field": "state", "value": null },
+    { "name": "bad_kind_single_segment", "source_vector": "minimal_ready_artifact", "mutation": "set_artifact", "field": "kind", "value": "note" },
+    { "name": "bad_kind_uppercase", "source_vector": "minimal_ready_artifact", "mutation": "set_artifact", "field": "kind", "value": "App.Artifact.Note" },
+    { "name": "bad_kind_trailing_dot", "source_vector": "minimal_ready_artifact", "mutation": "set_artifact", "field": "kind", "value": "app.artifact." },
+    { "name": "bad_kind_underscore", "source_vector": "minimal_ready_artifact", "mutation": "set_artifact", "field": "kind", "value": "app.artifact.note_v2" },
+    { "name": "artifact_id_too_short", "source_vector": "minimal_ready_artifact", "mutation": "set_artifact", "field": "artifact_id", "value": "abc" },
+    { "name": "artifact_id_with_slash", "source_vector": "minimal_ready_artifact", "mutation": "set_artifact", "field": "artifact_id", "value": "app/doc/00000001" },
+    { "name": "reference_carries_url", "source_vector": "minimal_ready_artifact", "mutation": "set_reference", "field": "url", "value": "https://moon.example/readings/1" },
+    { "name": "reference_carries_href", "source_vector": "minimal_ready_artifact", "mutation": "set_reference", "field": "href", "value": "/readings/1" },
+    { "name": "reference_carries_share_token", "source_vector": "minimal_ready_artifact", "mutation": "set_reference", "field": "share_token", "value": "tok_abcdefgh" },
+    { "name": "reference_carries_filesystem_path", "source_vector": "minimal_ready_artifact", "mutation": "set_reference", "field": "path", "value": "/tmp/report.docx" },
+    { "name": "resource_id_is_a_url", "source_vector": "minimal_ready_artifact", "mutation": "set_reference", "field": "resource_id", "value": "https://moon.example/r/1" },
+    { "name": "artifact_carries_url", "source_vector": "minimal_ready_artifact", "mutation": "set_artifact", "field": "url", "value": "https://moon.example/readings/1" },
+    { "name": "artifact_carries_embed", "source_vector": "minimal_ready_artifact", "mutation": "set_artifact", "field": "embed", "value": { "kind": "document" } },
+    { "name": "artifact_carries_copy_key", "source_vector": "minimal_ready_artifact", "mutation": "set_artifact", "field": "copy_key", "value": "execution.succeeded" },
+    { "name": "artifact_carries_consent_text", "source_vector": "minimal_ready_artifact", "mutation": "set_artifact", "field": "consent_text", "value": "Không thể hoàn tác" },
+    { "name": "artifact_carries_price", "source_vector": "minimal_ready_artifact", "mutation": "set_artifact", "field": "price", "value": 90000 },
+    { "name": "artifact_carries_style", "source_vector": "minimal_ready_artifact", "mutation": "set_artifact", "field": "style", "value": "color:red" },
+    { "name": "artifact_carries_html", "source_vector": "minimal_ready_artifact", "mutation": "set_artifact", "field": "html", "value": "<p>x</p>" },
+    { "name": "artifact_carries_user_id", "source_vector": "minimal_ready_artifact", "mutation": "set_artifact", "field": "user_id", "value": "50000000-0000-4000-8000-000000000001" },
+    { "name": "unknown_panel_intent", "source_vector": "minimal_ready_artifact", "mutation": "set_panel", "field": "intent", "value": "expand" },
+    { "name": "unknown_panel_view", "source_vector": "moon_library_set", "mutation": "set_panel", "field": "view", "value": "reading" },
+    { "name": "panel_open_without_view", "source_vector": "minimal_ready_artifact", "mutation": "set_panel", "field": "intent", "value": "open" },
+    { "name": "panel_none_with_view", "source_vector": "minimal_ready_artifact", "mutation": "set_panel", "field": "view", "value": "document" },
+    { "name": "panel_is_legacy_single_bit", "source_vector": "minimal_ready_artifact", "mutation": "set_artifact", "field": "panel", "value": { "intent": "open" } },
+    { "name": "panel_is_bare_string", "source_vector": "minimal_ready_artifact", "mutation": "set_artifact", "field": "panel", "value": "open" },
+    { "name": "unknown_failure_reason", "source_vector": "every_failure_reason", "mutation": "set_failure", "field": "reason", "value": "quota_exhausted" },
+    { "name": "failure_reason_is_a_sentence", "source_vector": "every_failure_reason", "mutation": "set_failure", "field": "reason", "value": "Chúng tôi không tạo được bản đọc" },
+    { "name": "failure_missing_retryable", "source_vector": "every_failure_reason", "mutation": "delete_failure_key", "field": "retryable", "value": null },
+    { "name": "failed_state_without_failure", "source_vector": "every_failure_reason", "mutation": "set_artifact", "field": "failure", "value": null },
+    { "name": "ready_state_with_failure", "source_vector": "minimal_ready_artifact", "mutation": "set_artifact", "field": "failure", "value": { "reason": "timed_out", "retryable": true } },
+    { "name": "generating_state_with_failure", "source_vector": "moon_library_set", "mutation": "set_generating_failure", "field": null, "value": { "reason": "timed_out", "retryable": true } },
+    { "name": "failed_state_opens_panel", "source_vector": "every_failure_reason", "mutation": "set_panel_pair", "field": null, "value": ["open", "document"] },
+    { "name": "start_required_without_requirement", "source_vector": "andy_ladder_set", "mutation": "set_start_required_field", "field": "requirement", "value": null },
+    { "name": "start_required_with_reference", "source_vector": "andy_ladder_set", "mutation": "set_start_required_field", "field": "reference", "value": { "resource_id": "andy_monthly_0003", "revision": null } },
+    { "name": "start_required_opens_panel", "source_vector": "andy_ladder_set", "mutation": "set_start_required_field", "field": "panel", "value": { "intent": "open", "view": "document" } },
+    { "name": "ready_state_with_requirement", "source_vector": "minimal_ready_artifact", "mutation": "set_artifact", "field": "requirement", "value": { "affordance_id": "tom_tat", "gate_key": null } },
+    { "name": "ready_state_without_reference", "source_vector": "minimal_ready_artifact", "mutation": "set_artifact", "field": "reference", "value": null },
+    { "name": "requirement_affordance_id_uppercase", "source_vector": "andy_ladder_set", "mutation": "set_start_required_field", "field": "requirement", "value": { "affordance_id": "NhinLai30Ngay", "gate_key": null } },
+    { "name": "requirement_gate_key_is_a_price", "source_vector": "andy_ladder_set", "mutation": "set_start_required_field", "field": "requirement", "value": { "affordance_id": "nhin_lai_30_ngay", "gate_key": "65000 VND" } },
+    { "name": "missing_requirement_field", "source_vector": "minimal_ready_artifact", "mutation": "delete_artifact_key", "field": "requirement", "value": null },
+    { "name": "missing_panel_field", "source_vector": "minimal_ready_artifact", "mutation": "delete_artifact_key", "field": "panel", "value": null },
+    { "name": "duplicate_artifact_ids", "source_vector": "moon_library_set", "mutation": "duplicate_first_artifact", "field": null, "value": null },
+    { "name": "duplicate_kind_and_resource", "source_vector": "moon_library_set", "mutation": "collide_reference", "field": null, "value": null },
+    { "name": "too_many_artifacts", "source_vector": "minimal_ready_artifact", "mutation": "repeat_artifacts", "field": null, "value": 101 },
+    { "name": "empty_artifact_list", "source_vector": "minimal_ready_artifact", "mutation": "repeat_artifacts", "field": null, "value": 0 },
+    { "name": "unknown_profile", "source_vector": "minimal_ready_artifact", "mutation": "set_document", "field": "profile", "value": "atum.artifact/2" },
+    { "name": "unknown_document_key", "source_vector": "minimal_ready_artifact", "mutation": "set_document", "field": "artifacts_v2", "value": [] },
+    { "name": "document_carries_app_id", "source_vector": "minimal_ready_artifact", "mutation": "set_document", "field": "app_id", "value": "moon" },
+    { "name": "raw_bom_prefix", "source_vector": "minimal_ready_artifact", "byte_mutation": "prepend_bom" },
+    { "name": "raw_unsorted_keys", "source_vector": "minimal_ready_artifact", "byte_mutation": "unsorted_keys" },
+    { "name": "raw_duplicate_key", "source_vector": "minimal_ready_artifact", "byte_mutation": "duplicate_profile_key" },
+    { "name": "raw_pretty_printed", "source_vector": "minimal_ready_artifact", "byte_mutation": "indented" },
+    { "name": "raw_escaped_non_ascii", "source_vector": "minimal_ready_artifact", "byte_mutation": "ascii_escaped" },
+    { "name": "raw_invalid_utf8", "source_vector": "minimal_ready_artifact", "byte_mutation": "invalid_utf8" },
+    { "name": "raw_oversize_document", "source_vector": "minimal_ready_artifact", "byte_mutation": "repeat_2048" },
+    { "name": "raw_not_json", "raw_utf8": "profile=atum.artifact/1" }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "statement": {
+    "deviceServiceId": "c5555555-5555-4555-8555-555555555551",
+    "enrollmentEpoch": 3,
+    "company": "c1111111-1111-4111-8111-111111111111",
+    "designation": {
+      "id": "c3333333-3333-4333-8333-333333333333",
+      "epoch": 2
+    },
+    "linkEpoch": 12,
+    "environmentId": "c7777777-7777-4777-8777-777777777777",
+    "environmentKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAUSsJp8+iHBJo9aKewVP/WWzh24WcEvvLq3e9HLVWtIk=\n-----END PUBLIC KEY-----",
+    "endpoint": "https://cw-host-a.work-tunnel.atum.test",
+    "doorContract": "atum.company-work/1",
+    "homeId": "c4444444-4444-4444-8444-444444444444",
+    "rootDigest": "d99f863515cfe919831e26cc8eb1bcd6b95a5b2052585b550d88e7ed1d40756e",
+    "profileDigest": "f477247e94230af6412ba5200371c5e99207c33415e7d49143f933e4ebb15d3b",
+    "custodyAttestation": "dedicated_account_single_project",
+    "issuedAt": 1797200000000,
+    "expiresAt": 1797200900001
+  },
+  "ttlMs": 300000,
+  "signature": "RA_Gi1W0NHr9ALPI7DbV8v2yA2-x3ntgm1xsqpHyGkOj_TfvA6-Yy0fQKzKDyrudetcrTdM4bcakbb71vb6yvw",
+  "environmentSig": "aLjDLFkzkOjuqJRsXTTK7YL967D3CfjnA0YRARS5vFzcWoo_TJwgT18dU3frOTy0E27RJBS_Gyp2pbj7BzhBAA",
+  "hostProof": {
+    "proof": {
+      "op": "company_work_host_statement_set",
+      "deviceServiceId": "c5555555-5555-4555-8555-555555555551",
+      "enrollmentEpoch": 3,
+      "designation": {
+        "id": "c3333333-3333-4333-8333-333333333333",
+        "epoch": 2
+      },
+      "linkEpoch": 12,
+      "bodySha256": "4fdd03226b1cb249d63cb21aaa0cf0aadc5534758bae736ebcc321d2fb53732a",
+      "nonce": "Y3dfaG9zdG9wX25vbmNlXzAw1",
+      "iat": 1797200001
+    },
+    "signature": "smAkopVSOfYJxZF_r7zvLLcJvNzn7qrSAggPYsama7NnPyHK3oNFLISqMrO41u7E37nVMxd8Ba5OACog9Vioyg"
+  }
+}

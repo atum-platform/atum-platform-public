@@ -1,0 +1,68 @@
+/** Everything a first activation states explicitly: the `--first-config` of `plan --first`. */
+export function firstInputsFor(app, evidence) {
+  const upper = app.slug.toUpperCase();
+  return {
+    expected: {
+      return_uris: [],
+      lifecycle: {
+        issuer: "https://api.atumplatform.com",
+        audience: `https://${app.slug}.example.com`,
+        delivery_url: `https://${app.slug}.example.com/api/atum/link-events`,
+        credential_id: app.credentialId,
+        accepted_profiles: ["atum.app-lifecycle/2"],
+      },
+      launch: { state: "absent" },
+      network_origins: [],
+      action_capabilities: [],
+      panel: null,
+    },
+    grants: {
+      verification_tier: "official",
+      launch_policy: "disabled",
+      eligibility: { enabled: false, cohort_gated: true, reason: `${app.name} launch disabled initially` },
+      roster: { audience: "internal", default: false, state: "available", order: app.rosterOrder, note: `${app.name} internal launch` },
+      bot_state: "acceptance",
+      operator: `${app.slug}-first-activation`,
+    },
+    evidence,
+    credentials: [{ id: app.credentialId, direction: "platform_to_app", scopes: ["lifecycle.deliver"] }],
+    bot: {
+      slug: app.slug,
+      state: "paused",
+      guest_enabled: true,
+      direct_profile: "atum.turn-memory/2",
+      groups_enabled: false,
+      retrieval_enabled: false,
+      issuer: "https://auth.example.test/",
+      matrix_user: `@app-${app.slug}:example.test`,
+      open_route: "chat",
+      purchase_route: "chat",
+      disclosure_version: 1,
+      device_id: `ATUM_APP_BOT_${upper}_1`,
+      acceptance_principals: [],
+    },
+    prior: {
+      status: "disabled",
+      active_version_id: null,
+      launch_policy: "disabled",
+      verification_tier: "unverified",
+      roster: [],
+      eligibility_exists: false,
+      cohort_member_count: 0,
+    },
+    restored: {
+      status: "disabled",
+      active_version_id: null,
+      launch_policy: "disabled",
+      verification_tier: "unverified",
+      roster: [],
+      bot_state: "paused",
+      eligibility_exists: false,
+      cohort_member_count: 0,
+      launch_endpoints_enabled: false,
+      lifecycle_endpoint_enabled: false,
+      rollback_reason: `${app.name} first activation rollback`,
+      roster_note: `${app.name} roster cleared on rollback`,
+    },
+  };
+}

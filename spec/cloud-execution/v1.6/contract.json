@@ -1,0 +1,121 @@
+{
+  "contract_id": "atum.cloud-execution",
+  "version": "1.6",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/execution-window-30m.vectors.json",
+    "fixtures/execution-window.vectors.json"
+  ],
+  "base": {
+    "contract": "atum.cloud-execution/1.5",
+    "path": "spec/cloud-execution/v1.5",
+    "sha256": "76579234ccfeb34aa313c576775ce0172257c3fb9306c566c4915b345fc1809e",
+    "rule": "additive text-and-value amendment: every earlier shape, message, invariant, machine and fixture remains; only the successful task window widens"
+  },
+  "row": "Cloud parity P2.4: two-hour invocation, occurrence and platform-route execution window",
+  "amendments": [
+    {
+      "id": "A1",
+      "sections": [
+        "§6.1",
+        "§9"
+      ],
+      "change": "a successfully dispatched turn or scheduled occurrence may remain live for at most 7,200,000 ms; the model grant never outlives that task and all existing stop, lease, funding and expiry fences remain"
+    },
+    {
+      "id": "A2",
+      "sections": [
+        "§6.1",
+        "§10"
+      ],
+      "change": "platform-route dispatch and its client fallback cover the same two-hour task window; the pre-dispatch claim remains short and replay-safe, and a lost dispatch response remains uncertain rather than retried"
+    },
+    {
+      "id": "A3",
+      "sections": [
+        "§6.2"
+      ],
+      "change": "production computeSeconds may move from 1,800 to 7,200 only in the serialized money-policy operation; this contract does not change that row or authorize the switch"
+    }
+  ],
+  "types": {
+    "execution_window_vector": {
+      "type": "object",
+      "required": {
+        "path": {
+          "enum": [
+            "turn",
+            "occurrence",
+            "platform_route"
+          ]
+        },
+        "taskWindowMs": {
+          "const": 7200000
+        },
+        "grantMaxMs": {
+          "const": 7200000
+        },
+        "lostDispatch": {
+          "const": "uncertain_no_retry"
+        },
+        "activeTermRequired": {
+          "const": true
+        }
+      },
+      "optional": {
+        "catchupWindowMs": {
+          "type": "integer",
+          "min": 120000,
+          "max": 7200000
+        },
+        "clientFallbackMinMs": {
+          "type": "integer",
+          "min": 7200000,
+          "max": 86400000
+        }
+      }
+    }
+  },
+  "directions": {
+    "conformance": {
+      "description": "Synthetic timing vectors, never a wire payload.",
+      "forbidden_fields": []
+    }
+  },
+  "messages": {
+    "execution.window.vectors": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "vectors": {
+            "type": "array",
+            "items": {
+              "ref": "execution_window_vector"
+            },
+            "min": 3,
+            "max": 3,
+            "unique": true
+          }
+        }
+      }
+    }
+  },
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": [
+    {
+      "file": "fixtures/execution-window.vectors.json",
+      "message": "execution.window.vectors",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execution-window-30m.vectors.json",
+      "message": "execution.window.vectors",
+      "expect": "reject",
+      "violation": "const"
+    }
+  ]
+}

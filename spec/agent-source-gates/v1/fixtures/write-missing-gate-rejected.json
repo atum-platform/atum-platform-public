@@ -1,0 +1,12 @@
+{
+  "profile": "atum.agent-source-gates/1",
+  "requestId": "35700000-0000-4000-8000-000000000004",
+  "expectedRevision": 0,
+  "gates": {
+    "google": true,
+    "folders": true,
+    "messages": true,
+    "browser": true,
+    "team_spaces": true
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 3,
+  "replayed": false,
+  "link": {
+    "id": "1c200000-0000-4000-8000-000000000002",
+    "companyId": "1c200000-0000-4000-8000-000000000001",
+    "role": "member",
+    "state": "active",
+    "createdAt": 1792540800,
+    "expiresAt": 1792540799,
+    "maxUses": 5,
+    "uses": 0,
+    "url": "https://atumplatform.com/j/Paq1ojtbOpBFZdWuN6RF9Hd9XnQ86Hf_HXqY1jXD8qY"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 4,
+  "companyId": "13000000-0000-4000-8000-000000000001",
+  "policy": {
+    "channelCreation": "admins_only"
+  },
+  "authorityGeneration": 10,
+  "replayed": false
+}

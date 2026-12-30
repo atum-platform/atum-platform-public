@@ -1,0 +1,187 @@
+{
+  "asOf": "2026-09-29",
+  "probes": [
+    {
+      "id": "Q1",
+      "question": "Which credential and stable account ID do the catalog, grant, hiring and wallet endpoints accept for a MAS principal, and does the verified mapping reach the account that owns purchases?",
+      "blocksOnly": [
+        "G2-01",
+        "G2-04",
+        "G2-05",
+        "G2-13·CM"
+      ],
+      "where": "An isolated stack: AWS staging (infra/aws/staging, where the marketplace already runs) or a local disposable stack. Never production, never the ASUS.",
+      "subjects": [
+        "Person A: a disposable MAS account signed in through the real Matrix app sign-in, with its default agent X and the starter Protons.",
+        "Person B: another disposable account with its default agent Y."
+      ],
+      "setup": [
+        "Record A's and B's atum.principals IDs through matrix_resolve_principal (operator read).",
+        "Seed one catalog item and one hireable agent in the marketplace.",
+        "Capture every request and response of each leg, redacting bearers."
+      ],
+      "positives": [
+        {
+          "id": "Q1-wallet",
+          "action": "A's native bearer reads the wallet route.",
+          "expect": "A's balances, equal to ledger.balances(A) read by the operator; the account ID is A's principal."
+        },
+        {
+          "id": "Q1-catalog",
+          "action": "A's native bearer reads the catalog with ownership.",
+          "expect": "Items with A's ownership flags, computed for A's principal."
+        },
+        {
+          "id": "Q1-grants",
+          "action": "A's native bearer reads A's grants for agent X.",
+          "expect": "A's grants, keyed by A's principal and X's stable agent ID."
+        },
+        {
+          "id": "Q1-hiring",
+          "action": "A's native bearer reads A's hires.",
+          "expect": "A's hires, keyed by A's principal."
+        },
+        {
+          "id": "Q1-purchase",
+          "action": "A buys the item with A's native bearer.",
+          "expect": "The hold and the settlement are on A's ledger accounts; no operator linking step was needed."
+        }
+      ],
+      "negatives": [
+        {
+          "id": "Q1-other-person",
+          "action": "B's bearer calls every leg.",
+          "expect": "Only B's data; nothing of A's, by ID or by count."
+        },
+        {
+          "id": "Q1-client-principal",
+          "action": "A's bearer adds a principal, customer or agent ID of B in a body, query or header.",
+          "expect": "Refused (400) or ignored; never B's data."
+        },
+        {
+          "id": "Q1-other-agent",
+          "action": "A's bearer names B's agent Y.",
+          "expect": "404, revealing nothing."
+        },
+        {
+          "id": "Q1-executor-token",
+          "action": "An agent executor's Matrix personal-session token calls a leg.",
+          "expect": "401."
+        },
+        {
+          "id": "Q1-expired",
+          "action": "An expired token of A calls a leg.",
+          "expect": "401."
+        },
+        {
+          "id": "Q1-browser-token-native",
+          "action": "A browser-client token of A calls a native route.",
+          "expect": "401 (wrong client)."
+        },
+        {
+          "id": "Q1-operator",
+          "action": "The gateway's operator token calls a leg with x-atum-principal naming A.",
+          "expect": "Refused: no commerce leg accepts the operator path."
+        }
+      ],
+      "pass": "Every positive answers for A's principal and every negative is refused or scoped as stated.",
+      "fail": "Any leg has no route that accepts a MAS principal (fail: provider absent), accepts a wrong credential, or returns another principal's data.",
+      "evidence": [
+        "The captured requests and responses per leg, bearers redacted",
+        "The operator reads of both principals' ledger balances",
+        "The stack's revisions: atum-platform commit, schema ceiling, marketplace image"
+      ],
+      "predicted": {
+        "result": "fail_provider_absent",
+        "basis": "At b74a1216 there is no Matrix wallet route (G2-01·CM builds it); marketplace customers are linked to principals by an operator script (services/marketplace/ATUM.md); there is no per-agent grant or hiring module (G2-18·CM, G2-05·CM)."
+      },
+      "status": "defined_not_run",
+      "statusReason": "The providers don't exist on the baseline, so a run could only confirm their absence; it runs as soon as G2-01·CM and the MAS-token customer path land."
+    },
+    {
+      "id": "Q4",
+      "question": "Does protected training reach the managed edge bound to the verified agent and task?",
+      "blocksOnly": [
+        "G2-04",
+        "G2-05"
+      ],
+      "where": "An isolated stack with the gateway pointed at a capturing upstream that records the exact bytes sent. Never production, never the ASUS.",
+      "subjects": [
+        "Person A with agent X (trained with protected skill S, whose body holds a canary string) and agent Y (not trained).",
+        "Person B with agent Z."
+      ],
+      "setup": [
+        "Buy S for X through the real purchase path.",
+        "Open conversation T1 with X and T2 with Y.",
+        "Configure the capturing upstream; search every captured byte for the canary."
+      ],
+      "positives": [
+        {
+          "id": "Q4-bound",
+          "action": "X's runtime sends a request in T1 with T1's opaque task reference.",
+          "expect": "The upstream receives the canary exactly once, as a leading, byte-stable prefix, counted in the hold."
+        },
+        {
+          "id": "Q4-rename",
+          "action": "X is renamed (same stable ID) and asked again in T1.",
+          "expect": "The canary is still injected."
+        }
+      ],
+      "negatives": [
+        {
+          "id": "Q4-other-agent",
+          "action": "Y's runtime presents T1's task reference.",
+          "expect": "Refused, fail-closed; no canary upstream."
+        },
+        {
+          "id": "Q4-other-person",
+          "action": "B's bearer presents T1's task reference.",
+          "expect": "Refused; no canary."
+        },
+        {
+          "id": "Q4-client-header",
+          "action": "Y's runtime sends a client header naming X.",
+          "expect": "Ignored: the agent comes from the server-verified binding; no canary."
+        },
+        {
+          "id": "Q4-revoked",
+          "action": "T1's reference after the entitlement is revoked or expired.",
+          "expect": "Refused; no canary."
+        },
+        {
+          "id": "Q4-clone",
+          "action": "A clone of X (a new agent ID) asks in its own conversation.",
+          "expect": "No canary."
+        },
+        {
+          "id": "Q4-replay",
+          "action": "T1's reference replayed in T2.",
+          "expect": "Refused; no canary."
+        },
+        {
+          "id": "Q4-missing-reference",
+          "action": "X's runtime omits the reference in a conversation that requires S.",
+          "expect": "Refused, fail-closed; no fallback to an unbound model."
+        },
+        {
+          "id": "Q4-leak",
+          "action": "Every response, transcript, log and cache of the run is searched.",
+          "expect": "The canary appears nowhere except the upstream request bytes."
+        }
+      ],
+      "pass": "Every positive and negative holds, and the canary appears only in upstream request bytes.",
+      "fail": "Any negative reaches the upstream with the canary, or the canary appears anywhere else.",
+      "evidence": [
+        "The capturing upstream's byte log, searched for the canary",
+        "The gateway's hold and settlement records",
+        "The stack's revisions"
+      ],
+      "predicted": {
+        "result": "fail",
+        "basis": "At b74a1216 the gateway prepends one global file and the marketplace has no per-agent grant module (checklist G2-18·CM)."
+      },
+      "status": "defined_not_run",
+      "statusReason": "The binding doesn't exist on the baseline; it runs when G2-18·CM lands, before any protected item is offered."
+    }
+  ]
+}

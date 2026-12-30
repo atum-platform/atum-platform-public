@@ -1,0 +1,9 @@
+{
+  "steps": [
+    {
+      "from": "none",
+      "to": "skipped",
+      "event": "claim_after_window"
+    }
+  ]
+}

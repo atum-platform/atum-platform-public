@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 2,
+  "company": "00000000-0000-4000-8000-000000000001",
+  "computer": "00000000-0000-4000-8000-000000000002",
+  "state": "active",
+  "bindingGeneration": 1,
+  "ports": {
+    "edge": 33000,
+    "native": 34000
+  },
+  "source": "company-shared",
+  "operations": [
+    "get_page",
+    "search"
+  ],
+  "agents": [
+    {
+      "agent": "00000000-0000-4000-8000-000000000004",
+      "kind": "company",
+      "executor": "00000000-0000-4000-8000-000000000005",
+      "binding": {
+        "agent": "00000000-0000-4000-8000-000000000004",
+        "audience": "company",
+        "audienceId": "00000000-0000-4000-8000-000000000001",
+        "generation": 1,
+        "computer": "00000000-0000-4000-8000-000000000002",
+        "incarnation": "00000000-0000-4000-8000-000000000003",
+        "membershipIncarnation": null
+      }
+    }
+  ]
+}

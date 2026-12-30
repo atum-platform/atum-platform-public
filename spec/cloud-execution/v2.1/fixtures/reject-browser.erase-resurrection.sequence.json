@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "from": "requested",
+      "to": "sweeping",
+      "event": "tombstone_committed"
+    },
+    {
+      "from": "sweeping",
+      "to": "complete",
+      "event": "all_copies_erased"
+    },
+    {
+      "from": "complete",
+      "to": "requested",
+      "event": "restore"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atum.example/spec/match/v1/match.schema.json",
+  "title": "Atum app-match v1",
+  "$defs": {
+    "Fingerprint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "value"],
+      "properties": {
+        "kind": { "enum": ["email", "phone"] },
+        "value": { "type": "string", "pattern": "^[A-Za-z0-9_-]{43}$" }
+      }
+    },
+    "ProbeRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "request_id", "key_version", "identifiers"],
+      "properties": {
+        "profile": { "const": "atum.match/1" },
+        "request_id": { "type": "string", "format": "uuid" },
+        "key_version": { "type": "integer", "minimum": 1, "maximum": 32767 },
+        "identifiers": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": { "$ref": "#/$defs/Fingerprint" }
+        }
+      }
+    },
+    "ProbeResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "request_id", "matched"],
+      "properties": {
+        "profile": { "const": "atum.match/1" },
+        "request_id": { "type": "string", "format": "uuid" },
+        "matched": { "type": "boolean" }
+      }
+    },
+    "ProbeError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "request_id", "error"],
+      "properties": {
+        "profile": { "const": "atum.match/1" },
+        "request_id": { "type": "string", "format": "uuid" },
+        "error": {
+          "enum": [
+            "invalid_request",
+            "match_disabled",
+            "match_ambiguous",
+            "rate_limited",
+            "temporarily_unavailable"
+          ]
+        }
+      }
+    }
+  }
+}

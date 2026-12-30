@@ -1,0 +1,41 @@
+{
+  "binding": {
+    "ownerUserId": "@owner:atum.example",
+    "agentPrincipal": "11111111-1111-4111-8111-111111111111",
+    "computerId": "22222222-2222-4222-8222-222222222222"
+  },
+  "epochs": {
+    "enrollmentEpoch": 2,
+    "attachmentEpoch": 7,
+    "runtimeEpoch": 4
+  },
+  "outcome": "fenced",
+  "leaseExpiresAt": 1800000000001,
+  "observedAt": 1800000000000,
+  "actions": [
+    {
+      "order": 1,
+      "action": "stop_input",
+      "outcome": "completed",
+      "detail": null
+    },
+    {
+      "order": 2,
+      "action": "remount_filesystem_read_only",
+      "outcome": "completed",
+      "detail": null
+    },
+    {
+      "order": 3,
+      "action": "terminate_runtime",
+      "outcome": "completed",
+      "detail": null
+    },
+    {
+      "order": 4,
+      "action": "release_host_lock",
+      "outcome": "completed",
+      "detail": null
+    }
+  ]
+}

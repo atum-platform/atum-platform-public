@@ -1,0 +1,9 @@
+{
+  "steps": [
+    {
+      "from": "active",
+      "to": "purging",
+      "event": "retention_elapsed"
+    }
+  ]
+}

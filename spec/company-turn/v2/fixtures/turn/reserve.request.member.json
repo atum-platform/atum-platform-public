@@ -1,0 +1,8 @@
+{
+  "room": "!u0PairRoom:example.invalid",
+  "event": "$u0PairMessage00000000000000000000000000001",
+  "phase": "reserve",
+  "request": {
+    "capabilityDigest": "5ab4957f129646d893c001168ff83b8c87eb3aa89e663c1d9d1f9fda02314691"
+  }
+}

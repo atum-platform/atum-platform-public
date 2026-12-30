@@ -1,0 +1,24 @@
+{
+  "steps": [
+    {
+      "from": "disconnected",
+      "to": "pending",
+      "event": "connect"
+    },
+    {
+      "from": "pending",
+      "to": "ready",
+      "event": "callback"
+    },
+    {
+      "from": "ready",
+      "to": "revoking",
+      "event": "disconnect"
+    },
+    {
+      "from": "revoking",
+      "to": "disconnected",
+      "event": "revoke_confirmed"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 9,
+  "collection": "conversations",
+  "items": [
+    {
+      "id": "18000000-0000-4000-8000-000000000005",
+      "companyId": "18000000-0000-4000-8000-000000000001",
+      "kind": "dm",
+      "state": "active",
+      "participants": [
+        {
+          "memberRef": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "admissionEpoch": 1,
+          "handle": "owner_person",
+          "displayName": null
+        },
+        {
+          "memberRef": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+          "admissionEpoch": 1,
+          "handle": "other_person",
+          "displayName": null
+        }
+      ],
+      "participantSetDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "authorityGeneration": 3,
+      "conversationGeneration": 1,
+      "room": {
+        "state": "not_provisioned",
+        "roomId": null
+      },
+      "hidden": false
+    }
+  ],
+  "nextCursor": null
+}

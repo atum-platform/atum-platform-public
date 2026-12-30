@@ -1,0 +1,24 @@
+{
+  "invocationId": "6f1d0a52-9a3c-4b7e-8d21-0c4e5f7a9b13",
+  "eventId": "$ev1AbCdEfGhIjKl",
+  "steps": [
+    {
+      "from": "offered",
+      "to": "claimed_full",
+      "event": "claim_full",
+      "invocationId": "6f1d0a52-9a3c-4b7e-8d21-0c4e5f7a9b13"
+    },
+    {
+      "from": "claimed_full",
+      "to": "withheld",
+      "event": "withhold",
+      "invocationId": "6f1d0a52-9a3c-4b7e-8d21-0c4e5f7a9b13"
+    },
+    {
+      "from": "withheld",
+      "to": "claimed_reply_only",
+      "event": "claim_reply_only",
+      "invocationId": "a3c9e1f4-5b7d-4e2a-9c10-7d8e6f5a4b32"
+    }
+  ]
+}

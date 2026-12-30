@@ -1,0 +1,15 @@
+{
+  "claim": {
+    "homeId": "c4444444-4444-4444-8444-444444444444",
+    "designation": "c3333333-3333-4333-8333-333333333333",
+    "transition": 2,
+    "kind": "seal",
+    "claimant": {
+      "deviceServiceId": "c5555555-5555-4555-8555-555555555553",
+      "enrollmentEpoch": 2
+    },
+    "nonce": "Y3dfbm9uY2Vfc2VhbF8wMDAx",
+    "iat": 1797201000
+  },
+  "signature": "Bujuz13rbx4KaXCRJ09Jp_Lifag9Qh3BaiUjPz-42OmsFIZB2JovhESUo1Wz4JkmQYfbyUWNSzmIOo3GCWmuWw"
+}

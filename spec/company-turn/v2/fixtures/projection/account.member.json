@@ -1,0 +1,22 @@
+{
+  "companyRole": "member-pair",
+  "model": "nguyet-thuc",
+  "ownerRoom": "!u0PairRoom:example.invalid",
+  "audienceUserId": "@u0-member:example.invalid",
+  "companyDefinition": {
+    "revision": 7,
+    "displayName": "Example Assistant",
+    "companyName": "Example Co",
+    "instructions": "Answer briefly. Cite the handbook."
+  },
+  "homeIdentity": {
+    "company": "0a000000-0000-4000-8000-00000000c001",
+    "agent": "0a000000-0000-4000-8000-00000000a002",
+    "role": "member-pair",
+    "audienceKind": "member",
+    "audienceId": "0a000000-0000-4000-8000-00000000f001",
+    "membershipIncarnation": "0a000000-0000-4000-8000-00000000e002",
+    "room": "!u0PairRoom:example.invalid"
+  },
+  "contextEpoch": 3
+}

@@ -1,0 +1,13 @@
+{
+  "requestId": "f6a7b8c9-d0e1-4f2a-9b3c-5d6e7f809102",
+  "audience": {
+    "class": "private_owner"
+  },
+  "status": "unavailable",
+  "items": [],
+  "coverage": [],
+  "contentBytes": 0,
+  "errors": [
+    "service_unavailable"
+  ]
+}

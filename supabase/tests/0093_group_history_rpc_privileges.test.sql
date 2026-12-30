@@ -1,0 +1,25 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
+select plan(12);
+
+select ok(not has_function_privilege('anon','atum.desktop_emit_p2p_history_change(text,uuid,uuid,bigint,text,jsonb,uuid,bigint,timestamptz,boolean)','EXECUTE'), 'desktop_emit_p2p_history_change: anon cannot choose server authority');
+select ok(not has_function_privilege('authenticated','atum.desktop_emit_p2p_history_change(text,uuid,uuid,bigint,text,jsonb,uuid,bigint,timestamptz,boolean)','EXECUTE'), 'desktop_emit_p2p_history_change: authenticated cannot choose server authority');
+select ok(not has_function_privilege('service_role','atum.desktop_emit_p2p_history_change(text,uuid,uuid,bigint,text,jsonb,uuid,bigint,timestamptz,boolean)','EXECUTE'), 'desktop_emit_p2p_history_change: preserves intended service role access');
+select ok(not has_function_privilege('anon','atum.desktop_backfill_p2p_history(integer)','EXECUTE'), 'desktop_backfill_p2p_history: anon cannot choose server authority');
+select ok(not has_function_privilege('authenticated','atum.desktop_backfill_p2p_history(integer)','EXECUTE'), 'desktop_backfill_p2p_history: authenticated cannot choose server authority');
+select ok(has_function_privilege('service_role','atum.desktop_backfill_p2p_history(integer)','EXECUTE'), 'desktop_backfill_p2p_history: preserves intended service role access');
+select ok(not has_function_privilege('anon','atum.desktop_p2p_history_sync_v1(uuid,uuid,uuid,integer)','EXECUTE'), 'desktop_p2p_history_sync_v1: anon cannot choose server authority');
+select ok(not has_function_privilege('authenticated','atum.desktop_p2p_history_sync_v1(uuid,uuid,uuid,integer)','EXECUTE'), 'desktop_p2p_history_sync_v1: authenticated cannot choose server authority');
+select ok(has_function_privilege('service_role','atum.desktop_p2p_history_sync_v1(uuid,uuid,uuid,integer)','EXECUTE'), 'desktop_p2p_history_sync_v1: preserves intended service role access');
+set local role anon;
+select throws_ok($$select atum.desktop_p2p_history_sync_v1(null,null,null,1)$$, '42501', 'permission denied for function desktop_p2p_history_sync_v1', 'untrusted role is denied before RPC validation');
+reset role;
+set local role authenticated;
+select throws_ok($$select atum.desktop_p2p_history_sync_v1(null,null,null,1)$$, '42501', 'permission denied for function desktop_p2p_history_sync_v1', 'untrusted role is denied before RPC validation');
+reset role;
+set local role service_role;
+select throws_ok($$select atum.desktop_p2p_history_sync_v1(null,null,null,1)$$, '22023', 'invalid_request', 'server entry still reaches implementation validation');
+reset role;
+select * from finish();
+rollback;

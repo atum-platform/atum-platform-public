@@ -1,0 +1,62 @@
+begin;
+select no_plan();
+insert into atum.principals(id,kind,state) values
+ ('00000000-0000-4000-8000-000000000001','human','active'),
+ ('00000000-0000-4000-8000-000000000002','human','active');
+select has_table('atum_private','shell_connection_receipts','durable receipt table');
+select has_function('atum','shell_connection_receipt',array['uuid','text','text','text','boolean','uuid','text'],'receipt RPC');
+select has_function('atum','shell_connection_oauth',array['text','jsonb','text','uuid'],'serialized OAuth RPC');
+select has_function('atum','shell_connection_status',array['uuid'],'safe status RPC');
+select ok(not has_table_privilege('authenticated','atum_private.shell_connection_receipts','SELECT'),'no client receipt read');
+select ok(not has_table_privilege('service_role','atum_private.shell_connection_receipts','SELECT'),'no raw service receipt read');
+select ok(not has_function_privilege('authenticated','atum.shell_connection_receipt(uuid,text,text,text,boolean,uuid,text)','EXECUTE'),'no client receipt RPC');
+select is(atum.shell_connection_receipt('00000000-0000-4000-8000-000000000001','stop-target:00000000-0000-4000-8000-000000000001:req','hash','claim')->>'state','claimed','first claim');
+select is(atum.shell_connection_receipt('00000000-0000-4000-8000-000000000001','stop-target:00000000-0000-4000-8000-000000000001:req','hash','claim')->>'state','pending','unknown outcome blocks replay');
+select is(atum.shell_connection_receipt('00000000-0000-4000-8000-000000000001','stop-target:00000000-0000-4000-8000-000000000001:req','other','claim')->>'state','conflict','changed body refused');
+select throws_ok($$select atum.shell_connection_receipt('00000000-0000-4000-8000-000000000002','stop-target:00000000-0000-4000-8000-000000000001:req','hash','claim')$$,'22023','receipt_invalid','owner key mismatch');
+select is(atum.shell_connection_receipt('00000000-0000-4000-8000-000000000001','stop-target:00000000-0000-4000-8000-000000000001:req','hash','claim',true)->>'state','pending','unsafe retry refused');
+select is(atum.shell_connection_receipt('00000000-0000-4000-8000-000000000001','stop-result:00000000-0000-4000-8000-000000000001:req','hash','claim')->>'state','claimed','Stop result claim');
+select is(atum.shell_connection_receipt('00000000-0000-4000-8000-000000000001','stop-result:00000000-0000-4000-8000-000000000001:req','hash','claim',true)->>'state','claimed','idempotent Stop safe retry');
+create temp table claimed as select atum.shell_connection_receipt('00000000-0000-4000-8000-000000000001','connect:00000000-0000-4000-8000-000000000001:req','hash','claim') as r;
+select is((select r->>'state' from claimed),'claimed','lifecycle claim');
+select is(atum.shell_connection_receipt('00000000-0000-4000-8000-000000000001','disconnect:00000000-0000-4000-8000-000000000001:req','hash','claim')->>'state','pending','sibling lifecycle excluded');
+select throws_ok($$select atum.shell_connection_oauth('provider_oauth_prepare','{"p_owner":"00000000-0000-4000-8000-000000000001"}')$$,'55000','connection_busy','refresh excluded during lifecycle');
+select is(atum.shell_connection_receipt('00000000-0000-4000-8000-000000000001','connect:00000000-0000-4000-8000-000000000001:req','hash','finish',false,'00000000-0000-4000-8000-000000000001','v1.synthetic'), 'false'::jsonb,'foreign attempt cannot finish');
+select is(atum.shell_connection_receipt('00000000-0000-4000-8000-000000000001','connect:00000000-0000-4000-8000-000000000001:req','hash','finish',false,(select (r->>'attempt')::uuid from claimed),'v1.synthetic'),'true'::jsonb,'own attempt completes');
+select is(atum.shell_connection_receipt('00000000-0000-4000-8000-000000000001','connect:00000000-0000-4000-8000-000000000001:req','hash','claim')->>'sealed','v1.synthetic','completed ciphertext replays');
+select is(atum.shell_connection_status('00000000-0000-4000-8000-000000000001')->>'state','disconnected','no account is disconnected');
+select ok(atum.shell_connection_poll('00000000-0000-4000-8000-000000000001',repeat('a',64),5),'register interval');
+select ok(not atum.shell_connection_poll('00000000-0000-4000-8000-000000000001',repeat('a',64)),'early poll denied');
+select ok(not atum.shell_connection_poll('00000000-0000-4000-8000-000000000002',repeat('a',64)),'foreign poll denied');
+select ok(not has_table_privilege('authenticated','atum_private.shell_connection_polls','INSERT'),'no client poll writes');
+select ok(not has_table_privilege('authenticated','atum_private.shell_connection_mints','INSERT'),'no client mint writes');
+select ok(not has_function_privilege('anon','atum.shell_connection_status(uuid)','EXECUTE'),'no anonymous status');
+update atum_private.shell_connection_receipts set expires_at=clock_timestamp()-interval '1 second' where request_key like 'connect:%';
+select is(atum.shell_connection_receipt('00000000-0000-4000-8000-000000000001','connect:00000000-0000-4000-8000-000000000001:req','hash','claim')->>'sealed','v1.synthetic','connection result survives device-ticket expiry');
+insert into atum_private.shell_connection_receipts(owner,request_key,fingerprint,state,sealed,expires_at)
+ values('00000000-0000-4000-8000-000000000001','start:00000000-0000-4000-8000-000000000001:req','hash','completed','v1.synthetic',clock_timestamp()-interval '1 second');
+select is(atum.shell_connection_receipt('00000000-0000-4000-8000-000000000001','start:00000000-0000-4000-8000-000000000001:req','hash','claim')->>'state','expired','expired device receipt is a nonrepeatable tombstone');
+select set_config('w8.owner',atum.matrix_resolve_principal('https://w8.test','OWNER')->>'principal',true);
+do $$begin
+ perform atum.provider_oauth_connect(current_setting('w8.owner')::uuid,'v1.'||repeat('A',16)||'.'||repeat('B',22)||'.'||repeat('C',40),1,clock_timestamp()+interval '1 hour',3600);
+ update atum_private.provider_connections set refresh_attempt=gen_random_uuid(),refresh_lease_until=clock_timestamp()+interval '5 minutes' where owner=current_setting('w8.owner')::uuid;
+end $$;
+select is(atum.shell_connection_receipt(current_setting('w8.owner')::uuid,'connect:'||current_setting('w8.owner')||':req','hash','claim')->>'state','pending','live refresh excludes reconnect');
+update atum_private.provider_connections set refresh_lease_until=clock_timestamp()-interval '1 second' where owner=current_setting('w8.owner')::uuid;
+select is(atum.shell_connection_receipt(current_setting('w8.owner')::uuid,'connect:'||current_setting('w8.owner')||':req','hash','claim')->>'state','claimed','expired ambiguous refresh permits drained reconnect');
+select throws_ok($$select atum.shell_connection_status('00000000-0000-4000-8000-000000000099')$$,'P0001','matrix_denied','unknown owner status fails closed');
+update atum.principals set state='suspended' where id='00000000-0000-4000-8000-000000000002';
+select throws_ok($$select atum.shell_connection_status('00000000-0000-4000-8000-000000000002')$$,'P0001','matrix_denied','suspended owner status fails closed');
+
+select set_config('r.owner',atum.matrix_resolve_principal('https://w8.test','RETRYOWNER')->>'principal',true);
+select set_config('r.key','disconnect:'||current_setting('r.owner')||':failure',true);
+select set_config('r.claim',atum.shell_connection_receipt(current_setting('r.owner')::uuid,current_setting('r.key'),'hash','claim')::text,true);
+select is(atum.shell_connection_receipt(current_setting('r.owner')::uuid,current_setting('r.key'),'hash','fail',false,(current_setting('r.claim')::jsonb->>'attempt')::uuid),'true'::jsonb,'failure closes exact lifecycle fence');
+select is(atum.shell_connection_receipt(current_setting('r.owner')::uuid,current_setting('r.key'),'hash','claim')->>'state','failed','failed identity cannot re-exchange');
+select is(atum.shell_connection_receipt(current_setting('r.owner')::uuid,current_setting('r.key')||'-retry','hash','claim')->>'state','claimed','fresh owner retry admitted');
+update atum_private.shell_connection_receipts set expires_at=clock_timestamp()-interval '1 second' where owner=current_setting('r.owner')::uuid and state='pending';
+select is(atum.shell_connection_receipt(current_setting('r.owner')::uuid,current_setting('r.key')||'-after-crash','hash','claim')->>'state','claimed','crashed lifecycle attempt expires to terminal failure');
+select ok(not has_table_privilege('service_role','atum_private.hermes_payer_stops','DELETE'),'service worker cannot human-reset payer stop');
+select ok(not has_table_privilege('authenticated','atum_private.hermes_payer_stops','SELECT'),'owner cannot read payer stop table');
+select * from finish();
+rollback;

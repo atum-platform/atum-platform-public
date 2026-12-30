@@ -1,0 +1,86 @@
+[
+  {
+    "name": "style attribute",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><rect width=\"16\" height=\"16\" style=\"fill:red\"/></svg>"
+  },
+  {
+    "name": "style element",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><style>rect{fill:red}</style><rect width=\"16\" height=\"16\"/></svg>"
+  },
+  {
+    "name": "foreignObject element",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><foreignObject width=\"16\" height=\"16\"><div>html</div></foreignObject></svg>"
+  },
+  {
+    "name": "use element",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><use href=\"#shape\"/></svg>"
+  },
+  {
+    "name": "animate element",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><rect width=\"16\" height=\"16\"><animate attributeName=\"x\" values=\"0;1\"/></rect></svg>"
+  },
+  {
+    "name": "set element",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><rect width=\"16\" height=\"16\"><set attributeName=\"fill\" to=\"red\"/></rect></svg>"
+  },
+  {
+    "name": "event handler attribute",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><rect width=\"16\" height=\"16\" onclick=\"alert(1)\"/></svg>"
+  },
+  {
+    "name": "text element",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><text x=\"1\" y=\"8\">unsafe</text></svg>"
+  },
+  {
+    "name": "raw text node",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\">unsafe</svg>"
+  },
+  {
+    "name": "filter element",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><filter id=\"fx\"/></svg>"
+  },
+  {
+    "name": "mask element",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><mask id=\"mask\"/></svg>"
+  },
+  {
+    "name": "pattern element",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><pattern id=\"pattern\"/></svg>"
+  },
+  {
+    "name": "font element",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><font id=\"font\"/></svg>"
+  },
+  {
+    "name": "nested svg element",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><svg width=\"8\" height=\"8\"/></svg>"
+  },
+  {
+    "name": "DOCTYPE declaration",
+    "svg": "<!DOCTYPE svg><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"/>"
+  },
+  {
+    "name": "ENTITY declaration",
+    "svg": "<!ENTITY payload \"unsafe\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"/>"
+  },
+  {
+    "name": "external fill url",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><rect width=\"16\" height=\"16\" fill=\"url(https://example.invalid/fill)\"/></svg>"
+  },
+  {
+    "name": "external clip-path url",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><rect width=\"16\" height=\"16\" clip-path=\"url(//example.invalid/clip)\"/></svg>"
+  },
+  {
+    "name": "href attribute",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><rect width=\"16\" height=\"16\" href=\"#shape\"/></svg>"
+  },
+  {
+    "name": "xlink href attribute",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"16\" height=\"16\"><rect width=\"16\" height=\"16\" xlink:href=\"#shape\"/></svg>"
+  },
+  {
+    "name": "javascript href",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><rect width=\"16\" height=\"16\" href=\"javascript:alert(1)\"/></svg>"
+  }
+]

@@ -1,0 +1,37 @@
+{
+  "facts": {
+    "roomId": "!Gq7Lm0wXzRbT2c:atumplatform.com",
+    "eventId": "$ev1AbCdEfGhIjKl",
+    "agentUserId": "@atum-main-8c1e:atumplatform.com",
+    "encrypted": false,
+    "agentMembership": "join",
+    "ownerMembership": "join",
+    "senderKind": "owner",
+    "senderVerified": true,
+    "eventKind": "text",
+    "mentionsAgent": false,
+    "mentionsOtherOwnAgent": false,
+    "mentionsRoom": false,
+    "replyTarget": "app_bot",
+    "eventAlreadyInvoked": false,
+    "members": [
+      {
+        "userId": "@moon:atumplatform.com",
+        "membership": "join",
+        "kind": "app_bot"
+      }
+    ],
+    "audienceComplete": true,
+    "audienceEpoch": 7,
+    "freshness": {
+      "source": "projected",
+      "observedStreamPosition": 5000,
+      "factsStreamPosition": 5000
+    }
+  },
+  "expected": {
+    "admitted": false,
+    "silent": true,
+    "reason": "not_addressed"
+  }
+}

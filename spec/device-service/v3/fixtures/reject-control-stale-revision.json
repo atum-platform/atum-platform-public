@@ -1,0 +1,16 @@
+{
+  "sessionMode": "control",
+  "sessionState": "opened",
+  "requestedControlRevision": 3,
+  "currentControlRevision": 4,
+  "inputAuthority": "exclusive",
+  "authorityPresent": true,
+  "acceptedMode": "control",
+  "acceptedState": "opened",
+  "acceptedInputAuthority": "exclusive",
+  "acceptedAuthority": true,
+  "expect": {
+    "outcome": "accepted",
+    "reason": "ok"
+  }
+}

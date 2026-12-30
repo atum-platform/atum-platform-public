@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "from": "requested",
+      "to": "sweeping",
+      "event": "admitted"
+    },
+    {
+      "from": "sweeping",
+      "to": "complete",
+      "event": "all_copies_erased"
+    }
+  ]
+}

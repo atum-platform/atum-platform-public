@@ -1,0 +1,1245 @@
+{
+  "contract_id": "atum.store",
+  "version": 1,
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/cancel-agent.json",
+    "fixtures/catalog-empty.json",
+    "fixtures/catalog-hub-delivery-rejected.json",
+    "fixtures/catalog-monthly-agent.json",
+    "fixtures/catalog-null-offer.json",
+    "fixtures/catalog-one-bad-row.json",
+    "fixtures/catalog-pet.json",
+    "fixtures/entitlements-agent-without-subscription.json",
+    "fixtures/entitlements-agent.json",
+    "fixtures/entitlements-empty.json",
+    "fixtures/entitlements-gift-stopgap.json",
+    "fixtures/entitlements-hub-delivery-rejected.json",
+    "fixtures/entitlements-one-bad-row.json",
+    "fixtures/entitlements-pet-assistant-rejected.json",
+    "fixtures/entitlements-pet.json",
+    "fixtures/entitlements-skill-without-assistant.json",
+    "fixtures/entitlements-skill.json",
+    "fixtures/purchase-agent.json",
+    "fixtures/purchase-client-names-payer.json",
+    "fixtures/purchase-client-names-priceMicroProtons.json",
+    "fixtures/purchase-client-names-principal.json",
+    "fixtures/purchase-completed-reopened.json",
+    "fixtures/purchase-consent-false.json",
+    "fixtures/purchase-delivery-failed.json",
+    "fixtures/purchase-pet.json",
+    "fixtures/purchase-refunded.json",
+    "fixtures/purchase-settled.json",
+    "fixtures/purchase-version-zero.json",
+    "fixtures/purchases-completed.json",
+    "fixtures/purchases-empty.json",
+    "fixtures/purchases-negative-amount.json",
+    "fixtures/result-already-owned.json",
+    "fixtures/result-completed-no-entitlement.json",
+    "fixtures/result-completed.json",
+    "fixtures/result-offer-changed.json",
+    "fixtures/result-pending.json",
+    "fixtures/result-refused-feature_unavailable.json",
+    "fixtures/result-refused-forbidden.json",
+    "fixtures/result-refused-insufficient_protons.json",
+    "fixtures/result-refused-offer_unavailable.json",
+    "fixtures/result-refused-pet_credit_reserved.json",
+    "fixtures/result-reversed.json",
+    "fixtures/result-unknown-refusal.json",
+    "fixtures/result-wrong-assistant.json",
+    "fixtures/result-wrong-item.json",
+    "fixtures/subscription-cancelled-lapsed.json",
+    "fixtures/subscription-lapsed-renewed.json",
+    "fixtures/subscription-renewed.json"
+  ],
+  "directions": {
+    "client_to_shell": {
+      "from": "client",
+      "to": "Shell",
+      "forbidden_fields": [
+        "principal",
+        "payer",
+        "price",
+        "priceMicroProtons",
+        "amountMicroProtons",
+        "source",
+        "ownership"
+      ]
+    },
+    "shell_to_client": {
+      "from": "Shell",
+      "to": "client",
+      "forbidden_fields": [
+        "apiKey",
+        "privateKey",
+        "protectedBody",
+        "serviceKey",
+        "receipt"
+      ]
+    }
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "min": 36,
+      "max": 36,
+      "pattern": "[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}"
+    },
+    "count": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "version": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "timestamp": {
+      "type": "string",
+      "min": 1,
+      "max": 40,
+      "pattern": "[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T[0-2][0-9]:[0-5][0-9]:[0-5][0-9]([.][0-9]{1,6})?(Z|[+-][0-2][0-9]:[0-5][0-9])"
+    },
+    "localized_copy": {
+      "type": "object",
+      "required": {
+        "vi": {
+          "type": "string",
+          "min": 1,
+          "max": 12000,
+          "pattern": "[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]+"
+        }
+      },
+      "optional": {},
+      "additional": true
+    },
+    "offer": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "id": {
+              "ref": "uuid"
+            },
+            "version": {
+              "ref": "version"
+            },
+            "priceMicroProtons": {
+              "ref": "count"
+            },
+            "scope": {
+              "enum": [
+                "account",
+                "agent"
+              ]
+            },
+            "delivery": {
+              "enum": [
+                "cloud",
+                "bundled"
+              ]
+            },
+            "billingInterval": {
+              "const": "one_time"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "id": {
+              "ref": "uuid"
+            },
+            "version": {
+              "ref": "version"
+            },
+            "priceMicroProtons": {
+              "ref": "count"
+            },
+            "scope": {
+              "enum": [
+                "account",
+                "agent"
+              ]
+            },
+            "delivery": {
+              "enum": [
+                "cloud",
+                "bundled"
+              ]
+            },
+            "billingInterval": {
+              "const": "month"
+            },
+            "renewalPriceMicroProtons": {
+              "ref": "count"
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "catalog_item": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "title": {
+              "ref": "localized_copy"
+            },
+            "summary": {
+              "ref": "localized_copy"
+            },
+            "description": {
+              "ref": "localized_copy"
+            },
+            "tryPrompt": {
+              "ref": "localized_copy"
+            },
+            "needs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "min": 1,
+                "max": 128,
+                "pattern": "[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]+"
+              },
+              "max": 20
+            },
+            "glyph": {
+              "type": "string",
+              "min": 1,
+              "max": 8,
+              "pattern": "[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]+"
+            },
+            "accent": {
+              "type": "string",
+              "min": 7,
+              "max": 7,
+              "pattern": "#[a-fA-F0-9]{6}"
+            },
+            "featured": {
+              "type": "boolean"
+            },
+            "sortOrder": {
+              "ref": "count"
+            },
+            "offer": {
+              "anyOf": [
+                {
+                  "ref": "offer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "const": "pet"
+            },
+            "itemId": {
+              "type": "string",
+              "min": 1,
+              "max": 128,
+              "pattern": "pet/[a-z0-9][a-z0-9_/-]{0,119}"
+            }
+          },
+          "optional": {},
+          "additional": true
+        },
+        {
+          "type": "object",
+          "required": {
+            "title": {
+              "ref": "localized_copy"
+            },
+            "summary": {
+              "ref": "localized_copy"
+            },
+            "description": {
+              "ref": "localized_copy"
+            },
+            "tryPrompt": {
+              "ref": "localized_copy"
+            },
+            "needs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "min": 1,
+                "max": 128,
+                "pattern": "[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]+"
+              },
+              "max": 20
+            },
+            "glyph": {
+              "type": "string",
+              "min": 1,
+              "max": 8,
+              "pattern": "[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]+"
+            },
+            "accent": {
+              "type": "string",
+              "min": 7,
+              "max": 7,
+              "pattern": "#[a-fA-F0-9]{6}"
+            },
+            "featured": {
+              "type": "boolean"
+            },
+            "sortOrder": {
+              "ref": "count"
+            },
+            "offer": {
+              "anyOf": [
+                {
+                  "ref": "offer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "const": "skill"
+            },
+            "itemId": {
+              "type": "string",
+              "min": 1,
+              "max": 128,
+              "pattern": "skill/[a-z0-9][a-z0-9_/-]{0,119}"
+            }
+          },
+          "optional": {},
+          "additional": true
+        },
+        {
+          "type": "object",
+          "required": {
+            "title": {
+              "ref": "localized_copy"
+            },
+            "summary": {
+              "ref": "localized_copy"
+            },
+            "description": {
+              "ref": "localized_copy"
+            },
+            "tryPrompt": {
+              "ref": "localized_copy"
+            },
+            "needs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "min": 1,
+                "max": 128,
+                "pattern": "[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]+"
+              },
+              "max": 20
+            },
+            "glyph": {
+              "type": "string",
+              "min": 1,
+              "max": 8,
+              "pattern": "[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]+"
+            },
+            "accent": {
+              "type": "string",
+              "min": 7,
+              "max": 7,
+              "pattern": "#[a-fA-F0-9]{6}"
+            },
+            "featured": {
+              "type": "boolean"
+            },
+            "sortOrder": {
+              "ref": "count"
+            },
+            "offer": {
+              "anyOf": [
+                {
+                  "ref": "offer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "const": "agent"
+            },
+            "itemId": {
+              "type": "string",
+              "min": 1,
+              "max": 128,
+              "pattern": "agent/[a-z0-9][a-z0-9_/-]{0,119}"
+            }
+          },
+          "optional": {},
+          "additional": true
+        }
+      ]
+    },
+    "subscription": {
+      "type": "object",
+      "required": {
+        "state": {
+          "enum": [
+            "active",
+            "cancelled",
+            "lapsed"
+          ]
+        },
+        "renewAt": {
+          "ref": "timestamp"
+        },
+        "priceMicroProtons": {
+          "ref": "count"
+        },
+        "offerVersion": {
+          "ref": "version"
+        }
+      },
+      "optional": {},
+      "additional": true
+    },
+    "entitlement": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "id": {
+              "ref": "uuid"
+            },
+            "state": {
+              "enum": [
+                "active",
+                "revoked"
+              ]
+            },
+            "delivery": {
+              "enum": [
+                "cloud",
+                "bundled"
+              ]
+            },
+            "grantedAt": {
+              "ref": "timestamp"
+            },
+            "kind": {
+              "const": "pet"
+            },
+            "itemId": {
+              "type": "string",
+              "min": 1,
+              "max": 128,
+              "pattern": "pet/[a-z0-9][a-z0-9_/-]{0,119}"
+            },
+            "assistantId": {
+              "type": "null"
+            },
+            "subscription": {
+              "type": "null"
+            }
+          },
+          "optional": {},
+          "additional": true
+        },
+        {
+          "type": "object",
+          "required": {
+            "id": {
+              "ref": "uuid"
+            },
+            "state": {
+              "enum": [
+                "active",
+                "revoked"
+              ]
+            },
+            "delivery": {
+              "enum": [
+                "cloud",
+                "bundled"
+              ]
+            },
+            "grantedAt": {
+              "ref": "timestamp"
+            },
+            "kind": {
+              "const": "skill"
+            },
+            "itemId": {
+              "type": "string",
+              "min": 1,
+              "max": 128,
+              "pattern": "skill/[a-z0-9][a-z0-9_/-]{0,119}"
+            },
+            "assistantId": {
+              "ref": "uuid"
+            },
+            "subscription": {
+              "type": "null"
+            }
+          },
+          "optional": {},
+          "additional": true
+        },
+        {
+          "type": "object",
+          "required": {
+            "id": {
+              "ref": "uuid"
+            },
+            "state": {
+              "enum": [
+                "active",
+                "revoked"
+              ]
+            },
+            "delivery": {
+              "enum": [
+                "cloud",
+                "bundled"
+              ]
+            },
+            "grantedAt": {
+              "ref": "timestamp"
+            },
+            "kind": {
+              "const": "agent"
+            },
+            "itemId": {
+              "type": "string",
+              "min": 1,
+              "max": 128,
+              "pattern": "agent/[a-z0-9][a-z0-9_/-]{0,119}"
+            },
+            "assistantId": {
+              "ref": "uuid"
+            },
+            "subscription": {
+              "ref": "subscription"
+            }
+          },
+          "optional": {},
+          "additional": true
+        }
+      ]
+    },
+    "purchase": {
+      "type": "object",
+      "required": {
+        "id": {
+          "ref": "uuid"
+        },
+        "itemId": {
+          "type": "string",
+          "min": 1,
+          "max": 128,
+          "pattern": "[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]+"
+        },
+        "offerId": {
+          "ref": "uuid"
+        },
+        "offerVersion": {
+          "ref": "version"
+        },
+        "idempotencyKey": {
+          "ref": "uuid"
+        },
+        "assistantId": {
+          "anyOf": [
+            {
+              "ref": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "amountMicroProtons": {
+          "ref": "count"
+        },
+        "createdAt": {
+          "ref": "timestamp"
+        },
+        "state": {
+          "enum": [
+            "delivery_pending",
+            "granted",
+            "completed",
+            "reversed"
+          ]
+        }
+      },
+      "optional": {},
+      "additional": true
+    },
+    "purchase_intent": {
+      "type": "object",
+      "required": {
+        "offerId": {
+          "ref": "uuid"
+        },
+        "offerVersion": {
+          "ref": "version"
+        }
+      },
+      "optional": {
+        "assistantId": {
+          "ref": "uuid"
+        },
+        "consentRenewal": {
+          "const": true
+        }
+      },
+      "additional": false
+    },
+    "purchase_result": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "outcome": {
+              "const": "purchased"
+            },
+            "purchase": {
+              "type": "object",
+              "required": {
+                "id": {
+                  "ref": "uuid"
+                },
+                "itemId": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 128,
+                  "pattern": "[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]+"
+                },
+                "offerId": {
+                  "ref": "uuid"
+                },
+                "offerVersion": {
+                  "ref": "version"
+                },
+                "idempotencyKey": {
+                  "ref": "uuid"
+                },
+                "assistantId": {
+                  "anyOf": [
+                    {
+                      "ref": "uuid"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "amountMicroProtons": {
+                  "ref": "count"
+                },
+                "createdAt": {
+                  "ref": "timestamp"
+                },
+                "state": {
+                  "enum": [
+                    "granted",
+                    "completed"
+                  ]
+                }
+              },
+              "optional": {},
+              "additional": true
+            },
+            "entitlement": {
+              "ref": "entitlement"
+            }
+          },
+          "optional": {},
+          "additional": true
+        },
+        {
+          "type": "object",
+          "required": {
+            "outcome": {
+              "const": "purchased"
+            },
+            "purchase": {
+              "type": "object",
+              "required": {
+                "id": {
+                  "ref": "uuid"
+                },
+                "itemId": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 128,
+                  "pattern": "[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]+"
+                },
+                "offerId": {
+                  "ref": "uuid"
+                },
+                "offerVersion": {
+                  "ref": "version"
+                },
+                "idempotencyKey": {
+                  "ref": "uuid"
+                },
+                "assistantId": {
+                  "anyOf": [
+                    {
+                      "ref": "uuid"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "amountMicroProtons": {
+                  "ref": "count"
+                },
+                "createdAt": {
+                  "ref": "timestamp"
+                },
+                "state": {
+                  "enum": [
+                    "delivery_pending",
+                    "reversed"
+                  ]
+                }
+              },
+              "optional": {},
+              "additional": true
+            },
+            "entitlement": {
+              "anyOf": [
+                {
+                  "ref": "entitlement"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "optional": {},
+          "additional": true
+        },
+        {
+          "type": "object",
+          "required": {
+            "outcome": {
+              "const": "already_owned"
+            },
+            "purchase": {
+              "type": "null"
+            },
+            "entitlement": {
+              "ref": "entitlement"
+            }
+          },
+          "optional": {},
+          "additional": true
+        },
+        {
+          "type": "object",
+          "required": {
+            "outcome": {
+              "const": "offer_changed"
+            },
+            "offer": {
+              "ref": "offer"
+            }
+          },
+          "optional": {},
+          "additional": true
+        },
+        {
+          "type": "object",
+          "required": {
+            "outcome": {
+              "const": "refused"
+            },
+            "code": {
+              "enum": [
+                "insufficient_protons",
+                "offer_unavailable",
+                "feature_unavailable",
+                "pet_credit_reserved",
+                "forbidden"
+              ]
+            }
+          },
+          "optional": {},
+          "additional": true
+        }
+      ]
+    }
+  },
+  "messages": {
+    "catalog.response": {
+      "direction": "shell_to_client",
+      "schema": {
+        "type": "object",
+        "required": {
+          "items": {
+            "type": "array",
+            "items": {
+              "ref": "catalog_item"
+            },
+            "max": 1000
+          }
+        },
+        "optional": {},
+        "additional": true
+      }
+    },
+    "entitlements.response": {
+      "direction": "shell_to_client",
+      "schema": {
+        "type": "object",
+        "required": {
+          "entitlements": {
+            "type": "array",
+            "items": {
+              "ref": "entitlement"
+            },
+            "max": 1000
+          }
+        },
+        "optional": {},
+        "additional": true
+      }
+    },
+    "purchases.response": {
+      "direction": "shell_to_client",
+      "schema": {
+        "type": "object",
+        "required": {
+          "purchases": {
+            "type": "array",
+            "items": {
+              "ref": "purchase"
+            },
+            "max": 1000
+          }
+        },
+        "optional": {},
+        "additional": true
+      }
+    },
+    "purchase.request": {
+      "direction": "client_to_shell",
+      "schema": {
+        "ref": "purchase_intent"
+      }
+    },
+    "purchase.result": {
+      "direction": "shell_to_client",
+      "schema": {
+        "ref": "purchase_result"
+      }
+    },
+    "cancel.result": {
+      "direction": "shell_to_client",
+      "schema": {
+        "ref": "entitlement"
+      }
+    }
+  },
+  "invariants": [
+    {
+      "id": "purchase_entitlement_itemId",
+      "message": "purchase.result",
+      "op": "same",
+      "left": "purchase.itemId",
+      "right": "entitlement.itemId",
+      "when": {
+        "path": "outcome",
+        "equals": "purchased"
+      }
+    },
+    {
+      "id": "purchase_entitlement_assistantId",
+      "message": "purchase.result",
+      "op": "same",
+      "left": "purchase.assistantId",
+      "right": "entitlement.assistantId",
+      "when": {
+        "path": "outcome",
+        "equals": "purchased"
+      }
+    }
+  ],
+  "state_machines": {
+    "purchase": {
+      "states": [
+        "delivery_pending",
+        "granted",
+        "completed",
+        "reversed"
+      ],
+      "initial": [
+        "delivery_pending"
+      ],
+      "terminal": [
+        "reversed"
+      ],
+      "transitions": [
+        [
+          "delivery_pending",
+          "granted",
+          "delivery_granted"
+        ],
+        [
+          "granted",
+          "completed",
+          "settled"
+        ],
+        [
+          "delivery_pending",
+          "reversed",
+          "delivery_failed"
+        ],
+        [
+          "granted",
+          "reversed",
+          "settlement_failed"
+        ],
+        [
+          "completed",
+          "reversed",
+          "operator_refund"
+        ]
+      ]
+    },
+    "subscription": {
+      "states": [
+        "active",
+        "cancelled",
+        "lapsed"
+      ],
+      "initial": [
+        "active"
+      ],
+      "terminal": [
+        "lapsed"
+      ],
+      "transitions": [
+        [
+          "active",
+          "active",
+          "renewed"
+        ],
+        [
+          "active",
+          "cancelled",
+          "cancelled"
+        ],
+        [
+          "active",
+          "lapsed",
+          "renewal_refused"
+        ],
+        [
+          "cancelled",
+          "lapsed",
+          "period_ended"
+        ]
+      ]
+    }
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/catalog-pet.json",
+      "message": "catalog.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/catalog-empty.json",
+      "message": "catalog.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/catalog-null-offer.json",
+      "message": "catalog.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/catalog-monthly-agent.json",
+      "message": "catalog.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/catalog-hub-delivery-rejected.json",
+      "message": "catalog.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/catalog-one-bad-row.json",
+      "message": "catalog.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/entitlements-pet.json",
+      "message": "entitlements.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/entitlements-skill.json",
+      "message": "entitlements.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/entitlements-agent.json",
+      "message": "entitlements.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/entitlements-gift-stopgap.json",
+      "message": "entitlements.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/entitlements-empty.json",
+      "message": "entitlements.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/entitlements-pet-assistant-rejected.json",
+      "message": "entitlements.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/entitlements-hub-delivery-rejected.json",
+      "message": "entitlements.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/entitlements-one-bad-row.json",
+      "message": "entitlements.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/entitlements-skill-without-assistant.json",
+      "message": "entitlements.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/entitlements-agent-without-subscription.json",
+      "message": "entitlements.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/purchases-completed.json",
+      "message": "purchases.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/purchases-empty.json",
+      "message": "purchases.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/purchases-negative-amount.json",
+      "message": "purchases.response",
+      "expect": "reject",
+      "violation": "bound"
+    },
+    {
+      "file": "fixtures/purchase-pet.json",
+      "message": "purchase.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/purchase-agent.json",
+      "message": "purchase.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/purchase-client-names-principal.json",
+      "message": "purchase.request",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/purchase-client-names-payer.json",
+      "message": "purchase.request",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/purchase-client-names-priceMicroProtons.json",
+      "message": "purchase.request",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/purchase-version-zero.json",
+      "message": "purchase.request",
+      "expect": "reject",
+      "violation": "bound"
+    },
+    {
+      "file": "fixtures/purchase-consent-false.json",
+      "message": "purchase.request",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/result-completed.json",
+      "message": "purchase.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/result-pending.json",
+      "message": "purchase.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/result-reversed.json",
+      "message": "purchase.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/result-already-owned.json",
+      "message": "purchase.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/result-offer-changed.json",
+      "message": "purchase.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/result-refused-insufficient_protons.json",
+      "message": "purchase.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/result-refused-offer_unavailable.json",
+      "message": "purchase.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/result-refused-feature_unavailable.json",
+      "message": "purchase.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/result-refused-pet_credit_reserved.json",
+      "message": "purchase.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/result-refused-forbidden.json",
+      "message": "purchase.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/result-unknown-refusal.json",
+      "message": "purchase.result",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/result-completed-no-entitlement.json",
+      "message": "purchase.result",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/result-wrong-item.json",
+      "message": "purchase.result",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/result-wrong-assistant.json",
+      "message": "purchase.result",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/cancel-agent.json",
+      "message": "cancel.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/purchase-settled.json",
+      "machine": "purchase",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/purchase-delivery-failed.json",
+      "machine": "purchase",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/purchase-refunded.json",
+      "machine": "purchase",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/purchase-completed-reopened.json",
+      "machine": "purchase",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/subscription-cancelled-lapsed.json",
+      "machine": "subscription",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/subscription-renewed.json",
+      "machine": "subscription",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/subscription-lapsed-renewed.json",
+      "machine": "subscription",
+      "expect": "reject",
+      "violation": "transition"
+    }
+  ],
+  "routes": {
+    "public_base": "/api/matrix/v1/store",
+    "operations": {
+      "GET /catalog": [
+        null,
+        "catalog.response"
+      ],
+      "GET /entitlements": [
+        null,
+        "entitlements.response"
+      ],
+      "GET /purchases": [
+        null,
+        "purchases.response"
+      ],
+      "POST /purchases": [
+        "purchase.request",
+        "purchase.result"
+      ],
+      "POST /entitlements/{id}/cancel": [
+        "{}",
+        "cancel.result"
+      ]
+    }
+  }
+}

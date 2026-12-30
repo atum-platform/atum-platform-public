@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "requestId": "44444444-4444-4444-8444-444444444444",
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "signer": "platform_controller",
+    "signerKeyId": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "sequence": 12,
+    "issuedAt": 1800000000000,
+    "expiresAt": 1800000015000,
+    "nonce": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "signature": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+  },
+  "publishId": "66666666-6666-4666-8666-666666666666",
+  "deviceServiceId": "22222222-2222-4222-8222-222222222222",
+  "catalogRevision": 4,
+  "previousCatalogRevision": 3,
+  "contentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "contentChanged": true,
+  "receivedAtPlatform": 1800000000000,
+  "effectiveGeneratedAtPlatform": 1800000000000,
+  "effectiveFreshUntilPlatform": 1800000060000,
+  "outcome": "accepted",
+  "reason": null
+}

@@ -1,0 +1,14 @@
+{
+  "home": {
+    "kind": "mac",
+    "deviceServiceId": "22222222-2222-4222-8222-222222222222"
+  },
+  "reachable": false,
+  "pendingWork": true,
+  "policy": "wait_for_home",
+  "paidCloudFallback": false,
+  "expect": {
+    "outcome": "held",
+    "reason": "waiting_for_home"
+  }
+}

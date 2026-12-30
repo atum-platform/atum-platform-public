@@ -1,0 +1,66 @@
+{
+  "contract_id": "atum.agent-turns",
+  "version": "1.2",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json"
+  ],
+  "base": {
+    "contract": "atum.agent-turns/1.1",
+    "path": "spec/agent-turns/v1.1",
+    "sha256": "a94a99c9a57e2d81d347c65fd796778a296c676cb578785b3ebee804837f3be5",
+    "rule": "text amendment: the shapes, messages, invariants, state machines and fixtures of /1 and /1.1 stay as written; A1 adds one ledger transition and A2 to A5 one operation of the invocations route, given in text"
+  },
+  "row": "Reliability program R3 (owner, 2026-10-17: a turn that ends without an answer is resumed, not refused), migration 0237",
+  "amendments": [
+    {
+      "id": "A1",
+      "sections": [
+        "turn_ledger"
+      ],
+      "change": "the turn ledger gains the transition dispatched -> claimed on the event requeue: the executor holding the spent fence queues the message again under a new fence; it can happen at most twice per message (a third attempt is refused), only while the row is dispatched and has no transaction or published answer"
+    },
+    {
+      "id": "A2",
+      "sections": [
+        "routes"
+      ],
+      "change": "POST /api/matrix/v1/.../invocations accepts operation requeue with the binding (roomId, eventId, requestHash, senderDevice, executorId), invocationId = the spent fence, effect in none | read_only | side_effect_possible, and tools = at most 12 tool names matching ^[A-Za-z0-9_.:/-]{1,64}$ (names only, no arguments, no content); effect and tools are refused on every other operation; the response is the usual grant with state claimed, the new fence as invocationId and an expiresAt already past"
+    },
+    {
+      "id": "A3",
+      "sections": [
+        "routes"
+      ],
+      "change": "once a message has been requeued, every grant of the invocation route and every recover read returns resume: {attempt (1 or 2), effect, tools} of the latest requeue; a never-requeued message has no resume key"
+    },
+    {
+      "id": "A4",
+      "sections": [
+        "routes"
+      ],
+      "change": "requeue needs the executor to be active and unexpired but NOT to hold the agent's lease, and it resets the row's admission and lease token so the next claim, by any executor under any admission, takes it; the spent fence can no longer dispatch, complete, publish or requeue"
+    },
+    {
+      "id": "A5",
+      "sections": [
+        "routes"
+      ],
+      "change": "requeue is refused with matrix_denied for a row that is not dispatched, whose fence or executor is not the caller's, that has a transaction or published answer, that belongs to a cloud executor, an app proxy, a named-agent task or a group turn, or that has already been requeued twice; for an agent that answers in the cloud every operation including requeue stays denied; a malformed effect or tools is matrix_invalid"
+    },
+    {
+      "id": "A6",
+      "sections": [
+        "client_turn"
+      ],
+      "change": "a client that cannot requeue (refused, unavailable, an older platform) treats the message as not queued and tells the owner once; it never guesses and never runs the message again without a queued claim"
+    }
+  ],
+  "types": {},
+  "directions": {},
+  "messages": {},
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": []
+}

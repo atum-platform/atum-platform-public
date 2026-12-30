@@ -1,0 +1,18 @@
+{
+  "operation": "work_desktop_peer_assertion_mint",
+  "contract": "1.1",
+  "deviceServiceId": "06740000-0000-4000-8000-000000000002",
+  "targetDeviceServiceId": "06740000-0000-4000-8000-000000000003",
+  "proof": {
+    "payload": {
+      "operation": "work_desktop_peer_assertion_mint",
+      "owner": "06740000-0000-4000-8000-000000000001",
+      "deviceServiceId": "06740000-0000-4000-8000-000000000002",
+      "enrollmentEpoch": 4,
+      "bodyDigest": "089c35a03bdae40fe43ff4733f8b397122fbcefebbf9df2b18cb8d54a002a34a",
+      "nonce": "vector-nonce-000000000002",
+      "expiresAt": 1800000060
+    },
+    "signature": "25C0JVyRyGH0Y4u4G03hNzd_h6sJMQfkSmTD5ZYapeK3Oz1Ouny0I5g18kP9k2aPAR98tgfOmH87fyHUL2QYkg"
+  }
+}

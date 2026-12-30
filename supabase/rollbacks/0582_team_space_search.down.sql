@@ -1,0 +1,15 @@
+begin;
+drop function atum.team_space_search_scope(uuid,uuid);
+drop function atum.team_space_file_search(uuid,uuid,text,integer,uuid,integer);
+drop function atum.team_space_index_file(uuid,integer,text,text,text);
+drop function atum.team_space_file_index_prune();
+drop function atum.team_space_file_index_backfill(uuid,integer);
+drop function atum.team_space_file_index_backfill_settle(uuid,integer,text,text,text);
+drop trigger team_space_v1_file_document_retention on atum_private.company_drive_files;
+drop trigger team_space_v2_file_document_retention on atum_private.company_drive_files_v12;
+drop trigger team_space_file_workspace_retention on atum_private.company_workspaces;
+drop function atum_private.team_space_file_document_retention();
+drop index atum_private.team_space_v1_file_name_trgm;
+drop index atum_private.team_space_v2_file_name_trgm;
+drop table atum_private.team_space_file_search_text;
+commit;

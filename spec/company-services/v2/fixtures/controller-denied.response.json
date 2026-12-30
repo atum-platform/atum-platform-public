@@ -1,0 +1,13 @@
+{
+  "status": 403,
+  "headers": {
+    "cacheControl": "no-store"
+  },
+  "body": {
+    "schemaVersion": 2,
+    "error": "matrix_denied",
+    "details": {
+      "reason": "not_lease_holder"
+    }
+  }
+}

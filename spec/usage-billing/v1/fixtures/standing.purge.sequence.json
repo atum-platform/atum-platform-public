@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "from": "active",
+      "to": "suspended",
+      "event": "unfunded"
+    },
+    {
+      "from": "suspended",
+      "to": "purging",
+      "event": "retention_elapsed"
+    },
+    {
+      "from": "purging",
+      "to": "purged",
+      "event": "erase_receipts_complete"
+    }
+  ]
+}

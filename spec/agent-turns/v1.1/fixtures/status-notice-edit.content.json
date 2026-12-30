@@ -1,0 +1,12 @@
+{
+  "msgtype": "m.notice",
+  "body": "* Mình đang chờ máy Mac của bạn mở lại để làm tiếp.",
+  "m.new_content": {
+    "msgtype": "m.notice",
+    "body": "Mình đang chờ máy Mac của bạn mở lại để làm tiếp."
+  },
+  "m.relates_to": {
+    "rel_type": "m.replace",
+    "event_id": "$statusNoticeA"
+  }
+}

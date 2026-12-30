@@ -1,0 +1,11 @@
+{
+  "dispatched": true,
+  "statusSource": "http_status_line",
+  "upstreamHttpStatus": 404,
+  "completeErrorResponse": true,
+  "errorType": "absent",
+  "usage": "none",
+  "class": "definitive_no_charge",
+  "record": "zero",
+  "allocation": "released"
+}

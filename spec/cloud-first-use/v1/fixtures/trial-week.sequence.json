@@ -1,0 +1,24 @@
+{
+  "steps": [
+    {
+      "from": "eligible",
+      "to": "preparing",
+      "event": "accept"
+    },
+    {
+      "from": "preparing",
+      "to": "active",
+      "event": "first_admission"
+    },
+    {
+      "from": "active",
+      "to": "active",
+      "event": "extend_24h"
+    },
+    {
+      "from": "active",
+      "to": "expired",
+      "event": "end_reached"
+    }
+  ]
+}

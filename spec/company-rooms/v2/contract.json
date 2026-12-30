@@ -1,0 +1,1477 @@
+{
+  "contract_id": "atum.company-rooms",
+  "version": 2,
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/audience.sequence.json",
+    "fixtures/begin-create-replay.response.json",
+    "fixtures/begin-create.request.json",
+    "fixtures/begin-create.response.json",
+    "fixtures/bind-audience-ahead.response.json",
+    "fixtures/bind.request.json",
+    "fixtures/bind.response.json",
+    "fixtures/client-manager-override.request.json",
+    "fixtures/controller-conflict.response.json",
+    "fixtures/controller-denied.response.json",
+    "fixtures/controller-limit.response.json",
+    "fixtures/controller-unavailable.response.json",
+    "fixtures/create-state-invalid.sequence.json",
+    "fixtures/create-state.sequence.json",
+    "fixtures/legacy-room-create.json",
+    "fixtures/plan-audience-ahead.response.json",
+    "fixtures/plan-cos-joined.response.json",
+    "fixtures/plan-overflow.response.json",
+    "fixtures/plan-ready-stale.response.json",
+    "fixtures/plan-reconciled-ahead.response.json",
+    "fixtures/plan.request.json",
+    "fixtures/plan.response.json",
+    "fixtures/projection.sequence.json",
+    "fixtures/reconciled-ahead.response.json",
+    "fixtures/reconciled-cos-joined.request.json",
+    "fixtures/reconciled.request.json",
+    "fixtures/reconciled.response.json",
+    "fixtures/room-create-human-power.json",
+    "fixtures/room-create.json",
+    "fixtures/unbound-with-room.response.json"
+  ],
+  "row": "D-TS TS-1 controller contract prerequisite",
+  "base": {
+    "contract": "atum.company-rooms/1",
+    "path": "spec/company-rooms/v1/README.md",
+    "sha256": "f4fec39f0e6d2128ce73db8561ad5c7b8a5e3517efeae8c3fac0f7f4f42f656d"
+  },
+  "providers": [
+    "Atum platform company authority"
+  ],
+  "consumers": [
+    "Atum operated shared SDK room manager"
+  ],
+  "route": "POST /api/matrix/v1/cloud/controller/company-rooms",
+  "manager": {
+    "decision": "M2",
+    "model": "shared_sdk_manager",
+    "singleton": true,
+    "cos_reservation_only": true,
+    "company_ai": false
+  },
+  "capacity": {
+    "members": 100,
+    "mas_resolution_concurrency": 8,
+    "overflow": "503 refuse_never_truncate",
+    "quota": "429 with Retry-After"
+  },
+  "error_statuses": {
+    "400": "invalid",
+    "403": "denied_or_stale",
+    "404": "not_found",
+    "409": "conflict",
+    "429": "limit",
+    "503": "unavailable"
+  },
+  "migrations": {
+    "0174": "re-authored audience epoch, reconciled Matrix-user map, and room controller v2 base",
+    "0195": "guarded service-authority convergence with no 0173 dependency",
+    "0196": "workspace removal and readmission",
+    "0197": "provisioning, projection, and manager assignment",
+    "0175": "deferred",
+    "0176": "retired"
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "min": 36,
+      "max": 36,
+      "pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+    },
+    "room_id": {
+      "type": "string",
+      "min": 4,
+      "max": 512,
+      "pattern": "![!-9;-~]{1,255}:[!-~]{1,255}"
+    },
+    "user_id": {
+      "type": "string",
+      "min": 4,
+      "max": 512,
+      "pattern": "@[!-9;-~]{1,255}:[!-~]{1,255}"
+    },
+    "generation": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "counter": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "digest": {
+      "type": "string",
+      "min": 64,
+      "max": 64,
+      "pattern": "[0-9a-f]{64}"
+    },
+    "display_name": {
+      "type": "string",
+      "min": 1,
+      "max": 120,
+      "pattern": "[ -~]{1,120}"
+    },
+    "member_binding": {
+      "type": "object",
+      "required": {
+        "principal": {
+          "ref": "uuid"
+        },
+        "userId": {
+          "ref": "user_id"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "member_bindings": {
+      "type": "array",
+      "items": {
+        "ref": "member_binding"
+      },
+      "min": 0,
+      "max": 100,
+      "unique": true
+    },
+    "plan_input": {
+      "type": "object",
+      "required": {
+        "operation": {
+          "const": "plan"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "plan_request": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "companyId": {
+          "ref": "uuid"
+        },
+        "projectId": {
+          "ref": "uuid"
+        },
+        "input": {
+          "ref": "plan_input"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "room_plan_unbound": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "companyId": {
+          "ref": "uuid"
+        },
+        "projectId": {
+          "ref": "uuid"
+        },
+        "attemptId": {
+          "ref": "uuid"
+        },
+        "provisioningGeneration": {
+          "ref": "generation"
+        },
+        "authorityGeneration": {
+          "ref": "generation"
+        },
+        "audienceEpoch": {
+          "ref": "generation"
+        },
+        "managerAssignmentEpoch": {
+          "ref": "generation"
+        },
+        "state": {
+          "enum": [
+            "not_provisioned",
+            "provisioning",
+            "failed"
+          ]
+        },
+        "displayName": {
+          "ref": "display_name"
+        },
+        "managerUserId": {
+          "ref": "user_id"
+        },
+        "reservedCosPrincipal": {
+          "ref": "uuid"
+        },
+        "reservedCosUserId": {
+          "ref": "user_id"
+        },
+        "cosJoined": {
+          "const": false
+        },
+        "createState": {
+          "enum": [
+            "new",
+            "unknown"
+          ]
+        },
+        "roomId": {
+          "const": null
+        },
+        "reconciledAuthorityGeneration": {
+          "ref": "counter"
+        },
+        "reconciledAudienceEpoch": {
+          "ref": "counter"
+        },
+        "members": {
+          "ref": "member_bindings"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "room_plan_bound": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "companyId": {
+          "ref": "uuid"
+        },
+        "projectId": {
+          "ref": "uuid"
+        },
+        "attemptId": {
+          "ref": "uuid"
+        },
+        "provisioningGeneration": {
+          "ref": "generation"
+        },
+        "authorityGeneration": {
+          "ref": "generation"
+        },
+        "audienceEpoch": {
+          "ref": "generation"
+        },
+        "managerAssignmentEpoch": {
+          "ref": "generation"
+        },
+        "state": {
+          "enum": [
+            "reconciling",
+            "ready"
+          ]
+        },
+        "displayName": {
+          "ref": "display_name"
+        },
+        "managerUserId": {
+          "ref": "user_id"
+        },
+        "reservedCosPrincipal": {
+          "ref": "uuid"
+        },
+        "reservedCosUserId": {
+          "ref": "user_id"
+        },
+        "cosJoined": {
+          "const": false
+        },
+        "createState": {
+          "const": "bound"
+        },
+        "roomId": {
+          "ref": "room_id"
+        },
+        "reconciledAuthorityGeneration": {
+          "ref": "counter"
+        },
+        "reconciledAudienceEpoch": {
+          "ref": "counter"
+        },
+        "members": {
+          "ref": "member_bindings"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "room_plan": {
+      "anyOf": [
+        {
+          "ref": "room_plan_unbound"
+        },
+        {
+          "ref": "room_plan_bound"
+        }
+      ]
+    },
+    "begin_create_input": {
+      "type": "object",
+      "required": {
+        "operation": {
+          "const": "begin-create"
+        },
+        "attemptId": {
+          "ref": "uuid"
+        },
+        "provisioningGeneration": {
+          "ref": "generation"
+        },
+        "authorityGeneration": {
+          "ref": "generation"
+        },
+        "audienceEpoch": {
+          "ref": "generation"
+        },
+        "managerAssignmentEpoch": {
+          "ref": "generation"
+        },
+        "holderId": {
+          "ref": "uuid"
+        },
+        "leaseToken": {
+          "ref": "lease_token"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "begin_create_request": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "companyId": {
+          "ref": "uuid"
+        },
+        "projectId": {
+          "ref": "uuid"
+        },
+        "input": {
+          "ref": "begin_create_input"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "begin_create_unbound_response": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "companyId": {
+          "ref": "uuid"
+        },
+        "projectId": {
+          "ref": "uuid"
+        },
+        "attemptId": {
+          "ref": "uuid"
+        },
+        "provisioningGeneration": {
+          "ref": "generation"
+        },
+        "authorityGeneration": {
+          "ref": "generation"
+        },
+        "audienceEpoch": {
+          "ref": "generation"
+        },
+        "managerAssignmentEpoch": {
+          "ref": "generation"
+        },
+        "createAllowed": {
+          "type": "boolean"
+        },
+        "createState": {
+          "const": "unknown"
+        },
+        "roomId": {
+          "const": null
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "begin_create_bound_response": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "companyId": {
+          "ref": "uuid"
+        },
+        "projectId": {
+          "ref": "uuid"
+        },
+        "attemptId": {
+          "ref": "uuid"
+        },
+        "provisioningGeneration": {
+          "ref": "generation"
+        },
+        "authorityGeneration": {
+          "ref": "generation"
+        },
+        "audienceEpoch": {
+          "ref": "generation"
+        },
+        "managerAssignmentEpoch": {
+          "ref": "generation"
+        },
+        "createAllowed": {
+          "const": false
+        },
+        "createState": {
+          "const": "bound"
+        },
+        "roomId": {
+          "ref": "room_id"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "begin_create_response": {
+      "anyOf": [
+        {
+          "ref": "begin_create_unbound_response"
+        },
+        {
+          "ref": "begin_create_bound_response"
+        }
+      ]
+    },
+    "bind_input": {
+      "type": "object",
+      "required": {
+        "operation": {
+          "const": "bind"
+        },
+        "attemptId": {
+          "ref": "uuid"
+        },
+        "provisioningGeneration": {
+          "ref": "generation"
+        },
+        "authorityGeneration": {
+          "ref": "generation"
+        },
+        "audienceEpoch": {
+          "ref": "generation"
+        },
+        "managerAssignmentEpoch": {
+          "ref": "generation"
+        },
+        "holderId": {
+          "ref": "uuid"
+        },
+        "leaseToken": {
+          "ref": "lease_token"
+        },
+        "roomId": {
+          "ref": "room_id"
+        },
+        "roomCreateDigest": {
+          "ref": "digest"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "bind_request": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "companyId": {
+          "ref": "uuid"
+        },
+        "projectId": {
+          "ref": "uuid"
+        },
+        "input": {
+          "ref": "bind_input"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "reconciled_input": {
+      "type": "object",
+      "required": {
+        "operation": {
+          "const": "reconciled"
+        },
+        "attemptId": {
+          "ref": "uuid"
+        },
+        "provisioningGeneration": {
+          "ref": "generation"
+        },
+        "authorityGeneration": {
+          "ref": "generation"
+        },
+        "audienceEpoch": {
+          "ref": "generation"
+        },
+        "managerAssignmentEpoch": {
+          "ref": "generation"
+        },
+        "holderId": {
+          "ref": "uuid"
+        },
+        "leaseToken": {
+          "ref": "lease_token"
+        },
+        "roomId": {
+          "ref": "room_id"
+        },
+        "memberBindings": {
+          "ref": "member_bindings"
+        },
+        "roomStateDigest": {
+          "ref": "digest"
+        },
+        "encryptionAudienceDigest": {
+          "ref": "digest"
+        },
+        "roomPolicyVerified": {
+          "const": true
+        },
+        "futureAudienceVerified": {
+          "const": true
+        },
+        "cosJoined": {
+          "const": false
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "reconciled_request": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "companyId": {
+          "ref": "uuid"
+        },
+        "projectId": {
+          "ref": "uuid"
+        },
+        "input": {
+          "ref": "reconciled_input"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "room_create": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "eventType": {
+          "const": "io.atum.company_project.v2"
+        },
+        "roomVersion": {
+          "const": 11
+        },
+        "companyId": {
+          "ref": "uuid"
+        },
+        "projectId": {
+          "ref": "uuid"
+        },
+        "managerUserId": {
+          "ref": "user_id"
+        },
+        "reservedCosPrincipal": {
+          "ref": "uuid"
+        },
+        "reservedCosUserId": {
+          "ref": "user_id"
+        },
+        "managerModel": {
+          "const": "shared_sdk_manager"
+        },
+        "encryption": {
+          "const": "m.megolm.v1.aes-sha2"
+        },
+        "historyVisibility": {
+          "const": "joined"
+        },
+        "joinRule": {
+          "const": "invite"
+        },
+        "guestsAllowed": {
+          "const": false
+        },
+        "cosJoined": {
+          "const": false
+        },
+        "powerLevels": {
+          "type": "object",
+          "required": {
+            "manager": {
+              "const": 100
+            },
+            "human": {
+              "const": 0
+            },
+            "cos": {
+              "const": 0
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "lease_token": {
+      "type": "string",
+      "min": 32,
+      "max": 512,
+      "pattern": "[A-Za-z0-9_-]{32,512}"
+    },
+    "error_headers": {
+      "type": "object",
+      "required": {
+        "cacheControl": {
+          "const": "no-store"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "limit_headers": {
+      "type": "object",
+      "required": {
+        "cacheControl": {
+          "const": "no-store"
+        },
+        "retryAfterSeconds": {
+          "type": "integer",
+          "min": 1,
+          "max": 86400
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_body_400": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "error": {
+          "const": "matrix_invalid"
+        },
+        "details": {
+          "type": "object",
+          "required": {
+            "reason": {
+              "enum": [
+                "invalid_request"
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_body_403": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "error": {
+          "const": "matrix_denied"
+        },
+        "details": {
+          "type": "object",
+          "required": {
+            "reason": {
+              "enum": [
+                "stale_fence",
+                "not_lease_holder",
+                "authority_changed"
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_body_404": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "error": {
+          "const": "matrix_not_found"
+        },
+        "details": {
+          "type": "object",
+          "required": {
+            "reason": {
+              "enum": [
+                "not_found"
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_body_409": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "error": {
+          "const": "matrix_conflict"
+        },
+        "details": {
+          "type": "object",
+          "required": {
+            "reason": {
+              "enum": [
+                "changed_replay",
+                "binding_conflict"
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_body_429": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "error": {
+          "const": "matrix_limit"
+        },
+        "details": {
+          "type": "object",
+          "required": {
+            "reason": {
+              "enum": [
+                "quota_exceeded"
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_body_503": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "error": {
+          "const": "matrix_unavailable"
+        },
+        "details": {
+          "type": "object",
+          "required": {
+            "reason": {
+              "enum": [
+                "capacity_exceeded",
+                "provider_unavailable",
+                "create_unresolved"
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_response_400": {
+      "type": "object",
+      "required": {
+        "status": {
+          "const": 400
+        },
+        "headers": {
+          "ref": "error_headers"
+        },
+        "body": {
+          "ref": "error_body_400"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_response_403": {
+      "type": "object",
+      "required": {
+        "status": {
+          "const": 403
+        },
+        "headers": {
+          "ref": "error_headers"
+        },
+        "body": {
+          "ref": "error_body_403"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_response_404": {
+      "type": "object",
+      "required": {
+        "status": {
+          "const": 404
+        },
+        "headers": {
+          "ref": "error_headers"
+        },
+        "body": {
+          "ref": "error_body_404"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_response_409": {
+      "type": "object",
+      "required": {
+        "status": {
+          "const": 409
+        },
+        "headers": {
+          "ref": "error_headers"
+        },
+        "body": {
+          "ref": "error_body_409"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_response_429": {
+      "type": "object",
+      "required": {
+        "status": {
+          "const": 429
+        },
+        "headers": {
+          "ref": "limit_headers"
+        },
+        "body": {
+          "ref": "error_body_429"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "error_response_503": {
+      "type": "object",
+      "required": {
+        "status": {
+          "const": 503
+        },
+        "headers": {
+          "ref": "error_headers"
+        },
+        "body": {
+          "ref": "error_body_503"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "controller_error": {
+      "anyOf": [
+        {
+          "ref": "error_response_400"
+        },
+        {
+          "ref": "error_response_403"
+        },
+        {
+          "ref": "error_response_404"
+        },
+        {
+          "ref": "error_response_409"
+        },
+        {
+          "ref": "error_response_429"
+        },
+        {
+          "ref": "error_response_503"
+        }
+      ]
+    }
+  },
+  "directions": {
+    "controller_to_platform": {
+      "description": "Trusted controller sends an operation plus server-issued CAS observations; SQL remains authority.",
+      "forbidden_fields": [
+        "actor",
+        "owner",
+        "payer",
+        "managerUserId",
+        "reservedCosPrincipal",
+        "reservedCosUserId",
+        "controllerId",
+        "masSubject",
+        "sessionId",
+        "accessToken",
+        "refreshToken",
+        "*credential*",
+        "*private*key*",
+        "recoveryKey",
+        "sealed"
+      ]
+    },
+    "platform_to_controller": {
+      "description": "Bounded authority plan without service custody, sessions, or credentials.",
+      "forbidden_fields": [
+        "controllerId",
+        "masSubject",
+        "sessionId",
+        "*token*",
+        "*credential*",
+        "*private*key*",
+        "recoveryKey",
+        "sealed"
+      ]
+    },
+    "platform_to_matrix": {
+      "description": "Immutable room-create metadata emitted only by the shared SDK manager.",
+      "forbidden_fields": [
+        "controllerId",
+        "masSubject",
+        "sessionId",
+        "*token*",
+        "*credential*",
+        "*private*key*",
+        "recoveryKey",
+        "sealed"
+      ]
+    }
+  },
+  "messages": {
+    "plan.request": {
+      "direction": "controller_to_platform",
+      "schema": {
+        "ref": "plan_request"
+      }
+    },
+    "plan.response": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "ref": "room_plan"
+      }
+    },
+    "begin-create.request": {
+      "direction": "controller_to_platform",
+      "schema": {
+        "ref": "begin_create_request"
+      }
+    },
+    "begin-create.response": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "ref": "begin_create_response"
+      }
+    },
+    "bind.request": {
+      "direction": "controller_to_platform",
+      "schema": {
+        "ref": "bind_request"
+      }
+    },
+    "bind.response": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "ref": "room_plan"
+      }
+    },
+    "reconciled.request": {
+      "direction": "controller_to_platform",
+      "schema": {
+        "ref": "reconciled_request"
+      }
+    },
+    "reconciled.response": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "ref": "room_plan"
+      }
+    },
+    "room.create": {
+      "direction": "platform_to_matrix",
+      "schema": {
+        "ref": "room_create"
+      }
+    },
+    "error.response": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "ref": "controller_error"
+      }
+    }
+  },
+  "invariants": [
+    {
+      "id": "plan.reconciled_authority_not_ahead",
+      "message": "plan.response",
+      "op": "le",
+      "left": "reconciledAuthorityGeneration",
+      "right": [
+        "authorityGeneration"
+      ],
+      "offset": 0,
+      "required": true
+    },
+    {
+      "id": "plan.reconciled_audience_not_ahead",
+      "message": "plan.response",
+      "op": "le",
+      "left": "reconciledAudienceEpoch",
+      "right": [
+        "audienceEpoch"
+      ],
+      "offset": 0,
+      "required": true
+    },
+    {
+      "id": "plan.ready_authority_current",
+      "message": "plan.response",
+      "op": "same",
+      "left": "reconciledAuthorityGeneration",
+      "right": "authorityGeneration",
+      "when": {
+        "path": "state",
+        "equals": "ready"
+      },
+      "required": true
+    },
+    {
+      "id": "plan.ready_audience_current",
+      "message": "plan.response",
+      "op": "same",
+      "left": "reconciledAudienceEpoch",
+      "right": "audienceEpoch",
+      "when": {
+        "path": "state",
+        "equals": "ready"
+      },
+      "required": true
+    },
+    {
+      "id": "bind.reconciled_authority_not_ahead",
+      "message": "bind.response",
+      "op": "le",
+      "left": "reconciledAuthorityGeneration",
+      "right": [
+        "authorityGeneration"
+      ],
+      "offset": 0,
+      "required": true
+    },
+    {
+      "id": "bind.reconciled_audience_not_ahead",
+      "message": "bind.response",
+      "op": "le",
+      "left": "reconciledAudienceEpoch",
+      "right": [
+        "audienceEpoch"
+      ],
+      "offset": 0,
+      "required": true
+    },
+    {
+      "id": "bind.ready_authority_current",
+      "message": "bind.response",
+      "op": "same",
+      "left": "reconciledAuthorityGeneration",
+      "right": "authorityGeneration",
+      "when": {
+        "path": "state",
+        "equals": "ready"
+      },
+      "required": true
+    },
+    {
+      "id": "bind.ready_audience_current",
+      "message": "bind.response",
+      "op": "same",
+      "left": "reconciledAudienceEpoch",
+      "right": "audienceEpoch",
+      "when": {
+        "path": "state",
+        "equals": "ready"
+      },
+      "required": true
+    },
+    {
+      "id": "reconciled.reconciled_authority_not_ahead",
+      "message": "reconciled.response",
+      "op": "le",
+      "left": "reconciledAuthorityGeneration",
+      "right": [
+        "authorityGeneration"
+      ],
+      "offset": 0,
+      "required": true
+    },
+    {
+      "id": "reconciled.reconciled_audience_not_ahead",
+      "message": "reconciled.response",
+      "op": "le",
+      "left": "reconciledAudienceEpoch",
+      "right": [
+        "audienceEpoch"
+      ],
+      "offset": 0,
+      "required": true
+    },
+    {
+      "id": "reconciled.ready_authority_current",
+      "message": "reconciled.response",
+      "op": "same",
+      "left": "reconciledAuthorityGeneration",
+      "right": "authorityGeneration",
+      "when": {
+        "path": "state",
+        "equals": "ready"
+      },
+      "required": true
+    },
+    {
+      "id": "reconciled.ready_audience_current",
+      "message": "reconciled.response",
+      "op": "same",
+      "left": "reconciledAudienceEpoch",
+      "right": "audienceEpoch",
+      "when": {
+        "path": "state",
+        "equals": "ready"
+      },
+      "required": true
+    }
+  ],
+  "state_machines": {
+    "create_state": {
+      "states": [
+        "new",
+        "unknown",
+        "bound"
+      ],
+      "initial": [
+        "new"
+      ],
+      "terminal": [
+        "bound"
+      ],
+      "transitions": [
+        [
+          "new",
+          "unknown",
+          "begin"
+        ],
+        [
+          "unknown",
+          "unknown",
+          "replay_begin_false"
+        ],
+        [
+          "unknown",
+          "bound",
+          "bind_verified_room"
+        ]
+      ]
+    },
+    "audience": {
+      "states": [
+        "stale",
+        "reconciled"
+      ],
+      "initial": [
+        "stale"
+      ],
+      "terminal": [],
+      "transitions": [
+        [
+          "stale",
+          "reconciled",
+          "verified_exclusion_and_rotation"
+        ],
+        [
+          "reconciled",
+          "stale",
+          "authority_changed"
+        ]
+      ]
+    },
+    "projection": {
+      "states": [
+        "not_provisioned",
+        "provisioning",
+        "reconciling",
+        "ready",
+        "failed"
+      ],
+      "initial": [
+        "not_provisioned"
+      ],
+      "terminal": [],
+      "transitions": [
+        [
+          "not_provisioned",
+          "provisioning",
+          "start_same_attempt"
+        ],
+        [
+          "provisioning",
+          "reconciling",
+          "room_bound"
+        ],
+        [
+          "reconciling",
+          "ready",
+          "witness_current"
+        ],
+        [
+          "provisioning",
+          "failed",
+          "fail"
+        ],
+        [
+          "reconciling",
+          "failed",
+          "fail"
+        ],
+        [
+          "failed",
+          "provisioning",
+          "resume_same_attempt"
+        ],
+        [
+          "ready",
+          "reconciling",
+          "authority_changed"
+        ]
+      ]
+    }
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/plan.request.json",
+      "message": "plan.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/client-manager-override.request.json",
+      "message": "plan.request",
+      "expect": "reject",
+      "violation": "unknown_field"
+    },
+    {
+      "file": "fixtures/plan.response.json",
+      "message": "plan.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/plan-cos-joined.response.json",
+      "message": "plan.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/plan-overflow.response.json",
+      "message": "plan.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/plan-reconciled-ahead.response.json",
+      "message": "plan.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/unbound-with-room.response.json",
+      "message": "plan.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/begin-create.request.json",
+      "message": "begin-create.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/begin-create.response.json",
+      "message": "begin-create.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/begin-create-replay.response.json",
+      "message": "begin-create.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/bind.request.json",
+      "message": "bind.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/bind.response.json",
+      "message": "bind.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/reconciled.request.json",
+      "message": "reconciled.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/reconciled-cos-joined.request.json",
+      "message": "reconciled.request",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/reconciled.response.json",
+      "message": "reconciled.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/room-create.json",
+      "message": "room.create",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/room-create-human-power.json",
+      "message": "room.create",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/create-state.sequence.json",
+      "machine": "create_state",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/create-state-invalid.sequence.json",
+      "machine": "create_state",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/audience.sequence.json",
+      "machine": "audience",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/projection.sequence.json",
+      "machine": "projection",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/bind-audience-ahead.response.json",
+      "message": "bind.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/controller-conflict.response.json",
+      "message": "error.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/controller-denied.response.json",
+      "message": "error.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/controller-limit.response.json",
+      "message": "error.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/controller-unavailable.response.json",
+      "message": "error.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/legacy-room-create.json",
+      "message": "room.create",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/plan-audience-ahead.response.json",
+      "message": "plan.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/plan-ready-stale.response.json",
+      "message": "plan.response",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reconciled-ahead.response.json",
+      "message": "reconciled.response",
+      "expect": "reject",
+      "violation": "invariant"
+    }
+  ]
+}

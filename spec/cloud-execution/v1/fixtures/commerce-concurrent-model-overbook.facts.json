@@ -1,0 +1,14 @@
+{
+  "ceilingMicroProtons": 1000,
+  "alreadyChargedMicroProtons": 100,
+  "firstOutstandingMicroProtons": 400,
+  "secondOutstandingMicroProtons": 501,
+  "totalCommittedMicroProtons": 1001,
+  "availableComputeSeconds": 600,
+  "firstReservedComputeSeconds": 300,
+  "secondReservedComputeSeconds": 300,
+  "totalReservedComputeSeconds": 600,
+  "genericGatewayHolds": 0,
+  "modelAdmissionFinancialHolds": 1,
+  "computeTaskReservations": 2
+}

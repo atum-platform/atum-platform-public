@@ -1,0 +1,9 @@
+{
+  "steps": [
+    {
+      "from": "offered",
+      "to": "published_full",
+      "event": "publish_full"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "EVT-MAC-4C3B2A19-0F8E",
+  "saved": {
+    "title": "Optometrist appointment",
+    "start": "2026-12-24T03:00:00Z",
+    "end": "2026-12-24T03:45:00Z",
+    "all_day": false,
+    "location": "18 Nguyen Hue",
+    "notes": "Bring old prescription."
+  },
+  "destination": {
+    "name": "On My Mac",
+    "verified_personal": true
+  },
+  "confirmed": false
+}

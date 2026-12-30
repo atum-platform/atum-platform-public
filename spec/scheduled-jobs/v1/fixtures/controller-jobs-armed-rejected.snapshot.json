@@ -1,0 +1,86 @@
+{
+  "profile": "atum.controller-jobs/1",
+  "agentPrincipal": "22800000-0000-4000-8000-000000000004",
+  "legacyState": "clear",
+  "jobs": [
+    {
+      "jobId": "ar_22800000000040008000000000000005",
+      "definitionRevision": 3,
+      "definitionDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "nativeDefinition": {
+        "id": "ar_22800000000040008000000000000005",
+        "name": "Morning brief",
+        "prompt": "Summarize my priorities.",
+        "skills": [],
+        "skill": null,
+        "model": null,
+        "provider": null,
+        "base_url": null,
+        "script": null,
+        "no_agent": false,
+        "monitor_script": null,
+        "monitor_url": null,
+        "context_from": null,
+        "schedule": {
+          "kind": "cron",
+          "expr": "30 9 * * *",
+          "display": "daily at 09:30"
+        },
+        "schedule_display": "daily at 09:30",
+        "repeat": {
+          "times": null,
+          "completed": 0
+        },
+        "deliver": "origin",
+        "origin": {
+          "platform": "atum",
+          "kind": "managed_job",
+          "job_id": "ar_22800000000040008000000000000005"
+        },
+        "enabled_toolsets": null,
+        "workdir": null,
+        "attach_to_session": false,
+        "reasoning_effort": null,
+        "failure_deliver": null,
+        "interpreter": null
+      },
+      "atumExtension": {
+        "profile": "atum.managed-job-extension/1",
+        "source": {
+          "kind": "routine",
+          "routineId": "22800000-0000-4000-8000-000000000005"
+        },
+        "creator": {
+          "kind": "system",
+          "templateKey": "hoi_tham",
+          "originalHomeJobId": null
+        },
+        "routine": {
+          "schedule": {
+            "kind": "daily",
+            "hour": 9,
+            "minute": 30
+          },
+          "timezone": "America/New_York",
+          "notifications": true
+        },
+        "execution": {
+          "class": "agent_turn",
+          "budgetClass": "scheduled_occurrence",
+          "audiencePolicyRef": "agent-room/current",
+          "sourcePolicyRef": "agent-runtime/current"
+        }
+      },
+      "executionGeneration": 1,
+      "clockState": "armed",
+      "runtime": {
+        "enabled": true,
+        "state": "scheduled",
+        "scheduledNextRunAt": 1800000000000,
+        "manualRunAt": null,
+        "nextOccurrenceAt": 1800000000000,
+        "nextTrigger": "scheduled"
+      }
+    }
+  ]
+}

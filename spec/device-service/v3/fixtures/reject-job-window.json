@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "requestId": "44444444-4444-4444-8444-444444444444",
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "signer": "platform_controller",
+    "signerKeyId": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "sequence": 12,
+    "issuedAt": 1800000000000,
+    "expiresAt": 1800007200001,
+    "nonce": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "signature": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+  },
+  "binding": {
+    "ownerUserId": "@owner:atum.example",
+    "agentPrincipal": "11111111-1111-4111-8111-111111111111",
+    "computerId": "22222222-2222-4222-8222-222222222222"
+  },
+  "epochs": {
+    "enrollmentEpoch": 2,
+    "attachmentEpoch": 7,
+    "runtimeEpoch": 4
+  },
+  "jobId": "66666666-6666-4666-8666-666666666666",
+  "restartPolicy": "recover_if_checkpointable",
+  "checkpointable": true,
+  "authorityGrantId": "12121212-1212-4212-8212-121212121212",
+  "authorityExpiresAt": 1800007200000,
+  "capabilityRevision": 5
+}

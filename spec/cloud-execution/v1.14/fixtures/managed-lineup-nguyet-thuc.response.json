@@ -1,0 +1,30 @@
+{
+  "invocationId": "f9e4a7b6-1ca5-4d4e-9a7f-6b8c0d2e4f5a",
+  "state": "dispatched",
+  "expiresAt": 1791108000000,
+  "grants": {
+    "model": {
+      "token": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "expiresAt": 1791108000000,
+      "aliases": [
+        "nguyet-thuc"
+      ],
+      "alias": "nguyet-thuc",
+      "model": "nguyet-thuc",
+      "effort": "medium",
+      "policyDigest": "489e82bcce6008fd0cae824623b3e323bf7a8820a18e34bf8bab815f7999d7a0",
+      "contextBudget": 1000000,
+      "outputBudget": 16384,
+      "maxTurnMicroProtons": 10317213000,
+      "ceilingMicroProtons": 20000000000,
+      "funding": "trial"
+    }
+  },
+  "budget": {
+    "reservationId": "b1d3f5a7-c9e1-4b3d-8f5a-7c9e1b3d5fbd",
+    "funding": "trial",
+    "ceilingMicroProtons": 20000000000,
+    "computeSeconds": 7200,
+    "firstAdmission": false
+  }
+}

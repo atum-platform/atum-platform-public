@@ -1,0 +1,2485 @@
+{
+  "contract_id": "atum.cloud-execution",
+  "version": 2,
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/attachment.fence.accepted.json",
+    "fixtures/attachment.fence.stale.json",
+    "fixtures/attachment.revoke.sequence.json",
+    "fixtures/attachment.sequence.json",
+    "fixtures/browser.route.json",
+    "fixtures/computer.assignment.json",
+    "fixtures/credential.browser-session-exception.json",
+    "fixtures/credential.tmpfs.json",
+    "fixtures/erase.sequence.json",
+    "fixtures/installer.activation.json",
+    "fixtures/installer.reconcile.sequence.json",
+    "fixtures/installer.request.json",
+    "fixtures/installer.sequence.json",
+    "fixtures/mount.status.json",
+    "fixtures/recovery.record.json",
+    "fixtures/recovery.sequence.json",
+    "fixtures/reject-assignment-below-floor.json",
+    "fixtures/reject-attachment-accepted-attachment-epoch.json",
+    "fixtures/reject-attachment-accepted-runtime-epoch.json",
+    "fixtures/reject-attachment-accepted-without-lock.json",
+    "fixtures/reject-attachment-direct-detach.sequence.json",
+    "fixtures/reject-browser-public-endpoint.json",
+    "fixtures/reject-browser-session-retention.json",
+    "fixtures/reject-browser-session-unencrypted.json",
+    "fixtures/reject-capability-skips-revision.json",
+    "fixtures/reject-credential-ttl.json",
+    "fixtures/reject-erase-missing-browser-store.json",
+    "fixtures/reject-erase-skips-work.sequence.json",
+    "fixtures/reject-erase-window.json",
+    "fixtures/reject-erase-wrong-signer.json",
+    "fixtures/reject-idle-stop-active-job.json",
+    "fixtures/reject-idle-stop-too-early.json",
+    "fixtures/reject-installer-activated-null-layer.json",
+    "fixtures/reject-installer-egress.json",
+    "fixtures/reject-installer-host-root.json",
+    "fixtures/reject-installer-non-main.json",
+    "fixtures/reject-installer-not-atomic.json",
+    "fixtures/reject-installer-uncertain-direct-activate.sequence.json",
+    "fixtures/reject-installer-window.json",
+    "fixtures/reject-installer-wrong-signer.json",
+    "fixtures/reject-package-duplicate.json",
+    "fixtures/reject-provider-credential-on-disk.json",
+    "fixtures/reject-recovery-ready-too-early.sequence.json",
+    "fixtures/reject-recovery-skips-runtime-epoch.json",
+    "fixtures/reject-restore-browser-sessions.json",
+    "fixtures/reject-runtime-capability-window.json",
+    "fixtures/reject-runtime-capability-wrong-signer.json",
+    "fixtures/reject-runtime-host-loss-stays-awake.sequence.json",
+    "fixtures/reject-runtime-wake-window.json",
+    "fixtures/reject-runtime-wake-wrong-signer.json",
+    "fixtures/reject-watchdog-actions-out-of-order.json",
+    "fixtures/reject-watchdog-fenced-before-expiry.json",
+    "fixtures/reject-watchdog-release-after-terminate-failed.json",
+    "fixtures/reject-watchdog-valid-at-boundary.json",
+    "fixtures/reject-watchdog-valid-expired.json",
+    "fixtures/restore.record.json",
+    "fixtures/runtime.capability.refresh.json",
+    "fixtures/runtime.idle.stay-awake.json",
+    "fixtures/runtime.idle.stop.json",
+    "fixtures/runtime.sequence.json",
+    "fixtures/runtime.status.json",
+    "fixtures/runtime.wake.request.json",
+    "fixtures/storage.erase.receipt.json",
+    "fixtures/storage.erase.request.json",
+    "fixtures/watchdog.lease.fenced.json",
+    "fixtures/watchdog.lease.partial-fence.json",
+    "fixtures/watchdog.lease.valid.json"
+  ],
+  "require_reject_per_invariant": true,
+  "require_illegal_transition_per_machine": true,
+  "dependencies": [
+    {
+      "contract": "atum.device-service/3",
+      "path": "spec/device-service/v3",
+      "sha256": "3b91faa104672cf761b3109b653807c9ebc430dc9a695714b5e94972864bd513"
+    }
+  ],
+  "row": "Phase 1 persistent per-agent cloud computer host contract",
+  "idleStopMs": 900000,
+  "credentialMaxTtlMs": 7200000,
+  "retainedBrowserSessionIdleRetentionMs": 7776000000,
+  "architecture": {
+    "computer": "one stable deviceServiceId/computerId and one encrypted logical disk per agent; provider and volume class are descriptive placement fields",
+    "runtime": "one long-lived sandboxed container while awake; runtime name/isolation class are descriptive fields; no process-memory checkpoint",
+    "attachment": "platform CAS attachment epoch plus host lock; never two writers",
+    "persistence": "mounted working home is writable; sealed generations are immutable recovery checkpoints",
+    "credentials": "platform/provider/Matrix/Drive/connector credentials are turn/job-scoped, at most 2 hours, and tmpfs-only; retained encrypted browser sessions are the sole disk exception",
+    "deletion": "agent and account deletion erase the per-agent disk, every sealed checkpoint generation and snapshot, package layers, and retained-browser-session store before outcome=erased",
+    "restore": "browserSessionsOnRestore=excluded and freshBrowserSignInRequired=true; a later additive minor may add restored after an owner decision"
+  },
+  "signing": {
+    "inheritedFrom": "atum.device-service/3",
+    "domain": "atum.device-service.v3\\u0000",
+    "admission": "same pinned-key, commandId/nonce replay, owner/agent/computer binding and expiry rules as device-service/3",
+    "signers": {
+      "runtime.wake.request": [
+        "platform_controller"
+      ],
+      "runtime.capability.refresh": [
+        "platform_controller"
+      ],
+      "installer.request": [
+        "platform_controller"
+      ],
+      "storage.erase.request": [
+        "platform_controller"
+      ]
+    }
+  },
+  "compatibility": {
+    "minimumDeviceProtocol": 3,
+    "oldControllerMigratedAgent": "claim_denied",
+    "oldClient": "update_required"
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    },
+    "timestamp_ms": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "sha256_hex": {
+      "type": "string",
+      "pattern": "[0-9a-f]{64}"
+    },
+    "b64u_sha256": {
+      "type": "string",
+      "pattern": "[A-Za-z0-9_-]{43}"
+    },
+    "room_id": {
+      "type": "string",
+      "min": 2,
+      "max": 1024,
+      "pattern": "![!-~]+"
+    },
+    "event_id": {
+      "type": "string",
+      "min": 2,
+      "max": 1024,
+      "pattern": "[$][!-~]+"
+    },
+    "user_id": {
+      "type": "string",
+      "min": 4,
+      "max": 1024,
+      "pattern": "@[!-9;-~]+:[!-~]+"
+    },
+    "device_id": {
+      "type": "string",
+      "min": 1,
+      "max": 255,
+      "pattern": "[!-~]+"
+    },
+    "json_value": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additional": true
+        },
+        {
+          "type": "array",
+          "items": {
+            "ref": "json_value"
+          }
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "key_id": {
+      "type": "string",
+      "min": 43,
+      "max": 43,
+      "pattern": "[A-Za-z0-9_-]{43}"
+    },
+    "sig64": {
+      "type": "string",
+      "min": 86,
+      "max": 86,
+      "pattern": "[A-Za-z0-9_-]{86}"
+    },
+    "semver": {
+      "type": "string",
+      "min": 5,
+      "max": 64,
+      "pattern": "[0-9]+[.][0-9]+[.][0-9]+(?:[-+][A-Za-z0-9.-]+)?"
+    },
+    "epoch": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "sequence": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "owner_binding": {
+      "type": "object",
+      "required": {
+        "ownerUserId": {
+          "ref": "user_id"
+        },
+        "agentPrincipal": {
+          "ref": "uuid"
+        },
+        "computerId": {
+          "ref": "uuid"
+        }
+      }
+    },
+    "runtime_epochs": {
+      "type": "object",
+      "required": {
+        "enrollmentEpoch": {
+          "ref": "epoch"
+        },
+        "attachmentEpoch": {
+          "ref": "epoch"
+        },
+        "runtimeEpoch": {
+          "ref": "epoch"
+        }
+      }
+    },
+    "signed_meta": {
+      "type": "object",
+      "required": {
+        "requestId": {
+          "ref": "uuid"
+        },
+        "commandId": {
+          "ref": "uuid"
+        },
+        "signer": {
+          "enum": [
+            "platform_controller",
+            "cloud_workload",
+            "owner_client"
+          ]
+        },
+        "signerKeyId": {
+          "ref": "key_id"
+        },
+        "sequence": {
+          "ref": "sequence"
+        },
+        "issuedAt": {
+          "ref": "timestamp_ms"
+        },
+        "expiresAt": {
+          "ref": "timestamp_ms"
+        },
+        "nonce": {
+          "ref": "b64u_sha256"
+        },
+        "signature": {
+          "ref": "sig64"
+        }
+      }
+    },
+    "platform_meta": {
+      "type": "object",
+      "required": {
+        "requestId": {
+          "ref": "uuid"
+        },
+        "commandId": {
+          "ref": "uuid"
+        },
+        "signer": {
+          "const": "platform_controller"
+        },
+        "signerKeyId": {
+          "ref": "key_id"
+        },
+        "sequence": {
+          "ref": "sequence"
+        },
+        "issuedAt": {
+          "ref": "timestamp_ms"
+        },
+        "expiresAt": {
+          "ref": "timestamp_ms"
+        },
+        "nonce": {
+          "ref": "b64u_sha256"
+        },
+        "signature": {
+          "ref": "sig64"
+        }
+      }
+    },
+    "workload_meta": {
+      "type": "object",
+      "required": {
+        "requestId": {
+          "ref": "uuid"
+        },
+        "commandId": {
+          "ref": "uuid"
+        },
+        "signer": {
+          "const": "cloud_workload"
+        },
+        "signerKeyId": {
+          "ref": "key_id"
+        },
+        "sequence": {
+          "ref": "sequence"
+        },
+        "issuedAt": {
+          "ref": "timestamp_ms"
+        },
+        "expiresAt": {
+          "ref": "timestamp_ms"
+        },
+        "nonce": {
+          "ref": "b64u_sha256"
+        },
+        "signature": {
+          "ref": "sig64"
+        }
+      }
+    },
+    "optional_sha256": {
+      "anyOf": [
+        {
+          "ref": "sha256_hex"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "runtime_state": {
+      "enum": [
+        "asleep",
+        "waking",
+        "awake",
+        "busy",
+        "owner_controlling",
+        "draining",
+        "unavailable"
+      ]
+    },
+    "computer_assignment": {
+      "type": "object",
+      "required": {
+        "binding": {
+          "ref": "owner_binding"
+        },
+        "diskId": {
+          "ref": "uuid"
+        },
+        "imageId": {
+          "type": "string",
+          "min": 1,
+          "max": 255
+        },
+        "placementRevision": {
+          "ref": "epoch"
+        },
+        "selectedGeneration": {
+          "ref": "epoch"
+        },
+        "rollbackFloorGeneration": {
+          "ref": "epoch"
+        },
+        "minimumExecutorVersion": {
+          "ref": "semver"
+        },
+        "logicalDisk": {
+          "type": "object",
+          "required": {
+            "kind": {
+              "const": "encrypted_sparse_image"
+            },
+            "provider": {
+              "type": "string",
+              "min": 1,
+              "max": 128
+            },
+            "volumeClass": {
+              "type": "string",
+              "min": 1,
+              "max": 128
+            },
+            "onePerAgent": {
+              "const": true
+            }
+          }
+        },
+        "runtime": {
+          "type": "object",
+          "required": {
+            "name": {
+              "type": "string",
+              "min": 1,
+              "max": 128
+            },
+            "isolationClass": {
+              "type": "string",
+              "min": 1,
+              "max": 128
+            },
+            "sandboxed": {
+              "const": true
+            },
+            "longLivedWhileAwake": {
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    "wake_request": {
+      "type": "object",
+      "required": {
+        "meta": {
+          "ref": "platform_meta"
+        },
+        "binding": {
+          "ref": "owner_binding"
+        },
+        "expectedAttachmentEpoch": {
+          "ref": "epoch"
+        },
+        "reason": {
+          "enum": [
+            "turn",
+            "durable_job",
+            "owner_session",
+            "pending_sync"
+          ]
+        }
+      }
+    },
+    "runtime_status": {
+      "type": "object",
+      "required": {
+        "binding": {
+          "ref": "owner_binding"
+        },
+        "epochs": {
+          "ref": "runtime_epochs"
+        },
+        "state": {
+          "ref": "runtime_state"
+        },
+        "imageId": {
+          "type": "string",
+          "min": 1,
+          "max": 255
+        },
+        "executorVersion": {
+          "ref": "semver"
+        },
+        "capabilityRevision": {
+          "ref": "epoch"
+        },
+        "lastTransitionAt": {
+          "ref": "timestamp_ms"
+        }
+      }
+    },
+    "capability_refresh": {
+      "type": "object",
+      "required": {
+        "meta": {
+          "ref": "platform_meta"
+        },
+        "binding": {
+          "ref": "owner_binding"
+        },
+        "epochs": {
+          "ref": "runtime_epochs"
+        },
+        "previousRevision": {
+          "ref": "epoch"
+        },
+        "nextRevision": {
+          "ref": "epoch"
+        },
+        "minimumExecutorVersion": {
+          "ref": "semver"
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "terminal",
+              "files",
+              "browser",
+              "computer_use",
+              "durable_jobs",
+              "owner_watch",
+              "owner_control"
+            ]
+          },
+          "min": 1,
+          "max": 7,
+          "unique": true
+        }
+      }
+    },
+    "idle_decision": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "binding": {
+              "ref": "owner_binding"
+            },
+            "epochs": {
+              "ref": "runtime_epochs"
+            },
+            "decision": {
+              "const": "stay_awake"
+            },
+            "reason": {
+              "enum": [
+                "turn",
+                "owner_session",
+                "durable_job",
+                "pending_sync",
+                "idle_window"
+              ]
+            },
+            "observedAt": {
+              "ref": "timestamp_ms"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "binding": {
+              "ref": "owner_binding"
+            },
+            "epochs": {
+              "ref": "runtime_epochs"
+            },
+            "decision": {
+              "const": "stop"
+            },
+            "idleForMs": {
+              "type": "integer",
+              "min": 900000,
+              "max": 9007199254740991
+            },
+            "inhibitors": {
+              "type": "object",
+              "required": {
+                "turn": {
+                  "const": false
+                },
+                "ownerSession": {
+                  "const": false
+                },
+                "durableJob": {
+                  "const": false
+                },
+                "pendingSync": {
+                  "const": false
+                }
+              }
+            },
+            "observedAt": {
+              "ref": "timestamp_ms"
+            }
+          }
+        }
+      ]
+    },
+    "watchdog_status": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "binding": {
+              "ref": "owner_binding"
+            },
+            "epochs": {
+              "ref": "runtime_epochs"
+            },
+            "outcome": {
+              "const": "valid"
+            },
+            "leaseExpiresAt": {
+              "ref": "timestamp_ms"
+            },
+            "observedAt": {
+              "ref": "timestamp_ms"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "binding": {
+              "ref": "owner_binding"
+            },
+            "epochs": {
+              "ref": "runtime_epochs"
+            },
+            "outcome": {
+              "const": "fenced"
+            },
+            "leaseExpiresAt": {
+              "ref": "timestamp_ms"
+            },
+            "observedAt": {
+              "ref": "timestamp_ms"
+            },
+            "actions": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "object",
+                      "required": {
+                        "order": {
+                          "const": 1
+                        },
+                        "action": {
+                          "const": "stop_input"
+                        },
+                        "outcome": {
+                          "const": "completed"
+                        },
+                        "detail": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "min": 1,
+                              "max": 512
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": {
+                        "order": {
+                          "const": 2
+                        },
+                        "action": {
+                          "const": "remount_filesystem_read_only"
+                        },
+                        "outcome": {
+                          "const": "completed"
+                        },
+                        "detail": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "min": 1,
+                              "max": 512
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": {
+                        "order": {
+                          "const": 3
+                        },
+                        "action": {
+                          "const": "terminate_runtime"
+                        },
+                        "outcome": {
+                          "const": "completed"
+                        },
+                        "detail": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "min": 1,
+                              "max": 512
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": {
+                        "order": {
+                          "const": 4
+                        },
+                        "action": {
+                          "const": "release_host_lock"
+                        },
+                        "outcome": {
+                          "const": "completed"
+                        },
+                        "detail": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "min": 1,
+                              "max": 512
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ],
+                  "min": 4,
+                  "max": 4
+                },
+                {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "object",
+                      "required": {
+                        "order": {
+                          "const": 1
+                        },
+                        "action": {
+                          "const": "stop_input"
+                        },
+                        "outcome": {
+                          "enum": [
+                            "completed",
+                            "failed"
+                          ]
+                        },
+                        "detail": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "min": 1,
+                              "max": 512
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": {
+                        "order": {
+                          "const": 2
+                        },
+                        "action": {
+                          "const": "remount_filesystem_read_only"
+                        },
+                        "outcome": {
+                          "enum": [
+                            "completed",
+                            "failed"
+                          ]
+                        },
+                        "detail": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "min": 1,
+                              "max": 512
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": {
+                        "order": {
+                          "const": 3
+                        },
+                        "action": {
+                          "const": "terminate_runtime"
+                        },
+                        "outcome": {
+                          "enum": [
+                            "completed",
+                            "failed"
+                          ]
+                        },
+                        "detail": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "min": 1,
+                              "max": 512
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": {
+                        "order": {
+                          "const": 4
+                        },
+                        "action": {
+                          "const": "release_host_lock"
+                        },
+                        "outcome": {
+                          "const": "failed"
+                        },
+                        "detail": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "min": 1,
+                              "max": 512
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ],
+                  "min": 4,
+                  "max": 4
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "mount_status": {
+      "type": "object",
+      "required": {
+        "binding": {
+          "ref": "owner_binding"
+        },
+        "epochs": {
+          "ref": "runtime_epochs"
+        },
+        "diskId": {
+          "ref": "uuid"
+        },
+        "mountId": {
+          "ref": "uuid"
+        },
+        "mountPath": {
+          "const": "/home/atum"
+        },
+        "mode": {
+          "const": "read_write"
+        },
+        "encrypted": {
+          "const": true
+        },
+        "backingProvider": {
+          "type": "string",
+          "min": 1,
+          "max": 128
+        },
+        "backingClass": {
+          "type": "string",
+          "min": 1,
+          "max": 128
+        }
+      }
+    },
+    "attachment_fence": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "binding": {
+              "ref": "owner_binding"
+            },
+            "hostId": {
+              "type": "string",
+              "min": 1,
+              "max": 255
+            },
+            "expectedAttachmentEpoch": {
+              "ref": "epoch"
+            },
+            "currentAttachmentEpoch": {
+              "ref": "epoch"
+            },
+            "expectedRuntimeEpoch": {
+              "ref": "epoch"
+            },
+            "currentRuntimeEpoch": {
+              "ref": "epoch"
+            },
+            "hostLockHeld": {
+              "const": true
+            },
+            "outcome": {
+              "const": "accepted"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "binding": {
+              "ref": "owner_binding"
+            },
+            "hostId": {
+              "type": "string",
+              "min": 1,
+              "max": 255
+            },
+            "expectedAttachmentEpoch": {
+              "ref": "epoch"
+            },
+            "currentAttachmentEpoch": {
+              "ref": "epoch"
+            },
+            "expectedRuntimeEpoch": {
+              "ref": "epoch"
+            },
+            "currentRuntimeEpoch": {
+              "ref": "epoch"
+            },
+            "hostLockHeld": {
+              "type": "boolean"
+            },
+            "outcome": {
+              "const": "fenced"
+            }
+          }
+        }
+      ]
+    },
+    "recovery_record": {
+      "type": "object",
+      "required": {
+        "binding": {
+          "ref": "owner_binding"
+        },
+        "previousRuntimeEpoch": {
+          "ref": "epoch"
+        },
+        "runtimeEpoch": {
+          "ref": "epoch"
+        },
+        "attachmentEpoch": {
+          "ref": "epoch"
+        },
+        "phase": {
+          "enum": [
+            "detected",
+            "fenced",
+            "mount_verified",
+            "jobs_reconciled",
+            "ready",
+            "failed"
+          ]
+        },
+        "jobDisposition": {
+          "enum": [
+            "none",
+            "recovering",
+            "waiting_authority",
+            "uncertain"
+          ]
+        },
+        "checkpointGeneration": {
+          "anyOf": [
+            {
+              "ref": "epoch"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "installer_request": {
+      "type": "object",
+      "required": {
+        "meta": {
+          "ref": "platform_meta"
+        },
+        "binding": {
+          "ref": "owner_binding"
+        },
+        "epochs": {
+          "ref": "runtime_epochs"
+        },
+        "installerId": {
+          "ref": "uuid"
+        },
+        "distribution": {
+          "const": "debian"
+        },
+        "release": {
+          "type": "string",
+          "min": 1,
+          "max": 64,
+          "pattern": "[a-z0-9][a-z0-9.-]*"
+        },
+        "suite": {
+          "const": "main"
+        },
+        "repositorySignature": {
+          "type": "object",
+          "required": {
+            "scheme": {
+              "enum": [
+                "openpgp",
+                "sigstore"
+              ]
+            },
+            "keyId": {
+              "type": "string",
+              "min": 8,
+              "max": 256
+            },
+            "verified": {
+              "const": true
+            },
+            "provenanceUrl": {
+              "type": "string",
+              "min": 8,
+              "max": 1024
+            }
+          }
+        },
+        "packages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "min": 1,
+            "max": 128,
+            "pattern": "[a-z0-9][a-z0-9+.-]*"
+          },
+          "min": 1,
+          "max": 64,
+          "unique": true
+        },
+        "execution": {
+          "type": "object",
+          "required": {
+            "staged": {
+              "const": true
+            },
+            "guestRootOnly": {
+              "const": true
+            },
+            "egress": {
+              "const": "approved_proxy"
+            },
+            "hostRoot": {
+              "const": false
+            }
+          }
+        }
+      }
+    },
+    "installer_activation": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "requestId": {
+              "ref": "uuid"
+            },
+            "commandId": {
+              "ref": "uuid"
+            },
+            "binding": {
+              "ref": "owner_binding"
+            },
+            "epochs": {
+              "ref": "runtime_epochs"
+            },
+            "installerId": {
+              "ref": "uuid"
+            },
+            "outcome": {
+              "const": "activated"
+            },
+            "layerId": {
+              "ref": "sha256_hex"
+            },
+            "provenance": {
+              "type": "object",
+              "required": {
+                "repository": {
+                  "const": "debian_main"
+                },
+                "manifestSha256": {
+                  "ref": "sha256_hex"
+                },
+                "activatedAtomically": {
+                  "const": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "requestId": {
+              "ref": "uuid"
+            },
+            "commandId": {
+              "ref": "uuid"
+            },
+            "binding": {
+              "ref": "owner_binding"
+            },
+            "epochs": {
+              "ref": "runtime_epochs"
+            },
+            "installerId": {
+              "ref": "uuid"
+            },
+            "outcome": {
+              "enum": [
+                "refused",
+                "failed_no_effect",
+                "uncertain"
+              ]
+            },
+            "layerId": {
+              "anyOf": [
+                {
+                  "ref": "sha256_hex"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "provenance": {
+              "type": "object",
+              "required": {
+                "repository": {
+                  "const": "debian_main"
+                },
+                "manifestSha256": {
+                  "ref": "sha256_hex"
+                },
+                "activatedAtomically": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "credential_placement": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "binding": {
+              "ref": "owner_binding"
+            },
+            "epochs": {
+              "ref": "runtime_epochs"
+            },
+            "kind": {
+              "enum": [
+                "platform",
+                "provider",
+                "matrix",
+                "drive",
+                "connector"
+              ]
+            },
+            "medium": {
+              "const": "tmpfs"
+            },
+            "durable": {
+              "const": false
+            },
+            "injectedBy": {
+              "const": "control_seam"
+            },
+            "authorityScope": {
+              "type": "object",
+              "required": {
+                "kind": {
+                  "enum": [
+                    "turn",
+                    "job"
+                  ]
+                },
+                "id": {
+                  "ref": "uuid"
+                }
+              }
+            },
+            "issuedAt": {
+              "ref": "timestamp_ms"
+            },
+            "expiresAt": {
+              "ref": "timestamp_ms"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "binding": {
+              "ref": "owner_binding"
+            },
+            "epochs": {
+              "ref": "runtime_epochs"
+            },
+            "kind": {
+              "const": "browser_session"
+            },
+            "medium": {
+              "const": "encrypted_logical_disk"
+            },
+            "durable": {
+              "const": true
+            },
+            "exception": {
+              "const": "retained_browser_session"
+            },
+            "lastUsedAt": {
+              "ref": "timestamp_ms"
+            },
+            "expiresAt": {
+              "ref": "timestamp_ms"
+            },
+            "encryption": {
+              "type": "object",
+              "required": {
+                "atRest": {
+                  "const": true
+                },
+                "scopedToComputer": {
+                  "const": true
+                },
+                "eraseOnAgentDeletion": {
+                  "const": true
+                },
+                "eraseOnAccountDeletion": {
+                  "const": true
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "erase_request": {
+      "type": "object",
+      "required": {
+        "meta": {
+          "ref": "platform_meta"
+        },
+        "binding": {
+          "ref": "owner_binding"
+        },
+        "scope": {
+          "enum": [
+            "agent_deletion",
+            "account_deletion"
+          ]
+        },
+        "expectedPlacementRevision": {
+          "ref": "epoch"
+        }
+      }
+    },
+    "erase_receipt": {
+      "type": "object",
+      "required": {
+        "requestId": {
+          "ref": "uuid"
+        },
+        "commandId": {
+          "ref": "uuid"
+        },
+        "binding": {
+          "ref": "owner_binding"
+        },
+        "scope": {
+          "enum": [
+            "agent_deletion",
+            "account_deletion"
+          ]
+        },
+        "outcome": {
+          "const": "erased"
+        },
+        "steps": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "required": {
+                "scope": {
+                  "const": "per_agent_disk"
+                },
+                "outcome": {
+                  "const": "erased"
+                },
+                "erasedAt": {
+                  "ref": "timestamp_ms"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": {
+                "scope": {
+                  "const": "all_sealed_checkpoint_generations"
+                },
+                "outcome": {
+                  "const": "erased"
+                },
+                "erasedAt": {
+                  "ref": "timestamp_ms"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": {
+                "scope": {
+                  "const": "all_snapshots"
+                },
+                "outcome": {
+                  "const": "erased"
+                },
+                "erasedAt": {
+                  "ref": "timestamp_ms"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": {
+                "scope": {
+                  "const": "package_layers"
+                },
+                "outcome": {
+                  "const": "erased"
+                },
+                "erasedAt": {
+                  "ref": "timestamp_ms"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": {
+                "scope": {
+                  "const": "retained_browser_session_store"
+                },
+                "outcome": {
+                  "const": "erased"
+                },
+                "erasedAt": {
+                  "ref": "timestamp_ms"
+                }
+              }
+            }
+          ],
+          "min": 5,
+          "max": 5
+        }
+      }
+    },
+    "restore_record": {
+      "type": "object",
+      "required": {
+        "binding": {
+          "ref": "owner_binding"
+        },
+        "sourceSnapshotId": {
+          "ref": "uuid"
+        },
+        "restoredGeneration": {
+          "ref": "epoch"
+        },
+        "browserSessionsOnRestore": {
+          "enum": [
+            "excluded"
+          ]
+        },
+        "freshBrowserSignInRequired": {
+          "const": true
+        }
+      }
+    },
+    "browser_route": {
+      "type": "object",
+      "required": {
+        "binding": {
+          "ref": "owner_binding"
+        },
+        "epochs": {
+          "ref": "runtime_epochs"
+        },
+        "browser": {
+          "const": "chromium"
+        },
+        "display": {
+          "const": "private_xvfb"
+        },
+        "transport": {
+          "const": "authenticated_device_hub_tunnel"
+        },
+        "publicEndpoint": {
+          "const": false
+        },
+        "targetResolver": {
+          "const": "shared_terminal_files_browser_computer_use"
+        }
+      }
+    }
+  },
+  "directions": {
+    "cloud_workload_enrollment": {
+      "forbidden_fields": [
+        "ownerUserId",
+        "accessToken",
+        "refreshToken",
+        "privateKey",
+        "leaseToken"
+      ]
+    },
+    "cloud_workload_to_registry": {
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "privateKey",
+        "leaseToken"
+      ]
+    },
+    "controller_to_computer": {
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "privateKey",
+        "leaseToken",
+        "credential",
+        "modelGrant",
+        "grantToken"
+      ]
+    },
+    "computer_to_controller": {
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "privateKey",
+        "leaseToken",
+        "credential",
+        "modelGrant",
+        "grantToken"
+      ]
+    },
+    "owner_to_controller": {
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "privateKey",
+        "leaseToken",
+        "credential",
+        "modelGrant",
+        "grantToken"
+      ]
+    },
+    "platform_internal": {
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "privateKey",
+        "leaseToken",
+        "credential",
+        "modelGrant",
+        "grantToken"
+      ]
+    },
+    "conformance": {
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "privateKey",
+        "leaseToken"
+      ]
+    }
+  },
+  "messages": {
+    "computer.assignment": {
+      "direction": "platform_internal",
+      "schema": {
+        "ref": "computer_assignment"
+      }
+    },
+    "runtime.wake.request": {
+      "direction": "controller_to_computer",
+      "schema": {
+        "ref": "wake_request"
+      }
+    },
+    "runtime.status": {
+      "direction": "computer_to_controller",
+      "schema": {
+        "ref": "runtime_status"
+      }
+    },
+    "runtime.capability.refresh": {
+      "direction": "controller_to_computer",
+      "schema": {
+        "ref": "capability_refresh"
+      }
+    },
+    "runtime.idle.decision": {
+      "direction": "platform_internal",
+      "schema": {
+        "ref": "idle_decision"
+      }
+    },
+    "watchdog.lease.status": {
+      "direction": "computer_to_controller",
+      "schema": {
+        "ref": "watchdog_status"
+      }
+    },
+    "mount.status": {
+      "direction": "computer_to_controller",
+      "schema": {
+        "ref": "mount_status"
+      }
+    },
+    "attachment.fence": {
+      "direction": "platform_internal",
+      "schema": {
+        "ref": "attachment_fence"
+      }
+    },
+    "recovery.record": {
+      "direction": "platform_internal",
+      "schema": {
+        "ref": "recovery_record"
+      }
+    },
+    "installer.request": {
+      "direction": "controller_to_computer",
+      "schema": {
+        "ref": "installer_request"
+      }
+    },
+    "installer.activation": {
+      "direction": "computer_to_controller",
+      "schema": {
+        "ref": "installer_activation"
+      }
+    },
+    "credential.placement": {
+      "direction": "platform_internal",
+      "schema": {
+        "ref": "credential_placement"
+      }
+    },
+    "browser.route": {
+      "direction": "platform_internal",
+      "schema": {
+        "ref": "browser_route"
+      }
+    },
+    "storage.erase.request": {
+      "direction": "platform_internal",
+      "schema": {
+        "ref": "erase_request"
+      }
+    },
+    "storage.erase.receipt": {
+      "direction": "platform_internal",
+      "schema": {
+        "ref": "erase_receipt"
+      }
+    },
+    "restore.record": {
+      "direction": "platform_internal",
+      "schema": {
+        "ref": "restore_record"
+      }
+    }
+  },
+  "invariants": [
+    {
+      "id": "assignment.selected_at_or_above_floor",
+      "message": "computer.assignment",
+      "op": "le",
+      "left": "rollbackFloorGeneration",
+      "right": [
+        "selectedGeneration"
+      ],
+      "required": true
+    },
+    {
+      "id": "runtime.wake.expires_within_limit",
+      "message": "runtime.wake.request",
+      "op": "le",
+      "left": "meta.expiresAt",
+      "right": [
+        "meta.issuedAt"
+      ],
+      "required": true,
+      "offset": 7200000
+    },
+    {
+      "id": "runtime.capability.expires_within_limit",
+      "message": "runtime.capability.refresh",
+      "op": "le",
+      "left": "meta.expiresAt",
+      "right": [
+        "meta.issuedAt"
+      ],
+      "required": true,
+      "offset": 7200000
+    },
+    {
+      "id": "installer.request.expires_within_limit",
+      "message": "installer.request",
+      "op": "le",
+      "left": "meta.expiresAt",
+      "right": [
+        "meta.issuedAt"
+      ],
+      "required": true,
+      "offset": 7200000
+    },
+    {
+      "id": "storage.erase.expires_within_limit",
+      "message": "storage.erase.request",
+      "op": "le",
+      "left": "meta.expiresAt",
+      "right": [
+        "meta.issuedAt"
+      ],
+      "required": true,
+      "offset": 7200000
+    },
+    {
+      "id": "capability_revision.advances",
+      "message": "runtime.capability.refresh",
+      "op": "eq",
+      "left": "nextRevision",
+      "right": [
+        "previousRevision"
+      ],
+      "required": true,
+      "offset": 1
+    },
+    {
+      "id": "watchdog.valid_before_expiry",
+      "message": "watchdog.lease.status",
+      "op": "le",
+      "left": "observedAt",
+      "right": [
+        "leaseExpiresAt"
+      ],
+      "required": true,
+      "offset": -1,
+      "when": {
+        "path": "outcome",
+        "equals": "valid"
+      }
+    },
+    {
+      "id": "watchdog.fenced_expired",
+      "message": "watchdog.lease.status",
+      "op": "le",
+      "left": "leaseExpiresAt",
+      "right": [
+        "observedAt"
+      ],
+      "required": true,
+      "when": {
+        "path": "outcome",
+        "equals": "fenced"
+      }
+    },
+    {
+      "id": "attachment.accepted_attachment_epoch",
+      "message": "attachment.fence",
+      "op": "same",
+      "left": "expectedAttachmentEpoch",
+      "right": "currentAttachmentEpoch",
+      "required": true,
+      "when": {
+        "path": "outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "attachment.accepted_runtime_epoch",
+      "message": "attachment.fence",
+      "op": "same",
+      "left": "expectedRuntimeEpoch",
+      "right": "currentRuntimeEpoch",
+      "required": true,
+      "when": {
+        "path": "outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "recovery.runtime_epoch_advances",
+      "message": "recovery.record",
+      "op": "eq",
+      "left": "runtimeEpoch",
+      "right": [
+        "previousRuntimeEpoch"
+      ],
+      "required": true,
+      "offset": 1
+    },
+    {
+      "id": "credential.expires_within_scope",
+      "message": "credential.placement",
+      "op": "le",
+      "left": "expiresAt",
+      "right": [
+        "issuedAt"
+      ],
+      "required": true,
+      "offset": 7200000,
+      "when": {
+        "path": "medium",
+        "equals": "tmpfs"
+      }
+    },
+    {
+      "id": "browser_session.expires_after_idle_bound",
+      "message": "credential.placement",
+      "op": "le",
+      "left": "expiresAt",
+      "right": [
+        "lastUsedAt"
+      ],
+      "required": true,
+      "offset": 7776000000,
+      "when": {
+        "path": "kind",
+        "equals": "browser_session"
+      }
+    }
+  ],
+  "state_machines": {
+    "runtime": {
+      "states": [
+        "asleep",
+        "waking",
+        "awake",
+        "busy",
+        "owner_controlling",
+        "draining",
+        "unavailable"
+      ],
+      "initial": [
+        "asleep",
+        "unavailable"
+      ],
+      "terminal": [],
+      "transitions": [
+        [
+          "asleep",
+          "waking",
+          "wake_requested"
+        ],
+        [
+          "waking",
+          "awake",
+          "supervisor_ready"
+        ],
+        [
+          "waking",
+          "unavailable",
+          "wake_failed"
+        ],
+        [
+          "awake",
+          "busy",
+          "work_started"
+        ],
+        [
+          "busy",
+          "awake",
+          "work_quiet"
+        ],
+        [
+          "awake",
+          "owner_controlling",
+          "owner_takeover"
+        ],
+        [
+          "busy",
+          "owner_controlling",
+          "owner_takeover"
+        ],
+        [
+          "owner_controlling",
+          "awake",
+          "owner_released"
+        ],
+        [
+          "awake",
+          "draining",
+          "idle_stop"
+        ],
+        [
+          "awake",
+          "draining",
+          "lease_expired"
+        ],
+        [
+          "busy",
+          "draining",
+          "lease_expired"
+        ],
+        [
+          "owner_controlling",
+          "draining",
+          "lease_expired"
+        ],
+        [
+          "awake",
+          "unavailable",
+          "host_lost"
+        ],
+        [
+          "busy",
+          "unavailable",
+          "host_lost"
+        ],
+        [
+          "owner_controlling",
+          "unavailable",
+          "host_lost"
+        ],
+        [
+          "draining",
+          "unavailable",
+          "host_lost"
+        ],
+        [
+          "draining",
+          "asleep",
+          "stopped"
+        ],
+        [
+          "unavailable",
+          "asleep",
+          "placement_repaired"
+        ]
+      ]
+    },
+    "recovery": {
+      "states": [
+        "detected",
+        "fenced",
+        "mount_verified",
+        "jobs_reconciled",
+        "ready",
+        "failed"
+      ],
+      "initial": [
+        "detected"
+      ],
+      "terminal": [
+        "ready",
+        "failed"
+      ],
+      "transitions": [
+        [
+          "detected",
+          "fenced",
+          "epochs_advanced"
+        ],
+        [
+          "fenced",
+          "mount_verified",
+          "mount_verified"
+        ],
+        [
+          "mount_verified",
+          "jobs_reconciled",
+          "jobs_reconciled"
+        ],
+        [
+          "jobs_reconciled",
+          "ready",
+          "runtime_ready"
+        ],
+        [
+          "detected",
+          "failed",
+          "unrecoverable"
+        ],
+        [
+          "fenced",
+          "failed",
+          "unrecoverable"
+        ],
+        [
+          "mount_verified",
+          "failed",
+          "unrecoverable"
+        ],
+        [
+          "jobs_reconciled",
+          "failed",
+          "unrecoverable"
+        ]
+      ]
+    },
+    "installer": {
+      "states": [
+        "requested",
+        "staging",
+        "verified",
+        "activated",
+        "refused",
+        "failed",
+        "uncertain"
+      ],
+      "initial": [
+        "requested"
+      ],
+      "terminal": [
+        "activated",
+        "refused",
+        "failed"
+      ],
+      "transitions": [
+        [
+          "requested",
+          "staging",
+          "admitted"
+        ],
+        [
+          "requested",
+          "refused",
+          "refused"
+        ],
+        [
+          "staging",
+          "verified",
+          "manifest_verified"
+        ],
+        [
+          "staging",
+          "failed",
+          "stage_failed"
+        ],
+        [
+          "verified",
+          "activated",
+          "atomic_publish"
+        ],
+        [
+          "verified",
+          "failed",
+          "publish_failed"
+        ],
+        [
+          "verified",
+          "uncertain",
+          "publish_unknown"
+        ],
+        [
+          "uncertain",
+          "activated",
+          "reconciled_activated"
+        ],
+        [
+          "uncertain",
+          "failed",
+          "reconciled_no_effect"
+        ]
+      ]
+    },
+    "attachment": {
+      "states": [
+        "detached",
+        "claiming",
+        "attached",
+        "fenced"
+      ],
+      "initial": [
+        "detached",
+        "fenced"
+      ],
+      "terminal": [],
+      "transitions": [
+        [
+          "detached",
+          "claiming",
+          "cas_started"
+        ],
+        [
+          "claiming",
+          "attached",
+          "cas_and_host_lock_won"
+        ],
+        [
+          "claiming",
+          "fenced",
+          "cas_or_host_lock_lost"
+        ],
+        [
+          "attached",
+          "fenced",
+          "epoch_or_lease_lost"
+        ],
+        [
+          "fenced",
+          "claiming",
+          "fresh_epoch"
+        ],
+        [
+          "fenced",
+          "detached",
+          "revocation_completed"
+        ]
+      ]
+    },
+    "erase": {
+      "states": [
+        "requested",
+        "erasing",
+        "erased",
+        "failed"
+      ],
+      "initial": [
+        "requested"
+      ],
+      "terminal": [
+        "erased",
+        "failed"
+      ],
+      "transitions": [
+        [
+          "requested",
+          "erasing",
+          "admitted"
+        ],
+        [
+          "erasing",
+          "erased",
+          "all_steps_erased"
+        ],
+        [
+          "erasing",
+          "failed",
+          "step_failed"
+        ]
+      ]
+    }
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/computer.assignment.json",
+      "message": "computer.assignment",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/runtime.wake.request.json",
+      "message": "runtime.wake.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/runtime.status.json",
+      "message": "runtime.status",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/runtime.capability.refresh.json",
+      "message": "runtime.capability.refresh",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/runtime.idle.stay-awake.json",
+      "message": "runtime.idle.decision",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/runtime.idle.stop.json",
+      "message": "runtime.idle.decision",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/watchdog.lease.valid.json",
+      "message": "watchdog.lease.status",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/watchdog.lease.fenced.json",
+      "message": "watchdog.lease.status",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/watchdog.lease.partial-fence.json",
+      "message": "watchdog.lease.status",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/mount.status.json",
+      "message": "mount.status",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/attachment.fence.accepted.json",
+      "message": "attachment.fence",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/attachment.fence.stale.json",
+      "message": "attachment.fence",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/recovery.record.json",
+      "message": "recovery.record",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/installer.request.json",
+      "message": "installer.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/installer.activation.json",
+      "message": "installer.activation",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/credential.tmpfs.json",
+      "message": "credential.placement",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/credential.browser-session-exception.json",
+      "message": "credential.placement",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/browser.route.json",
+      "message": "browser.route",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/storage.erase.request.json",
+      "message": "storage.erase.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/storage.erase.receipt.json",
+      "message": "storage.erase.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/restore.record.json",
+      "message": "restore.record",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/reject-idle-stop-too-early.json",
+      "message": "runtime.idle.decision",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/reject-assignment-below-floor.json",
+      "message": "computer.assignment",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-runtime-wake-window.json",
+      "message": "runtime.wake.request",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-runtime-capability-window.json",
+      "message": "runtime.capability.refresh",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-installer-window.json",
+      "message": "installer.request",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-erase-window.json",
+      "message": "storage.erase.request",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-runtime-wake-wrong-signer.json",
+      "message": "runtime.wake.request",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/reject-runtime-capability-wrong-signer.json",
+      "message": "runtime.capability.refresh",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/reject-installer-wrong-signer.json",
+      "message": "installer.request",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/reject-erase-wrong-signer.json",
+      "message": "storage.erase.request",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/reject-idle-stop-active-job.json",
+      "message": "runtime.idle.decision",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/reject-provider-credential-on-disk.json",
+      "message": "credential.placement",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/reject-browser-session-unencrypted.json",
+      "message": "credential.placement",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/reject-installer-non-main.json",
+      "message": "installer.request",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/reject-browser-public-endpoint.json",
+      "message": "browser.route",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/reject-package-duplicate.json",
+      "message": "installer.request",
+      "expect": "reject",
+      "violation": "unique"
+    },
+    {
+      "file": "fixtures/reject-capability-skips-revision.json",
+      "message": "runtime.capability.refresh",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-watchdog-valid-expired.json",
+      "message": "watchdog.lease.status",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-watchdog-valid-at-boundary.json",
+      "message": "watchdog.lease.status",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-watchdog-fenced-before-expiry.json",
+      "message": "watchdog.lease.status",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-watchdog-actions-out-of-order.json",
+      "message": "watchdog.lease.status",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/reject-watchdog-release-after-terminate-failed.json",
+      "message": "watchdog.lease.status",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/reject-attachment-accepted-without-lock.json",
+      "message": "attachment.fence",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/reject-recovery-skips-runtime-epoch.json",
+      "message": "recovery.record",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-attachment-accepted-attachment-epoch.json",
+      "message": "attachment.fence",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-attachment-accepted-runtime-epoch.json",
+      "message": "attachment.fence",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-credential-ttl.json",
+      "message": "credential.placement",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-browser-session-retention.json",
+      "message": "credential.placement",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reject-installer-egress.json",
+      "message": "installer.request",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/reject-installer-host-root.json",
+      "message": "installer.request",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/reject-installer-activated-null-layer.json",
+      "message": "installer.activation",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/reject-installer-not-atomic.json",
+      "message": "installer.activation",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/reject-erase-missing-browser-store.json",
+      "message": "storage.erase.receipt",
+      "expect": "reject",
+      "violation": "bound"
+    },
+    {
+      "file": "fixtures/reject-restore-browser-sessions.json",
+      "message": "restore.record",
+      "expect": "reject",
+      "violation": "enum"
+    },
+    {
+      "file": "fixtures/runtime.sequence.json",
+      "machine": "runtime",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/reject-runtime-host-loss-stays-awake.sequence.json",
+      "machine": "runtime",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/recovery.sequence.json",
+      "machine": "recovery",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/reject-recovery-ready-too-early.sequence.json",
+      "machine": "recovery",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/installer.sequence.json",
+      "machine": "installer",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/installer.reconcile.sequence.json",
+      "machine": "installer",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/reject-installer-uncertain-direct-activate.sequence.json",
+      "machine": "installer",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/attachment.sequence.json",
+      "machine": "attachment",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/attachment.revoke.sequence.json",
+      "machine": "attachment",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/reject-attachment-direct-detach.sequence.json",
+      "machine": "attachment",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/erase.sequence.json",
+      "machine": "erase",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/reject-erase-skips-work.sequence.json",
+      "machine": "erase",
+      "expect": "reject",
+      "violation": "transition"
+    }
+  ]
+}

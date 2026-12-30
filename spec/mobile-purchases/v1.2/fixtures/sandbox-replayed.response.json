@@ -1,0 +1,7 @@
+{
+  "transactionId": "2000000123456789",
+  "state": "already_credited",
+  "finish": true,
+  "credited": null,
+  "balances": null
+}

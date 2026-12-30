@@ -1,0 +1,11 @@
+{
+  "principal": "5b0f3a1e-6c2d-4e8f-9a7b-1c2d3e4f5a61",
+  "issuer": "https://auth.atum.test/",
+  "subject": "01JB7X9K2M4N6P8Q0R2S4T6V8W",
+  "username": "01JB7X9K2M4N6P8Q0R2S4T6V8X",
+  "opencloudUserId": "5c3e1a7b-9d2f-4e6a-8b0c-1d3f5a7c9e2b",
+  "personalSpaceId": "5c3e1a7b-9d2f-4e6a-8b0c-1d3f5a7c9e2b$5c3e1a7b-9d2f-4e6a-8b0c-1d3f5a7c9e2b",
+  "state": "active",
+  "provisionedAt": 1790672400000,
+  "updatedAt": 1790672400000
+}

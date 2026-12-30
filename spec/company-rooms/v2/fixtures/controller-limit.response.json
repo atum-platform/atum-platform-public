@@ -1,0 +1,14 @@
+{
+  "status": 429,
+  "headers": {
+    "cacheControl": "no-store",
+    "retryAfterSeconds": 60
+  },
+  "body": {
+    "schemaVersion": 2,
+    "error": "matrix_limit",
+    "details": {
+      "reason": "quota_exceeded"
+    }
+  }
+}

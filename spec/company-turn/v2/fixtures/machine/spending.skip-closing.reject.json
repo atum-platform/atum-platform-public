@@ -1,0 +1,9 @@
+{
+  "steps": [
+    {
+      "from": "open",
+      "to": "settled",
+      "event": "hold_settled_once"
+    }
+  ]
+}

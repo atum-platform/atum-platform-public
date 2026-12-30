@@ -1,0 +1,9 @@
+{
+  "caseId": "live_canonical_wins",
+  "existingRoomId": "!acmeCanonicalRoom:atum.example",
+  "candidateRoomId": "!candidate:atum.example",
+  "existingProof": "verified",
+  "candidateProof": "not_checked",
+  "outcome": "keep",
+  "winnerRoomId": "!acmeCanonicalRoom:atum.example"
+}

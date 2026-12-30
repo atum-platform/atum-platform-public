@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "account_epoch_mismatch",
+    "message_key": "messaging.error.account_epoch_mismatch",
+    "retryable": false,
+    "request_id": "req_social_epoch_fixture"
+  }
+}

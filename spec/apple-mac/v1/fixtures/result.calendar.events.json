@@ -1,0 +1,25 @@
+{
+  "events": [
+    {
+      "id": "EVT-MAC-6B1F0D2C",
+      "title": "Họp duyệt kiến trúc Mac",
+      "start": "2026-12-22T09:30:00+07:00",
+      "end": "2026-12-22T10:30:00+07:00",
+      "all_day": false,
+      "calendar": "On My Mac",
+      "calendar_id": "CAL-LOCAL-7E91A2B3",
+      "location": "Studio B",
+      "notes": "Xem lại đặc tả EventKit."
+    },
+    {
+      "id": "EVT-MAC-0D9C8B7A",
+      "title": "Company holiday",
+      "start": "2026-12-25T00:00:00+07:00",
+      "end": "2026-12-25T23:59:59+07:00",
+      "all_day": true,
+      "calendar": "Home (iCloud)",
+      "calendar_id": "CAL-ICLOUD-4D82F0C1"
+    }
+  ],
+  "more": false
+}

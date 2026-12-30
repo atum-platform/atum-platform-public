@@ -1,0 +1,87 @@
+{
+  "contract_id": "atum.bot-api-webhook-origins",
+  "version": "1.1",
+  "status": "frozen",
+  "protocol_release": "0.7.56",
+  "migration": "0350_bot_api_webhook_app_origins.sql",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/claim.allowed-hosts.json",
+    "fixtures/claim.wildcard-host.json"
+  ],
+  "row": "Owner 2026-10-28/29: Bot API webhooks may target an Atum-platform subdomain only when the app catalog declares that exact app origin",
+  "providers": [
+    "atum.bot_api_webhook_set(uuid,bigint,text,text,text[],boolean,integer)",
+    "atum.bot_api_webhook_claim(uuid,text,integer)"
+  ],
+  "consumers": [
+    "Atum app-bot host"
+  ],
+  "compatibility": {
+    "wire_profile": "atum.bot-api/1.1",
+    "older_producer": "absent allowed_hosts parses as an empty set",
+    "migration_0350_producer": "always emits allowed_hosts on a non-empty claim",
+    "older_consumer": "ignores the additive lease field"
+  },
+  "types": {
+    "hostname": {
+      "type": "string",
+      "min": 4,
+      "max": 253,
+      "pattern": "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+"
+    },
+    "claim_addition": {
+      "type": "object",
+      "required": {
+        "allowed_hosts": {
+          "type": "array",
+          "items": {
+            "ref": "hostname"
+          },
+          "min": 1,
+          "max": 8,
+          "unique": true
+        }
+      }
+    }
+  },
+  "directions": {
+    "platform_to_app_bot": {
+      "forbidden_fields": [
+        "app_slug"
+      ]
+    }
+  },
+  "messages": {
+    "webhook.claim.addition": {
+      "direction": "platform_to_app_bot",
+      "schema": {
+        "ref": "claim_addition"
+      }
+    }
+  },
+  "invariants": [
+    {
+      "id": "allowed-hosts-sorted-unique",
+      "message": "webhook.claim.addition",
+      "op": "sorted_unique",
+      "left": "allowed_hosts",
+      "required": true
+    }
+  ],
+  "state_machines": {},
+  "fixtures": [
+    {
+      "file": "fixtures/claim.allowed-hosts.json",
+      "message": "webhook.claim.addition",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/claim.wildcard-host.json",
+      "message": "webhook.claim.addition",
+      "expect": "reject",
+      "violation": "pattern"
+    }
+  ]
+}

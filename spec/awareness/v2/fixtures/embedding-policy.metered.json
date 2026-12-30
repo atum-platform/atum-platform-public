@@ -1,0 +1,11 @@
+{
+  "mode": "metered",
+  "billable": true,
+  "meterContract": "atum.brain-embedding-meter/2",
+  "providerRoute": "openrouter:baai/bge-m3",
+  "dimensions": 1024,
+  "payerClass": "account",
+  "approvedCeilingMicroProtons": 5000,
+  "noticeRevision": 2,
+  "fallback": "keyword"
+}

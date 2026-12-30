@@ -1,0 +1,8 @@
+{
+  "state": "reserved",
+  "reservationId": "b1d3f5a7-c9e1-4b3d-8f5a-7c9e1b3d5fbd",
+  "funding": "paid",
+  "ceilingMicroProtons": 2000000000,
+  "computeSeconds": 1800,
+  "firstAdmission": false
+}

@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "from": "detached",
+      "to": "claiming",
+      "event": "cas_started"
+    },
+    {
+      "from": "claiming",
+      "to": "attached",
+      "event": "cas_and_host_lock_won"
+    },
+    {
+      "from": "attached",
+      "to": "detached",
+      "event": "released"
+    }
+  ]
+}

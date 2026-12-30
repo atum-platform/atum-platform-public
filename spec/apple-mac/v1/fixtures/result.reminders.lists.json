@@ -1,0 +1,22 @@
+{
+  "lists": [
+    {
+      "id": "REM-LOCAL-1A2B3C4D",
+      "name": "On My Mac",
+      "type": "local",
+      "subscribed": false,
+      "writable": true,
+      "is_default": true,
+      "verified_personal": true
+    },
+    {
+      "id": "REM-ICLOUD-5E6F7A8B",
+      "name": "Shared Groceries",
+      "type": "caldav",
+      "subscribed": false,
+      "writable": true,
+      "is_default": false,
+      "verified_personal": false
+    }
+  ]
+}

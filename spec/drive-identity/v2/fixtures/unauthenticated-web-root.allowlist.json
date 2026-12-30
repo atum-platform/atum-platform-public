@@ -1,0 +1,7 @@
+{
+  "paths": [
+    "GET /",
+    "GET /.well-known/webfinger",
+    "GET /status.php"
+  ]
+}

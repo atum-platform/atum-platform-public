@@ -1,0 +1,13 @@
+{
+  "name": "@atum/drive-ingress",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node --experimental-strip-types src/main.ts",
+    "test": "node --experimental-strip-types --test test/*.test.ts src/*.test.ts",
+    "provisioner": "node --experimental-strip-types src/provision-main.ts"
+  }
+}

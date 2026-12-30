@@ -1,0 +1,12 @@
+{
+  "unit": "micro_proton",
+  "balances": {
+    "available": 0,
+    "paid": 0,
+    "earned": 0,
+    "promo": 0,
+    "held": 7
+  },
+  "allowance": null,
+  "checkoutOpen": false
+}

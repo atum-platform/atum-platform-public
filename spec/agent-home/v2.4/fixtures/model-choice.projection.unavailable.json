@@ -1,0 +1,28 @@
+{
+  "profile": "atum.agent-home/2.4",
+  "ownerUserId": "@owner:atum.example",
+  "agentPrincipal": "11111111-1111-4111-8111-111111111111",
+  "deviceServiceId": "22222222-2222-4222-8222-222222222222",
+  "homeId": "99999999-9999-4999-8999-999999999999",
+  "homeEpoch": 5,
+  "activeMoveId": null,
+  "placementRevision": 11,
+  "choiceRevision": 6,
+  "catalogRevision": 4,
+  "choice": {
+    "destination": "mac:22222222-2222-4222-8222-222222222222",
+    "deviceServiceId": "22222222-2222-4222-8222-222222222222",
+    "source": "chatgpt_plan",
+    "connectionRef": "conn_codexplan00000001",
+    "model": "gpt-5.6-luna",
+    "effort": "medium"
+  },
+  "applicationBoundary": "next_turn_boundary",
+  "preferencePersistence": "persisted",
+  "status": "unavailable",
+  "reason": "model_unavailable",
+  "turnDisposition": "held",
+  "billingSourceChange": "forbidden",
+  "appliedAtPlatform": null,
+  "appliedTurnSequence": null
+}

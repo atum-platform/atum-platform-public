@@ -1,0 +1,14 @@
+{
+  "profile": "atum.agent-sweep/2.1",
+  "operation": "dispatch",
+  "occurrenceId": "32800000-0000-4000-8000-000000000004",
+  "leaseToken": "32800000-0000-4000-8000-000000000002",
+  "activity": {
+    "lastOwnerEvent": null,
+    "lastDialogueAt": 1793010000000,
+    "busy": false,
+    "pendingWork": false,
+    "pendingApproval": false,
+    "typing": false
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "source": {
+    "kind": "assistant_chat",
+    "id": "!AssistantRmGm8Vd2Kf:atumplatform.com",
+    "agentPrincipal": "7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e42"
+  },
+  "state": "partial",
+  "reasons": [
+    "google_fence"
+  ],
+  "asOf": 1790672400000
+}

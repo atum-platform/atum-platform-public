@@ -1,0 +1,225 @@
+{
+  "name": "@atum/protocol",
+  "version": "0.12.0",
+  "private": true,
+  "description": "Atum specialist protocol schemas, adapter kit, and conformance CLI",
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/esm/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js",
+      "default": "./dist/cjs/index.js"
+    },
+    "./adapter": {
+      "types": "./dist/esm/adapter.d.ts",
+      "import": "./dist/esm/adapter.js",
+      "require": "./dist/cjs/adapter.js",
+      "default": "./dist/cjs/adapter.js"
+    },
+    "./bot-api": {
+      "types": "./dist/esm/bot-api-index.d.ts",
+      "import": "./dist/esm/bot-api-index.js",
+      "require": "./dist/cjs/bot-api-index.js",
+      "default": "./dist/cjs/bot-api-index.js"
+    },
+    "./agent-sweep": {
+      "types": "./dist/esm/agent-sweep.d.ts",
+      "import": "./dist/esm/agent-sweep.js",
+      "require": "./dist/cjs/agent-sweep.js",
+      "default": "./dist/cjs/agent-sweep.js"
+    },
+    "./app-launch": {
+      "types": "./dist/esm/app-launch.d.ts",
+      "import": "./dist/esm/app-launch.js",
+      "require": "./dist/cjs/app-launch.js",
+      "default": "./dist/cjs/app-launch.js"
+    },
+    "./app-onboarding": {
+      "types": "./dist/esm/app-onboarding.d.ts",
+      "import": "./dist/esm/app-onboarding.js",
+      "require": "./dist/cjs/app-onboarding.js",
+      "default": "./dist/cjs/app-onboarding.js"
+    },
+    "./browser-import": {
+      "types": "./dist/esm/browser-import.d.ts",
+      "import": "./dist/esm/browser-import.js",
+      "require": "./dist/cjs/browser-import.js",
+      "default": "./dist/cjs/browser-import.js"
+    },
+    "./company-agent": {
+      "types": "./dist/esm/company-agent.d.ts",
+      "import": "./dist/esm/company-agent.js",
+      "require": "./dist/cjs/company-agent.js",
+      "default": "./dist/cjs/company-agent.js"
+    },
+    "./company-ai": {
+      "types": "./dist/esm/company-ai.d.ts",
+      "import": "./dist/esm/company-ai.js",
+      "require": "./dist/cjs/company-ai.js",
+      "default": "./dist/cjs/company-ai.js"
+    },
+    "./company-board": {
+      "types": "./dist/esm/company-board.d.ts",
+      "import": "./dist/esm/company-board.js",
+      "require": "./dist/cjs/company-board.js",
+      "default": "./dist/cjs/company-board.js"
+    },
+    "./company-bot-profile": {
+      "types": "./dist/esm/company-bot-profile.d.ts",
+      "import": "./dist/esm/company-bot-profile.js",
+      "require": "./dist/cjs/company-bot-profile.js",
+      "default": "./dist/cjs/company-bot-profile.js"
+    },
+    "./company-cos-profile": {
+      "types": "./dist/esm/company-cos-profile.d.ts",
+      "import": "./dist/esm/company-cos-profile.js",
+      "require": "./dist/cjs/company-cos-profile.js",
+      "default": "./dist/cjs/company-cos-profile.js"
+    },
+    "./company-funding": {
+      "types": "./dist/esm/company-funding.d.ts",
+      "import": "./dist/esm/company-funding.js",
+      "require": "./dist/cjs/company-funding.js",
+      "default": "./dist/cjs/company-funding.js"
+    },
+    "./company-host": {
+      "types": "./dist/esm/company-host.d.ts",
+      "import": "./dist/esm/company-host.js",
+      "require": "./dist/cjs/company-host.js",
+      "default": "./dist/cjs/company-host.js"
+    },
+    "./scoped-work": {
+      "types": "./dist/esm/scoped-work.d.ts",
+      "import": "./dist/esm/scoped-work.js",
+      "require": "./dist/cjs/scoped-work.js",
+      "default": "./dist/cjs/scoped-work.js"
+    },
+    "./company-private-cos": {
+      "types": "./dist/esm/company-private-cos.d.ts",
+      "import": "./dist/esm/company-private-cos.js",
+      "require": "./dist/cjs/company-private-cos.js",
+      "default": "./dist/cjs/company-private-cos.js"
+    },
+    "./company-project-brain": {
+      "types": "./dist/esm/company-project-brain.d.ts",
+      "import": "./dist/esm/company-project-brain.js",
+      "require": "./dist/cjs/company-project-brain.js",
+      "default": "./dist/cjs/company-project-brain.js"
+    },
+    "./company-workspace": {
+      "types": "./dist/esm/company-workspace.d.ts",
+      "import": "./dist/esm/company-workspace.js",
+      "require": "./dist/cjs/company-workspace.js",
+      "default": "./dist/cjs/company-workspace.js"
+    },
+    "./host-fs": {
+      "types": "./dist/esm/host-fs.d.ts",
+      "import": "./dist/esm/host-fs.js",
+      "require": "./dist/cjs/host-fs.js",
+      "default": "./dist/cjs/host-fs.js"
+    },
+    "./model-choice": {
+      "types": "./dist/esm/model-choice.d.ts",
+      "import": "./dist/esm/model-choice.js",
+      "require": "./dist/cjs/model-choice.js",
+      "default": "./dist/cjs/model-choice.js"
+    },
+    "./routine-coverage": {
+      "types": "./dist/esm/routine-coverage.d.ts",
+      "import": "./dist/esm/routine-coverage.js",
+      "require": "./dist/cjs/routine-coverage.js",
+      "default": "./dist/cjs/routine-coverage.js"
+    },
+    "./scheduled-jobs": {
+      "types": "./dist/esm/scheduled-jobs.d.ts",
+      "import": "./dist/esm/scheduled-jobs.js",
+      "require": "./dist/cjs/scheduled-jobs.js",
+      "default": "./dist/cjs/scheduled-jobs.js"
+    },
+    "./work-relay": {
+      "types": "./dist/esm/work-relay.d.ts",
+      "import": "./dist/esm/work-relay.js",
+      "require": "./dist/cjs/work-relay.js",
+      "default": "./dist/cjs/work-relay.js"
+    },
+    "./work-liveness-bootstrap": {
+      "types": "./dist/esm/work-liveness-bootstrap.d.ts",
+      "import": "./dist/esm/work-liveness-bootstrap.js",
+      "require": "./dist/cjs/work-liveness-bootstrap.js",
+      "default": "./dist/cjs/work-liveness-bootstrap.js"
+    },
+    "./contacts": {
+      "types": "./dist/esm/contacts.d.ts",
+      "import": "./dist/esm/contacts.js",
+      "require": "./dist/cjs/contacts.js",
+      "default": "./dist/cjs/contacts.js"
+    },
+    "./company-people-roles": {
+      "types": "./dist/esm/company-people-roles.d.ts",
+      "import": "./dist/esm/company-people-roles.js",
+      "require": "./dist/cjs/company-people-roles.js",
+      "default": "./dist/cjs/company-people-roles.js"
+    },
+    "./work-phone": {
+      "types": "./dist/esm/work-phone.d.ts",
+      "import": "./dist/esm/work-phone.js",
+      "require": "./dist/cjs/work-phone.js",
+      "default": "./dist/cjs/work-phone.js"
+    },
+    "./company-work": {
+      "types": "./dist/esm/company-work.d.ts",
+      "import": "./dist/esm/company-work.js",
+      "require": "./dist/cjs/company-work.js",
+      "default": "./dist/cjs/company-work.js"
+    },
+    "./chat-memory": {
+      "types": "./dist/esm/chat-memory.d.ts",
+      "import": "./dist/esm/chat-memory.js",
+      "require": "./dist/cjs/chat-memory.js",
+      "default": "./dist/cjs/chat-memory.js"
+    },
+    "./store-contract": {
+      "types": "./dist/esm/store-contract.d.ts",
+      "import": "./dist/esm/store-contract.js",
+      "require": "./dist/cjs/store-contract.js",
+      "default": "./dist/cjs/store-contract.js"
+    }
+  },
+  "files": [
+    "dist",
+    "conformance",
+    "README.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json && tsc -p tsconfig.cjs.json && cp cjs-package.json dist/cjs/package.json",
+    "prepack": "pnpm --filter @atum/protocol... build",
+    "test": "python3 conformance/verify.py && vitest run",
+    "test:company-ai-release-b": "vitest run test/company-ai.test.ts test/company-funding.test.ts",
+    "test:company-board-release-b": "vitest run test/company-board.test.ts test/company-board-v11.test.ts test/company-project-brain.test.ts test/company-project-brain-v41.test.ts",
+    "prepare": "pnpm run build"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "dependencies": {
+    "@atum-platform/app-protocol": "workspace:*",
+    "@atum-platform/specialist-protocol": "workspace:*",
+    "@atum/store-contract": "workspace:*",
+    "@noble/hashes": "1.8.0",
+    "tldts": "7.4.19",
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "@phosphor-icons/core": "2.1.1",
+    "@types/node": "24.10.0",
+    "vitest": "4.0.3",
+    "typescript": "5.9.3"
+  }
+}

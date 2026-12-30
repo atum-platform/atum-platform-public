@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "companies": [],
+  "invitations": [
+    {
+      "id": "1b190000-0000-4000-8000-000000000002",
+      "companyId": "1b190000-0000-4000-8000-000000000006",
+      "displayName": "Another company",
+      "role": "member",
+      "inviter": {
+        "handle": null,
+        "displayName": null
+      }
+    }
+  ],
+  "canCreate": false
+}

@@ -1,0 +1,7 @@
+{
+  "kind": "insufficient_funds",
+  "language": "en",
+  "messageType": "m.text",
+  "body": "The company’s balance needs a top-up before the assistant can reply.",
+  "payloadDigest": "657c1fd894e395b039bf758a4f1529e15923333f336ec28d69ebd845c9ef2197"
+}

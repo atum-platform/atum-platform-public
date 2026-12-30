@@ -1,0 +1,12 @@
+{
+  "invocationId": "6f1d0a52-9a3c-4b7e-8d21-0c4e5f7a9b13",
+  "eventId": "$ev1AbCdEfGhIjKl",
+  "steps": [
+    {
+      "from": "offered",
+      "to": "ignored",
+      "event": "gate_refused",
+      "invocationId": "6f1d0a52-9a3c-4b7e-8d21-0c4e5f7a9b13"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "dsid": "b5a0c3d2-7e61-4f0a-9c3b-2d4e6f8a0b1c",
+  "kid": "rffnGV1sIeV_YF241ah2Rtdt62T-8NUOYu99JYRAF1Y",
+  "ee": 3,
+  "ae": 7,
+  "boot": "4E1B6C2D-8A9F-4E3B-B7C5-1D2E3F4A5B6C",
+  "n": "W_YlvsBfdmBcLLPLPUrIgA",
+  "t": 1791100798500,
+  "owner": "@owner-3f9a1c7e5b2d:atumplatform.com",
+  "agent": "@agent-5e6f7a8b9c0d1e2f3a4b:atumplatform.com",
+  "room": "!t4Hq9xZ2pL7mK1vN:atumplatform.com",
+  "dev": "MACBOOKQ7ZK",
+  "fpr": "aI0n6ZGXFokRaoRUNI2blPYRIkCBcXfENFad4dxrhho",
+  "dg": "NCOYeS6m17_xUaDshvFloZNS7Q1un1f_ScJvzLBYTkQ"
+}

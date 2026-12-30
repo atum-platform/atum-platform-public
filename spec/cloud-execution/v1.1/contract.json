@@ -1,0 +1,54 @@
+{
+  "contract_id": "atum.cloud-execution",
+  "version": "1.1",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json"
+  ],
+  "base": {
+    "contract": "atum.cloud-execution/1",
+    "path": "spec/cloud-execution/v1",
+    "sha256": "6fcbe4302a5ccd8d2a1ff6630f7b6a82f48a687bf04e505e2d004fe117c7bf74",
+    "rule": "text amendment: the base's types, messages, invariants, state machines and fixtures are this version's wire, unchanged"
+  },
+  "row": "Cloud program P-1 (cloud program plan §4.4 \"cloud-execution/1 text\"; research recommendation 2026-10-05 §3, SP-4)",
+  "amendments": [
+    {
+      "id": "A1",
+      "sections": [
+        "§5"
+      ],
+      "change": "superseded for an agent whose answering mode is cloud by atum.cloud-answering/1: one cloud executor answers, never a Mac and the cloud in turn"
+    },
+    {
+      "id": "A2",
+      "sections": [
+        "§5",
+        "§12"
+      ],
+      "change": "0168's lease selection policy (preference, yield, not_preferred) is never enabled"
+    },
+    {
+      "id": "A3",
+      "sections": [
+        "§6.6"
+      ],
+      "change": "recall inside a cloud turn is built by the cloud program's CR workstream; the rule is unchanged"
+    },
+    {
+      "id": "A4",
+      "sections": [
+        "§4",
+        "§6.4"
+      ],
+      "change": "task sandboxes run behind a SandboxProvider; the SP-4 bake-off picks the fleet; §6.4 binds every provider"
+    }
+  ],
+  "types": {},
+  "directions": {},
+  "messages": {},
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": []
+}

@@ -1,0 +1,7 @@
+{
+  "requestId": "14000000-0000-4000-8000-000000000003",
+  "operation": "remove",
+  "memberRef": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI",
+  "expectedChannelGeneration": 7,
+  "expectedAdmissionGeneration": 3
+}

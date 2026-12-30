@@ -1,0 +1,412 @@
+{
+  "profile": "atum.tool-adapter.contract/1",
+  "stage": "O1",
+  "wire": {
+    "profile": "atum.tool-adapter/1",
+    "maximum_frame_bytes": 16384,
+    "canonical_json": "utf8_nfc_sorted_keys_no_bom_no_duplicate_keys_safe_integers_only",
+    "envelope_fields": ["profile", "message_id", "direction", "type", "payload"],
+    "directions": ["host_to_adapter", "adapter_to_host"],
+    "message_types": [
+      "tool.adapter.manifest",
+      "tool.adapter.probe.request",
+      "tool.adapter.probe.result",
+      "tool.adapter.open.request",
+      "tool.adapter.open.result",
+      "tool.adapter.command.request",
+      "tool.adapter.command.result",
+      "tool.adapter.save.request",
+      "tool.adapter.save.result",
+      "tool.adapter.save.callback",
+      "tool.adapter.export.request",
+      "tool.adapter.export.result",
+      "tool.adapter.event",
+      "tool.adapter.recover.request",
+      "tool.adapter.recover.result",
+      "tool.adapter.close.request",
+      "tool.adapter.close.result"
+    ],
+    "forbidden_authority_fields": [
+      "app_id", "turn_id", "conversation_id", "workspace_id", "membership_id", "grant_id",
+      "actor", "actor_id", "owner_id", "provenance", "resource_ref_id", "filesystem_path",
+      "path", "url", "credential", "cookie", "jwt", "access_token", "refresh_token"
+    ]
+  },
+  "contracts": {
+    "states": ["created", "starting", "loading", "read_only", "ready_clean", "ready_dirty", "saving", "recovery_required", "failed", "closing", "closed"],
+    "commands": ["document.selection.replace"],
+    "save_phases": ["working_committed", "working_commit_failed", "destination_synced"],
+    "event_codes": ["state_changed", "crashed", "recovered"],
+    "error_codes": [
+      "adapter_manifest_invalid", "adapter_version_unsupported", "adapter_probe_failed",
+      "adapter_unavailable", "adapter_session_stale", "adapter_callback_rejected",
+      "adapter_command_unsupported", "adapter_revision_conflict", "adapter_rollback_failed",
+      "adapter_save_failed", "adapter_external_sync_conflict", "adapter_recovery_required",
+      "onlyoffice_source_mismatch", "onlyoffice_engine_unavailable", "adapter_closed",
+      "adapter_operation_replayed", "adapter_invalid_state"
+    ],
+    "error_stages": ["manifest", "probe", "open", "command", "save", "sync", "export", "recovery", "close", "callback", "rollback"],
+    "next_commands": ["retry", "reopen", "recover", "save_copy", "open_with", "close", "none"]
+  },
+  "positive_vectors": [
+    {
+      "name": "manifest",
+      "value": {
+        "profile": "atum.tool-adapter/1",
+        "message_id": "11111111-1111-4111-8111-111111111111",
+        "direction": "adapter_to_host",
+        "type": "tool.adapter.manifest",
+        "payload": {
+          "adapter_id": "fake_docx",
+          "adapter_version": "1.0.0",
+          "formats": ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
+          "commands": ["document.selection.replace"],
+          "supports_recovery": true
+        }
+      }
+    },
+    {
+      "name": "open_request",
+      "value": {
+        "profile": "atum.tool-adapter/1",
+        "message_id": "22222222-2222-4222-8222-222222222222",
+        "direction": "host_to_adapter",
+        "type": "tool.adapter.open.request",
+        "payload": {
+          "request_id": "request_open_0001",
+          "session_id": "session_contract_0001",
+          "generation": 1,
+          "resource_capability": "resource_capability_0001",
+          "source_version": "source_version_0001",
+          "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "mode": "edit"
+        }
+      }
+    },
+    {
+      "name": "probe_request",
+      "value": {
+        "profile": "atum.tool-adapter/1",
+        "message_id": "12121212-1212-4121-8121-121212121212",
+        "direction": "host_to_adapter",
+        "type": "tool.adapter.probe.request",
+        "payload": {"request_id": "request_probe_0001", "adapter_id": "onlyoffice_docx"}
+      }
+    },
+    {
+      "name": "probe_result",
+      "value": {
+        "profile": "atum.tool-adapter/1",
+        "message_id": "13131313-1313-4131-8131-131313131313",
+        "direction": "adapter_to_host",
+        "type": "tool.adapter.probe.result",
+        "payload": {"request_id": "request_probe_0001", "adapter_id": "onlyoffice_docx", "adapter_version": "1.0.0", "availability": "available", "error": null}
+      }
+    },
+    {
+      "name": "probe_failed",
+      "value": {
+        "profile": "atum.tool-adapter/1", "message_id": "16161616-1616-4161-8161-161616161616",
+        "direction": "adapter_to_host", "type": "tool.adapter.probe.result",
+        "payload": {"request_id": "request_probe_0002", "adapter_id": "onlyoffice_docx", "adapter_version": null, "availability": "unavailable", "error": {"correlation_id": "26262626-2626-4262-8262-262626262626", "code": "adapter_unavailable", "retryable": true, "stage": "probe", "message_key": "tool_adapter.error.adapter_unavailable", "next_command": "retry"}}
+      }
+    },
+    {
+      "name": "open_result",
+      "value": {
+        "profile": "atum.tool-adapter/1",
+        "message_id": "33333333-3333-4333-8333-333333333333",
+        "direction": "adapter_to_host",
+        "type": "tool.adapter.open.result",
+        "payload": {
+          "request_id": "request_open_0001",
+          "session_id": "session_contract_0001",
+          "generation": 1,
+          "state": "ready_clean",
+          "revision": "revision_00000001",
+          "error": null
+        }
+      }
+    },
+    {
+      "name": "open_failed",
+      "value": {
+        "profile": "atum.tool-adapter/1", "message_id": "17171717-1717-4171-8171-171717171717",
+        "direction": "adapter_to_host", "type": "tool.adapter.open.result",
+        "payload": {"request_id": "request_open_0002", "session_id": "session_contract_0002", "generation": 1, "state": "failed", "revision": null, "error": {"correlation_id": "27272727-2727-4272-8272-272727272727", "code": "adapter_unavailable", "retryable": true, "stage": "open", "message_key": "tool_adapter.error.adapter_unavailable", "next_command": "retry"}}
+      }
+    },
+    {
+      "name": "command_request",
+      "value": {
+        "profile": "atum.tool-adapter/1",
+        "message_id": "44444444-4444-4444-8444-444444444444",
+        "direction": "host_to_adapter",
+        "type": "tool.adapter.command.request",
+        "payload": {
+          "operation_id": "operation_command_0001",
+          "session_id": "session_contract_0001",
+          "generation": 1,
+          "expected_revision": "revision_00000001",
+          "command": "document.selection.replace",
+          "arguments": {"replacement_text": "Xin chào"}
+        }
+      }
+    },
+    {
+      "name": "command_result",
+      "value": {
+        "profile": "atum.tool-adapter/1",
+        "message_id": "55555555-5555-4555-8555-555555555555",
+        "direction": "adapter_to_host",
+        "type": "tool.adapter.command.result",
+        "payload": {
+          "operation_id": "operation_command_0001",
+          "session_id": "session_contract_0001",
+          "generation": 1,
+          "disposition": "applied",
+          "base_revision": "revision_00000001",
+          "result_revision": "revision_00000002",
+          "error": null
+        }
+      }
+    },
+    {
+      "name": "save_request",
+      "value": {
+        "profile": "atum.tool-adapter/1",
+        "message_id": "66666666-6666-4666-8666-666666666666",
+        "direction": "host_to_adapter",
+        "type": "tool.adapter.save.request",
+        "payload": {
+          "operation_id": "operation_save_0001",
+          "session_id": "session_contract_0001",
+          "generation": 1,
+          "expected_revision": "revision_00000002",
+          "destination_capability": "destination_capability_0001"
+        }
+      }
+    },
+    {
+      "name": "save_working_committed",
+      "value": {
+        "profile": "atum.tool-adapter/1",
+        "message_id": "77777777-7777-4777-8777-777777777777",
+        "direction": "adapter_to_host",
+        "type": "tool.adapter.save.result",
+        "payload": {
+          "operation_id": "operation_save_0001",
+          "session_id": "session_contract_0001",
+          "generation": 1,
+          "phase": "working_committed",
+          "state": "ready_dirty",
+          "committed_revision": "revision_00000003",
+          "error": null
+        }
+      }
+    },
+    {
+      "name": "save_destination_synced",
+      "value": {
+        "profile": "atum.tool-adapter/1",
+        "message_id": "88888888-8888-4888-8888-888888888888",
+        "direction": "adapter_to_host",
+        "type": "tool.adapter.save.result",
+        "payload": {
+          "operation_id": "operation_save_0001",
+          "session_id": "session_contract_0001",
+          "generation": 1,
+          "phase": "destination_synced",
+          "state": "ready_clean",
+          "committed_revision": "revision_00000003",
+          "error": null
+        }
+      }
+    },
+    {
+      "name": "save_destination_failed",
+      "value": {
+        "profile": "atum.tool-adapter/1",
+        "message_id": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+        "direction": "adapter_to_host",
+        "type": "tool.adapter.save.result",
+        "payload": {
+          "operation_id": "operation_save_0002",
+          "session_id": "session_contract_0001",
+          "generation": 1,
+          "phase": "destination_synced",
+          "state": "ready_dirty",
+          "committed_revision": "revision_00000003",
+          "error": {
+            "correlation_id": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+            "code": "adapter_external_sync_conflict",
+            "retryable": true,
+            "stage": "sync",
+            "message_key": "tool_adapter.error.adapter_external_sync_conflict",
+            "next_command": "save_copy"
+          }
+        }
+      }
+    },
+    {
+      "name": "save_working_failed",
+      "value": {
+        "profile": "atum.tool-adapter/1", "message_id": "18181818-1818-4181-8181-181818181818",
+        "direction": "adapter_to_host", "type": "tool.adapter.save.result",
+        "payload": {"operation_id": "operation_save_0003", "session_id": "session_contract_0001", "generation": 1, "phase": "working_commit_failed", "state": "ready_dirty", "committed_revision": null, "error": {"correlation_id": "28282828-2828-4282-8282-282828282828", "code": "adapter_save_failed", "retryable": true, "stage": "save", "message_key": "tool_adapter.error.adapter_save_failed", "next_command": "retry"}}
+      }
+    },
+    {
+      "name": "crash_event",
+      "value": {
+        "profile": "atum.tool-adapter/1",
+        "message_id": "99999999-9999-4999-8999-999999999999",
+        "direction": "adapter_to_host",
+        "type": "tool.adapter.event",
+        "payload": {
+          "event_id": "event_crash_0001",
+          "session_id": "session_contract_0001",
+          "generation": 1,
+          "sequence": 7,
+          "code": "crashed"
+        }
+      }
+    },
+    {
+      "name": "save_callback",
+      "value": {
+        "profile": "atum.tool-adapter/1",
+        "message_id": "32323232-3232-4323-8323-323232323232",
+        "direction": "adapter_to_host",
+        "type": "tool.adapter.save.callback",
+        "payload": {
+          "operation_id": "operation_save_0001",
+          "session_id": "session_contract_0001",
+          "generation": 1,
+          "document_key": "document_key_0001",
+          "lastsave": "2026-08-15T13:45:00.000Z",
+          "forcesave_type": 1,
+          "result_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "name": "export_request",
+      "value": {
+        "profile": "atum.tool-adapter/1",
+        "message_id": "14141414-1414-4141-8141-141414141414",
+        "direction": "host_to_adapter",
+        "type": "tool.adapter.export.request",
+        "payload": {"operation_id": "operation_export_0001", "session_id": "session_contract_0001", "generation": 1, "expected_revision": "revision_00000003", "format": "application/pdf", "destination_capability": "destination_capability_export"}
+      }
+    },
+    {
+      "name": "export_result",
+      "value": {
+        "profile": "atum.tool-adapter/1",
+        "message_id": "15151515-1515-4151-8151-151515151515",
+        "direction": "adapter_to_host",
+        "type": "tool.adapter.export.result",
+        "payload": {"operation_id": "operation_export_0001", "session_id": "session_contract_0001", "generation": 1, "disposition": "exported", "revision": "revision_00000003", "error": null}
+      }
+    },
+    {
+      "name": "export_failed",
+      "value": {
+        "profile": "atum.tool-adapter/1", "message_id": "19191919-1919-4191-8191-191919191919",
+        "direction": "adapter_to_host", "type": "tool.adapter.export.result",
+        "payload": {"operation_id": "operation_export_0002", "session_id": "session_contract_0001", "generation": 1, "disposition": "rejected", "revision": "revision_00000003", "error": {"correlation_id": "29292929-2929-4292-8292-292929292929", "code": "adapter_save_failed", "retryable": true, "stage": "export", "message_key": "tool_adapter.error.adapter_save_failed", "next_command": "retry"}}
+      }
+    },
+    {
+      "name": "recover_request",
+      "value": {
+        "profile": "atum.tool-adapter/1",
+        "message_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "direction": "host_to_adapter",
+        "type": "tool.adapter.recover.request",
+        "payload": {"request_id": "request_recover_0001", "session_id": "session_contract_0001", "generation": 1}
+      }
+    },
+    {
+      "name": "recover_result",
+      "value": {
+        "profile": "atum.tool-adapter/1",
+        "message_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "direction": "adapter_to_host",
+        "type": "tool.adapter.recover.result",
+        "payload": {
+          "request_id": "request_recover_0001",
+          "session_id": "session_contract_0001",
+          "generation": 1,
+          "state": "ready_dirty",
+          "revision": "revision_00000003",
+          "error": null
+        }
+      }
+    },
+    {
+      "name": "recover_failed",
+      "value": {
+        "profile": "atum.tool-adapter/1", "message_id": "20202020-2020-4202-8202-202020202020",
+        "direction": "adapter_to_host", "type": "tool.adapter.recover.result",
+        "payload": {"request_id": "request_recover_0002", "session_id": "session_contract_0001", "generation": 1, "state": "failed", "revision": null, "error": {"correlation_id": "30303030-3030-4303-8303-303030303030", "code": "adapter_recovery_required", "retryable": true, "stage": "recovery", "message_key": "tool_adapter.error.adapter_recovery_required", "next_command": "open_with"}}
+      }
+    },
+    {
+      "name": "close_request",
+      "value": {
+        "profile": "atum.tool-adapter/1",
+        "message_id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+        "direction": "host_to_adapter",
+        "type": "tool.adapter.close.request",
+        "payload": {"request_id": "request_close_0001", "session_id": "session_contract_0001", "generation": 1}
+      }
+    },
+    {
+      "name": "close_result",
+      "value": {
+        "profile": "atum.tool-adapter/1",
+        "message_id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+        "direction": "adapter_to_host",
+        "type": "tool.adapter.close.result",
+        "payload": {"request_id": "request_close_0001", "session_id": "session_contract_0001", "generation": 1, "state": "closed", "error": null}
+      }
+    },
+    {
+      "name": "close_failed",
+      "value": {
+        "profile": "atum.tool-adapter/1", "message_id": "21212121-2121-4212-8212-212121212121",
+        "direction": "adapter_to_host", "type": "tool.adapter.close.result",
+        "payload": {"request_id": "request_close_0002", "session_id": "session_contract_0001", "generation": 1, "state": "failed", "error": {"correlation_id": "31313131-3131-4313-8313-313131313131", "code": "adapter_invalid_state", "retryable": false, "stage": "close", "message_key": "tool_adapter.error.adapter_invalid_state", "next_command": "none"}}
+      }
+    }
+  ],
+  "negative_vectors": [
+    {"name": "forged_conversation", "base": "open_request", "set": ["payload", "conversation_id", "conversation_foreign"]},
+    {"name": "forged_resource_ref", "base": "open_request", "set": ["payload", "resource_ref_id", "resource_foreign"]},
+    {"name": "filesystem_path", "base": "save_request", "set": ["payload", "filesystem_path", "/Users/person/secret.docx"]},
+    {"name": "adapter_url", "base": "manifest", "set": ["payload", "url", "http://127.0.0.1:8080"]},
+    {"name": "adapter_executable", "base": "manifest", "set": ["payload", "path", "/bin/sh"]},
+    {"name": "unknown_command", "base": "command_request", "set": ["payload", "command", "document.script.run"]},
+    {"name": "arbitrary_command_argument", "base": "command_request", "set": ["payload", "arguments", {"replacement_text": "ok", "script": "danger"}]},
+    {"name": "zero_generation", "base": "open_request", "set": ["payload", "generation", 0]},
+    {"name": "fractional_generation", "raw_utf8": "{\"direction\":\"host_to_adapter\",\"message_id\":\"22222222-2222-4222-8222-222222222222\",\"payload\":{\"generation\":1.5,\"mime_type\":\"application/vnd.openxmlformats-officedocument.wordprocessingml.document\",\"mode\":\"edit\",\"request_id\":\"request_open_0001\",\"resource_capability\":\"resource_capability_0001\",\"session_id\":\"session_contract_0001\",\"source_version\":\"source_version_0001\"},\"profile\":\"atum.tool-adapter/1\",\"type\":\"tool.adapter.open.request\"}"},
+    {"name": "wrong_open_direction", "base": "open_request", "set": ["direction", "adapter_to_host"]},
+    {"name": "save_phase_state_mismatch", "base": "save_destination_synced", "set": ["payload", "state", "ready_dirty"]},
+    {"name": "working_phase_state_mismatch", "base": "save_working_committed", "set": ["payload", "state", "ready_clean"]},
+    {"name": "command_result_revision_on_rejection", "base": "command_result", "set": ["payload", "disposition", "rejected"]},
+    {"name": "event_zero_sequence", "base": "crash_event", "set": ["payload", "sequence", 0]},
+    {"name": "save_callback_unknown_field", "base": "save_callback", "set": ["payload", "replayed", true]},
+    {"name": "save_callback_malformed_key", "base": "save_callback", "set": ["payload", "document_key", "stale"]},
+    {"name": "save_callback_generation_out_of_range", "base": "save_callback", "set": ["payload", "generation", 0]},
+    {"name": "save_callback_empty_lastsave", "base": "save_callback", "set": ["payload", "lastsave", ""]},
+    {"name": "adapter_claims_host_state", "base": "crash_event", "set": ["payload", "state", "recovery_required"]},
+    {"name": "close_nonterminal", "base": "close_result", "set": ["payload", "state", "closing"]},
+    {"name": "unknown_payload_field", "base": "open_result", "set": ["payload", "extra", true]},
+    {"name": "missing_session", "base": "command_request", "delete": ["payload", "session_id"]},
+    {"name": "duplicate_key", "raw_utf8": "{\"direction\":\"host_to_adapter\",\"direction\":\"adapter_to_host\",\"message_id\":\"22222222-2222-4222-8222-222222222222\",\"payload\":{},\"profile\":\"atum.tool-adapter/1\",\"type\":\"tool.adapter.open.request\"}"},
+    {"name": "bom", "raw_base64": "77u/ew=="},
+    {"name": "invalid_utf8", "raw_base64": "/w=="}
+  ]
+}

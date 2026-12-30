@@ -1,0 +1,24 @@
+{
+  "steps": [
+    {
+      "from": "recorded",
+      "to": "claimed",
+      "event": "claim"
+    },
+    {
+      "from": "claimed",
+      "to": "dispatched",
+      "event": "dispatch"
+    },
+    {
+      "from": "dispatched",
+      "to": "stop_requested",
+      "event": "stop"
+    },
+    {
+      "from": "stop_requested",
+      "to": "completed",
+      "event": "holder_recorded_outcome"
+    }
+  ]
+}

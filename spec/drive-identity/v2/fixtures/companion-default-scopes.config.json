@@ -1,0 +1,23 @@
+{
+  "contract": "atum.drive-identity/1",
+  "serverUrl": "https://drive.atum.test",
+  "issuer": "https://auth.atum.test/",
+  "clientId": "01JDRVCMPNXQ7R8S9T0V2W3X4Y",
+  "scopes": [
+    "openid",
+    "offline_access",
+    "email",
+    "profile"
+  ],
+  "redirect": {
+    "kind": "loopback",
+    "hosts": [
+      "127.0.0.1",
+      "::1"
+    ]
+  },
+  "space": "personal",
+  "virtualFiles": false,
+  "debugHttpLogging": false,
+  "tokenStore": "os_credential_store"
+}

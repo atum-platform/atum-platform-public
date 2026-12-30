@@ -1,0 +1,8 @@
+{
+  "profile": "atum.occurrence-outcome/1",
+  "stage": "preflight",
+  "code": "tools_policy_mismatch",
+  "retryable": false,
+  "disposition": "failed",
+  "native": null
+}

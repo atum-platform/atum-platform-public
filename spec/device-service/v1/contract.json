@@ -1,0 +1,4828 @@
+{
+  "contract_id": "atum.device-service",
+  "version": 1,
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/approval-expired-accepted.case.json",
+    "fixtures/approval-expired.case.json",
+    "fixtures/approval-identity-key.case.json",
+    "fixtures/approval-other-capability.case.json",
+    "fixtures/approval-other-command.case.json",
+    "fixtures/approval-stale-account-epoch.case.json",
+    "fixtures/approval-used-twice.case.json",
+    "fixtures/approval-valid.case.json",
+    "fixtures/approve-window-too-long.frame.json",
+    "fixtures/approve.frame.json",
+    "fixtures/artifact-chunk.header.json",
+    "fixtures/cancel.frame.json",
+    "fixtures/canonical.vectors.json",
+    "fixtures/challenge.frame.json",
+    "fixtures/connection-command-before-proof.sequence.json",
+    "fixtures/connection-ready.sequence.json",
+    "fixtures/controller-keys.response.json",
+    "fixtures/device-service-leaks-key.response.json",
+    "fixtures/device-service.response.json",
+    "fixtures/device-services.list.response.json",
+    "fixtures/devices-names-agent.list.request.json",
+    "fixtures/devices.list.request.json",
+    "fixtures/devices.list.response.json",
+    "fixtures/enroll-bad-identity-signature.case.json",
+    "fixtures/enroll-epoch-two-without-row.case.json",
+    "fixtures/enroll-first-at-epoch-two.case.json",
+    "fixtures/enroll-first.case.json",
+    "fixtures/enroll-key-reused.case.json",
+    "fixtures/enroll-matrix-device-taken.case.json",
+    "fixtures/enroll-names-owner.request.json",
+    "fixtures/enroll-rebind-after-sign-in.case.json",
+    "fixtures/enroll-revoked-service.case.json",
+    "fixtures/enroll-rotated-without-previous.case.json",
+    "fixtures/enroll-rotation-skips-epoch.case.json",
+    "fixtures/enroll-rotation-without-previous.case.json",
+    "fixtures/enroll-rotation-wrong-previous-key.case.json",
+    "fixtures/enroll-rotation.case.json",
+    "fixtures/enroll-rotation.request.json",
+    "fixtures/enroll-unknown-controller-key.case.json",
+    "fixtures/enroll-wrong-owner.case.json",
+    "fixtures/enroll.request.json",
+    "fixtures/enrollment-revived.sequence.json",
+    "fixtures/enrollment-rotate.sequence.json",
+    "fixtures/envelope-version-2.frame.json",
+    "fixtures/error-rotation.response.json",
+    "fixtures/execute-admission-too-long.frame.json",
+    "fixtures/execute-admitted-altered-args.case.json",
+    "fixtures/execute-admitted-bad-signature.case.json",
+    "fixtures/execute-admitted-expired.case.json",
+    "fixtures/execute-admitted-replay.case.json",
+    "fixtures/execute-admitted-seq-gap.case.json",
+    "fixtures/execute-admitted-stale-epoch.case.json",
+    "fixtures/execute-admitted-unpinned-key.case.json",
+    "fixtures/execute-admitted-wrong-device.case.json",
+    "fixtures/execute-admitted.case.json",
+    "fixtures/execute-altered-args.case.json",
+    "fixtures/execute-args-hash-mismatch.case.json",
+    "fixtures/execute-authority-lapsed.case.json",
+    "fixtures/execute-bad-signature.case.json",
+    "fixtures/execute-duplicate-returns-receipt.case.json",
+    "fixtures/execute-expired.case.json",
+    "fixtures/execute-grant-stopped.case.json",
+    "fixtures/execute-gui-while-paused.case.json",
+    "fixtures/execute-missing-args-hash.frame.json",
+    "fixtures/execute-origin-not-mine.case.json",
+    "fixtures/execute-out-of-scope.case.json",
+    "fixtures/execute-protected-needs-approval.case.json",
+    "fixtures/execute-protected-standing-grant.case.json",
+    "fixtures/execute-protected-undeclared-effect.case.json",
+    "fixtures/execute-replay-after-reboot.case.json",
+    "fixtures/execute-replayed-different-payload.case.json",
+    "fixtures/execute-replayed-old-seq.case.json",
+    "fixtures/execute-retired-key.case.json",
+    "fixtures/execute-send-file.frame.json",
+    "fixtures/execute-seq-gap.case.json",
+    "fixtures/execute-signed-out.case.json",
+    "fixtures/execute-stale-account-epoch.case.json",
+    "fixtures/execute-stale-connection.case.json",
+    "fixtures/execute-stale-enrollment.case.json",
+    "fixtures/execute-unknown-field.frame.json",
+    "fixtures/execute-unpinned-key.case.json",
+    "fixtures/execute-wrong-device.case.json",
+    "fixtures/execute.frame.json",
+    "fixtures/grant-accepted-wrong-agent.case.json",
+    "fixtures/grant-accepted-wrong-owner.case.json",
+    "fixtures/grant-accepted.case.json",
+    "fixtures/grant-ack-accepted.frame.json",
+    "fixtures/grant-ack-refused.frame.json",
+    "fixtures/grant-bad-signature.case.json",
+    "fixtures/grant-expired.case.json",
+    "fixtures/grant-no-common-scope.case.json",
+    "fixtures/grant-origin-not-mine.case.json",
+    "fixtures/grant-scopes-intersected.case.json",
+    "fixtures/grant-signed-out.case.json",
+    "fixtures/grant-stale-account-epoch.case.json",
+    "fixtures/grant-stale-connection.case.json",
+    "fixtures/grant-stale-enrollment.case.json",
+    "fixtures/grant-unpinned-key.case.json",
+    "fixtures/grant-wrong-agent.case.json",
+    "fixtures/grant-wrong-device.case.json",
+    "fixtures/grant-wrong-owner.case.json",
+    "fixtures/hashes.vectors.json",
+    "fixtures/hello.frame.json",
+    "fixtures/ledger-completed.sequence.json",
+    "fixtures/ledger-crash-before-spawn.sequence.json",
+    "fixtures/ledger-crash-mid-effect.sequence.json",
+    "fixtures/ledger-refused.sequence.json",
+    "fixtures/ledger-rerun-after-completion.sequence.json",
+    "fixtures/ledger-unknown-retried.sequence.json",
+    "fixtures/origin-receipt.frame.json",
+    "fixtures/proof.frame.json",
+    "fixtures/public-keys.json",
+    "fixtures/ready-wrong-heartbeat.frame.json",
+    "fixtures/ready.frame.json",
+    "fixtures/receipt-completed.frame.json",
+    "fixtures/receipt-refused.frame.json",
+    "fixtures/receipt-send-file.frame.json",
+    "fixtures/receipt-unknown-state.frame.json",
+    "fixtures/renew-capped-at-grant.case.json",
+    "fixtures/renew-extended-past-grant.case.json",
+    "fixtures/renew-extended.case.json",
+    "fixtures/renew-past-grant.case.json",
+    "fixtures/renew-stopped-grant.case.json",
+    "fixtures/renew-unpinned-key.case.json",
+    "fixtures/renew-window-too-long.case.json",
+    "fixtures/renew.frame.json",
+    "fixtures/revoke-applied.case.json",
+    "fixtures/revoke-older-applied.case.json",
+    "fixtures/revoke-older-ignored.case.json",
+    "fixtures/revoke-other-epoch-ignored.case.json",
+    "fixtures/revoke-unpinned-ignored.case.json",
+    "fixtures/revoke.frame.json",
+    "fixtures/signatures.vectors.json",
+    "fixtures/status-query.frame.json",
+    "fixtures/status.frame.json",
+    "fixtures/stop.frame.json",
+    "fixtures/turn-grant-carries-lease-token.frame.json",
+    "fixtures/turn-grant-schedule.frame.json",
+    "fixtures/turn-grant-too-long.frame.json",
+    "fixtures/turn-grant.frame.json"
+  ],
+  "row": "S1 C0 (one agent everywhere)",
+  "providers": [
+    "DA (WS-1): registry, controller keys, routes",
+    "CX hub (WS-3a): controller side of the protocol"
+  ],
+  "consumers": [
+    "Desktop device service (WS-3b, WS-4)",
+    "CX controller (WS-2, WS-3a)"
+  ],
+  "routes": {
+    "owner": {
+      "native_base": "/api/matrix/v1",
+      "operations": {
+        "POST /device-services": [
+          "enroll.request",
+          "device_service.response"
+        ],
+        "GET /device-services": [
+          null,
+          "device_services.list.response"
+        ],
+        "DELETE /device-services/{deviceServiceId}": [
+          null,
+          "device_service.response"
+        ]
+      }
+    },
+    "public": {
+      "GET /api/matrix/v1/cloud/controller-keys": [
+        null,
+        "controller_keys.response"
+      ]
+    },
+    "controller": {
+      "base": "/api/matrix/v1/cloud/controller",
+      "operations": {
+        "POST /devices": [
+          "devices.list.request",
+          "devices.list.response"
+        ]
+      }
+    },
+    "device_hub": {
+      "url": "wss://devices.atumplatform.com/v1",
+      "dev_fallback": "ws://127.0.0.1:<port>/v1 (dev builds only, SSM port forwarding)",
+      "frames": "JSON text frames carrying one envelope each; binary frames only for artifact chunks (README §3.4)"
+    }
+  },
+  "signing": {
+    "domain": "atum.device-service.v1\\u0000",
+    "signed_bytes": "utf8(DOMAIN + type + \"\\u0000\") || utf8(canonicalJson(body))",
+    "canonical_json": "packages/protocol/src/host-fs.ts canonicalJson",
+    "device": "ES256 (P-256, SHA-256), IEEE P1363 r||s, 64 bytes, unpadded base64url",
+    "controller": "Ed25519 (pure), 64 bytes, unpadded base64url",
+    "key_id": "unpadded base64url(sha256(SPKI DER))",
+    "signers": {
+      "Hello": "identity",
+      "Proof": "identity",
+      "GrantAck": "identity",
+      "Receipt": "identity",
+      "Status": "identity",
+      "Stop": "identity",
+      "OriginReceipt": "identity",
+      "Challenge": "controller",
+      "Ready": "controller",
+      "TurnGrant": "controller",
+      "Execute": "controller",
+      "Renew": "controller",
+      "StatusQuery": "controller",
+      "Cancel": "controller",
+      "Revoke": "controller",
+      "Approve": "approval"
+    }
+  },
+  "parameters": {
+    "admission_ms": 15000,
+    "approval_ms": 60000,
+    "heartbeat_ms": 5000,
+    "authority_window_ms": 15000,
+    "skew_ms": 30000,
+    "dedupe_days": 7,
+    "grant_max_ms": 1800000,
+    "preauth_ms": 10000,
+    "connections_per_ip_per_minute": 10,
+    "max_payload_bytes": 1048576,
+    "execute_per_second": 10,
+    "execute_per_turn": 600,
+    "protected_prompts_per_minute": 3,
+    "denials_before_auto_refuse": 3,
+    "status_max_commands": 256,
+    "output_max_code_points": 65536,
+    "artifact_max_bytes": 8388608,
+    "artifacts_max": 16,
+    "reconnect_backoff_min_ms": 1000,
+    "reconnect_backoff_max_ms": 30000
+  },
+  "migrations": {
+    "reserved": {
+      "0180": "WS-1: atum_private.device_services, atum_private.cloud_controller_signing_keys (reserved as 0176 in C0; renumbered because 0174-0177 were taken by other lanes)"
+    }
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    },
+    "timestamp_ms": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "sha256_hex": {
+      "type": "string",
+      "pattern": "[0-9a-f]{64}"
+    },
+    "b64u_sha256": {
+      "type": "string",
+      "pattern": "[A-Za-z0-9_-]{43}"
+    },
+    "room_id": {
+      "type": "string",
+      "min": 2,
+      "max": 1024,
+      "pattern": "![!-~]+"
+    },
+    "event_id": {
+      "type": "string",
+      "min": 2,
+      "max": 1024,
+      "pattern": "[$][!-~]+"
+    },
+    "user_id": {
+      "type": "string",
+      "min": 4,
+      "max": 1024,
+      "pattern": "@[!-9;-~]+:[!-~]+"
+    },
+    "device_id": {
+      "type": "string",
+      "min": 1,
+      "max": 255,
+      "pattern": "[!-~]+"
+    },
+    "json_value": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additional": true
+        },
+        {
+          "type": "array",
+          "items": {
+            "ref": "json_value"
+          }
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "key_id": {
+      "type": "string",
+      "pattern": "[A-Za-z0-9_-]{43}"
+    },
+    "sig64": {
+      "type": "string",
+      "pattern": "[A-Za-z0-9_-]{86}"
+    },
+    "nonce16": {
+      "type": "string",
+      "pattern": "[A-Za-z0-9_-]{22}"
+    },
+    "rand32": {
+      "type": "string",
+      "pattern": "[A-Za-z0-9_-]{43}"
+    },
+    "spki_p256": {
+      "type": "string",
+      "pattern": "[A-Za-z0-9_-]{122}"
+    },
+    "spki_ed25519": {
+      "type": "string",
+      "pattern": "[A-Za-z0-9_-]{59}"
+    },
+    "fingerprint": {
+      "type": "string",
+      "pattern": "[A-Za-z0-9+/]{43}"
+    },
+    "boot_id": {
+      "type": "string",
+      "pattern": "[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}"
+    },
+    "epoch": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "seq": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "capability": {
+      "enum": [
+        "terminal",
+        "files",
+        "computer",
+        "send_file"
+      ]
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "ref": "capability"
+      },
+      "min": 1,
+      "max": 4,
+      "unique": true
+    },
+    "protected_cap": {
+      "enum": [
+        "ssh_agent",
+        "keychain",
+        "browser_store",
+        "cloud_cli",
+        "persistence",
+        "network_new_host",
+        "sudo",
+        "other_agent_write",
+        "exec_downloaded",
+        "bulk_destructive",
+        "gui_upload"
+      ]
+    },
+    "ledger_state": {
+      "enum": [
+        "not_started",
+        "started",
+        "completed",
+        "failed_no_effect",
+        "unknown",
+        "refused"
+      ]
+    },
+    "refusal": {
+      "enum": [
+        "wrong_owner",
+        "wrong_agent",
+        "wrong_device",
+        "stale_enrollment",
+        "stale_account_epoch",
+        "stale_connection",
+        "bad_signature",
+        "unpinned_controller_key",
+        "expired",
+        "replayed",
+        "seq_gap",
+        "args_hash_mismatch",
+        "origin_not_mine",
+        "scope",
+        "protected_needs_approval",
+        "approval_denied",
+        "approval_timeout",
+        "stopped",
+        "signed_out",
+        "rate_limited",
+        "paused"
+      ]
+    },
+    "message_type": {
+      "enum": [
+        "Hello",
+        "Challenge",
+        "Proof",
+        "Ready",
+        "TurnGrant",
+        "GrantAck",
+        "Execute",
+        "Renew",
+        "Receipt",
+        "StatusQuery",
+        "Status",
+        "Cancel",
+        "Revoke",
+        "Stop",
+        "OriginReceipt"
+      ]
+    },
+    "tool": {
+      "enum": [
+        "terminal",
+        "read_file",
+        "write_file",
+        "patch",
+        "search_files",
+        "computer_use",
+        "send_file"
+      ]
+    },
+    "hello": {
+      "type": "object",
+      "required": {
+        "deviceServiceId": {
+          "ref": "uuid"
+        },
+        "enrollmentEpoch": {
+          "ref": "epoch"
+        },
+        "accountEpoch": {
+          "ref": "epoch"
+        },
+        "bootId": {
+          "ref": "boot_id"
+        },
+        "connectionNonce": {
+          "ref": "rand32"
+        },
+        "policyVersion": {
+          "type": "integer",
+          "min": 1,
+          "max": 1000000
+        },
+        "appVersion": {
+          "type": "string",
+          "min": 1,
+          "max": 64,
+          "pattern": "[0-9A-Za-z.+-]+"
+        },
+        "matrixDeviceId": {
+          "ref": "device_id"
+        },
+        "capabilities": {
+          "type": "object",
+          "required": {
+            "terminal": {
+              "type": "boolean"
+            },
+            "files": {
+              "type": "boolean"
+            },
+            "computer": {
+              "type": "object",
+              "required": {
+                "available": {
+                  "type": "boolean"
+                }
+              },
+              "optional": {
+                "reason": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 200
+                }
+              }
+            }
+          }
+        },
+        "sentAt": {
+          "ref": "timestamp_ms"
+        }
+      }
+    },
+    "challenge": {
+      "type": "object",
+      "required": {
+        "connectionId": {
+          "ref": "uuid"
+        },
+        "challenge": {
+          "ref": "rand32"
+        },
+        "helloHash": {
+          "ref": "b64u_sha256"
+        },
+        "issuedAt": {
+          "ref": "timestamp_ms"
+        }
+      }
+    },
+    "proof": {
+      "type": "object",
+      "required": {
+        "connectionId": {
+          "ref": "uuid"
+        },
+        "challenge": {
+          "ref": "rand32"
+        },
+        "helloHash": {
+          "ref": "b64u_sha256"
+        }
+      }
+    },
+    "ready": {
+      "type": "object",
+      "required": {
+        "connectionId": {
+          "ref": "uuid"
+        },
+        "connectionEpoch": {
+          "ref": "epoch"
+        },
+        "heartbeatMs": {
+          "const": 5000
+        },
+        "serverTime": {
+          "ref": "timestamp_ms"
+        }
+      }
+    },
+    "turn_grant": {
+      "type": "object",
+      "required": {
+        "grantId": {
+          "ref": "uuid"
+        },
+        "ownerUserId": {
+          "ref": "user_id"
+        },
+        "agentPrincipal": {
+          "ref": "uuid"
+        },
+        "agentUserId": {
+          "ref": "user_id"
+        },
+        "originKind": {
+          "enum": [
+            "device",
+            "other",
+            "schedule"
+          ]
+        },
+        "originAssertionHash": {
+          "anyOf": [
+            {
+              "ref": "b64u_sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "writerEpoch": {
+          "type": "object",
+          "required": {
+            "leaseGeneration": {
+              "ref": "epoch"
+            },
+            "leaseTokenHash": {
+              "ref": "b64u_sha256"
+            }
+          }
+        },
+        "targetDeviceServiceId": {
+          "ref": "uuid"
+        },
+        "enrollmentEpoch": {
+          "ref": "epoch"
+        },
+        "accountEpoch": {
+          "ref": "epoch"
+        },
+        "scopes": {
+          "ref": "capabilities"
+        },
+        "connectionId": {
+          "ref": "uuid"
+        },
+        "issuedAt": {
+          "ref": "timestamp_ms"
+        },
+        "expiresAt": {
+          "ref": "timestamp_ms"
+        }
+      },
+      "optional": {
+        "invocationId": {
+          "ref": "uuid"
+        },
+        "occurrenceId": {
+          "ref": "uuid"
+        },
+        "roomId": {
+          "ref": "room_id"
+        },
+        "eventId": {
+          "ref": "event_id"
+        }
+      }
+    },
+    "grant_ack": {
+      "type": "object",
+      "required": {
+        "grantId": {
+          "ref": "uuid"
+        },
+        "accepted": {
+          "type": "boolean"
+        },
+        "effectiveScopes": {
+          "type": "array",
+          "items": {
+            "ref": "capability"
+          },
+          "max": 4,
+          "unique": true
+        }
+      },
+      "optional": {
+        "refusal": {
+          "ref": "refusal"
+        }
+      }
+    },
+    "execute": {
+      "type": "object",
+      "required": {
+        "commandId": {
+          "ref": "uuid"
+        },
+        "grantId": {
+          "ref": "uuid"
+        },
+        "seq": {
+          "ref": "seq"
+        },
+        "connectionId": {
+          "ref": "uuid"
+        },
+        "connectionEpoch": {
+          "ref": "epoch"
+        },
+        "deviceServiceId": {
+          "ref": "uuid"
+        },
+        "enrollmentEpoch": {
+          "ref": "epoch"
+        },
+        "accountEpoch": {
+          "ref": "epoch"
+        },
+        "tool": {
+          "ref": "tool"
+        },
+        "toolVersion": {
+          "const": 1
+        },
+        "args": {
+          "type": "object",
+          "additional": true
+        },
+        "argsHash": {
+          "ref": "b64u_sha256"
+        },
+        "inputManifestHash": {
+          "anyOf": [
+            {
+              "ref": "b64u_sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "needs": {
+          "type": "array",
+          "items": {
+            "ref": "protected_cap"
+          },
+          "max": 11,
+          "unique": true
+        },
+        "proposedEffect": {
+          "anyOf": [
+            {
+              "const": "ordinary"
+            },
+            {
+              "ref": "protected_cap"
+            }
+          ]
+        },
+        "admitBy": {
+          "ref": "timestamp_ms"
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "min": 1000,
+          "max": 900000
+        },
+        "issuedAt": {
+          "ref": "timestamp_ms"
+        }
+      }
+    },
+    "renew": {
+      "type": "object",
+      "required": {
+        "grantId": {
+          "ref": "uuid"
+        },
+        "until": {
+          "ref": "timestamp_ms"
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "required": {
+        "name": {
+          "type": "string",
+          "min": 1,
+          "max": 255,
+          "pattern": "[^/\\\\\\u0000-\\u001f]+"
+        },
+        "size": {
+          "type": "integer",
+          "min": 0,
+          "max": 8388608
+        },
+        "sha256": {
+          "ref": "b64u_sha256"
+        }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "required": {
+        "commandId": {
+          "ref": "uuid"
+        },
+        "commandHash": {
+          "ref": "b64u_sha256"
+        },
+        "seq": {
+          "ref": "seq"
+        },
+        "state": {
+          "ref": "ledger_state"
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "ref": "artifact"
+          },
+          "max": 16
+        }
+      },
+      "optional": {
+        "refusal": {
+          "ref": "refusal"
+        },
+        "result": {
+          "type": "object",
+          "required": {},
+          "optional": {
+            "exitCode": {
+              "type": "integer",
+              "min": -1000,
+              "max": 1000
+            },
+            "output": {
+              "type": "string",
+              "min": 0,
+              "max": 65536
+            },
+            "data": {
+              "ref": "json_value"
+            }
+          }
+        },
+        "approvalHash": {
+          "ref": "b64u_sha256"
+        },
+        "startedAt": {
+          "ref": "timestamp_ms"
+        },
+        "endedAt": {
+          "ref": "timestamp_ms"
+        }
+      }
+    },
+    "status_query": {
+      "type": "object",
+      "required": {
+        "commandIds": {
+          "type": "array",
+          "items": {
+            "ref": "uuid"
+          },
+          "max": 256,
+          "unique": true
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "required": {
+        "receipts": {
+          "type": "array",
+          "items": {
+            "ref": "receipt"
+          },
+          "max": 256
+        }
+      }
+    },
+    "cancel": {
+      "type": "object",
+      "required": {
+        "grantId": {
+          "ref": "uuid"
+        },
+        "reason": {
+          "enum": [
+            "turn_stopped",
+            "lease_lost",
+            "superseded"
+          ]
+        }
+      },
+      "optional": {
+        "commandId": {
+          "ref": "uuid"
+        }
+      }
+    },
+    "revoke": {
+      "type": "object",
+      "required": {
+        "deviceServiceId": {
+          "ref": "uuid"
+        },
+        "enrollmentEpoch": {
+          "ref": "epoch"
+        },
+        "revokeSeq": {
+          "ref": "seq"
+        }
+      }
+    },
+    "stop": {
+      "type": "object",
+      "required": {
+        "reason": {
+          "enum": [
+            "local_stop",
+            "sign_out",
+            "account_switch",
+            "sleep"
+          ]
+        },
+        "accountEpoch": {
+          "ref": "epoch"
+        },
+        "grantIds": {
+          "type": "array",
+          "items": {
+            "ref": "uuid"
+          },
+          "max": 64,
+          "unique": true
+        }
+      }
+    },
+    "origin_receipt": {
+      "type": "object",
+      "required": {
+        "assertionHash": {
+          "ref": "b64u_sha256"
+        },
+        "roomId": {
+          "ref": "room_id"
+        },
+        "eventId": {
+          "ref": "event_id"
+        }
+      }
+    },
+    "approve_record": {
+      "type": "object",
+      "required": {
+        "deviceServiceId": {
+          "ref": "uuid"
+        },
+        "accountEpoch": {
+          "ref": "epoch"
+        },
+        "commandHash": {
+          "ref": "b64u_sha256"
+        },
+        "capability": {
+          "ref": "protected_cap"
+        },
+        "target": {
+          "type": "string",
+          "min": 1,
+          "max": 1024
+        },
+        "createdAt": {
+          "ref": "timestamp_ms"
+        },
+        "expiresAt": {
+          "ref": "timestamp_ms"
+        },
+        "nonce": {
+          "ref": "nonce16"
+        }
+      },
+      "optional": {
+        "destination": {
+          "type": "string",
+          "min": 1,
+          "max": 1024
+        }
+      }
+    },
+    "enroll_body": {
+      "type": "object",
+      "required": {
+        "deviceServiceId": {
+          "ref": "uuid"
+        },
+        "displayName": {
+          "type": "string",
+          "min": 1,
+          "max": 64
+        },
+        "platform": {
+          "const": "macos"
+        },
+        "osVersion": {
+          "type": "string",
+          "min": 1,
+          "max": 32,
+          "pattern": "[0-9]+(?:[.][0-9]+)*"
+        },
+        "identityKey": {
+          "ref": "spki_p256"
+        },
+        "approvalKey": {
+          "ref": "spki_p256"
+        },
+        "matrix": {
+          "type": "object",
+          "required": {
+            "userId": {
+              "ref": "user_id"
+            },
+            "deviceId": {
+              "ref": "device_id"
+            },
+            "fingerprint": {
+              "ref": "fingerprint"
+            }
+          }
+        },
+        "enrollmentEpoch": {
+          "ref": "epoch"
+        },
+        "scopes": {
+          "ref": "capabilities"
+        },
+        "controllerKeys": {
+          "type": "array",
+          "items": {
+            "ref": "key_id"
+          },
+          "min": 1,
+          "max": 8,
+          "unique": true
+        },
+        "issuedAt": {
+          "ref": "timestamp_ms"
+        }
+      },
+      "optional": {
+        "previousApprovalKid": {
+          "ref": "key_id"
+        }
+      }
+    },
+    "enroll_device": {
+      "type": "object",
+      "required": {
+        "body": {
+          "ref": "enroll_body"
+        },
+        "sigs": {
+          "type": "object",
+          "required": {
+            "identity": {
+              "ref": "sig64"
+            },
+            "approval": {
+              "ref": "sig64"
+            }
+          },
+          "optional": {
+            "previousApproval": {
+              "ref": "sig64"
+            }
+          }
+        }
+      }
+    },
+    "device_service_record": {
+      "type": "object",
+      "required": {
+        "deviceServiceId": {
+          "ref": "uuid"
+        },
+        "displayName": {
+          "type": "string",
+          "min": 1,
+          "max": 64
+        },
+        "platform": {
+          "const": "macos"
+        },
+        "identityKeyId": {
+          "ref": "key_id"
+        },
+        "approvalKeyId": {
+          "ref": "key_id"
+        },
+        "matrix": {
+          "type": "object",
+          "required": {
+            "deviceId": {
+              "ref": "device_id"
+            },
+            "fingerprint": {
+              "ref": "fingerprint"
+            }
+          }
+        },
+        "enrollmentEpoch": {
+          "ref": "epoch"
+        },
+        "scopes": {
+          "ref": "capabilities"
+        },
+        "pinnedControllerKeys": {
+          "type": "array",
+          "items": {
+            "ref": "key_id"
+          },
+          "min": 1,
+          "max": 8,
+          "unique": true
+        },
+        "state": {
+          "enum": [
+            "active",
+            "revoked"
+          ]
+        },
+        "revokeSeq": {
+          "type": "integer",
+          "min": 0,
+          "max": 9007199254740991
+        },
+        "createdAt": {
+          "ref": "timestamp_ms"
+        },
+        "rotatedAt": {
+          "anyOf": [
+            {
+              "ref": "timestamp_ms"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revokedAt": {
+          "anyOf": [
+            {
+              "ref": "timestamp_ms"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "controller_device_service": {
+      "type": "object",
+      "required": {
+        "deviceServiceId": {
+          "ref": "uuid"
+        },
+        "displayName": {
+          "type": "string",
+          "min": 1,
+          "max": 64
+        },
+        "identityKey": {
+          "ref": "spki_p256"
+        },
+        "identityKeyId": {
+          "ref": "key_id"
+        },
+        "approvalKeyId": {
+          "ref": "key_id"
+        },
+        "matrixDeviceId": {
+          "ref": "device_id"
+        },
+        "matrixFingerprint": {
+          "ref": "fingerprint"
+        },
+        "enrollmentEpoch": {
+          "ref": "epoch"
+        },
+        "scopes": {
+          "ref": "capabilities"
+        },
+        "pinnedControllerKeys": {
+          "type": "array",
+          "items": {
+            "ref": "key_id"
+          },
+          "min": 1,
+          "max": 8,
+          "unique": true
+        },
+        "state": {
+          "enum": [
+            "active",
+            "revoked"
+          ]
+        },
+        "revokeSeq": {
+          "type": "integer",
+          "min": 0,
+          "max": 9007199254740991
+        }
+      }
+    },
+    "controller_key": {
+      "type": "object",
+      "required": {
+        "kid": {
+          "ref": "key_id"
+        },
+        "alg": {
+          "const": "Ed25519"
+        },
+        "publicKey": {
+          "ref": "spki_ed25519"
+        },
+        "state": {
+          "enum": [
+            "active",
+            "retired"
+          ]
+        },
+        "createdAt": {
+          "ref": "timestamp_ms"
+        }
+      }
+    },
+    "controller_key_material": {
+      "type": "object",
+      "required": {
+        "kid": {
+          "ref": "key_id"
+        },
+        "publicKey": {
+          "ref": "spki_ed25519"
+        }
+      }
+    },
+    "device_key_material": {
+      "type": "object",
+      "required": {
+        "kid": {
+          "ref": "key_id"
+        },
+        "publicKey": {
+          "ref": "spki_p256"
+        }
+      }
+    },
+    "hello_frame": {
+      "type": "object",
+      "required": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "Hello"
+        },
+        "body": {
+          "ref": "hello"
+        },
+        "kid": {
+          "ref": "key_id"
+        },
+        "sig": {
+          "ref": "sig64"
+        }
+      }
+    },
+    "turn_grant_frame": {
+      "type": "object",
+      "required": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "TurnGrant"
+        },
+        "body": {
+          "ref": "turn_grant"
+        },
+        "kid": {
+          "ref": "key_id"
+        },
+        "sig": {
+          "ref": "sig64"
+        }
+      }
+    },
+    "execute_frame": {
+      "type": "object",
+      "required": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "Execute"
+        },
+        "body": {
+          "ref": "execute"
+        },
+        "kid": {
+          "ref": "key_id"
+        },
+        "sig": {
+          "ref": "sig64"
+        }
+      }
+    },
+    "renew_frame": {
+      "type": "object",
+      "required": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "Renew"
+        },
+        "body": {
+          "ref": "renew"
+        },
+        "kid": {
+          "ref": "key_id"
+        },
+        "sig": {
+          "ref": "sig64"
+        }
+      }
+    },
+    "revoke_frame": {
+      "type": "object",
+      "required": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "Revoke"
+        },
+        "body": {
+          "ref": "revoke"
+        },
+        "kid": {
+          "ref": "key_id"
+        },
+        "sig": {
+          "ref": "sig64"
+        }
+      }
+    },
+    "approve_frame": {
+      "type": "object",
+      "required": {
+        "v": {
+          "const": 1
+        },
+        "type": {
+          "const": "Approve"
+        },
+        "body": {
+          "ref": "approve_record"
+        },
+        "kid": {
+          "ref": "key_id"
+        },
+        "sig": {
+          "ref": "sig64"
+        }
+      }
+    }
+  },
+  "directions": {
+    "device_to_controller": {
+      "description": "Frames a Mac's device service sends the controller hub.",
+      "forbidden_fields": [
+        "leaseToken",
+        "credential",
+        "recoveryKey",
+        "privateKey",
+        "sudoPassword"
+      ]
+    },
+    "controller_to_device": {
+      "description": "Frames the controller sends a Mac. Model and egress bearer tokens are never device authority.",
+      "forbidden_fields": [
+        "leaseToken",
+        "credential",
+        "recoveryKey",
+        "modelGrant",
+        "grantToken"
+      ]
+    },
+    "device_local": {
+      "description": "Records the device keeps in its own vault; never on the wire.",
+      "forbidden_fields": [
+        "leaseToken",
+        "credential",
+        "sudoPassword"
+      ]
+    },
+    "owner_to_platform": {
+      "description": "The owner's native client to DA. The owner is the introspected principal.",
+      "forbidden_fields": [
+        "owner",
+        "ownerPrincipal",
+        "principal",
+        "payer",
+        "state",
+        "revokeSeq",
+        "createdAt",
+        "accessToken",
+        "credential",
+        "token",
+        "leaseToken",
+        "privateKey"
+      ]
+    },
+    "platform_to_owner": {
+      "description": "DA to the owner's client.",
+      "forbidden_fields": [
+        "accessToken",
+        "credential",
+        "token",
+        "leaseToken",
+        "privateKey"
+      ]
+    },
+    "controller_to_platform": {
+      "description": "The controller to DA with its credential; DA derives owner and agent from the executor.",
+      "forbidden_fields": [
+        "owner",
+        "ownerPrincipal",
+        "principal",
+        "agentPrincipal",
+        "payer",
+        "accessToken",
+        "credential",
+        "token",
+        "privateKey"
+      ]
+    },
+    "platform_to_controller": {
+      "description": "DA to the controller.",
+      "forbidden_fields": [
+        "credential",
+        "recoveryKey",
+        "privateKey"
+      ]
+    },
+    "public": {
+      "description": "Unauthenticated public reads.",
+      "forbidden_fields": [
+        "credential",
+        "token",
+        "privateKey",
+        "d"
+      ]
+    },
+    "platform_to_client": {
+      "description": "DA's error envelope.",
+      "forbidden_fields": [
+        "accessToken",
+        "credential",
+        "token",
+        "leaseToken"
+      ]
+    },
+    "conformance": {
+      "description": "Typed test vectors and admission cases; not wire payloads.",
+      "forbidden_fields": []
+    }
+  },
+  "messages": {
+    "frame.Hello": {
+      "direction": "device_to_controller",
+      "schema": {
+        "type": "object",
+        "required": {
+          "v": {
+            "const": 1
+          },
+          "type": {
+            "const": "Hello"
+          },
+          "body": {
+            "ref": "hello"
+          },
+          "kid": {
+            "ref": "key_id"
+          },
+          "sig": {
+            "ref": "sig64"
+          }
+        }
+      }
+    },
+    "frame.Challenge": {
+      "direction": "controller_to_device",
+      "schema": {
+        "type": "object",
+        "required": {
+          "v": {
+            "const": 1
+          },
+          "type": {
+            "const": "Challenge"
+          },
+          "body": {
+            "ref": "challenge"
+          },
+          "kid": {
+            "ref": "key_id"
+          },
+          "sig": {
+            "ref": "sig64"
+          }
+        }
+      }
+    },
+    "frame.Proof": {
+      "direction": "device_to_controller",
+      "schema": {
+        "type": "object",
+        "required": {
+          "v": {
+            "const": 1
+          },
+          "type": {
+            "const": "Proof"
+          },
+          "body": {
+            "ref": "proof"
+          },
+          "kid": {
+            "ref": "key_id"
+          },
+          "sig": {
+            "ref": "sig64"
+          }
+        }
+      }
+    },
+    "frame.Ready": {
+      "direction": "controller_to_device",
+      "schema": {
+        "type": "object",
+        "required": {
+          "v": {
+            "const": 1
+          },
+          "type": {
+            "const": "Ready"
+          },
+          "body": {
+            "ref": "ready"
+          },
+          "kid": {
+            "ref": "key_id"
+          },
+          "sig": {
+            "ref": "sig64"
+          }
+        }
+      }
+    },
+    "frame.TurnGrant": {
+      "direction": "controller_to_device",
+      "schema": {
+        "type": "object",
+        "required": {
+          "v": {
+            "const": 1
+          },
+          "type": {
+            "const": "TurnGrant"
+          },
+          "body": {
+            "ref": "turn_grant"
+          },
+          "kid": {
+            "ref": "key_id"
+          },
+          "sig": {
+            "ref": "sig64"
+          }
+        }
+      }
+    },
+    "frame.GrantAck": {
+      "direction": "device_to_controller",
+      "schema": {
+        "type": "object",
+        "required": {
+          "v": {
+            "const": 1
+          },
+          "type": {
+            "const": "GrantAck"
+          },
+          "body": {
+            "ref": "grant_ack"
+          },
+          "kid": {
+            "ref": "key_id"
+          },
+          "sig": {
+            "ref": "sig64"
+          }
+        }
+      }
+    },
+    "frame.Execute": {
+      "direction": "controller_to_device",
+      "schema": {
+        "type": "object",
+        "required": {
+          "v": {
+            "const": 1
+          },
+          "type": {
+            "const": "Execute"
+          },
+          "body": {
+            "ref": "execute"
+          },
+          "kid": {
+            "ref": "key_id"
+          },
+          "sig": {
+            "ref": "sig64"
+          }
+        }
+      }
+    },
+    "frame.Renew": {
+      "direction": "controller_to_device",
+      "schema": {
+        "type": "object",
+        "required": {
+          "v": {
+            "const": 1
+          },
+          "type": {
+            "const": "Renew"
+          },
+          "body": {
+            "ref": "renew"
+          },
+          "kid": {
+            "ref": "key_id"
+          },
+          "sig": {
+            "ref": "sig64"
+          }
+        }
+      }
+    },
+    "frame.Receipt": {
+      "direction": "device_to_controller",
+      "schema": {
+        "type": "object",
+        "required": {
+          "v": {
+            "const": 1
+          },
+          "type": {
+            "const": "Receipt"
+          },
+          "body": {
+            "ref": "receipt"
+          },
+          "kid": {
+            "ref": "key_id"
+          },
+          "sig": {
+            "ref": "sig64"
+          }
+        }
+      }
+    },
+    "frame.StatusQuery": {
+      "direction": "controller_to_device",
+      "schema": {
+        "type": "object",
+        "required": {
+          "v": {
+            "const": 1
+          },
+          "type": {
+            "const": "StatusQuery"
+          },
+          "body": {
+            "ref": "status_query"
+          },
+          "kid": {
+            "ref": "key_id"
+          },
+          "sig": {
+            "ref": "sig64"
+          }
+        }
+      }
+    },
+    "frame.Status": {
+      "direction": "device_to_controller",
+      "schema": {
+        "type": "object",
+        "required": {
+          "v": {
+            "const": 1
+          },
+          "type": {
+            "const": "Status"
+          },
+          "body": {
+            "ref": "status"
+          },
+          "kid": {
+            "ref": "key_id"
+          },
+          "sig": {
+            "ref": "sig64"
+          }
+        }
+      }
+    },
+    "frame.Cancel": {
+      "direction": "controller_to_device",
+      "schema": {
+        "type": "object",
+        "required": {
+          "v": {
+            "const": 1
+          },
+          "type": {
+            "const": "Cancel"
+          },
+          "body": {
+            "ref": "cancel"
+          },
+          "kid": {
+            "ref": "key_id"
+          },
+          "sig": {
+            "ref": "sig64"
+          }
+        }
+      }
+    },
+    "frame.Revoke": {
+      "direction": "controller_to_device",
+      "schema": {
+        "type": "object",
+        "required": {
+          "v": {
+            "const": 1
+          },
+          "type": {
+            "const": "Revoke"
+          },
+          "body": {
+            "ref": "revoke"
+          },
+          "kid": {
+            "ref": "key_id"
+          },
+          "sig": {
+            "ref": "sig64"
+          }
+        }
+      }
+    },
+    "frame.Stop": {
+      "direction": "device_to_controller",
+      "schema": {
+        "type": "object",
+        "required": {
+          "v": {
+            "const": 1
+          },
+          "type": {
+            "const": "Stop"
+          },
+          "body": {
+            "ref": "stop"
+          },
+          "kid": {
+            "ref": "key_id"
+          },
+          "sig": {
+            "ref": "sig64"
+          }
+        }
+      }
+    },
+    "frame.OriginReceipt": {
+      "direction": "device_to_controller",
+      "schema": {
+        "type": "object",
+        "required": {
+          "v": {
+            "const": 1
+          },
+          "type": {
+            "const": "OriginReceipt"
+          },
+          "body": {
+            "ref": "origin_receipt"
+          },
+          "kid": {
+            "ref": "key_id"
+          },
+          "sig": {
+            "ref": "sig64"
+          }
+        }
+      }
+    },
+    "frame.Approve": {
+      "direction": "device_local",
+      "schema": {
+        "type": "object",
+        "required": {
+          "v": {
+            "const": 1
+          },
+          "type": {
+            "const": "Approve"
+          },
+          "body": {
+            "ref": "approve_record"
+          },
+          "kid": {
+            "ref": "key_id"
+          },
+          "sig": {
+            "ref": "sig64"
+          }
+        }
+      }
+    },
+    "artifact_chunk.header": {
+      "direction": "device_to_controller",
+      "schema": {
+        "type": "object",
+        "required": {
+          "commandId": {
+            "ref": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "min": 1,
+            "max": 255
+          },
+          "offset": {
+            "type": "integer",
+            "min": 0,
+            "max": 8388608
+          },
+          "size": {
+            "type": "integer",
+            "min": 1,
+            "max": 1048000
+          }
+        }
+      }
+    },
+    "enroll.request": {
+      "direction": "owner_to_platform",
+      "schema": {
+        "ref": "enroll_device"
+      }
+    },
+    "device_service.response": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "ref": "device_service_record"
+      }
+    },
+    "device_services.list.response": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "deviceServices": {
+            "type": "array",
+            "items": {
+              "ref": "device_service_record"
+            },
+            "max": 64
+          }
+        }
+      }
+    },
+    "controller_keys.response": {
+      "direction": "public",
+      "schema": {
+        "type": "object",
+        "required": {
+          "keys": {
+            "type": "array",
+            "items": {
+              "ref": "controller_key"
+            },
+            "min": 1,
+            "max": 8
+          }
+        }
+      }
+    },
+    "devices.list.request": {
+      "direction": "controller_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "executorId": {
+            "ref": "uuid"
+          },
+          "operation": {
+            "const": "list"
+          }
+        }
+      }
+    },
+    "devices.list.response": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "type": "object",
+        "required": {
+          "deviceServices": {
+            "type": "array",
+            "items": {
+              "ref": "controller_device_service"
+            },
+            "max": 64
+          }
+        }
+      }
+    },
+    "error.response": {
+      "direction": "platform_to_client",
+      "schema": {
+        "type": "object",
+        "required": {
+          "error": {
+            "enum": [
+              "matrix_400",
+              "matrix_403",
+              "matrix_404",
+              "matrix_409",
+              "matrix_503"
+            ]
+          }
+        },
+        "optional": {
+          "details": {
+            "type": "object",
+            "required": {
+              "reason": {
+                "enum": [
+                  "invalid",
+                  "bad_signature",
+                  "wrong_owner",
+                  "rotation_unauthorized",
+                  "enrollment_conflict",
+                  "key_conflict",
+                  "unknown_controller_key",
+                  "revoked"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "case.grant": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "name": {
+            "type": "string",
+            "min": 1,
+            "max": 80
+          },
+          "device": {
+            "type": "object",
+            "required": {
+              "ownerUserId": {
+                "ref": "user_id"
+              },
+              "deviceServiceId": {
+                "ref": "uuid"
+              },
+              "enrollmentEpoch": {
+                "ref": "epoch"
+              },
+              "accountEpoch": {
+                "ref": "epoch"
+              },
+              "connectionId": {
+                "ref": "uuid"
+              },
+              "connectionEpoch": {
+                "ref": "epoch"
+              },
+              "signedIn": {
+                "type": "boolean"
+              },
+              "paused": {
+                "type": "boolean"
+              },
+              "localScopes": {
+                "ref": "capabilities"
+              },
+              "cloudAgents": {
+                "type": "array",
+                "items": {
+                  "ref": "user_id"
+                },
+                "max": 64,
+                "unique": true
+              },
+              "pinnedControllerKeys": {
+                "type": "array",
+                "items": {
+                  "ref": "key_id"
+                },
+                "min": 1,
+                "max": 8,
+                "unique": true
+              },
+              "controllerKeys": {
+                "type": "array",
+                "items": {
+                  "ref": "controller_key_material"
+                },
+                "max": 8
+              },
+              "receivedAt": {
+                "ref": "timestamp_ms"
+              }
+            }
+          },
+          "originLog": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": {
+                "assertionHash": {
+                  "ref": "b64u_sha256"
+                },
+                "roomId": {
+                  "ref": "room_id"
+                },
+                "eventId": {
+                  "ref": "event_id"
+                }
+              }
+            },
+            "max": 64
+          },
+          "grant": {
+            "ref": "turn_grant_frame"
+          },
+          "facts": {
+            "type": "object",
+            "required": {
+              "signatureValid": {
+                "type": "boolean"
+              },
+              "kidPinned": {
+                "type": "boolean"
+              },
+              "agentServed": {
+                "type": "boolean"
+              },
+              "originMatches": {
+                "type": "boolean"
+              },
+              "effectiveScopes": {
+                "type": "array",
+                "items": {
+                  "ref": "capability"
+                },
+                "max": 4,
+                "unique": true
+              },
+              "trueValue": {
+                "const": true
+              },
+              "falseValue": {
+                "const": false
+              }
+            }
+          },
+          "expect": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": {
+                  "outcome": {
+                    "const": "accepted"
+                  },
+                  "effectiveScopes": {
+                    "ref": "capabilities"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": {
+                  "outcome": {
+                    "const": "refused"
+                  },
+                  "refusal": {
+                    "ref": "refusal"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "case.execute": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "name": {
+            "type": "string",
+            "min": 1,
+            "max": 80
+          },
+          "device": {
+            "type": "object",
+            "required": {
+              "ownerUserId": {
+                "ref": "user_id"
+              },
+              "deviceServiceId": {
+                "ref": "uuid"
+              },
+              "enrollmentEpoch": {
+                "ref": "epoch"
+              },
+              "accountEpoch": {
+                "ref": "epoch"
+              },
+              "connectionId": {
+                "ref": "uuid"
+              },
+              "connectionEpoch": {
+                "ref": "epoch"
+              },
+              "signedIn": {
+                "type": "boolean"
+              },
+              "paused": {
+                "type": "boolean"
+              },
+              "localScopes": {
+                "ref": "capabilities"
+              },
+              "cloudAgents": {
+                "type": "array",
+                "items": {
+                  "ref": "user_id"
+                },
+                "max": 64,
+                "unique": true
+              },
+              "pinnedControllerKeys": {
+                "type": "array",
+                "items": {
+                  "ref": "key_id"
+                },
+                "min": 1,
+                "max": 8,
+                "unique": true
+              },
+              "controllerKeys": {
+                "type": "array",
+                "items": {
+                  "ref": "controller_key_material"
+                },
+                "max": 8
+              },
+              "receivedAt": {
+                "ref": "timestamp_ms"
+              }
+            }
+          },
+          "grant": {
+            "type": "object",
+            "required": {
+              "body": {
+                "ref": "turn_grant"
+              },
+              "status": {
+                "enum": [
+                  "live",
+                  "stopped",
+                  "revoked"
+                ]
+              },
+              "lastSeq": {
+                "type": "integer",
+                "min": 0,
+                "max": 9007199254740991
+              },
+              "effectiveScopes": {
+                "ref": "capabilities"
+              },
+              "authorityUntil": {
+                "ref": "timestamp_ms"
+              }
+            }
+          },
+          "seen": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": {
+                "commandId": {
+                  "ref": "uuid"
+                },
+                "commandHash": {
+                  "ref": "b64u_sha256"
+                }
+              }
+            },
+            "max": 64
+          },
+          "originLog": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": {
+                "assertionHash": {
+                  "ref": "b64u_sha256"
+                },
+                "roomId": {
+                  "ref": "room_id"
+                },
+                "eventId": {
+                  "ref": "event_id"
+                }
+              }
+            },
+            "max": 64
+          },
+          "standingGrants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": {
+                "capability": {
+                  "ref": "protected_cap"
+                },
+                "target": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 1024
+                }
+              }
+            },
+            "max": 32
+          },
+          "execute": {
+            "ref": "execute_frame"
+          },
+          "facts": {
+            "type": "object",
+            "required": {
+              "signatureValid": {
+                "type": "boolean"
+              },
+              "kidPinned": {
+                "type": "boolean"
+              },
+              "argsHash": {
+                "ref": "b64u_sha256"
+              },
+              "commandHash": {
+                "ref": "b64u_sha256"
+              },
+              "commandIdSeen": {
+                "type": "boolean"
+              },
+              "originMatches": {
+                "type": "boolean"
+              },
+              "liveValue": {
+                "const": "live"
+              },
+              "trueValue": {
+                "const": true
+              },
+              "falseValue": {
+                "const": false
+              }
+            }
+          },
+          "expect": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": {
+                  "outcome": {
+                    "const": "admitted"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": {
+                  "outcome": {
+                    "const": "duplicate"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": {
+                  "outcome": {
+                    "const": "needs_approval"
+                  },
+                  "capabilities": {
+                    "type": "array",
+                    "items": {
+                      "ref": "protected_cap"
+                    },
+                    "min": 1,
+                    "max": 11,
+                    "unique": true
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": {
+                  "outcome": {
+                    "const": "refused"
+                  },
+                  "refusal": {
+                    "ref": "refusal"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "case.renew": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "name": {
+            "type": "string",
+            "min": 1,
+            "max": 80
+          },
+          "device": {
+            "type": "object",
+            "required": {
+              "ownerUserId": {
+                "ref": "user_id"
+              },
+              "deviceServiceId": {
+                "ref": "uuid"
+              },
+              "enrollmentEpoch": {
+                "ref": "epoch"
+              },
+              "accountEpoch": {
+                "ref": "epoch"
+              },
+              "connectionId": {
+                "ref": "uuid"
+              },
+              "connectionEpoch": {
+                "ref": "epoch"
+              },
+              "signedIn": {
+                "type": "boolean"
+              },
+              "paused": {
+                "type": "boolean"
+              },
+              "localScopes": {
+                "ref": "capabilities"
+              },
+              "cloudAgents": {
+                "type": "array",
+                "items": {
+                  "ref": "user_id"
+                },
+                "max": 64,
+                "unique": true
+              },
+              "pinnedControllerKeys": {
+                "type": "array",
+                "items": {
+                  "ref": "key_id"
+                },
+                "min": 1,
+                "max": 8,
+                "unique": true
+              },
+              "controllerKeys": {
+                "type": "array",
+                "items": {
+                  "ref": "controller_key_material"
+                },
+                "max": 8
+              },
+              "receivedAt": {
+                "ref": "timestamp_ms"
+              }
+            }
+          },
+          "grant": {
+            "type": "object",
+            "required": {
+              "body": {
+                "ref": "turn_grant"
+              },
+              "status": {
+                "enum": [
+                  "live",
+                  "stopped",
+                  "revoked"
+                ]
+              }
+            }
+          },
+          "renew": {
+            "ref": "renew_frame"
+          },
+          "facts": {
+            "type": "object",
+            "required": {
+              "signatureValid": {
+                "type": "boolean"
+              },
+              "kidPinned": {
+                "type": "boolean"
+              },
+              "liveValue": {
+                "const": "live"
+              },
+              "trueValue": {
+                "const": true
+              },
+              "falseValue": {
+                "const": false
+              }
+            }
+          },
+          "expect": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": {
+                  "outcome": {
+                    "const": "extended"
+                  },
+                  "authorityUntil": {
+                    "ref": "timestamp_ms"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": {
+                  "outcome": {
+                    "const": "ignored"
+                  },
+                  "reason": {
+                    "enum": [
+                      "bad_signature",
+                      "unpinned_controller_key",
+                      "stopped",
+                      "past_grant",
+                      "window",
+                      "unknown_grant"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "case.revoke": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "name": {
+            "type": "string",
+            "min": 1,
+            "max": 80
+          },
+          "device": {
+            "type": "object",
+            "required": {
+              "ownerUserId": {
+                "ref": "user_id"
+              },
+              "deviceServiceId": {
+                "ref": "uuid"
+              },
+              "enrollmentEpoch": {
+                "ref": "epoch"
+              },
+              "accountEpoch": {
+                "ref": "epoch"
+              },
+              "connectionId": {
+                "ref": "uuid"
+              },
+              "connectionEpoch": {
+                "ref": "epoch"
+              },
+              "signedIn": {
+                "type": "boolean"
+              },
+              "paused": {
+                "type": "boolean"
+              },
+              "localScopes": {
+                "ref": "capabilities"
+              },
+              "cloudAgents": {
+                "type": "array",
+                "items": {
+                  "ref": "user_id"
+                },
+                "max": 64,
+                "unique": true
+              },
+              "pinnedControllerKeys": {
+                "type": "array",
+                "items": {
+                  "ref": "key_id"
+                },
+                "min": 1,
+                "max": 8,
+                "unique": true
+              },
+              "controllerKeys": {
+                "type": "array",
+                "items": {
+                  "ref": "controller_key_material"
+                },
+                "max": 8
+              },
+              "receivedAt": {
+                "ref": "timestamp_ms"
+              }
+            }
+          },
+          "lastRevokeSeq": {
+            "type": "integer",
+            "min": 0,
+            "max": 9007199254740991
+          },
+          "revoke": {
+            "ref": "revoke_frame"
+          },
+          "facts": {
+            "type": "object",
+            "required": {
+              "signatureValid": {
+                "type": "boolean"
+              },
+              "kidPinned": {
+                "type": "boolean"
+              },
+              "trueValue": {
+                "const": true
+              },
+              "falseValue": {
+                "const": false
+              }
+            }
+          },
+          "expect": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": {
+                  "outcome": {
+                    "const": "applied"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": {
+                  "outcome": {
+                    "const": "ignored"
+                  },
+                  "reason": {
+                    "enum": [
+                      "bad_signature",
+                      "unpinned_controller_key",
+                      "wrong_device",
+                      "other_epoch",
+                      "older_revoke"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "case.approval": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "name": {
+            "type": "string",
+            "min": 1,
+            "max": 80
+          },
+          "device": {
+            "type": "object",
+            "required": {
+              "deviceServiceId": {
+                "ref": "uuid"
+              },
+              "accountEpoch": {
+                "ref": "epoch"
+              },
+              "approvalKey": {
+                "ref": "device_key_material"
+              },
+              "usedNonces": {
+                "type": "array",
+                "items": {
+                  "ref": "nonce16"
+                },
+                "max": 64,
+                "unique": true
+              },
+              "now": {
+                "ref": "timestamp_ms"
+              }
+            }
+          },
+          "commandHash": {
+            "ref": "b64u_sha256"
+          },
+          "capability": {
+            "ref": "protected_cap"
+          },
+          "approve": {
+            "ref": "approve_frame"
+          },
+          "facts": {
+            "type": "object",
+            "required": {
+              "signatureValid": {
+                "type": "boolean"
+              },
+              "approvalHash": {
+                "ref": "b64u_sha256"
+              },
+              "trueValue": {
+                "const": true
+              },
+              "falseValue": {
+                "const": false
+              }
+            }
+          },
+          "expect": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": {
+                  "outcome": {
+                    "const": "valid"
+                  },
+                  "approvalHash": {
+                    "ref": "b64u_sha256"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": {
+                  "outcome": {
+                    "const": "invalid"
+                  },
+                  "reason": {
+                    "enum": [
+                      "bad_signature",
+                      "wrong_key",
+                      "wrong_device",
+                      "stale_account_epoch",
+                      "wrong_command",
+                      "wrong_capability",
+                      "expired",
+                      "used",
+                      "window"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "case.enroll": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "name": {
+            "type": "string",
+            "min": 1,
+            "max": 80
+          },
+          "ownerUserId": {
+            "ref": "user_id"
+          },
+          "activeControllerKeys": {
+            "type": "array",
+            "items": {
+              "ref": "key_id"
+            },
+            "min": 1,
+            "max": 8,
+            "unique": true
+          },
+          "stored": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": {
+                  "ownerUserId": {
+                    "ref": "user_id"
+                  },
+                  "deviceServiceId": {
+                    "ref": "uuid"
+                  },
+                  "enrollmentEpoch": {
+                    "ref": "epoch"
+                  },
+                  "approvalKeyId": {
+                    "ref": "key_id"
+                  },
+                  "approvalKey": {
+                    "ref": "spki_p256"
+                  },
+                  "state": {
+                    "enum": [
+                      "active",
+                      "revoked"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "otherActive": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": {
+                "deviceServiceId": {
+                  "ref": "uuid"
+                },
+                "matrixDeviceId": {
+                  "ref": "device_id"
+                },
+                "identityKeyId": {
+                  "ref": "key_id"
+                },
+                "approvalKeyId": {
+                  "ref": "key_id"
+                }
+              }
+            },
+            "max": 8
+          },
+          "request": {
+            "ref": "enroll_device"
+          },
+          "facts": {
+            "type": "object",
+            "required": {
+              "identityValid": {
+                "type": "boolean"
+              },
+              "approvalValid": {
+                "type": "boolean"
+              },
+              "previousApprovalValid": {
+                "type": "boolean"
+              },
+              "one": {
+                "const": 1
+              },
+              "trueValue": {
+                "const": true
+              },
+              "falseValue": {
+                "const": false
+              }
+            }
+          },
+          "expect": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": {
+                  "outcome": {
+                    "enum": [
+                      "enrolled",
+                      "rotated"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "200",
+                      "201"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": {
+                  "outcome": {
+                    "const": "refused"
+                  },
+                  "status": {
+                    "enum": [
+                      "400",
+                      "403",
+                      "409"
+                    ]
+                  },
+                  "reason": {
+                    "enum": [
+                      "invalid",
+                      "bad_signature",
+                      "wrong_owner",
+                      "rotation_unauthorized",
+                      "enrollment_conflict",
+                      "key_conflict",
+                      "unknown_controller_key",
+                      "revoked"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "vectors.canonical": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "vectors": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": {
+                    "name": {
+                      "type": "string",
+                      "min": 1,
+                      "max": 80
+                    },
+                    "inputJson": {
+                      "type": "string",
+                      "min": 1,
+                      "max": 4096
+                    },
+                    "result": {
+                      "const": "ok"
+                    },
+                    "canonical": {
+                      "type": "string",
+                      "min": 0,
+                      "max": 4096
+                    },
+                    "sha256": {
+                      "ref": "sha256_hex"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": {
+                    "name": {
+                      "type": "string",
+                      "min": 1,
+                      "max": 80
+                    },
+                    "inputJson": {
+                      "type": "string",
+                      "min": 1,
+                      "max": 4096
+                    },
+                    "result": {
+                      "const": "error"
+                    },
+                    "error": {
+                      "enum": [
+                        "unsafe_number",
+                        "not_scalar_value",
+                        "nfc_key_collision"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "min": 1,
+            "max": 64
+          }
+        }
+      }
+    },
+    "vectors.hashes": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "vectors": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": {
+                    "name": {
+                      "type": "string",
+                      "min": 1,
+                      "max": 80
+                    },
+                    "kind": {
+                      "const": "message"
+                    },
+                    "type": {
+                      "enum": [
+                        "Hello",
+                        "Challenge",
+                        "Proof",
+                        "Ready",
+                        "TurnGrant",
+                        "GrantAck",
+                        "Execute",
+                        "Renew",
+                        "Receipt",
+                        "StatusQuery",
+                        "Status",
+                        "Cancel",
+                        "Revoke",
+                        "Stop",
+                        "OriginReceipt",
+                        "EnrollDevice",
+                        "Approve",
+                        "StandingGrant"
+                      ]
+                    },
+                    "body": {
+                      "type": "object",
+                      "additional": true
+                    },
+                    "signedBytesUtf8": {
+                      "type": "string",
+                      "min": 1,
+                      "max": 8192
+                    },
+                    "hash": {
+                      "ref": "b64u_sha256"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": {
+                    "name": {
+                      "type": "string",
+                      "min": 1,
+                      "max": 80
+                    },
+                    "kind": {
+                      "const": "kid"
+                    },
+                    "publicKey": {
+                      "anyOf": [
+                        {
+                          "ref": "spki_p256"
+                        },
+                        {
+                          "ref": "spki_ed25519"
+                        }
+                      ]
+                    },
+                    "kid": {
+                      "ref": "key_id"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": {
+                    "name": {
+                      "type": "string",
+                      "min": 1,
+                      "max": 80
+                    },
+                    "kind": {
+                      "const": "lease_token"
+                    },
+                    "leaseToken": {
+                      "ref": "uuid"
+                    },
+                    "leaseTokenHash": {
+                      "ref": "b64u_sha256"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": {
+                    "name": {
+                      "type": "string",
+                      "min": 1,
+                      "max": 80
+                    },
+                    "kind": {
+                      "const": "args"
+                    },
+                    "args": {
+                      "type": "object",
+                      "additional": true
+                    },
+                    "argsHash": {
+                      "ref": "b64u_sha256"
+                    }
+                  }
+                }
+              ]
+            },
+            "min": 1,
+            "max": 64
+          }
+        }
+      }
+    },
+    "vectors.signatures": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "vectors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": {
+                "name": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 80
+                },
+                "signer": {
+                  "enum": [
+                    "identity",
+                    "approval",
+                    "controller"
+                  ]
+                },
+                "publicKey": {
+                  "anyOf": [
+                    {
+                      "ref": "spki_p256"
+                    },
+                    {
+                      "ref": "spki_ed25519"
+                    }
+                  ]
+                },
+                "frame": {
+                  "type": "object",
+                  "additional": true
+                },
+                "valid": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "min": 1,
+            "max": 64
+          }
+        }
+      }
+    },
+    "vectors.public_keys": {
+      "direction": "conformance",
+      "schema": {
+        "type": "object",
+        "required": {
+          "note": {
+            "type": "string",
+            "min": 1,
+            "max": 400
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": {
+                "name": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 64
+                },
+                "alg": {
+                  "enum": [
+                    "ES256",
+                    "Ed25519"
+                  ]
+                },
+                "kid": {
+                  "ref": "key_id"
+                },
+                "publicKey": {
+                  "anyOf": [
+                    {
+                      "ref": "spki_p256"
+                    },
+                    {
+                      "ref": "spki_ed25519"
+                    }
+                  ]
+                }
+              }
+            },
+            "min": 1,
+            "max": 16
+          }
+        }
+      }
+    }
+  },
+  "invariants": [
+    {
+      "id": "execute.admission_window",
+      "message": "frame.Execute",
+      "op": "le",
+      "left": "body.admitBy",
+      "right": [
+        "body.issuedAt"
+      ],
+      "required": true,
+      "offset": 15000
+    },
+    {
+      "id": "execute.admit_after_issue",
+      "message": "frame.Execute",
+      "op": "le",
+      "left": "body.issuedAt",
+      "right": [
+        "body.admitBy"
+      ],
+      "required": true
+    },
+    {
+      "id": "grant.lifetime",
+      "message": "frame.TurnGrant",
+      "op": "le",
+      "left": "body.expiresAt",
+      "right": [
+        "body.issuedAt"
+      ],
+      "required": true,
+      "offset": 1800000
+    },
+    {
+      "id": "grant.expires_after_issue",
+      "message": "frame.TurnGrant",
+      "op": "le",
+      "left": "body.issuedAt",
+      "right": [
+        "body.expiresAt"
+      ],
+      "required": true
+    },
+    {
+      "id": "approve.window",
+      "message": "frame.Approve",
+      "op": "le",
+      "left": "body.expiresAt",
+      "right": [
+        "body.createdAt"
+      ],
+      "required": true,
+      "offset": 60000
+    },
+    {
+      "id": "approve.after_create",
+      "message": "frame.Approve",
+      "op": "le",
+      "left": "body.createdAt",
+      "right": [
+        "body.expiresAt"
+      ],
+      "required": true
+    },
+    {
+      "id": "execute.admitted_device",
+      "message": "case.execute",
+      "op": "same",
+      "left": "execute.body.deviceServiceId",
+      "right": "device.deviceServiceId",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "admitted"
+      }
+    },
+    {
+      "id": "execute.admitted_enrollment",
+      "message": "case.execute",
+      "op": "same",
+      "left": "execute.body.enrollmentEpoch",
+      "right": "device.enrollmentEpoch",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "admitted"
+      }
+    },
+    {
+      "id": "execute.admitted_account",
+      "message": "case.execute",
+      "op": "same",
+      "left": "execute.body.accountEpoch",
+      "right": "device.accountEpoch",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "admitted"
+      }
+    },
+    {
+      "id": "execute.admitted_connection",
+      "message": "case.execute",
+      "op": "same",
+      "left": "execute.body.connectionId",
+      "right": "device.connectionId",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "admitted"
+      }
+    },
+    {
+      "id": "execute.admitted_connection_epoch",
+      "message": "case.execute",
+      "op": "same",
+      "left": "execute.body.connectionEpoch",
+      "right": "device.connectionEpoch",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "admitted"
+      }
+    },
+    {
+      "id": "execute.admitted_grant",
+      "message": "case.execute",
+      "op": "same",
+      "left": "execute.body.grantId",
+      "right": "grant.body.grantId",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "admitted"
+      }
+    },
+    {
+      "id": "execute.admitted_live",
+      "message": "case.execute",
+      "op": "same",
+      "left": "grant.status",
+      "right": "facts.liveValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "admitted"
+      }
+    },
+    {
+      "id": "execute.admitted_args",
+      "message": "case.execute",
+      "op": "same",
+      "left": "execute.body.argsHash",
+      "right": "facts.argsHash",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "admitted"
+      }
+    },
+    {
+      "id": "execute.admitted_signature",
+      "message": "case.execute",
+      "op": "same",
+      "left": "facts.signatureValid",
+      "right": "facts.trueValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "admitted"
+      }
+    },
+    {
+      "id": "execute.admitted_pinned",
+      "message": "case.execute",
+      "op": "same",
+      "left": "facts.kidPinned",
+      "right": "facts.trueValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "admitted"
+      }
+    },
+    {
+      "id": "execute.admitted_unseen",
+      "message": "case.execute",
+      "op": "same",
+      "left": "facts.commandIdSeen",
+      "right": "facts.falseValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "admitted"
+      }
+    },
+    {
+      "id": "execute.admitted_origin",
+      "message": "case.execute",
+      "op": "same",
+      "left": "facts.originMatches",
+      "right": "facts.trueValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "admitted"
+      }
+    },
+    {
+      "id": "execute.admitted_signed_in",
+      "message": "case.execute",
+      "op": "same",
+      "left": "device.signedIn",
+      "right": "facts.trueValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "admitted"
+      }
+    },
+    {
+      "id": "execute.admitted_next_seq",
+      "message": "case.execute",
+      "op": "eq",
+      "left": "execute.body.seq",
+      "right": [
+        "grant.lastSeq"
+      ],
+      "required": true,
+      "offset": 1,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "admitted"
+      }
+    },
+    {
+      "id": "execute.admitted_in_time",
+      "message": "case.execute",
+      "op": "le",
+      "left": "device.receivedAt",
+      "right": [
+        "execute.body.admitBy"
+      ],
+      "required": true,
+      "offset": 30000,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "admitted"
+      }
+    },
+    {
+      "id": "execute.admitted_authority",
+      "message": "case.execute",
+      "op": "le",
+      "left": "device.receivedAt",
+      "right": [
+        "grant.authorityUntil"
+      ],
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "admitted"
+      }
+    },
+    {
+      "id": "grant.accepted_owner",
+      "message": "case.grant",
+      "op": "same",
+      "left": "grant.body.ownerUserId",
+      "right": "device.ownerUserId",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "grant.accepted_device",
+      "message": "case.grant",
+      "op": "same",
+      "left": "grant.body.targetDeviceServiceId",
+      "right": "device.deviceServiceId",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "grant.accepted_enrollment",
+      "message": "case.grant",
+      "op": "same",
+      "left": "grant.body.enrollmentEpoch",
+      "right": "device.enrollmentEpoch",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "grant.accepted_account",
+      "message": "case.grant",
+      "op": "same",
+      "left": "grant.body.accountEpoch",
+      "right": "device.accountEpoch",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "grant.accepted_connection",
+      "message": "case.grant",
+      "op": "same",
+      "left": "grant.body.connectionId",
+      "right": "device.connectionId",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "grant.accepted_agent",
+      "message": "case.grant",
+      "op": "same",
+      "left": "facts.agentServed",
+      "right": "facts.trueValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "grant.accepted_signature",
+      "message": "case.grant",
+      "op": "same",
+      "left": "facts.signatureValid",
+      "right": "facts.trueValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "grant.accepted_pinned",
+      "message": "case.grant",
+      "op": "same",
+      "left": "facts.kidPinned",
+      "right": "facts.trueValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "grant.accepted_origin",
+      "message": "case.grant",
+      "op": "same",
+      "left": "facts.originMatches",
+      "right": "facts.trueValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "grant.accepted_scopes",
+      "message": "case.grant",
+      "op": "same",
+      "left": "expect.effectiveScopes",
+      "right": "facts.effectiveScopes",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "grant.accepted_in_time",
+      "message": "case.grant",
+      "op": "le",
+      "left": "device.receivedAt",
+      "right": [
+        "grant.body.expiresAt"
+      ],
+      "required": true,
+      "offset": 30000,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "accepted"
+      }
+    },
+    {
+      "id": "renew.extended_signature",
+      "message": "case.renew",
+      "op": "same",
+      "left": "facts.signatureValid",
+      "right": "facts.trueValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "extended"
+      }
+    },
+    {
+      "id": "renew.extended_pinned",
+      "message": "case.renew",
+      "op": "same",
+      "left": "facts.kidPinned",
+      "right": "facts.trueValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "extended"
+      }
+    },
+    {
+      "id": "renew.extended_live",
+      "message": "case.renew",
+      "op": "same",
+      "left": "grant.status",
+      "right": "facts.liveValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "extended"
+      }
+    },
+    {
+      "id": "renew.within_grant",
+      "message": "case.renew",
+      "op": "le",
+      "left": "renew.body.until",
+      "right": [
+        "grant.body.expiresAt"
+      ],
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "extended"
+      }
+    },
+    {
+      "id": "renew.authority_within_grant",
+      "message": "case.renew",
+      "op": "le",
+      "left": "expect.authorityUntil",
+      "right": [
+        "grant.body.expiresAt"
+      ],
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "extended"
+      }
+    },
+    {
+      "id": "renew.authority_window",
+      "message": "case.renew",
+      "op": "le",
+      "left": "expect.authorityUntil",
+      "right": [
+        "device.receivedAt"
+      ],
+      "required": true,
+      "offset": 15000,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "extended"
+      }
+    },
+    {
+      "id": "revoke.applied_signature",
+      "message": "case.revoke",
+      "op": "same",
+      "left": "facts.signatureValid",
+      "right": "facts.trueValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "applied"
+      }
+    },
+    {
+      "id": "revoke.applied_pinned",
+      "message": "case.revoke",
+      "op": "same",
+      "left": "facts.kidPinned",
+      "right": "facts.trueValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "applied"
+      }
+    },
+    {
+      "id": "revoke.applied_device",
+      "message": "case.revoke",
+      "op": "same",
+      "left": "revoke.body.deviceServiceId",
+      "right": "device.deviceServiceId",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "applied"
+      }
+    },
+    {
+      "id": "revoke.applied_epoch",
+      "message": "case.revoke",
+      "op": "same",
+      "left": "revoke.body.enrollmentEpoch",
+      "right": "device.enrollmentEpoch",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "applied"
+      }
+    },
+    {
+      "id": "revoke.applied_newer",
+      "message": "case.revoke",
+      "op": "le",
+      "left": "lastRevokeSeq",
+      "right": [
+        "revoke.body.revokeSeq"
+      ],
+      "required": true,
+      "offset": -1,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "applied"
+      }
+    },
+    {
+      "id": "approval.valid_signature",
+      "message": "case.approval",
+      "op": "same",
+      "left": "facts.signatureValid",
+      "right": "facts.trueValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "valid"
+      }
+    },
+    {
+      "id": "approval.valid_command",
+      "message": "case.approval",
+      "op": "same",
+      "left": "approve.body.commandHash",
+      "right": "commandHash",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "valid"
+      }
+    },
+    {
+      "id": "approval.valid_capability",
+      "message": "case.approval",
+      "op": "same",
+      "left": "approve.body.capability",
+      "right": "capability",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "valid"
+      }
+    },
+    {
+      "id": "approval.valid_device",
+      "message": "case.approval",
+      "op": "same",
+      "left": "approve.body.deviceServiceId",
+      "right": "device.deviceServiceId",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "valid"
+      }
+    },
+    {
+      "id": "approval.valid_account",
+      "message": "case.approval",
+      "op": "same",
+      "left": "approve.body.accountEpoch",
+      "right": "device.accountEpoch",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "valid"
+      }
+    },
+    {
+      "id": "approval.valid_key",
+      "message": "case.approval",
+      "op": "same",
+      "left": "approve.kid",
+      "right": "device.approvalKey.kid",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "valid"
+      }
+    },
+    {
+      "id": "approval.valid_unexpired",
+      "message": "case.approval",
+      "op": "le",
+      "left": "device.now",
+      "right": [
+        "approve.body.expiresAt"
+      ],
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "valid"
+      }
+    },
+    {
+      "id": "approval.valid_hash",
+      "message": "case.approval",
+      "op": "same",
+      "left": "expect.approvalHash",
+      "right": "facts.approvalHash",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "valid"
+      }
+    },
+    {
+      "id": "enroll.identity_signed",
+      "message": "case.enroll",
+      "op": "same",
+      "left": "facts.identityValid",
+      "right": "facts.trueValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "enrolled"
+      }
+    },
+    {
+      "id": "enroll.approval_signed",
+      "message": "case.enroll",
+      "op": "same",
+      "left": "facts.approvalValid",
+      "right": "facts.trueValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "enrolled"
+      }
+    },
+    {
+      "id": "enroll.first_epoch",
+      "message": "case.enroll",
+      "op": "eq",
+      "left": "request.body.enrollmentEpoch",
+      "right": [
+        "facts.one"
+      ],
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "enrolled"
+      }
+    },
+    {
+      "id": "enroll.owner",
+      "message": "case.enroll",
+      "op": "same",
+      "left": "request.body.matrix.userId",
+      "right": "ownerUserId",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "enrolled"
+      }
+    },
+    {
+      "id": "rotate.identity_signed",
+      "message": "case.enroll",
+      "op": "same",
+      "left": "facts.identityValid",
+      "right": "facts.trueValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "rotated"
+      }
+    },
+    {
+      "id": "rotate.approval_signed",
+      "message": "case.enroll",
+      "op": "same",
+      "left": "facts.approvalValid",
+      "right": "facts.trueValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "rotated"
+      }
+    },
+    {
+      "id": "rotate.previous_approval_signed",
+      "message": "case.enroll",
+      "op": "same",
+      "left": "facts.previousApprovalValid",
+      "right": "facts.trueValue",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "rotated"
+      }
+    },
+    {
+      "id": "rotate.previous_kid",
+      "message": "case.enroll",
+      "op": "same",
+      "left": "request.body.previousApprovalKid",
+      "right": "stored.approvalKeyId",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "rotated"
+      }
+    },
+    {
+      "id": "rotate.next_epoch",
+      "message": "case.enroll",
+      "op": "eq",
+      "left": "request.body.enrollmentEpoch",
+      "right": [
+        "stored.enrollmentEpoch"
+      ],
+      "required": true,
+      "offset": 1,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "rotated"
+      }
+    },
+    {
+      "id": "rotate.same_service",
+      "message": "case.enroll",
+      "op": "same",
+      "left": "request.body.deviceServiceId",
+      "right": "stored.deviceServiceId",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "rotated"
+      }
+    },
+    {
+      "id": "rotate.owner",
+      "message": "case.enroll",
+      "op": "same",
+      "left": "request.body.matrix.userId",
+      "right": "ownerUserId",
+      "required": true,
+      "when": {
+        "path": "expect.outcome",
+        "equals": "rotated"
+      }
+    }
+  ],
+  "state_machines": {
+    "ledger": {
+      "states": [
+        "not_started",
+        "started",
+        "completed",
+        "failed_no_effect",
+        "unknown",
+        "refused"
+      ],
+      "initial": [
+        "not_started"
+      ],
+      "terminal": [
+        "completed",
+        "failed_no_effect",
+        "unknown",
+        "refused"
+      ],
+      "transitions": [
+        [
+          "not_started",
+          "refused",
+          "admission_refused"
+        ],
+        [
+          "not_started",
+          "started",
+          "admitted_before_spawn"
+        ],
+        [
+          "not_started",
+          "failed_no_effect",
+          "restart_before_spawn"
+        ],
+        [
+          "started",
+          "completed",
+          "exited"
+        ],
+        [
+          "started",
+          "failed_no_effect",
+          "failed_before_effect"
+        ],
+        [
+          "started",
+          "unknown",
+          "restart_or_stop_mid_effect"
+        ]
+      ]
+    },
+    "connection": {
+      "states": [
+        "closed",
+        "hello_sent",
+        "challenged",
+        "ready",
+        "status_exchanged"
+      ],
+      "initial": [
+        "closed"
+      ],
+      "terminal": [],
+      "transitions": [
+        [
+          "closed",
+          "hello_sent",
+          "connect"
+        ],
+        [
+          "hello_sent",
+          "challenged",
+          "challenge"
+        ],
+        [
+          "challenged",
+          "ready",
+          "proof_accepted"
+        ],
+        [
+          "ready",
+          "status_exchanged",
+          "status"
+        ],
+        [
+          "hello_sent",
+          "closed",
+          "refused"
+        ],
+        [
+          "challenged",
+          "closed",
+          "refused"
+        ],
+        [
+          "ready",
+          "closed",
+          "drop"
+        ],
+        [
+          "status_exchanged",
+          "closed",
+          "drop"
+        ],
+        [
+          "status_exchanged",
+          "closed",
+          "sleep"
+        ],
+        [
+          "status_exchanged",
+          "closed",
+          "stop"
+        ],
+        [
+          "ready",
+          "closed",
+          "sleep"
+        ]
+      ]
+    },
+    "enrollment": {
+      "states": [
+        "absent",
+        "active",
+        "revoked"
+      ],
+      "initial": [
+        "absent"
+      ],
+      "terminal": [
+        "revoked"
+      ],
+      "transitions": [
+        [
+          "absent",
+          "active",
+          "enroll"
+        ],
+        [
+          "active",
+          "active",
+          "rotate"
+        ],
+        [
+          "active",
+          "revoked",
+          "revoke"
+        ]
+      ]
+    }
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/hello.frame.json",
+      "message": "frame.Hello",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/challenge.frame.json",
+      "message": "frame.Challenge",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/proof.frame.json",
+      "message": "frame.Proof",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/ready.frame.json",
+      "message": "frame.Ready",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn-grant.frame.json",
+      "message": "frame.TurnGrant",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/turn-grant-schedule.frame.json",
+      "message": "frame.TurnGrant",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-ack-accepted.frame.json",
+      "message": "frame.GrantAck",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-ack-refused.frame.json",
+      "message": "frame.GrantAck",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute.frame.json",
+      "message": "frame.Execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-send-file.frame.json",
+      "message": "frame.Execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/renew.frame.json",
+      "message": "frame.Renew",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/receipt-completed.frame.json",
+      "message": "frame.Receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/receipt-refused.frame.json",
+      "message": "frame.Receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/receipt-send-file.frame.json",
+      "message": "frame.Receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/status-query.frame.json",
+      "message": "frame.StatusQuery",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/status.frame.json",
+      "message": "frame.Status",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/cancel.frame.json",
+      "message": "frame.Cancel",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/revoke.frame.json",
+      "message": "frame.Revoke",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/stop.frame.json",
+      "message": "frame.Stop",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/origin-receipt.frame.json",
+      "message": "frame.OriginReceipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/approve.frame.json",
+      "message": "frame.Approve",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/artifact-chunk.header.json",
+      "message": "artifact_chunk.header",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-missing-args-hash.frame.json",
+      "message": "frame.Execute",
+      "expect": "reject",
+      "violation": "missing"
+    },
+    {
+      "file": "fixtures/execute-admission-too-long.frame.json",
+      "message": "frame.Execute",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/execute-unknown-field.frame.json",
+      "message": "frame.Execute",
+      "expect": "reject",
+      "violation": "unknown_field"
+    },
+    {
+      "file": "fixtures/turn-grant-too-long.frame.json",
+      "message": "frame.TurnGrant",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/turn-grant-carries-lease-token.frame.json",
+      "message": "frame.TurnGrant",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/ready-wrong-heartbeat.frame.json",
+      "message": "frame.Ready",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/receipt-unknown-state.frame.json",
+      "message": "frame.Receipt",
+      "expect": "reject",
+      "violation": "enum"
+    },
+    {
+      "file": "fixtures/envelope-version-2.frame.json",
+      "message": "frame.Hello",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/approve-window-too-long.frame.json",
+      "message": "frame.Approve",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/enroll.request.json",
+      "message": "enroll.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enroll-rotation.request.json",
+      "message": "enroll.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enroll-names-owner.request.json",
+      "message": "enroll.request",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/device-service.response.json",
+      "message": "device_service.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/device-services.list.response.json",
+      "message": "device_services.list.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/device-service-leaks-key.response.json",
+      "message": "device_service.response",
+      "expect": "reject",
+      "violation": "unknown_field"
+    },
+    {
+      "file": "fixtures/controller-keys.response.json",
+      "message": "controller_keys.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/devices.list.request.json",
+      "message": "devices.list.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/devices-names-agent.list.request.json",
+      "message": "devices.list.request",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/devices.list.response.json",
+      "message": "devices.list.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/error-rotation.response.json",
+      "message": "error.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/ledger-completed.sequence.json",
+      "machine": "ledger",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/ledger-refused.sequence.json",
+      "machine": "ledger",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/ledger-crash-mid-effect.sequence.json",
+      "machine": "ledger",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/ledger-crash-before-spawn.sequence.json",
+      "machine": "ledger",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/ledger-rerun-after-completion.sequence.json",
+      "machine": "ledger",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/ledger-unknown-retried.sequence.json",
+      "machine": "ledger",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/connection-ready.sequence.json",
+      "machine": "connection",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/connection-command-before-proof.sequence.json",
+      "machine": "connection",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/enrollment-rotate.sequence.json",
+      "machine": "enrollment",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enrollment-revived.sequence.json",
+      "machine": "enrollment",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/grant-accepted.case.json",
+      "message": "case.grant",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-scopes-intersected.case.json",
+      "message": "case.grant",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-wrong-owner.case.json",
+      "message": "case.grant",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-wrong-agent.case.json",
+      "message": "case.grant",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-wrong-device.case.json",
+      "message": "case.grant",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-stale-enrollment.case.json",
+      "message": "case.grant",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-stale-account-epoch.case.json",
+      "message": "case.grant",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-stale-connection.case.json",
+      "message": "case.grant",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-expired.case.json",
+      "message": "case.grant",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-origin-not-mine.case.json",
+      "message": "case.grant",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-no-common-scope.case.json",
+      "message": "case.grant",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-unpinned-key.case.json",
+      "message": "case.grant",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-bad-signature.case.json",
+      "message": "case.grant",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-signed-out.case.json",
+      "message": "case.grant",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/grant-accepted-wrong-owner.case.json",
+      "message": "case.grant",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/grant-accepted-wrong-agent.case.json",
+      "message": "case.grant",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/execute-admitted.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-duplicate-returns-receipt.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-replayed-different-payload.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-replayed-old-seq.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-seq-gap.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-wrong-device.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-stale-enrollment.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-stale-account-epoch.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-stale-connection.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-replay-after-reboot.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-unpinned-key.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-retired-key.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-bad-signature.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-altered-args.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-args-hash-mismatch.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-expired.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-authority-lapsed.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-grant-stopped.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-signed-out.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-origin-not-mine.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-out-of-scope.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-gui-while-paused.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-protected-needs-approval.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-protected-standing-grant.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-protected-undeclared-effect.case.json",
+      "message": "case.execute",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/execute-admitted-wrong-device.case.json",
+      "message": "case.execute",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/execute-admitted-stale-epoch.case.json",
+      "message": "case.execute",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/execute-admitted-seq-gap.case.json",
+      "message": "case.execute",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/execute-admitted-altered-args.case.json",
+      "message": "case.execute",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/execute-admitted-expired.case.json",
+      "message": "case.execute",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/execute-admitted-unpinned-key.case.json",
+      "message": "case.execute",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/execute-admitted-bad-signature.case.json",
+      "message": "case.execute",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/execute-admitted-replay.case.json",
+      "message": "case.execute",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/renew-extended.case.json",
+      "message": "case.renew",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/renew-capped-at-grant.case.json",
+      "message": "case.renew",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/renew-past-grant.case.json",
+      "message": "case.renew",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/renew-window-too-long.case.json",
+      "message": "case.renew",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/renew-stopped-grant.case.json",
+      "message": "case.renew",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/renew-unpinned-key.case.json",
+      "message": "case.renew",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/renew-extended-past-grant.case.json",
+      "message": "case.renew",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/revoke-applied.case.json",
+      "message": "case.revoke",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/revoke-older-ignored.case.json",
+      "message": "case.revoke",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/revoke-other-epoch-ignored.case.json",
+      "message": "case.revoke",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/revoke-unpinned-ignored.case.json",
+      "message": "case.revoke",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/revoke-older-applied.case.json",
+      "message": "case.revoke",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/approval-valid.case.json",
+      "message": "case.approval",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/approval-other-command.case.json",
+      "message": "case.approval",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/approval-other-capability.case.json",
+      "message": "case.approval",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/approval-expired.case.json",
+      "message": "case.approval",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/approval-stale-account-epoch.case.json",
+      "message": "case.approval",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/approval-identity-key.case.json",
+      "message": "case.approval",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/approval-used-twice.case.json",
+      "message": "case.approval",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/approval-expired-accepted.case.json",
+      "message": "case.approval",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/enroll-first.case.json",
+      "message": "case.enroll",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enroll-rotation.case.json",
+      "message": "case.enroll",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enroll-rebind-after-sign-in.case.json",
+      "message": "case.enroll",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enroll-rotation-without-previous.case.json",
+      "message": "case.enroll",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enroll-rotation-wrong-previous-key.case.json",
+      "message": "case.enroll",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enroll-rotation-skips-epoch.case.json",
+      "message": "case.enroll",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enroll-epoch-two-without-row.case.json",
+      "message": "case.enroll",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enroll-bad-identity-signature.case.json",
+      "message": "case.enroll",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enroll-wrong-owner.case.json",
+      "message": "case.enroll",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enroll-unknown-controller-key.case.json",
+      "message": "case.enroll",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enroll-revoked-service.case.json",
+      "message": "case.enroll",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enroll-matrix-device-taken.case.json",
+      "message": "case.enroll",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enroll-key-reused.case.json",
+      "message": "case.enroll",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/enroll-rotated-without-previous.case.json",
+      "message": "case.enroll",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/enroll-first-at-epoch-two.case.json",
+      "message": "case.enroll",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/canonical.vectors.json",
+      "message": "vectors.canonical",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/hashes.vectors.json",
+      "message": "vectors.hashes",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/signatures.vectors.json",
+      "message": "vectors.signatures",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/public-keys.json",
+      "message": "vectors.public_keys",
+      "expect": "accept"
+    }
+  ]
+}

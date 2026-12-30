@@ -1,0 +1,8 @@
+{
+  "room": "!u0DefaultChannel:example.invalid",
+  "event": "$u0ChannelMention000000000000000000000000001",
+  "phase": "reserve",
+  "request": {
+    "capabilityDigest": "U0FixtureCapabilityNotASecret0000000000000A"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 6,
+  "conversations": [
+    {
+      "id": "15000000-0000-4000-8000-000000000002",
+      "companyId": "15000000-0000-4000-8000-000000000001",
+      "kind": "dm",
+      "state": "active",
+      "participants": [
+        {
+          "memberRef": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "admissionEpoch": 2,
+          "handle": "anh",
+          "displayName": "Anh"
+        },
+        {
+          "memberRef": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI",
+          "admissionEpoch": 1,
+          "handle": "bao",
+          "displayName": "Bảo"
+        }
+      ],
+      "participantSetDigest": "c19fc23766eb707d81a0e9577882d9b41caa782844a0d04e9edba58dd0a54dbe",
+      "authorityGeneration": 12,
+      "conversationGeneration": 4,
+      "room": {
+        "state": "ready",
+        "roomId": "!dm:matrix.atum.app"
+      },
+      "hidden": false,
+      "adminVisible": true
+    }
+  ]
+}

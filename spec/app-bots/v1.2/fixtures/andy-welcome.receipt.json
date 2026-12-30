@@ -1,0 +1,21 @@
+{
+  "profile": "atum.app-onboarding-first-value/1",
+  "delivery_id": "13600000-0000-4000-8000-00000000000e",
+  "outcome": "replayed",
+  "event": {
+    "event_id": "$andy-first-value",
+    "room_id": "!andy:atumplatform.com",
+    "sender": "@app-andy:atumplatform.com",
+    "content": {
+      "msgtype": "m.text",
+      "body": "Liên kết xong rồi. Bạn đang bận lòng điều gì? Cứ kể mình nghe nhé.",
+      "com.atum.app_onboarding": {
+        "profile": "atum.app-onboarding-first-value/1",
+        "delivery_id": "13600000-0000-4000-8000-00000000000e",
+        "app_slug": "andy",
+        "marker": "welcome",
+        "actions": []
+      }
+    }
+  }
+}

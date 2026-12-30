@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 2,
+  "eventType": "io.atum.company_project.v2",
+  "roomVersion": 11,
+  "companyId": "11111111-1111-4111-8111-111111111111",
+  "projectId": "22222222-2222-4222-8222-222222222222",
+  "managerUserId": "@team-manager:atumplatform.com",
+  "reservedCosPrincipal": "44444444-4444-4444-8444-444444444444",
+  "reservedCosUserId": "@company-cos-44444444:atumplatform.com",
+  "managerModel": "shared_sdk_manager",
+  "encryption": "m.megolm.v1.aes-sha2",
+  "historyVisibility": "joined",
+  "joinRule": "invite",
+  "guestsAllowed": false,
+  "cosJoined": false,
+  "powerLevels": {
+    "manager": 100,
+    "human": 50,
+    "cos": 0
+  }
+}

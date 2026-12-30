@@ -1,0 +1,10 @@
+{
+  "executorId": "2f4e6d8c-0b1a-4c3e-9d5f-7a6b8c9d0e14",
+  "operation": "enqueue",
+  "source": "occurrence",
+  "occurrenceId": "7b8c9d0e-1f2a-4b3c-9d4e-6f7a8b9c0d1e",
+  "origin": {
+    "kind": "schedule"
+  },
+  "roomId": "!t4Hq9xZ2pL7mK1vN:atumplatform.com"
+}

@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "lineId": "39300000-0000-4000-8000-000000000204",
+  "idempotencyKey": "usage:drive_storage:39300000-0000-4000-8000-000000000002:2026-11-02",
+  "payerKind": "company",
+  "payer": "39300000-0000-4000-8000-000000000002",
+  "category": "drive_storage",
+  "unit": "byte_hour",
+  "quantity": 51539607552,
+  "usageStart": "2026-11-01T17:00:00Z",
+  "usageEnd": "2026-11-02T17:00:00Z",
+  "sourceReference": "drive:company",
+  "rateRevision": "drive_storage@20261102.1",
+  "funding": "wallet",
+  "state": "unfunded",
+  "costMicroProtons": 312460273,
+  "chargedMicroProtons": 0,
+  "coveredMicroProtons": 0,
+  "shortfallMicroProtons": 312460273,
+  "split": {
+    "promo": 0,
+    "earned": 0,
+    "paid": 0
+  },
+  "operation": null,
+  "reversal": null,
+  "recordedAt": "2026-11-02T17:05:00.000000Z"
+}

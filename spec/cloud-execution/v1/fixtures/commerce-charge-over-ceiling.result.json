@@ -1,0 +1,32 @@
+{
+  "reservationId": "33333333-3333-4333-8333-333333333333",
+  "funding": "trial",
+  "ceilingMicroProtons": 1000,
+  "reservedComputeSeconds": 300,
+  "firstRequest": {
+    "reservationId": "33333333-3333-4333-8333-333333333333",
+    "requestKey": "gw:vector-1",
+    "allocatedMicroProtons": 600,
+    "providerMaximumMicroProtons": 600,
+    "chargedMicroProtons": 300,
+    "upstreamCalls": 1
+  },
+  "secondRequest": {
+    "reservationId": "33333333-3333-4333-8333-333333333333",
+    "requestKey": "gw:vector-2",
+    "allocatedMicroProtons": 701,
+    "providerMaximumMicroProtons": 500,
+    "chargedMicroProtons": 400,
+    "upstreamCalls": 1
+  },
+  "chargedMicroProtons": 700,
+  "releasedMicroProtons": 300,
+  "computeSeconds": 120,
+  "releasedComputeSeconds": 180,
+  "admissionFinancialHolds": 1,
+  "genericGatewayHolds": 0,
+  "settlementCount": 1,
+  "unresolvedModelRequests": 0,
+  "receiptSetClosed": true,
+  "availableAfterFirstMicroProtons": 700
+}

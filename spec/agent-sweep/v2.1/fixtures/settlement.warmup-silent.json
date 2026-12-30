@@ -1,0 +1,23 @@
+{
+  "profile": "atum.agent-sweep/2.1",
+  "state": "settled",
+  "occurrenceId": "32800000-0000-4000-8000-000000000004",
+  "occurrenceKind": "warmup_nudge",
+  "outcome": "answered",
+  "disposition": "silent",
+  "receiptId": "32800000-0000-4000-8000-000000000015",
+  "settingsRevision": 1,
+  "nextDueAt": 1793017800000,
+  "publication": {
+    "state": "none"
+  },
+  "warmupNudgeIndex": 2,
+  "occurrenceOutcome": {
+    "profile": "atum.occurrence-outcome/1",
+    "stage": "delivery",
+    "code": "completed",
+    "retryable": false,
+    "disposition": "silent",
+    "native": null
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "removalId": "13131313-1313-4313-8313-131313131313",
+  "ownerUserId": "@owner:atum.example",
+  "outcome": "pending_offline",
+  "counts": {
+    "siteCount": 3,
+    "cookieCount": 4,
+    "originCount": 0
+  },
+  "removedAt": 1800000000000,
+  "pendingAcknowledgements": [
+    "15151515-1515-4515-8515-151515151515"
+  ],
+  "removalTombstoneCommitted": true,
+  "valuesRecorded": false
+}

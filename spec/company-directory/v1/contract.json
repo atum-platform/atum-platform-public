@@ -1,0 +1,446 @@
+{
+  "contract_id": "atum.company-directory",
+  "version": 1,
+  "status": "frozen",
+  "protocol_release": "0.8.2",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/denied.json",
+    "fixtures/empty.json",
+    "fixtures/list.json",
+    "fixtures/people.json",
+    "fixtures/personal-email.json",
+    "fixtures/search.json"
+  ],
+  "providers": [
+    "Atum platform company authority"
+  ],
+  "consumers": [
+    "cloud-controller",
+    "desktop",
+    "native Hermes bridge"
+  ],
+  "selection": {
+    "profile": "atum.company-directory/1",
+    "header": "Atum-Company-Wire",
+    "value": "1",
+    "unsupported": "update_required; never select by rank or fall back to personal authority"
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "min": 36,
+      "max": 36,
+      "pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+    },
+    "generation": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "bridge_context": {
+      "type": "object",
+      "required": {
+        "companyId": {
+          "ref": "uuid"
+        },
+        "agentPrincipal": {
+          "ref": "uuid"
+        },
+        "executorId": {
+          "ref": "uuid"
+        },
+        "taskId": {
+          "ref": "uuid"
+        },
+        "invocationId": {
+          "ref": "uuid"
+        },
+        "nativeSessionId": {
+          "ref": "uuid"
+        },
+        "requestId": {
+          "ref": "uuid"
+        },
+        "homeId": {
+          "ref": "uuid"
+        },
+        "audiencePartitionId": {
+          "ref": "uuid"
+        },
+        "disclosureEpoch": {
+          "ref": "generation"
+        },
+        "leaseGeneration": {
+          "ref": "generation"
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "bridge_result": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "ok"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "operationId": {
+              "ref": "uuid"
+            },
+            "receiptRef": {
+              "type": "string",
+              "min": 1,
+              "max": 512
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "outcome_unknown"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "operationId": {
+              "ref": "uuid"
+            },
+            "readBack": {
+              "type": "object",
+              "required": {
+                "kind": {
+                  "const": "operation"
+                },
+                "operationId": {
+                  "ref": "uuid"
+                },
+                "receiptRef": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 512
+                }
+              },
+              "optional": {},
+              "additional": false
+            },
+            "retry": {
+              "const": "read_back_same_operation"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "enum": [
+                "authority_denied",
+                "authority_stale"
+              ]
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "retry": {
+              "const": "reauthorize"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "conflict"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "currentRevision": {
+              "ref": "generation"
+            },
+            "retry": {
+              "const": "refetch"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "enum": [
+                "invalid",
+                "not_found",
+                "rate_limited",
+                "unavailable"
+              ]
+            },
+            "requestId": {
+              "ref": "uuid"
+            }
+          },
+          "optional": {
+            "retryAfterMs": {
+              "ref": "generation"
+            }
+          },
+          "additional": false
+        },
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "resource_unavailable"
+            },
+            "requestId": {
+              "ref": "uuid"
+            },
+            "reason": {
+              "enum": [
+                "device_not_registered",
+                "placement_unsupported",
+                "store_not_available",
+                "app_not_connected",
+                "agent_not_available",
+                "connector_not_connected",
+                "not_applicable_run_kind"
+              ]
+            }
+          },
+          "optional": {},
+          "additional": false
+        }
+      ]
+    },
+    "directory_request": {
+      "type": "object",
+      "required": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "context": {
+          "ref": "bridge_context"
+        },
+        "authorityId": {
+          "ref": "uuid"
+        },
+        "operationId": {
+          "ref": "uuid"
+        },
+        "query": {
+          "type": "string",
+          "min": 0,
+          "max": 120
+        },
+        "cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "min": 1,
+              "max": 512
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "min": 1,
+          "max": 100
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "directory_person": {
+      "type": "object",
+      "required": {
+        "kind": {
+          "enum": [
+            "member",
+            "service_agent"
+          ]
+        },
+        "memberRef": {
+          "type": "string",
+          "min": 43,
+          "max": 43,
+          "pattern": "[A-Za-z0-9_-]{43}"
+        },
+        "displayName": {
+          "type": "string",
+          "min": 1,
+          "max": 160
+        },
+        "role": {
+          "enum": [
+            "owner",
+            "admin",
+            "member",
+            "service"
+          ]
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string",
+              "min": 1,
+              "max": 160
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "optional": {},
+      "additional": false
+    },
+    "directory_result": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "code": {
+              "const": "ok"
+            },
+            "state": {
+              "enum": [
+                "page",
+                "partial"
+              ]
+            },
+            "people": {
+              "type": "array",
+              "items": {
+                "ref": "directory_person"
+              },
+              "min": 0,
+              "max": 100
+            },
+            "nextCursor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "min": 1,
+                  "max": 512
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "authorityGeneration": {
+              "ref": "generation"
+            }
+          },
+          "optional": {},
+          "additional": false
+        },
+        {
+          "ref": "bridge_result"
+        }
+      ]
+    }
+  },
+  "directions": {
+    "controller_to_platform": {
+      "from": "authenticated controller host",
+      "to": "platform current authority",
+      "forbidden_fields": [
+        "ownerUserId",
+        "personalWallet",
+        "renewableSegments",
+        "actor",
+        "memberPrincipal",
+        "membershipIncarnation",
+        "accessToken",
+        "modelToken"
+      ]
+    },
+    "platform_to_controller": {
+      "from": "platform current authority",
+      "to": "bound controller",
+      "forbidden_fields": [
+        "ownerUserId",
+        "personalWallet",
+        "renewableSegments",
+        "accessToken",
+        "modelToken"
+      ]
+    },
+    "conformance": {
+      "from": "conformance vector",
+      "to": "conformance validators",
+      "forbidden_fields": []
+    }
+  },
+  "messages": {
+    "agent-directory.request": {
+      "direction": "controller_to_platform",
+      "schema": {
+        "ref": "directory_request"
+      },
+      "runtime_schema": "CompanyAgentDirectoryRequestSchema"
+    },
+    "agent-directory.response": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "ref": "directory_result"
+      },
+      "runtime_schema": "CompanyAgentDirectoryResultSchema"
+    }
+  },
+  "invariants": [],
+  "fixtures": [
+    {
+      "file": "fixtures/denied.json",
+      "message": "agent-directory.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/empty.json",
+      "message": "agent-directory.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/list.json",
+      "message": "agent-directory.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/people.json",
+      "message": "agent-directory.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/personal-email.json",
+      "message": "agent-directory.response",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/search.json",
+      "message": "agent-directory.request",
+      "expect": "accept"
+    }
+  ],
+  "routes": [
+    "POST /api/matrix/v1/cloud/controller/company-agent/directory"
+  ],
+  "migration_proposal": "0428_company_agent_knowledge_files.sql"
+}

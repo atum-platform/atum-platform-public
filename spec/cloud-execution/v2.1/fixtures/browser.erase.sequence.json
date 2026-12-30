@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "from": "requested",
+      "to": "sweeping",
+      "event": "tombstone_committed"
+    },
+    {
+      "from": "sweeping",
+      "to": "pending_offline",
+      "event": "offline_device"
+    },
+    {
+      "from": "pending_offline",
+      "to": "complete",
+      "event": "remaining_acknowledged"
+    }
+  ]
+}

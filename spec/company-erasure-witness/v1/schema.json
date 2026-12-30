@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "atum.company-erasure-witness/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profile", "operation_id", "scope", "runtime", "items", "complete", "issued_at"],
+  "properties": {
+    "profile": {"const": "atum.company-erasure-witness/1"},
+    "operation_id": {"$ref": "#/$defs/uuid"},
+    "scope": {
+      "oneOf": [
+        {"type":"object","additionalProperties":false,"required":["kind","company_id","incarnation"],
+          "properties":{"kind":{"const":"company"},"company_id":{"$ref":"#/$defs/uuid"},"incarnation":{"$ref":"#/$defs/positive"}}},
+        {"type":"object","additionalProperties":false,"required":["kind","company_id","pair_id","incarnation"],
+          "properties":{"kind":{"const":"pair"},"company_id":{"$ref":"#/$defs/uuid"},"pair_id":{"$ref":"#/$defs/uuid"},"incarnation":{"$ref":"#/$defs/positive"}}}
+      ]
+    },
+    "runtime": {"type":"object","additionalProperties":false,"required":["host_id","runtime_generation","agent_id"],
+      "properties":{"host_id":{"$ref":"#/$defs/uuid"},"runtime_generation":{"$ref":"#/$defs/positive"},"agent_id":{"$ref":"#/$defs/uuid"}}},
+    "items": {"type":"array","maxItems":10000,"items":{
+      "type":"object","additionalProperties":false,"required":["kind","ref","state","observed_at"],
+      "properties":{
+        "kind":{"enum":["home","local_snapshot","backup_object","derived"]},
+        "ref":{"type":"string","minLength":1,"maxLength":2048},
+        "version":{"type":"string","minLength":1,"maxLength":1024},
+        "state":{"enum":["deleted","absent","pending","failed"]},
+        "observed_at":{"type":"string","format":"date-time"}
+      },
+      "allOf":[
+        {"if":{"properties":{"kind":{"const":"backup_object"}}},
+          "then":{"required":["version"],"properties":{"ref":{"pattern":"^s3://[a-z0-9][a-z0-9.-]+/[^\\s]+$"}}},
+          "else":{"not":{"required":["version"]}}},
+        {"if":{"properties":{"kind":{"enum":["home","local_snapshot"]}}},
+          "then":{"properties":{"ref":{"pattern":"^sha256:[a-f0-9]{64}$"}}}},
+        {"if":{"properties":{"kind":{"const":"derived"}}},"then":{"properties":{"ref":{"maxLength":1024}}}}
+      ]
+    }},
+    "complete":{"type":"boolean"},
+    "issued_at":{"type":"string","format":"date-time"}
+  },
+  "$defs": {
+    "uuid":{"type":"string","pattern":"^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"},
+    "positive":{"type":"integer","minimum":1,"maximum":9007199254740991}
+  }
+}

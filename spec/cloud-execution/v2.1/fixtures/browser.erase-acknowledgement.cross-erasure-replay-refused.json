@@ -1,0 +1,48 @@
+{
+  "acknowledgement": {
+    "meta": {
+      "deviceServiceId": "15151515-1515-4515-8515-151515151515",
+      "signer": "device_identity",
+      "signerKeyId": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "sequence": 4,
+      "issuedAt": 1799999999000,
+      "expiresAt": 1800000015000,
+      "nonce": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "signature": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+    },
+    "erasureId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "deviceId": "15151515-1515-4515-8515-151515151515",
+    "eraseEpoch": 3,
+    "acknowledgedAt": 1800000000000,
+    "erasedScopes": [
+      "mac_scratch"
+    ],
+    "valuesRecorded": false
+  },
+  "trusted": {
+    "erasureId": "14141414-1414-4414-8414-141414141414",
+    "eraseEpoch": 3,
+    "pendingAcknowledgements": [
+      "15151515-1515-4515-8515-151515151515"
+    ],
+    "pendingScopes": [
+      "mac_scratch"
+    ],
+    "ackSequenceFloors": [
+      {
+        "deviceId": "15151515-1515-4515-8515-151515151515",
+        "sequence": 4
+      }
+    ],
+    "verifiedSignature": {
+      "valid": true,
+      "signerState": "active",
+      "deviceServiceId": "15151515-1515-4515-8515-151515151515",
+      "signerKeyId": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+  },
+  "expect": {
+    "outcome": "refused",
+    "reason": "wrong_erasure"
+  }
+}

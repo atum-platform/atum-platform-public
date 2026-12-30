@@ -1,0 +1,37 @@
+{
+  "version": "atum.app-glyphs/1",
+  "canonical": {
+    "names": "spec/app-panel/v1/glyphs.json",
+    "rule": "a curated Phosphor name resolves to itself"
+  },
+  "aliases": {
+    "app": "app-window",
+    "book": "book",
+    "book-2": "book-open-text",
+    "calendar": "calendar-blank",
+    "camera": "image",
+    "chat": "chat-circle",
+    "checklist": "list-checks",
+    "clock-search": "clock",
+    "coin": "coins",
+    "file": "file-text",
+    "folder": "folder-simple",
+    "hearts": "heart",
+    "home": "house",
+    "library": "folder-simple",
+    "message": "chat-circle",
+    "profile": "user",
+    "report": "chart-line-up",
+    "search": "magnifying-glass",
+    "settings": "gear",
+    "shop": "package",
+    "sparkles": "sparkle",
+    "starmap": "graph",
+    "tool": "wrench",
+    "wallet": "credit-card"
+  },
+  "app_review_excluded": [
+    "gift"
+  ],
+  "resolution": "trim and lowercase; a curated name resolves to itself, else an alias resolves to its target, else the name is unresolved (clients render app-window)"
+}

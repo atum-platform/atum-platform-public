@@ -1,0 +1,32 @@
+[Unit]
+Description=Atum account %i Google Drive hot/cold GBrain indexer
+After=network-online.target postgresql.service
+Wants=network-online.target
+# Fail closed if the per-owner drop-in setting User/Group=gb-<sha256(owner)[:16]>
+# was not provisioned via deploy/drive-brain/provision-gdrive-index.mjs.
+AssertPathExists=/etc/systemd/system/atum-gdrive-index@%i.service.d/10-owner.conf
+
+[Service]
+Type=oneshot
+# Required: provision 10-owner.conf via deploy/drive-brain/provision-gdrive-index.mjs
+# setting User=gb-<sha256(owner)[:16]> and Group=gb-<sha256(owner)[:16]> matching
+# atum-drive-brain@%i.service. Never enable with the default nobody/nogroup
+# identity or share a UID across accounts.
+User=nobody
+Group=nogroup
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+# Outbound HTTPS is allowed for the Shell Google Drive broker and Google Drive v3 API;
+# Postgres traffic stays on localhost. No inbound listener socket is opened.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+# Strictly confine writes to the owner's private GBrain state root;
+# /srv/atum (native Atum Drive) is never writable by this unit.
+ReadOnlyPaths=/etc/atum/brain
+ReadWritePaths=/var/lib/atum/brain/%i
+TimeoutStartSec=50m
+TimeoutStopSec=60s
+KillMode=control-group
+ExecStart=/usr/bin/node /opt/atum/platform/packages/drive-brain/src/cli.mjs gdrive-sync /etc/atum/brain/%i.json

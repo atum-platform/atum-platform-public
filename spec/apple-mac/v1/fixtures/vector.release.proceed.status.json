@@ -1,0 +1,8 @@
+{
+  "facts": {
+    "holding": "result",
+    "source": "none",
+    "source_state": "off"
+  },
+  "verdict": "proceed"
+}

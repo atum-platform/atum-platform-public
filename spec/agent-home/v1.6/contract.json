@@ -1,0 +1,558 @@
+{
+  "contract_id": "atum.agent-home",
+  "version": "1.6",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/queue-requeue-done.sequence.json",
+    "fixtures/queue-requeue-queued.sequence.json",
+    "fixtures/queue-requeue.sequence.json",
+    "fixtures/requeue-12-tools.request.json",
+    "fixtures/requeue-13-tools.request.json",
+    "fixtures/requeue-attempt-100.response.json",
+    "fixtures/requeue-attempt-101.response.json",
+    "fixtures/requeue-both-ids.request.json",
+    "fixtures/requeue-effect.request.json",
+    "fixtures/requeue-extra-key.request.json",
+    "fixtures/requeue-names-agent.request.json",
+    "fixtures/requeue-no-generation.request.json",
+    "fixtures/requeue-no-id.request.json",
+    "fixtures/requeue-occurrence.request.json",
+    "fixtures/requeue-second.response.json",
+    "fixtures/requeue-state.response.json",
+    "fixtures/requeue-third.response.json",
+    "fixtures/requeue-tool-name.request.json",
+    "fixtures/requeue-tool-text.request.json",
+    "fixtures/requeue.request.json",
+    "fixtures/requeue.response.json",
+    "fixtures/resume-attempt-100.facts.json",
+    "fixtures/resume-attempt-101.facts.json",
+    "fixtures/resume-attempt.facts.json",
+    "fixtures/resume-content.facts.json",
+    "fixtures/resume-effect.facts.json",
+    "fixtures/resume-silent.facts.json",
+    "fixtures/resume-tool-name.facts.json",
+    "fixtures/resume-with-facts.facts.json"
+  ],
+  "base": {
+    "contract": "atum.agent-home/1.3",
+    "path": "spec/agent-home/v1.3",
+    "sha256": "bee482592b6a3a7fcc66adad77016cdbf7a6faf2ba0ed74514e730fbc403e58b",
+    "rule": "additive: every 1.3 type, message, route, machine and fixture is carried byte-for-byte; response and resume attempt maxima widen, while A11-A12 replace only the requeue eligibility rule"
+  },
+  "row": "Turns-never-lost platform backstop: effect-none cloud requeues by age, migration 0257",
+  "providers": [
+    "DA: the controller agent resource, the invocation ledger and the occurrence ledger (migration 0239, Shell route)"
+  ],
+  "consumers": [
+    "CX controller: the queue worker (atum-app fix/r3-cloud-resume, packages/cloud-controller)"
+  ],
+  "routes": {
+    "controller": {
+      "base": "/api/matrix/v1/cloud/controller",
+      "operations": {
+        "POST /agent": [
+          "agent.requeue.request"
+        ]
+      }
+    }
+  },
+  "parameters": {
+    "requeue_limit": 2,
+    "resume_tools_max": 12,
+    "none_requeue_attempt_max": 100,
+    "chat_none_retry_window_ms": 1800000,
+    "occurrence_none_retry_window_ms": 300000
+  },
+  "migrations": {
+    "reserved": {
+      "0239": "R3 cloud half: cloud_requeues, requeue on atum.cloud_controller_agent, resume on recover and the occurrence JSON, adopt and release of an earlier term's items"
+    }
+  },
+  "amendments": [
+    {
+      "id": "A1",
+      "sections": [
+        "state_machines.queue_item"
+      ],
+      "change": "the queue item gains the transition taken -> queued on requeue (machine queue_item_requeue below, the base machine plus that edge): a dispatched item goes back in the queue, keeps its seq (so it runs before later messages), and is taken again by whichever term holds the lease next; its dispatched flag, invocation and lease stamp are cleared, its enqueued_at restarts, and it can happen at most twice per item"
+    },
+    {
+      "id": "A2",
+      "sections": [
+        "routes"
+      ],
+      "change": "POST /api/matrix/v1/cloud/controller/agent accepts operation requeue (agent.requeue.request): {executorId, operation, seq, leaseToken, leaseGeneration, invocationId | occurrenceId, effect, tools}; effect is none | read_only | side_effect_possible (what the spent run is known to have done); tools are at most 12 tool NAMES matching [A-Za-z0-9_.:/-]{1,64}, never arguments or content; the response is agent.requeue.response {seq, state: queued, attempt (1 or 2)}"
+    },
+    {
+      "id": "A3",
+      "sections": [
+        "agent.commit.request",
+        "agent.abandon.request"
+      ],
+      "change": "the writer fence of commit and abandon applies to requeue: the leaseToken is the agent's current lease and leaseGeneration equals the current generation (403 stale_term otherwise); the item may have been taken by ANY earlier term of this agent, because a stale item is the main use; it must be taken and dispatched, and invocationId (a message) or occurrenceId (an occurrence) must be exactly the item's, else 409 not_taken (the item is queued) or 409 wrong_state (anything else, including a third requeue and the owner's Stop recorded for the turn, its room or its event)"
+    },
+    {
+      "id": "A4",
+      "sections": [
+        "agent.abandon.response"
+      ],
+      "change": "money: the spent run's reservation is settled in the same transaction exactly as the abandon of a dispatched item settles it (outcome uncertain, no compute seconds, under the completion's own key), so a turn that delivered nothing is released and one with a published answer is charged; a reservation closed any other way stays as it was closed, but one the expiry fence closed (its deadline passed before the requeue arrived, so it charged the unbilled calls at their ceilings and the whole compute hold) is credited back once, so the spent run of a turn that delivered nothing costs nothing whoever closed it (never when an answer for the turn was published); its model grant is deleted so its token buys nothing; NO outbox row and NO transaction ID are minted; the settled and the credited amounts are recorded with the requeue"
+    },
+    {
+      "id": "A5",
+      "sections": [
+        "routes"
+      ],
+      "change": "the ledger: a message's invocation goes dispatched -> claimed under a NEW fence with a claim that has already lapsed, its admission and lease token cleared, so the next claim by this executor renews it and the spent fence can never complete, publish or dispatch again, and the new fence (which recover returns to whoever holds the controller's credential) is not authority by itself: the invocations route's complete for a put-back message that is not yet completed names the agent's current lease (this executor's token, unexpired) or is refused 403 stale_term, which the agent home's commit and abandon satisfy with the lease they already proved, and a replay of a completed turn is answered as before; an occurrence goes dispatched -> claimed and keeps its ID (its ledger row is removed and the next dispatch inserts it again, keyed by that ID, which every earlier term knows, so the same lease rule applies to the invocations route's complete for the ledger row of a put-back occurrence); the next admission of either is keyed by its attempt, so the spent run's settled reservation is never handed back. A turn the server's watchdog ended as uncertain with no answer and no outbox row can be put back too"
+    },
+    {
+      "id": "A6",
+      "sections": [
+        "routes"
+      ],
+      "change": "resume: once an item has been put back, every response of the invocations route about its message from the next claim on (claim, dispatch, complete, published, as in atum.agent-turns/1.2) and its recover, and every response about its occurrence (claim, dispatch, complete, published), carry resume {attempt (1 or 2), effect, tools} of the latest requeue (the shape of message resume.facts); an item never put back has no resume key, so a consumer that does not know it sees what it saw before"
+    },
+    {
+      "id": "A7",
+      "sections": [
+        "agent.commit.request"
+      ],
+      "change": "adopt: commit by the current term of an earlier term's DISPATCHED item is accepted when invocationId (or occurrenceId) is exactly the item's; the item is re-stamped to the committing term. The caller already proved it holds the agent's lease now and the earlier term's lease is gone, so only one term can ever commit it. The answer an earlier term produced just before a restart is delivered, not lost. dispatched by another term's item stays refused (403 stale_term)"
+    },
+    {
+      "id": "A8",
+      "sections": [
+        "agent.release.request"
+      ],
+      "change": "release is accepted for an earlier term's item that was never dispatched, whoever took it (the item goes back to queued); an earlier term's DISPATCHED item still cannot be released (403 stale_term): it is put back with requeue or abandoned"
+    },
+    {
+      "id": "A9",
+      "sections": [
+        "routes"
+      ],
+      "change": "a put-back occurrence belongs to no term's claim: whichever term holds the agent's lease and takes the item may dispatch it, and it is a resumed run, never a missed start (the catch-up window of its schedule does not apply to it); and because an occurrence keeps its ID, the occurrences route's complete is refused (403 wrong_state) for an occurrence that has been put back unless it only replays a completed one: a put-back occurrence is completed by commit (lease token, lease generation and queue item), and the invocations route's complete for its ledger row (room, \"$atum-occurrence-<id>\", the definition's digest) names the agent's current lease or is refused 403 stale_term as for a put-back message, so a stale process cannot end its new run by either route"
+    },
+    {
+      "id": "A10",
+      "sections": [
+        "client"
+      ],
+      "change": "a controller whose requeue is refused or unanswered treats the item as it did before this amendment (a notice, never silence, never a run without a queued claim); a platform that has not shipped requeue answers it 400 invalid; a repeat of an applied requeue is answered with what was recorded (seq, queued, attempt) while the item is still where that requeue left it (queued, or taken again and not yet dispatched, on that attempt); once it has run again, been put back again or finished, the retry is obsolete and is refused as any requeue of such an item (409 not_taken or wrong_state). The platform and the controller can ship in either order"
+    },
+    {
+      "id": "A11",
+      "sections": [
+        "routes",
+        "agent.requeue.response",
+        "resume.facts"
+      ],
+      "change": "when effect is none, requeue eligibility is bounded by elapsed age rather than the 1.3 count of two: 30 minutes from the item's first enqueued_at for matrix and followup items, and 5 minutes for occurrence items; later requeues keep that original age anchor even though each queue wait restarts enqueued_at; attempts 3 through 100 are valid response and resume facts while the corresponding age window is still open, and a request after it is refused 409 wrong_state"
+    },
+    {
+      "id": "A12",
+      "sections": [
+        "routes",
+        "client"
+      ],
+      "change": "read_only and side_effect_possible retain 1.3's total-attempt fence: once the item has already been requeued twice, another effectful requeue is refused 409 wrong_state, including when earlier attempts were effect none; 100 is the widened wire envelope, not the retry policy, and the supported controller's increasing delays keep age-bounded effect-none attempts below it"
+    }
+  ],
+  "types": {
+    "uuid": {
+      "type": "string",
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    },
+    "seq": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "lease_generation": {
+      "type": "integer",
+      "min": 1,
+      "max": 9007199254740991
+    },
+    "requeue_effect": {
+      "enum": [
+        "none",
+        "read_only",
+        "side_effect_possible"
+      ]
+    },
+    "tool_name": {
+      "type": "string",
+      "min": 1,
+      "max": 64,
+      "pattern": "[A-Za-z0-9_.:/-]{1,64}"
+    },
+    "resume_facts": {
+      "type": "object",
+      "required": {
+        "attempt": {
+          "type": "integer",
+          "min": 1,
+          "max": 100
+        },
+        "effect": {
+          "ref": "requeue_effect"
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "ref": "tool_name"
+          },
+          "max": 12
+        }
+      }
+    }
+  },
+  "directions": {
+    "controller_to_platform": {
+      "description": "The controller to DA with its credential; DA derives owner and agent from the executor.",
+      "forbidden_fields": [
+        "owner",
+        "ownerPrincipal",
+        "principal",
+        "agentPrincipal",
+        "payer",
+        "accessToken",
+        "credential",
+        "token",
+        "privateKey"
+      ]
+    },
+    "platform_to_controller": {
+      "description": "DA to the controller.",
+      "forbidden_fields": [
+        "credential",
+        "recoveryKey",
+        "privateKey",
+        "leaseTokenHash"
+      ]
+    }
+  },
+  "messages": {
+    "agent.requeue.request": {
+      "direction": "controller_to_platform",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": {
+              "executorId": {
+                "ref": "uuid"
+              },
+              "operation": {
+                "const": "requeue"
+              },
+              "seq": {
+                "ref": "seq"
+              },
+              "leaseToken": {
+                "ref": "uuid"
+              },
+              "leaseGeneration": {
+                "ref": "lease_generation"
+              },
+              "effect": {
+                "ref": "requeue_effect"
+              },
+              "tools": {
+                "type": "array",
+                "items": {
+                  "ref": "tool_name"
+                },
+                "max": 12
+              },
+              "invocationId": {
+                "ref": "uuid"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": {
+              "executorId": {
+                "ref": "uuid"
+              },
+              "operation": {
+                "const": "requeue"
+              },
+              "seq": {
+                "ref": "seq"
+              },
+              "leaseToken": {
+                "ref": "uuid"
+              },
+              "leaseGeneration": {
+                "ref": "lease_generation"
+              },
+              "effect": {
+                "ref": "requeue_effect"
+              },
+              "tools": {
+                "type": "array",
+                "items": {
+                  "ref": "tool_name"
+                },
+                "max": 12
+              },
+              "occurrenceId": {
+                "ref": "uuid"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "agent.requeue.response": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "type": "object",
+        "required": {
+          "seq": {
+            "ref": "seq"
+          },
+          "state": {
+            "const": "queued"
+          },
+          "attempt": {
+            "type": "integer",
+            "min": 1,
+            "max": 100
+          }
+        }
+      }
+    },
+    "resume.facts": {
+      "direction": "platform_to_controller",
+      "schema": {
+        "ref": "resume_facts"
+      }
+    }
+  },
+  "invariants": [],
+  "state_machines": {
+    "queue_item_requeue": {
+      "states": [
+        "queued",
+        "waiting_device",
+        "taken",
+        "done",
+        "dropped"
+      ],
+      "initial": [
+        "queued",
+        "waiting_device"
+      ],
+      "terminal": [
+        "done",
+        "dropped"
+      ],
+      "transitions": [
+        [
+          "waiting_device",
+          "queued",
+          "wake"
+        ],
+        [
+          "queued",
+          "taken",
+          "take"
+        ],
+        [
+          "taken",
+          "queued",
+          "release_before_dispatch"
+        ],
+        [
+          "taken",
+          "done",
+          "commit"
+        ],
+        [
+          "taken",
+          "done",
+          "abandon_after_dispatch"
+        ],
+        [
+          "taken",
+          "dropped",
+          "abandon_before_dispatch"
+        ],
+        [
+          "taken",
+          "queued",
+          "requeue"
+        ]
+      ]
+    }
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/requeue.request.json",
+      "message": "agent.requeue.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/requeue-occurrence.request.json",
+      "message": "agent.requeue.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/requeue-12-tools.request.json",
+      "message": "agent.requeue.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/requeue-13-tools.request.json",
+      "message": "agent.requeue.request",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/requeue-tool-name.request.json",
+      "message": "agent.requeue.request",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/requeue-tool-text.request.json",
+      "message": "agent.requeue.request",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/requeue-effect.request.json",
+      "message": "agent.requeue.request",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/requeue-both-ids.request.json",
+      "message": "agent.requeue.request",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/requeue-no-id.request.json",
+      "message": "agent.requeue.request",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/requeue-no-generation.request.json",
+      "message": "agent.requeue.request",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/requeue-extra-key.request.json",
+      "message": "agent.requeue.request",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/requeue-names-agent.request.json",
+      "message": "agent.requeue.request",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/requeue.response.json",
+      "message": "agent.requeue.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/requeue-second.response.json",
+      "message": "agent.requeue.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/requeue-third.response.json",
+      "message": "agent.requeue.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/requeue-state.response.json",
+      "message": "agent.requeue.response",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/resume-silent.facts.json",
+      "message": "resume.facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/resume-with-facts.facts.json",
+      "message": "resume.facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/resume-attempt.facts.json",
+      "message": "resume.facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/resume-effect.facts.json",
+      "message": "resume.facts",
+      "expect": "reject",
+      "violation": "enum"
+    },
+    {
+      "file": "fixtures/resume-tool-name.facts.json",
+      "message": "resume.facts",
+      "expect": "reject",
+      "violation": "pattern"
+    },
+    {
+      "file": "fixtures/resume-content.facts.json",
+      "message": "resume.facts",
+      "expect": "reject",
+      "violation": "unknown_field"
+    },
+    {
+      "file": "fixtures/queue-requeue.sequence.json",
+      "machine": "queue_item_requeue",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/queue-requeue-queued.sequence.json",
+      "machine": "queue_item_requeue",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/queue-requeue-done.sequence.json",
+      "machine": "queue_item_requeue",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/requeue-attempt-100.response.json",
+      "message": "agent.requeue.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/requeue-attempt-101.response.json",
+      "message": "agent.requeue.response",
+      "expect": "reject",
+      "violation": "bound"
+    },
+    {
+      "file": "fixtures/resume-attempt-100.facts.json",
+      "message": "resume.facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/resume-attempt-101.facts.json",
+      "message": "resume.facts",
+      "expect": "reject",
+      "violation": "bound"
+    }
+  ]
+}

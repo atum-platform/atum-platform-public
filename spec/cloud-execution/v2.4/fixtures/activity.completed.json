@@ -1,0 +1,17 @@
+{
+  "op": "terminal",
+  "stamp": {
+    "ownerEventId": "$watched",
+    "instance": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "authorityEpoch": "7",
+    "admissionId": "sample",
+    "executionGeneration": 2
+  },
+  "seq": 5,
+  "toolId": "example",
+  "state": "completed",
+  "command": "pwd",
+  "output": "/workspace",
+  "exitCode": 0,
+  "truncated": false
+}

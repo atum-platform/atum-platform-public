@@ -1,0 +1,14 @@
+{
+  "id": "REM-MAC-D6F81A23",
+  "saved": {
+    "title": "Renew studio insurance",
+    "due": "2026-12-26T02:00:00Z",
+    "notes": "Policy number 9041-B.",
+    "repeat": "yearly"
+  },
+  "destination": {
+    "name": "Home (iCloud)",
+    "verified_personal": false
+  },
+  "confirmed": true
+}

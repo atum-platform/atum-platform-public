@@ -1,0 +1,6 @@
+{
+  "profile": "atum.google-connection/1",
+  "state": "latched",
+  "latchedAt": 1791100800000,
+  "modelPolicy": "google_protected_only"
+}

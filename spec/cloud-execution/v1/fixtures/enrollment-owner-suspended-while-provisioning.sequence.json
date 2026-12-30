@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "from": "provisioning",
+      "to": "revoking",
+      "event": "owner_suspended"
+    },
+    {
+      "from": "revoking",
+      "to": "revoked",
+      "event": "session_revoked"
+    }
+  ]
+}

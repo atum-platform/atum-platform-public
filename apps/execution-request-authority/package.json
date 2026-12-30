@@ -1,0 +1,22 @@
+{
+  "name": "@atum/execution-request-authority",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm build && node --test dist/*.test.js",
+    "test:postgres-seam": "pnpm build && node --test dist/*postgres-seam.integration.js",
+    "start:lifecycle": "node dist/lifecycle-server.js",
+    "start:launch": "node dist/launch-server.js"
+  },
+  "dependencies": {
+    "@atum/protocol": "workspace:*",
+    "postgres": "3.4.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.0",
+    "typescript": "5.9.3"
+  }
+}

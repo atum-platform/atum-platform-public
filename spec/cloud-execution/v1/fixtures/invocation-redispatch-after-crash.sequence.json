@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "from": "none",
+      "to": "claimed",
+      "event": "claim"
+    },
+    {
+      "from": "claimed",
+      "to": "dispatched",
+      "event": "dispatch"
+    },
+    {
+      "from": "dispatched",
+      "to": "claimed",
+      "event": "reclaim_after_expiry"
+    }
+  ]
+}

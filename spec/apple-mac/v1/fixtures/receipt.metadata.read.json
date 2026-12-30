@@ -1,0 +1,11 @@
+{
+  "op": "mail.read",
+  "source": "mail",
+  "device_id": "3013c443-0eb6-487d-bcda-5a56aef287c4",
+  "status": "ok",
+  "transport": "device_hub",
+  "id": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c18",
+  "count": 1,
+  "bytes": 1024,
+  "duration_ms": 215
+}

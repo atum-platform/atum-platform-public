@@ -1,0 +1,15 @@
+{
+  "operation": "acquire",
+  "executorId": "2f4e6d8c-0b1a-4c3e-9d5f-7a6b8c9d0e14",
+  "protocol": 3,
+  "readiness": {
+    "runtimeRevision": "64d4840438",
+    "capabilities": [
+      "browser",
+      "files",
+      "models",
+      "shell"
+    ],
+    "definitionRevision": 7
+  }
+}

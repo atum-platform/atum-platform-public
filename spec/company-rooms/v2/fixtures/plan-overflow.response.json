@@ -1,0 +1,426 @@
+{
+  "schemaVersion": 2,
+  "companyId": "11111111-1111-4111-8111-111111111111",
+  "projectId": "22222222-2222-4222-8222-222222222222",
+  "attemptId": "33333333-3333-4333-8333-333333333333",
+  "provisioningGeneration": 1,
+  "authorityGeneration": 4,
+  "audienceEpoch": 3,
+  "managerAssignmentEpoch": 2,
+  "state": "provisioning",
+  "displayName": "Customer onboarding",
+  "managerUserId": "@team-manager:atumplatform.com",
+  "reservedCosPrincipal": "44444444-4444-4444-8444-444444444444",
+  "reservedCosUserId": "@company-cos-44444444:atumplatform.com",
+  "cosJoined": false,
+  "createState": "new",
+  "roomId": null,
+  "reconciledAuthorityGeneration": 0,
+  "reconciledAudienceEpoch": 0,
+  "members": [
+    {
+      "principal": "00000000-0000-4000-8000-000000000001",
+      "userId": "@member-000000000001:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000002",
+      "userId": "@member-000000000002:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000003",
+      "userId": "@member-000000000003:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000004",
+      "userId": "@member-000000000004:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000005",
+      "userId": "@member-000000000005:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000006",
+      "userId": "@member-000000000006:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000007",
+      "userId": "@member-000000000007:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000008",
+      "userId": "@member-000000000008:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000009",
+      "userId": "@member-000000000009:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000000a",
+      "userId": "@member-00000000000a:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000000b",
+      "userId": "@member-00000000000b:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000000c",
+      "userId": "@member-00000000000c:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000000d",
+      "userId": "@member-00000000000d:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000000e",
+      "userId": "@member-00000000000e:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000000f",
+      "userId": "@member-00000000000f:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000010",
+      "userId": "@member-000000000010:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000011",
+      "userId": "@member-000000000011:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000012",
+      "userId": "@member-000000000012:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000013",
+      "userId": "@member-000000000013:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000014",
+      "userId": "@member-000000000014:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000015",
+      "userId": "@member-000000000015:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000016",
+      "userId": "@member-000000000016:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000017",
+      "userId": "@member-000000000017:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000018",
+      "userId": "@member-000000000018:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000019",
+      "userId": "@member-000000000019:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000001a",
+      "userId": "@member-00000000001a:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000001b",
+      "userId": "@member-00000000001b:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000001c",
+      "userId": "@member-00000000001c:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000001d",
+      "userId": "@member-00000000001d:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000001e",
+      "userId": "@member-00000000001e:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000001f",
+      "userId": "@member-00000000001f:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000020",
+      "userId": "@member-000000000020:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000021",
+      "userId": "@member-000000000021:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000022",
+      "userId": "@member-000000000022:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000023",
+      "userId": "@member-000000000023:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000024",
+      "userId": "@member-000000000024:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000025",
+      "userId": "@member-000000000025:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000026",
+      "userId": "@member-000000000026:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000027",
+      "userId": "@member-000000000027:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000028",
+      "userId": "@member-000000000028:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000029",
+      "userId": "@member-000000000029:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000002a",
+      "userId": "@member-00000000002a:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000002b",
+      "userId": "@member-00000000002b:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000002c",
+      "userId": "@member-00000000002c:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000002d",
+      "userId": "@member-00000000002d:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000002e",
+      "userId": "@member-00000000002e:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000002f",
+      "userId": "@member-00000000002f:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000030",
+      "userId": "@member-000000000030:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000031",
+      "userId": "@member-000000000031:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000032",
+      "userId": "@member-000000000032:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000033",
+      "userId": "@member-000000000033:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000034",
+      "userId": "@member-000000000034:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000035",
+      "userId": "@member-000000000035:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000036",
+      "userId": "@member-000000000036:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000037",
+      "userId": "@member-000000000037:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000038",
+      "userId": "@member-000000000038:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000039",
+      "userId": "@member-000000000039:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000003a",
+      "userId": "@member-00000000003a:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000003b",
+      "userId": "@member-00000000003b:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000003c",
+      "userId": "@member-00000000003c:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000003d",
+      "userId": "@member-00000000003d:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000003e",
+      "userId": "@member-00000000003e:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000003f",
+      "userId": "@member-00000000003f:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000040",
+      "userId": "@member-000000000040:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000041",
+      "userId": "@member-000000000041:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000042",
+      "userId": "@member-000000000042:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000043",
+      "userId": "@member-000000000043:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000044",
+      "userId": "@member-000000000044:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000045",
+      "userId": "@member-000000000045:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000046",
+      "userId": "@member-000000000046:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000047",
+      "userId": "@member-000000000047:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000048",
+      "userId": "@member-000000000048:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000049",
+      "userId": "@member-000000000049:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000004a",
+      "userId": "@member-00000000004a:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000004b",
+      "userId": "@member-00000000004b:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000004c",
+      "userId": "@member-00000000004c:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000004d",
+      "userId": "@member-00000000004d:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000004e",
+      "userId": "@member-00000000004e:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000004f",
+      "userId": "@member-00000000004f:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000050",
+      "userId": "@member-000000000050:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000051",
+      "userId": "@member-000000000051:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000052",
+      "userId": "@member-000000000052:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000053",
+      "userId": "@member-000000000053:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000054",
+      "userId": "@member-000000000054:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000055",
+      "userId": "@member-000000000055:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000056",
+      "userId": "@member-000000000056:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000057",
+      "userId": "@member-000000000057:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000058",
+      "userId": "@member-000000000058:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000059",
+      "userId": "@member-000000000059:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000005a",
+      "userId": "@member-00000000005a:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000005b",
+      "userId": "@member-00000000005b:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000005c",
+      "userId": "@member-00000000005c:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000005d",
+      "userId": "@member-00000000005d:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000005e",
+      "userId": "@member-00000000005e:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-00000000005f",
+      "userId": "@member-00000000005f:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000060",
+      "userId": "@member-000000000060:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000061",
+      "userId": "@member-000000000061:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000062",
+      "userId": "@member-000000000062:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000063",
+      "userId": "@member-000000000063:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000064",
+      "userId": "@member-000000000064:atumplatform.com"
+    },
+    {
+      "principal": "00000000-0000-4000-8000-000000000065",
+      "userId": "@member-000000000065:atumplatform.com"
+    }
+  ]
+}

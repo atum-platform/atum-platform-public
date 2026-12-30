@@ -1,0 +1,33 @@
+{
+  "profile": "atum.agent-home/2.4",
+  "ownerUserId": "@owner:atum.example",
+  "agentPrincipal": "11111111-1111-4111-8111-111111111111",
+  "deviceServiceId": "22222222-2222-4222-8222-222222222222",
+  "homeId": "99999999-9999-4999-8999-999999999999",
+  "homeEpoch": 5,
+  "catalogRevision": 4,
+  "receivedAtPlatform": 1800000000000,
+  "freshUntilPlatform": 1800000060000,
+  "freshness": "fresh",
+  "connections": [
+    {
+      "connectionRef": "acct_1234567890abcdef",
+      "source": "chatgpt_plan",
+      "providerLabel": "ChatGPT",
+      "state": "available",
+      "models": [
+        {
+          "model": "gpt-5.6-luna",
+          "modelLabel": "GPT-5.6 Luna",
+          "efforts": [
+            "low",
+            "medium",
+            "high",
+            "max"
+          ],
+          "defaultEffort": "medium"
+        }
+      ]
+    }
+  ]
+}

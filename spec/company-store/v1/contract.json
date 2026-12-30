@@ -1,0 +1,477 @@
+{
+  "profile": "atum.company-store/1",
+  "negotiation": {
+    "header": "X-Atum-Company-Store",
+    "value": "1",
+    "unsupportedStatus": 404
+  },
+  "routes": {
+    "catalog": "GET store/catalog",
+    "purchase": "POST store/purchases",
+    "recover": "GET store/purchases/{purchaseId}",
+    "entitlements": "GET store/entitlements",
+    "cancel": "POST store/entitlements/{id}/cancel",
+    "agents": "GET agents",
+    "receipts": "GET store/receipts"
+  },
+  "base": "/api/matrix/v1/companies/{companyId}/",
+  "schemas": "@atum/protocol company-store exports",
+  "contract_id": "atum.company-store",
+  "version": 1,
+  "status": "frozen",
+  "types": {
+    "uuid": {
+      "type": "string",
+      "min": 36,
+      "max": 36,
+      "pattern": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+    },
+    "request": {
+      "type": "object",
+      "required": {
+        "idempotencyKey": {
+          "ref": "uuid"
+        },
+        "offerId": {
+          "ref": "uuid"
+        },
+        "offerVersion": {
+          "type": "integer",
+          "min": 1,
+          "max": 9007199254740991
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": {
+                "hire": {
+                  "type": "object",
+                  "required": {}
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": {
+                "agentId": {
+                  "ref": "uuid"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "optional": {
+        "consentRenewal": {
+          "const": true
+        }
+      }
+    },
+    "result": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": {
+            "outcome": {
+              "const": "purchased"
+            },
+            "purchase": {
+              "type": "object",
+              "required": {
+                "id": {
+                  "ref": "uuid"
+                },
+                "state": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 12000
+                },
+                "itemId": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 12000
+                },
+                "offerId": {
+                  "ref": "uuid"
+                },
+                "offerVersion": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 9007199254740991
+                },
+                "idempotencyKey": {
+                  "ref": "uuid"
+                },
+                "assistantId": {
+                  "ref": "uuid"
+                },
+                "amountMicroProtons": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 9007199254740991
+                },
+                "createdAt": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 12000
+                }
+              }
+            },
+            "entitlement": {
+              "type": "object",
+              "required": {
+                "id": {
+                  "ref": "uuid"
+                },
+                "itemId": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 12000
+                },
+                "kind": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 12000
+                },
+                "state": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 12000
+                },
+                "assistantId": {
+                  "ref": "uuid"
+                },
+                "delivery": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 12000
+                },
+                "grantedAt": {
+                  "type": "string",
+                  "min": 1,
+                  "max": 12000
+                },
+                "subscription": {
+                  "type": "object",
+                  "required": {
+                    "state": {
+                      "type": "string",
+                      "min": 1,
+                      "max": 12000
+                    },
+                    "renewAt": {
+                      "type": "string",
+                      "min": 1,
+                      "max": 12000
+                    },
+                    "priceMicroProtons": {
+                      "type": "integer",
+                      "min": 0,
+                      "max": 9007199254740991
+                    },
+                    "offerVersion": {
+                      "type": "integer",
+                      "min": 0,
+                      "max": 9007199254740991
+                    }
+                  }
+                }
+              }
+            },
+            "agentId": {
+              "ref": "uuid"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": {
+            "outcome": {
+              "const": "refused"
+            },
+            "code": {
+              "enum": [
+                "offer_unavailable",
+                "insufficient_protons",
+                "feature_unavailable",
+                "forbidden",
+                "pet_credit_reserved"
+              ]
+            }
+          },
+          "optional": {
+            "shortfallMicroProtons": {
+              "type": "integer",
+              "min": 0,
+              "max": 9007199254740991
+            }
+          }
+        }
+      ]
+    },
+    "error": {
+      "type": "object",
+      "required": {
+        "error": {
+          "enum": [
+            "matrix_400",
+            "matrix_403",
+            "matrix_409"
+          ]
+        }
+      }
+    },
+    "cancel": {
+      "type": "object",
+      "required": {
+        "id": {
+          "ref": "uuid"
+        },
+        "itemId": {
+          "type": "string",
+          "min": 1,
+          "max": 12000
+        },
+        "kind": {
+          "type": "string",
+          "min": 1,
+          "max": 12000
+        },
+        "state": {
+          "type": "string",
+          "min": 1,
+          "max": 12000
+        },
+        "assistantId": {
+          "ref": "uuid"
+        },
+        "delivery": {
+          "type": "string",
+          "min": 1,
+          "max": 12000
+        },
+        "grantedAt": {
+          "type": "string",
+          "min": 1,
+          "max": 12000
+        },
+        "subscription": {
+          "type": "object",
+          "required": {
+            "state": {
+              "type": "string",
+              "min": 1,
+              "max": 12000
+            },
+            "renewAt": {
+              "type": "string",
+              "min": 1,
+              "max": 12000
+            },
+            "priceMicroProtons": {
+              "type": "integer",
+              "min": 0,
+              "max": 9007199254740991
+            },
+            "offerVersion": {
+              "type": "integer",
+              "min": 0,
+              "max": 9007199254740991
+            }
+          }
+        }
+      }
+    }
+  },
+  "directions": {
+    "native_to_shell": {
+      "from": "authenticated native member",
+      "to": "Shell",
+      "forbidden_fields": [
+        "principal",
+        "payer",
+        "companyId",
+        "actor",
+        "priceMicroProtons"
+      ]
+    },
+    "shell_to_native": {
+      "from": "Shell",
+      "to": "native member",
+      "forbidden_fields": [
+        "serviceKey",
+        "humanBearer",
+        "protectedBody"
+      ]
+    }
+  },
+  "messages": {
+    "purchase.request": {
+      "direction": "native_to_shell",
+      "schema": {
+        "ref": "request"
+      }
+    },
+    "purchase.result": {
+      "direction": "shell_to_native",
+      "schema": {
+        "ref": "result"
+      }
+    },
+    "error": {
+      "direction": "shell_to_native",
+      "schema": {
+        "ref": "error"
+      }
+    },
+    "cancel.result": {
+      "direction": "shell_to_native",
+      "schema": {
+        "ref": "cancel"
+      }
+    }
+  },
+  "invariants": [],
+  "state_machines": {},
+  "acceptance_cases": [
+    {
+      "name": "owner-hire",
+      "status": 200,
+      "outcome": "purchased"
+    },
+    {
+      "name": "admin-hire",
+      "status": 200,
+      "outcome": "purchased"
+    },
+    {
+      "name": "member-denied",
+      "status": 403,
+      "outcome": "matrix_403"
+    },
+    {
+      "name": "insufficient",
+      "status": 200,
+      "outcome": "insufficient_protons"
+    },
+    {
+      "name": "replay",
+      "status": 200,
+      "outcome": "purchased"
+    },
+    {
+      "name": "conflict",
+      "status": 409,
+      "outcome": "matrix_409"
+    },
+    {
+      "name": "renew-lapsed",
+      "status": 200,
+      "outcome": "purchased"
+    },
+    {
+      "name": "cancel",
+      "status": 200,
+      "outcome": "cancelled"
+    },
+    {
+      "name": "undeliverable",
+      "status": 200,
+      "outcome": "offer_unavailable"
+    },
+    {
+      "name": "personal-only",
+      "status": 200,
+      "outcome": "offer_unavailable"
+    }
+  ],
+  "fixtures": [
+    {
+      "file": "fixtures/hire.json",
+      "message": "purchase.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/renew-lapsed.json",
+      "message": "purchase.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/payer-forbidden.json",
+      "message": "purchase.request",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/target-conflict.json",
+      "message": "purchase.request",
+      "expect": "reject",
+      "violation": "variant"
+    },
+    {
+      "file": "fixtures/owner-hire.json",
+      "message": "purchase.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/admin-hire.json",
+      "message": "purchase.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/replay.json",
+      "message": "purchase.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/undeliverable.json",
+      "message": "purchase.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/personal-only.json",
+      "message": "purchase.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/insufficient.json",
+      "message": "purchase.result",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/member-denied.json",
+      "message": "error",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/conflict.json",
+      "message": "error",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/cancel.json",
+      "message": "cancel.result",
+      "expect": "accept"
+    }
+  ],
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "examples.json",
+    "fixtures/admin-hire.json",
+    "fixtures/cancel.json",
+    "fixtures/conflict.json",
+    "fixtures/hire.json",
+    "fixtures/insufficient.json",
+    "fixtures/member-denied.json",
+    "fixtures/owner-hire.json",
+    "fixtures/payer-forbidden.json",
+    "fixtures/personal-only.json",
+    "fixtures/renew-lapsed.json",
+    "fixtures/replay.json",
+    "fixtures/target-conflict.json",
+    "fixtures/undeliverable.json"
+  ],
+  "protocol_release": "0.8.3"
+}

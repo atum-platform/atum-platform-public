@@ -1,0 +1,372 @@
+{
+  "asOf": "2026-09-29",
+  "artifacts": [
+    {
+      "id": "cloud-controller",
+      "name": "Cloud controller: the trusted headless process holding the executors' Matrix devices and crypto, the lease and invocation client, the model broker, the egress proxy and the sandbox lifecycle",
+      "builders": [
+        "CX"
+      ],
+      "integrationOwner": "CX",
+      "distributors": [
+        "HO"
+      ],
+      "repository": "atum-app",
+      "packagePath": "packages/cloud-controller/",
+      "runsOn": "HO's executor host, trusted zone, as a container image pulled by digest",
+      "releaseManifestKey": "cloud-controller.image",
+      "pins": [
+        "matrix-js-sdk",
+        "matrix-sdk-crypto-wasm",
+        "docker-engine"
+      ],
+      "rows": [
+        "G8-21",
+        "G8-23",
+        "G8-24",
+        "G4-23·CX"
+      ],
+      "licence": "atum-app's own licence",
+      "notes": "Runs AW's reader for the owner_reader kind as a separate process with its own credentials. Reuses RT's SDK host seam (G8-36). Holds the controller credential; nothing of it reaches a sandbox."
+    },
+    {
+      "id": "cloud-sandbox-image",
+      "name": "Task sandbox image: the whole Hermes backend with its JSON-RPC gateway, its tools, agent-browser and its browser, and declared dependencies",
+      "builders": [
+        "CX"
+      ],
+      "integrationOwner": "CX",
+      "distributors": [
+        "HO"
+      ],
+      "repository": "atum-app",
+      "packagePath": "packages/cloud-sandbox/",
+      "runsOn": "HO's executor host, started only by the controller under gVisor runsc, non-root, with no host mounts",
+      "releaseManifestKey": "cloud-sandbox.image",
+      "pins": [
+        "agent-browser",
+        "gvisor"
+      ],
+      "rows": [
+        "G8-02",
+        "G8-21"
+      ],
+      "licence": "atum-app's own licence",
+      "notes": "Hermes is the atum-app revision named in the release manifest. A cloud plan S1 proof precedes any real tenant."
+    },
+    {
+      "id": "executor-host",
+      "name": "Executor host: the instance, its static network rules (deny except the egress proxy and broker), IMDSv2 and gVisor",
+      "builders": [
+        "HO"
+      ],
+      "integrationOwner": "HO",
+      "distributors": [
+        "HO"
+      ],
+      "repository": "atum-platform",
+      "packagePath": "infra/aws/** (a G8 executor module)",
+      "runsOn": "AWS, within O15's total, sized by G5-13",
+      "releaseManifestKey": "executor-host.infra",
+      "pins": [
+        "docker-engine",
+        "gvisor"
+      ],
+      "rows": [
+        "G8-01·HO",
+        "G5-10",
+        "G5-13"
+      ],
+      "licence": "atum-platform's own licence (UNLICENSED)"
+    },
+    {
+      "id": "opencloud-drive",
+      "name": "OpenCloud server for Atum Drive",
+      "builders": [
+        "HO",
+        "DA"
+      ],
+      "integrationOwner": "DA",
+      "distributors": [
+        "HO"
+      ],
+      "repository": "atum-platform",
+      "packagePath": "deploy/drive/ (HO's composition), with the identity values of spec/drive-identity/v1 (DA's)",
+      "runsOn": "HO's trusted services host; the S2 spike host first (G8-01·HO)",
+      "releaseManifestKey": "opencloud.image",
+      "pins": [
+        "opencloud-server"
+      ],
+      "rows": [
+        "G8-03",
+        "G8-26",
+        "G5-10"
+      ],
+      "licence": "Apache-2.0 (upstream), deployed unmodified with a configuration layer"
+    },
+    {
+      "id": "drive-ingress",
+      "name": "Drive ingress: the single public Drive origin, introspecting every protected request at MAS",
+      "builders": [
+        "DA"
+      ],
+      "integrationOwner": "DA",
+      "distributors": [
+        "HO"
+      ],
+      "repository": "atum-platform",
+      "packagePath": "services/drive-ingress/",
+      "runsOn": "HO's trusted services host",
+      "releaseManifestKey": "drive-ingress.image",
+      "pins": [],
+      "rows": [
+        "G8-03",
+        "G8-26"
+      ],
+      "licence": "atum-platform's own licence (UNLICENSED)"
+    },
+    {
+      "id": "drive-file-adapter",
+      "name": "Trusted file adapter: machine authentication, manifests and conditional commits for cloud tasks",
+      "builders": [
+        "DA"
+      ],
+      "integrationOwner": "DA",
+      "distributors": [
+        "HO"
+      ],
+      "repository": "atum-platform",
+      "packagePath": "services/drive-files/",
+      "runsOn": "HO's trusted services host only; OpenCloud's machine key never reaches a worker host",
+      "releaseManifestKey": "drive-files.image",
+      "pins": [],
+      "rows": [
+        "G8-26"
+      ],
+      "licence": "atum-platform's own licence (UNLICENSED)",
+      "notes": "Its API is atum.cloud-execution/2, fixed after S2."
+    },
+    {
+      "id": "drive-companion",
+      "name": "Atum Drive companion: the OpenCloud desktop client's sync engine, OAuth and watchers, with Atum's branding and lifecycle hooks",
+      "builders": [
+        "DC"
+      ],
+      "integrationOwner": "RT",
+      "distributors": [
+        "RL"
+      ],
+      "repository": "new-gpl-repository",
+      "packagePath": "existing public atum-platform/atum-drive-companion fork of opencloud-eu/desktop; shipped inside Atum.app under Contents/Helpers/ (RL chooses the path)",
+      "runsOn": "the person's Mac, as a separate program",
+      "releaseManifestKey": "drive-companion.version-and-source",
+      "pins": [
+        "opencloud-desktop"
+      ],
+      "rows": [
+        "G8-32",
+        "G8-39·RT",
+        "G8-39·RL",
+        "G6-12·LG"
+      ],
+      "licence": "GPL-2.0-or-later",
+      "notes": "Its complete source for each distributed version is published with build instructions. No Atum proprietary code enters it."
+    },
+    {
+      "id": "local-brain",
+      "name": "Local brain: pinned GBrain with PGLite behind a small Atum service, one owning process per Mac for all its agents",
+      "builders": [
+        "KS"
+      ],
+      "integrationOwner": "RT",
+      "distributors": [
+        "RL"
+      ],
+      "repository": "atum-platform",
+      "packagePath": "packages/local-brain/, built into a versioned tarball that atum-app pins by SHA-256; shipped inside Atum.app under Contents/Resources/local-brain/",
+      "runsOn": "the person's Mac; never a live PGLite directory in Drive",
+      "releaseManifestKey": "local-brain.tarball",
+      "pins": [
+        "gbrain",
+        "pglite"
+      ],
+      "rows": [
+        "G8-37·KS",
+        "G8-37·RT",
+        "G8-37·RL"
+      ],
+      "licence": "MIT (GBrain) and Apache-2.0 (PGLite), wrapped in atum-platform's licence"
+    },
+    {
+      "id": "knowledge-service",
+      "name": "Managed knowledge service: GBrain per account, with receipts, withdrawals, retrieval bundles, backup and restore",
+      "builders": [
+        "KS"
+      ],
+      "integrationOwner": "KS",
+      "distributors": [
+        "HO"
+      ],
+      "repository": "atum-platform",
+      "packagePath": "services/knowledge/",
+      "runsOn": "HO's trusted services host, one process and database per account; the S3 host first (G8-40)",
+      "releaseManifestKey": "knowledge.image",
+      "pins": [
+        "gbrain"
+      ],
+      "rows": [
+        "G8-40",
+        "G8-16",
+        "G2-19·KS",
+        "G6-06·KS"
+      ],
+      "licence": "MIT (GBrain), wrapped in atum-platform's licence"
+    },
+    {
+      "id": "awareness-reader",
+      "name": "Awareness reader core: authenticated source envelopes from readable events, the Google fence, ingestion receipts",
+      "builders": [
+        "AW"
+      ],
+      "integrationOwner": "RT",
+      "distributors": [
+        "RL",
+        "HO"
+      ],
+      "repository": "atum-app",
+      "packagePath": "packages/awareness-reader/ (Electron-free), wired on the desktop through apps/desktop/electron/matrix/awareness/ and composed by CX into the cloud controller",
+      "runsOn": "the person's Mac, and the cloud controller for the owner_reader",
+      "releaseManifestKey": "awareness-reader (in the app build and the controller image)",
+      "pins": [],
+      "rows": [
+        "G8-30",
+        "G8-31",
+        "G2-19·AW"
+      ],
+      "licence": "atum-app's own licence",
+      "notes": "Two integration points: RT wires it on the desktop, CX composes it in the controller."
+    },
+    {
+      "id": "browser-client",
+      "name": "Browser and phone client (the web and phone entry, A3)",
+      "builders": [
+        "CX",
+        "UI"
+      ],
+      "integrationOwner": "CX",
+      "distributors": [
+        "HO"
+      ],
+      "repository": "atum-app",
+      "packagePath": "apps/atum-web/: the runtime in src/runtime/ (CX), the screens in src/ui/ (UI), the SDK host seam from G8-36",
+      "runsOn": "the browser client's origin (G8-38·HO)",
+      "releaseManifestKey": "browser-client.build",
+      "pins": [
+        "matrix-js-sdk",
+        "matrix-sdk-crypto-wasm",
+        "openid-client"
+      ],
+      "rows": [
+        "G8-22",
+        "G8-33",
+        "G8-38·HO",
+        "G8-10"
+      ],
+      "licence": "atum-app's own licence"
+    },
+    {
+      "id": "sdk-host-seam",
+      "name": "Matrix SDK host seam, extracted from sdk-entry.ts so the browser client and the controller reuse it",
+      "builders": [
+        "RT"
+      ],
+      "integrationOwner": "RT",
+      "distributors": [
+        "RL"
+      ],
+      "repository": "atum-app",
+      "packagePath": "chosen by RT in G8-36 (proposed packages/matrix-sdk-host/)",
+      "runsOn": "inside the Mac app, the browser client and the controller",
+      "releaseManifestKey": "(part of each build that includes it)",
+      "pins": [
+        "matrix-js-sdk",
+        "matrix-sdk-crypto-wasm"
+      ],
+      "rows": [
+        "G8-36"
+      ],
+      "licence": "atum-app's own licence"
+    },
+    {
+      "id": "shelf-content",
+      "name": "The launch shelf's agents and skill packs, as content",
+      "builders": [
+        "SC"
+      ],
+      "integrationOwner": "CM",
+      "distributors": [
+        "CM"
+      ],
+      "repository": "per-item-format",
+      "packagePath": "defined by the item format (G2-00i, not yet proposed)",
+      "runsOn": "the marketplace catalog",
+      "releaseManifestKey": "shelf.content-revision",
+      "pins": [],
+      "rows": [
+        "G2-13·SC",
+        "G2-13·CM",
+        "G2-00i"
+      ],
+      "licence": "Atum's content"
+    },
+    {
+      "id": "platform-api-schema-mas",
+      "name": "Platform routes, migrations, the gateway and the MAS configuration for G8",
+      "builders": [
+        "DA",
+        "CM",
+        "ID"
+      ],
+      "integrationOwner": "DA",
+      "distributors": [
+        "HO"
+      ],
+      "repository": "atum-platform",
+      "packagePath": "supabase/migrations/** (numbers allocated in docs/PLAN-OF-RECORD.md before writing), apps/shell/src/app/api/matrix/** and the new /api/matrix/web/v1/**, services/gateway/** (CM), deploy/chat/templates.py (ID: the browser and Drive companion MAS clients)",
+      "runsOn": "production, only on the owner's go",
+      "releaseManifestKey": "platform.commit, schema ceiling, gateway image and MAS configuration revision",
+      "pins": [],
+      "rows": [
+        "G8-25",
+        "G8-26",
+        "G8-27",
+        "G8-28",
+        "G4-18g"
+      ],
+      "licence": "atum-platform's own licence (UNLICENSED)",
+      "notes": "DA is the only writer of matrix-authority.ts and matrix-domain-server.ts; CM and ID contribute modules through dependency rows."
+    },
+    {
+      "id": "g8-contract-packs",
+      "name": "The G8 contract packs of this slice",
+      "builders": [
+        "CO"
+      ],
+      "integrationOwner": "CO",
+      "distributors": [
+        "CO"
+      ],
+      "repository": "atum-platform",
+      "packagePath": "spec/cloud-execution/v1, spec/cloud-first-use/v1, spec/drive-identity/v1, spec/awareness/v1, spec/launch-p0/v1",
+      "runsOn": "source only",
+      "releaseManifestKey": "spec pack digests",
+      "pins": [],
+      "rows": [
+        "G8-01",
+        "G8-15",
+        "G2-00j"
+      ],
+      "licence": "atum-platform's own licence (UNLICENSED)"
+    }
+  ]
+}

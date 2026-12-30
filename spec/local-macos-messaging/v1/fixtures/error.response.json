@@ -1,0 +1,15 @@
+{
+  "fixture_id": "edit-version-conflict",
+  "operation_id": "editMessage",
+  "direction": "response",
+  "status": 409,
+  "body": {
+    "error": {
+      "code": "version_conflict",
+      "message_key": "messaging.error.version_conflict",
+      "retryable": false,
+      "request_id": "req_01J5ATUMDESKTOP",
+      "details": {"authoritative_version": 3}
+    }
+  }
+}

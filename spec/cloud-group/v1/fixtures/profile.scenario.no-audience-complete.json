@@ -1,0 +1,12 @@
+{
+  "facts": {
+    "roomId": "!Gq7Lm0wXzRbT2c:atumplatform.com",
+    "members": []
+  },
+  "expected": {
+    "profile": "full",
+    "others": 0,
+    "roomMode": "meeting",
+    "audienceComplete": true
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "claim": {
+    "homeId": "c4444444-4444-4444-8444-444444444444",
+    "designation": "c3333333-3333-4333-8333-333333333333",
+    "transition": 3,
+    "kind": "erase",
+    "claimant": {
+      "deviceServiceId": "c5555555-5555-4555-8555-555555555553",
+      "enrollmentEpoch": 2
+    },
+    "nonce": "Y3dfbm9uY2VfZXJhc2VfMDAx",
+    "iat": 1797202000
+  },
+  "signature": "IiWa4m2HT1-XORFktQ9KjOFhW-HlqA3W6mpORTf7o2NFalv0S_0kj0-o-q6hxQufAIkZ1x-djZX7N8eNIPLf8w"
+}

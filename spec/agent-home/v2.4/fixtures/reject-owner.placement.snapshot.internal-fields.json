@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "requestId": "44444444-4444-4444-8444-444444444444",
+    "commandId": "55555555-5555-4555-8555-555555555555",
+    "signer": "platform_controller",
+    "signerKeyId": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "sequence": 12,
+    "issuedAt": 1800000000000,
+    "expiresAt": 1800000015000,
+    "nonce": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "signature": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+  },
+  "profile": "atum.agent-home/2.4",
+  "ownerUserId": "@owner:atum.example",
+  "agentPrincipal": "11111111-1111-4111-8111-111111111111",
+  "placement": {
+    "ownerUserId": "@owner:atum.example",
+    "agentPrincipal": "11111111-1111-4111-8111-111111111111",
+    "homeId": "99999999-9999-4999-8999-999999999999",
+    "location": {
+      "kind": "cloud"
+    },
+    "homeEpoch": 4,
+    "activeMove": null,
+    "policyRevision": 2
+  },
+  "currentHomeReachability": {
+    "state": "reachable",
+    "lastSeenAtPlatform": 1800000000000
+  },
+  "eligibleDevices": [
+    {
+      "deviceServiceId": "22222222-2222-4222-8222-222222222222",
+      "displayName": "Mac mini",
+      "eligibility": "ready"
+    }
+  ],
+  "moveCapability": {
+    "state": "available",
+    "profile": "atum.agent-home/2.4"
+  },
+  "observedAtPlatform": 1800000000000
+}

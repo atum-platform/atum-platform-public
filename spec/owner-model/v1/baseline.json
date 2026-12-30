@@ -1,0 +1,20 @@
+{
+  "profile": "atum.owner-model-baseline/1",
+  "sourceCommit": "087aa7bc5e",
+  "canaryState": "pending_coordinator",
+  "tableABackgroundAndDefinitionClaims": [
+    "| B1 | Schedules the user creates | \u25cf | \u25cf | \u25d0 (R1's acceptance decides; not asserted here) | \u25cb | \u2192 O3d | S / B |",
+    "| B2 | Follow-up sweeps, warm-up | \u25cf | \u25cf | \u25d0 proactive offers, board reminders | \u25cb | \u2014 | S `P:0316`, `P:0338` |",
+    "| B3 | Morning brief | \u25cf | \u2014 (main only) | \u2014 | \u2014 | \u2014 | S `P:0273` |",
+    "| B4 | Hand a task to another agent; steer; stop | \u25cf sends | \u25d0 receives | \u25cb \u2192 O4 sends | \u25cb | \u2192 O4 receives | S |",
+    "| C1 | Edit own name, personality, photo | \u25cf | \u25cf | owner/admin edit (0432; **not in production**) | member edits own pair (0432; not in production) | owner/admin in app \u2192 O3b | S |",
+    "| C2 | List the owner's agents | \u25cf | \u25cf | \u25cb \u2192 O4 | \u25cb | \u25cb | S `P:0220` |",
+    "| C3 | Read a sibling's profile | \u25cf | \u25cb (main only; kept) | \u25cb \u2192 O4 | \u25cb | \u25cb | S `P:0220:74-87` |",
+    "| C4 | Edit a sibling's name, personality, photo | \u25cf | \u25cb | \u25cb \u2192 O4 | \u25cb | \u25cb | S |",
+    "| C5 | Create an agent | \u25cb \u2192 O1 | \u25cb | \u25cb \u2192 O4 | \u25cb | \u25cb | S |",
+    "| C6 | Set a sibling's model, skills, tools | \u25cb \u2192 O1 | \u25cb | \u25cb \u2192 O4 | \u25cb | \u25cb | S |",
+    "| C7 | Propose a paid hire or a retire | \u25cb \u2192 O1 | \u25cb | \u25cb \u2192 O4 | \u25cb | \u25cb | S |",
+    "| C8 | Cannot be retired or targeted by others | main: cannot be retired | \u2014 | cannot be retired | never a target | manageable by the CoS | S |",
+    "| C9 | Carry its own member's management request, when that member is an owner or admin; the request stays private to them (R2-1) | \u2014 | \u2014 | \u2014 | \u25cb \u2192 O4 step 2 | \u2014 | new |"
+  ]
+}

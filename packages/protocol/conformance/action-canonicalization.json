@@ -1,0 +1,43 @@
+{
+  "profile": "atum.action-canonical-json/1",
+  "vectors": [
+    {
+      "name": "nested object keys use deterministic order",
+      "valid": true,
+      "value": { "b": 2, "a": { "z": 1, "a": 2 } },
+      "canonical": "{\"a\":{\"a\":2,\"z\":1},\"b\":2}",
+      "sha256": "c948b5f9bc9d888a9d53527b640100305928de8e0fce757ad9856ab4201661e8"
+    },
+    {
+      "name": "keys sort by Unicode code point",
+      "valid": true,
+      "value": { "�": "bmp", "😀": "astral" },
+      "canonical": "{\"�\":\"bmp\",\"😀\":\"astral\"}",
+      "sha256": "324fbce26b7d9ace7d96076f026e9cd8d5b724540b4c23035a2fb9cb2b399b95"
+    },
+    {
+      "name": "negative zero serializes as zero",
+      "valid": true,
+      "value": { "value": -0 },
+      "canonical": "{\"value\":0}",
+      "sha256": "23d7b286bd429460b92a2a1c21b6afc34110446c5034c17363fda363aa0a7c5d"
+    },
+    {
+      "name": "valid Unicode is emitted without unnecessary escapes",
+      "valid": true,
+      "value": { "message": "Tiếng Việt 😀" },
+      "canonical": "{\"message\":\"Tiếng Việt 😀\"}",
+      "sha256": "0089c5fd6f1a3a1a824e826f9c6481aede29b50cfa19ca23e85ebe96b8de3769"
+    },
+    {
+      "name": "lone surrogate string is rejected",
+      "valid": false,
+      "value": { "bad": "\ud800" }
+    },
+    {
+      "name": "lone surrogate key is rejected",
+      "valid": false,
+      "value": { "\udfff": "bad" }
+    }
+  ]
+}

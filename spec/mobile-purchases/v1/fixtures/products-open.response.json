@@ -1,0 +1,13 @@
+{
+  "catalogVersion": 1,
+  "environment": "sandbox",
+  "checkoutOpen": true,
+  "products": [
+    {
+      "productId": "com.atum.mobile.protons.pack_100k",
+      "packId": "pack_100k",
+      "paidMicroProtons": 100000000000,
+      "bonusMicroProtons": 0
+    }
+  ]
+}

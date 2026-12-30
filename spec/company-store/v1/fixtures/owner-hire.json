@@ -1,0 +1,30 @@
+{
+  "outcome": "purchased",
+  "purchase": {
+    "id": "42000000-0000-4000-8000-000000000003",
+    "state": "completed",
+    "itemId": "agent/researcher",
+    "offerId": "42000000-0000-4000-8000-000000000002",
+    "offerVersion": 1,
+    "idempotencyKey": "42000000-0000-4000-8000-000000000001",
+    "assistantId": "42000000-0000-4000-8000-000000000004",
+    "amountMicroProtons": 8000000000,
+    "createdAt": "2026-11-07T00:00:00.000Z"
+  },
+  "entitlement": {
+    "id": "42000000-0000-4000-8000-000000000005",
+    "itemId": "agent/researcher",
+    "kind": "agent",
+    "state": "active",
+    "assistantId": "42000000-0000-4000-8000-000000000004",
+    "delivery": "cloud",
+    "grantedAt": "2026-11-07T00:00:00.000Z",
+    "subscription": {
+      "state": "active",
+      "renewAt": "2026-12-07T00:00:00.000Z",
+      "priceMicroProtons": 39000000000,
+      "offerVersion": 1
+    }
+  },
+  "agentId": "42000000-0000-4000-8000-000000000004"
+}

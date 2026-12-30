@@ -1,0 +1,426 @@
+{
+  "contract_id": "atum.app-bots",
+  "version": "1.2",
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/andy-welcome.receipt.json",
+    "fixtures/andy.plan.json",
+    "fixtures/host.authorize.json",
+    "fixtures/host.claim.json",
+    "fixtures/host.settle.json",
+    "fixtures/host.work.json",
+    "fixtures/moon-returning.receipt.json",
+    "fixtures/moon.plan.json",
+    "fixtures/moon.request.json",
+    "fixtures/non-bot-sender.receipt.json",
+    "fixtures/person-field.request.json"
+  ],
+  "base": {
+    "contract": "atum.app-bots/1.1",
+    "path": "spec/app-bots/v1.1",
+    "sha256": "9bac7fd207be3dcad7e724092de1bf0b67e772401b53e238d941a76ccb331ffd"
+  },
+  "row": "P boundary repair: provider content, platform authority, Atum host publication",
+  "endpoint": {
+    "method": "GET",
+    "path": "/api/atum/onboarding/first-value",
+    "query": "first-value.request",
+    "response_by_app": {
+      "andy": "andy.plan",
+      "moon": "moon.plan"
+    },
+    "moon_status": "endpoint_required"
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    },
+    "app_slug": {
+      "enum": [
+        "moon",
+        "andy"
+      ]
+    },
+    "room_id": {
+      "type": "string",
+      "min": 4,
+      "max": 1024,
+      "pattern": "![!-9;-~]+:[!-~]+"
+    },
+    "event_id": {
+      "type": "string",
+      "min": 2,
+      "max": 1024,
+      "pattern": "\\$[!-~]+"
+    },
+    "bot_user_id": {
+      "type": "string",
+      "min": 4,
+      "max": 1024,
+      "pattern": "@app-[a-z][a-z0-9_-]*:atumplatform[.]com"
+    },
+    "action": {
+      "type": "object",
+      "required": {
+        "route_id": {
+          "const": "readings"
+        },
+        "label": {
+          "const": "Xem lá số"
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "required": {
+        "profile": {
+          "const": "atum.app-onboarding-first-value/1"
+        },
+        "delivery_id": {
+          "ref": "uuid"
+        },
+        "app_slug": {
+          "ref": "app_slug"
+        },
+        "marker": {
+          "enum": [
+            "fresh_teaser",
+            "returning",
+            "welcome"
+          ]
+        },
+        "actions": {
+          "type": "array",
+          "min": 0,
+          "max": 1,
+          "items": {
+            "ref": "action"
+          }
+        }
+      }
+    },
+    "event_content": {
+      "type": "object",
+      "required": {
+        "msgtype": {
+          "const": "m.text"
+        },
+        "body": {
+          "type": "string",
+          "min": 1,
+          "max": 16000
+        },
+        "com.atum.app_onboarding": {
+          "ref": "metadata"
+        }
+      }
+    }
+  },
+  "directions": {
+    "platform_to_provider": {
+      "forbidden_fields": [
+        "email",
+        "external_account_ref",
+        "user_message",
+        "draft",
+        "sender"
+      ]
+    },
+    "provider_to_platform": {
+      "forbidden_fields": [
+        "user_id",
+        "email",
+        "external_account_ref",
+        "user_message",
+        "draft"
+      ]
+    },
+    "host_to_platform": {
+      "forbidden_fields": [
+        "user_message",
+        "draft",
+        "email"
+      ]
+    },
+    "platform_to_host": {
+      "forbidden_fields": [
+        "pairwise_subject",
+        "email",
+        "user_message",
+        "draft",
+        "access_token"
+      ]
+    }
+  },
+  "messages": {
+    "first-value.request": {
+      "direction": "platform_to_provider",
+      "schema": {
+        "type": "object",
+        "required": {
+          "user_id": {
+            "type": "string",
+            "pattern": "ps_[A-Za-z0-9_-]{43}"
+          }
+        }
+      }
+    },
+    "first-value.receipt": {
+      "direction": "host_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "profile": {
+            "const": "atum.app-onboarding-first-value/1"
+          },
+          "delivery_id": {
+            "ref": "uuid"
+          },
+          "outcome": {
+            "enum": [
+              "sent",
+              "replayed"
+            ]
+          },
+          "event": {
+            "type": "object",
+            "required": {
+              "event_id": {
+                "ref": "event_id"
+              },
+              "room_id": {
+                "ref": "room_id"
+              },
+              "sender": {
+                "ref": "bot_user_id"
+              },
+              "content": {
+                "ref": "event_content"
+              }
+            }
+          }
+        }
+      }
+    },
+    "andy.plan": {
+      "direction": "provider_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "marker": {
+            "const": "andy_welcome_v1"
+          },
+          "text": {
+            "const": "Liên kết xong rồi. Bạn đang bận lòng điều gì? Cứ kể mình nghe nhé."
+          },
+          "action": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    "moon.plan": {
+      "direction": "provider_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "marker": {
+            "enum": [
+              "fresh_teaser",
+              "returning"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "min": 1,
+            "max": 16000
+          },
+          "action": {
+            "type": "object",
+            "required": {
+              "routeId": {
+                "const": "readings"
+              },
+              "label": {
+                "const": "Xem lá số"
+              }
+            }
+          }
+        }
+      }
+    },
+    "host.claim": {
+      "direction": "host_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "instance": {
+            "ref": "uuid"
+          },
+          "operation": {
+            "const": "claim"
+          }
+        }
+      }
+    },
+    "host.authorize": {
+      "direction": "host_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "instance": {
+            "ref": "uuid"
+          },
+          "operation": {
+            "const": "authorize"
+          },
+          "delivery_id": {
+            "ref": "uuid"
+          },
+          "lease_token": {
+            "ref": "uuid"
+          }
+        }
+      }
+    },
+    "host.settle": {
+      "direction": "host_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "instance": {
+            "ref": "uuid"
+          },
+          "operation": {
+            "const": "settle"
+          },
+          "delivery_id": {
+            "ref": "uuid"
+          },
+          "lease_token": {
+            "ref": "uuid"
+          },
+          "event_id": {
+            "ref": "event_id"
+          }
+        }
+      }
+    },
+    "host.work": {
+      "direction": "platform_to_host",
+      "schema": {
+        "type": "object",
+        "required": {
+          "delivery_id": {
+            "ref": "uuid"
+          },
+          "lease_token": {
+            "ref": "uuid"
+          },
+          "app_slug": {
+            "ref": "app_slug"
+          },
+          "room_id": {
+            "ref": "room_id"
+          },
+          "bot_user_id": {
+            "ref": "bot_user_id"
+          },
+          "person_user_id": {
+            "type": "string",
+            "min": 4,
+            "max": 1024,
+            "pattern": "@[a-z0-9._=/-]+:atumplatform[.]com"
+          },
+          "content": {
+            "ref": "event_content"
+          },
+          "content_digest": {
+            "type": "string",
+            "pattern": "[a-f0-9]{64}"
+          },
+          "created_at": {
+            "type": "integer",
+            "min": 0,
+            "max": 9007199254740991
+          }
+        }
+      }
+    }
+  },
+  "invariants": [],
+  "state_machines": {},
+  "fixtures": [
+    {
+      "file": "fixtures/andy-welcome.receipt.json",
+      "message": "first-value.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/moon-returning.receipt.json",
+      "message": "first-value.receipt",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/moon.request.json",
+      "message": "first-value.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/non-bot-sender.receipt.json",
+      "message": "first-value.receipt",
+      "expect": "reject",
+      "violation": "pattern"
+    },
+    {
+      "file": "fixtures/person-field.request.json",
+      "message": "first-value.request",
+      "expect": "reject",
+      "violation": "unknown_field"
+    },
+    {
+      "file": "fixtures/andy.plan.json",
+      "message": "andy.plan",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/moon.plan.json",
+      "message": "moon.plan",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/host.claim.json",
+      "message": "host.claim",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/host.authorize.json",
+      "message": "host.authorize",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/host.settle.json",
+      "message": "host.settle",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/host.work.json",
+      "message": "host.work",
+      "expect": "accept"
+    }
+  ],
+  "host_endpoint": {
+    "method": "POST",
+    "path": "/api/matrix/v1/app-bots/host/bots/{slug}/first-value",
+    "auth": "existing host bearer + X-Atum-Bot-Host + live instance lease",
+    "operations": [
+      "claim",
+      "authorize",
+      "settle"
+    ],
+    "transaction_id": "atum-onboarding-<delivery_id>"
+  }
+}

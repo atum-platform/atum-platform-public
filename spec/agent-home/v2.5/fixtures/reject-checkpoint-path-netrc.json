@@ -1,0 +1,35 @@
+{
+  "homeId": "99999999-9999-4999-8999-999999999999",
+  "generation": 13,
+  "parentGeneration": 12,
+  "producingHomeEpoch": 4,
+  "manifestSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "entries": [
+    {
+      "category": "non_secret_config",
+      "path": "config/.netrc",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 1,
+      "stable": true,
+      "fileType": "regular_file",
+      "symlinkTraversal": "none"
+    }
+  ],
+  "contentPolicy": {
+    "memory": "included",
+    "skills": "included",
+    "nonSecretConfig": "included",
+    "routineDefinitions": "included",
+    "portableAppData": "included",
+    "sessionHistoryStateDb": "excluded",
+    "packages": "excluded",
+    "browserSessions": "excluded",
+    "machineWorkspace": "excluded",
+    "credentials": "excluded_all"
+  },
+  "encryption": {
+    "encrypted": true,
+    "keyScope": "owner_agent_home",
+    "credentialMaterialIncluded": false
+  }
+}

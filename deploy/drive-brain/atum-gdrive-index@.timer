@@ -1,0 +1,11 @@
+[Unit]
+Description=Hourly Atum account %i Google Drive hot/cold GBrain sync
+
+[Timer]
+OnBootSec=5m
+OnUnitActiveSec=1h
+RandomizedDelaySec=5m
+Unit=atum-gdrive-index@%i.service
+
+[Install]
+WantedBy=timers.target

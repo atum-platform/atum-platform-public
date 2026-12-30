@@ -1,0 +1,922 @@
+{
+  "contract_id": "atum.account-deletion",
+  "version": 1,
+  "status": "frozen",
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/accepted.response.json",
+    "fixtures/error-already-requested.response.json",
+    "fixtures/error-blocked.response.json",
+    "fixtures/error-deactivation-called-deletion.response.json",
+    "fixtures/error-request-conflict.response.json",
+    "fixtures/principal-deleted.sequence.json",
+    "fixtures/principal-restored-mid-deletion.sequence.json",
+    "fixtures/progress-completed.response.json",
+    "fixtures/progress-in-progress.response.json",
+    "fixtures/progress-names-principal.response.json",
+    "fixtures/reauth-matrix-client-token.facts.json",
+    "fixtures/reauth-nonce-expired.facts.json",
+    "fixtures/reauth-nonce-other-principal.facts.json",
+    "fixtures/reauth-nonce-reused.facts.json",
+    "fixtures/reauth-other-subject.facts.json",
+    "fixtures/reauth-replayed-nonce.facts.json",
+    "fixtures/reauth-stale-sign-in.facts.json",
+    "fixtures/reauth.facts.json",
+    "fixtures/request-lifecycle.sequence.json",
+    "fixtures/request-names-principal.json",
+    "fixtures/request-skips-steps.sequence.json",
+    "fixtures/request-with-apple-code.json",
+    "fixtures/request-wrong-confirmation.json",
+    "fixtures/request.json",
+    "fixtures/status-blocked.response.json",
+    "fixtures/status-none.response.json",
+    "fixtures/status-old-requested-state.response.json",
+    "fixtures/status-with-apple-link.response.json",
+    "fixtures/status-without-protons.response.json",
+    "fixtures/step-done-without-running.sequence.json",
+    "fixtures/step-retried.sequence.json"
+  ],
+  "row": "iPhone plan §9.1 contract e; tracker G6-06·ID/DA/CM/KS",
+  "providers": [
+    "ID",
+    "DA",
+    "KS",
+    "CM",
+    "HO",
+    "RL",
+    "LG"
+  ],
+  "consumers": [
+    "iOS",
+    "desktop",
+    "web"
+  ],
+  "owner_decisions": {
+    "date": "2026-10-05",
+    "OPEN-6": "switch off MAS self-service account deactivation in production now: PR #466 (fix/mas-no-self-deactivation) merged 2026-10-05T13:55:29Z as f680427e5412add5ba192624730bc7164cf00ffd and applied by HO about 13:56Z; read back false at 14:36:26Z"
+  },
+  "routes": {
+    "native": [
+      "GET /api/matrix/v1/account/deletion",
+      "POST /api/matrix/v1/account/deletion"
+    ],
+    "browser_needs_amendment": {
+      "routes": [
+        "GET /api/matrix/web/v1/account/deletion",
+        "POST /api/matrix/web/v1/account/deletion"
+      ],
+      "why": "cloud-first-use/1 section 5 closes the browser adapter's list; adding these is an amendment (atum.cloud-first-use/2 or a successor adapter pack), not part of this pack"
+    },
+    "public": "GET /api/public/v1/account-deletion/{requestId} with header Atum-Deletion-Status",
+    "public_base": "/api/public/v1 is proposed by this pack and atum.apple-identity/1 section 5; it is not built",
+    "shapes": {
+      "GET status": "deletion.status.response",
+      "POST": [
+        "deletion.request",
+        "deletion.accepted.response"
+      ],
+      "public progress": "deletion.progress.response",
+      "errors": "deletion.error.response"
+    }
+  },
+  "types": {
+    "uuid": {
+      "type": "string",
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    },
+    "timestamp_ms": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "epoch_s": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "https_url": {
+      "type": "string",
+      "min": 9,
+      "max": 2048,
+      "pattern": "https://[!-~]+"
+    },
+    "micro_protons": {
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991
+    },
+    "jws": {
+      "type": "string",
+      "min": 5,
+      "max": 16384,
+      "pattern": "[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+[.][A-Za-z0-9_-]+"
+    },
+    "token_256": {
+      "type": "string",
+      "min": 43,
+      "max": 43,
+      "pattern": "[A-Za-z0-9_-]{43}"
+    },
+    "deleted_category": {
+      "enum": [
+        "account_profile",
+        "identities",
+        "encrypted_chats_and_key_backup",
+        "synced_assistant_content",
+        "agents",
+        "app_links",
+        "drive_files",
+        "knowledge",
+        "storage_objects",
+        "cloud_enrollments",
+        "linked_usage_data",
+        "pushers_and_devices"
+      ]
+    },
+    "retained_category": {
+      "enum": [
+        "proton_ledger_records",
+        "ai_usage_records",
+        "app_message_records",
+        "error_reports",
+        "server_logs",
+        "backups",
+        "app_member_copies",
+        "updates_channel_comments",
+        "website_waitlist_and_contact",
+        "deletion_receipts",
+        "abuse_reports"
+      ]
+    },
+    "system": {
+      "enum": [
+        "turns_and_cloud",
+        "apps_and_agents",
+        "drive",
+        "knowledge",
+        "storage",
+        "commerce",
+        "apple_and_google",
+        "matrix",
+        "telemetry",
+        "principal"
+      ]
+    },
+    "step_state": {
+      "enum": [
+        "pending",
+        "running",
+        "done",
+        "failed",
+        "blocked"
+      ]
+    },
+    "blocker": {
+      "enum": [
+        "company_owner_with_members",
+        "seller_payout_pending",
+        "purchase_reconciliation_pending"
+      ]
+    },
+    "duration": {
+      "type": "string",
+      "min": 3,
+      "max": 6,
+      "pattern": "P[0-9]{1,3}[DMY]"
+    }
+  },
+  "directions": {
+    "owner_to_platform": {
+      "description": "The owner's client to the deletion routes. The owner is introspected, never named.",
+      "forbidden_fields": [
+        "owner",
+        "principal",
+        "subject",
+        "issuer",
+        "handle",
+        "email",
+        "accessToken",
+        "refreshToken",
+        "password",
+        "recoveryKey"
+      ]
+    },
+    "platform_to_owner": {
+      "description": "The deletion routes to the owner's client.",
+      "forbidden_fields": [
+        "accessToken",
+        "refreshToken",
+        "password",
+        "recoveryKey",
+        "email",
+        "subject"
+      ]
+    },
+    "public_to_client": {
+      "description": "The credential-free progress read. No identity, content or contact value.",
+      "forbidden_fields": [
+        "principal",
+        "subject",
+        "issuer",
+        "email",
+        "handle",
+        "statusToken",
+        "matrixUser"
+      ]
+    },
+    "verification_facts": {
+      "description": "What the route checks of the reauthentication ID token.",
+      "forbidden_fields": []
+    }
+  },
+  "messages": {
+    "deletion.status.response": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "state": {
+            "enum": [
+              "none",
+              "blocked",
+              "in_progress",
+              "completed"
+            ]
+          },
+          "disclosure": {
+            "type": "object",
+            "required": {
+              "deleted": {
+                "type": "array",
+                "min": 1,
+                "max": 20,
+                "unique": true,
+                "items": {
+                  "ref": "deleted_category"
+                }
+              },
+              "retained": {
+                "type": "array",
+                "min": 1,
+                "max": 20,
+                "items": {
+                  "type": "object",
+                  "required": {
+                    "category": {
+                      "ref": "retained_category"
+                    },
+                    "basis": {
+                      "enum": [
+                        "law",
+                        "privacy_policy",
+                        "safety",
+                        "proof_of_deletion"
+                      ]
+                    },
+                    "maxRetention": {
+                      "anyOf": [
+                        {
+                          "ref": "duration"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "timelineDays": {
+                "const": 30
+              },
+              "cannotRecall": {
+                "const": "copies_others_received"
+              },
+              "localOnMac": {
+                "const": [
+                  "assistant_memory",
+                  "google_credentials"
+                ]
+              },
+              "protons": {
+                "type": "object",
+                "required": {
+                  "availableMicroProtons": {
+                    "ref": "micro_protons"
+                  },
+                  "refundEligible": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          },
+          "blockers": {
+            "type": "array",
+            "max": 3,
+            "unique": true,
+            "items": {
+              "type": "object",
+              "required": {
+                "code": {
+                  "ref": "blocker"
+                }
+              },
+              "optional": {
+                "actionUrl": {
+                  "ref": "https_url"
+                }
+              }
+            }
+          },
+          "reauthNonce": {
+            "ref": "token_256"
+          },
+          "reauthNonceExpiresAt": {
+            "ref": "timestamp_ms"
+          }
+        },
+        "optional": {
+          "appleRevocationState": {
+            "ref": "token_256"
+          }
+        }
+      }
+    },
+    "deletion.request": {
+      "direction": "owner_to_platform",
+      "schema": {
+        "type": "object",
+        "required": {
+          "confirmation": {
+            "const": "delete_account"
+          },
+          "reauthIdToken": {
+            "ref": "jws"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "min": 1,
+            "max": 100,
+            "pattern": "[A-Za-z0-9_-]+"
+          }
+        },
+        "optional": {
+          "appleAuthorizationCode": {
+            "type": "string",
+            "min": 1,
+            "max": 2048,
+            "pattern": "[!-~]+"
+          }
+        }
+      }
+    },
+    "deletion.accepted.response": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "requestId": {
+            "ref": "uuid"
+          },
+          "state": {
+            "const": "in_progress"
+          },
+          "completesBy": {
+            "ref": "timestamp_ms"
+          },
+          "statusToken": {
+            "ref": "token_256"
+          }
+        }
+      }
+    },
+    "deletion.progress.response": {
+      "direction": "public_to_client",
+      "schema": {
+        "type": "object",
+        "required": {
+          "state": {
+            "enum": [
+              "in_progress",
+              "completed"
+            ]
+          },
+          "completesBy": {
+            "ref": "timestamp_ms"
+          },
+          "steps": {
+            "type": "array",
+            "min": 10,
+            "max": 10,
+            "unique": true,
+            "items": {
+              "type": "object",
+              "required": {
+                "system": {
+                  "ref": "system"
+                },
+                "state": {
+                  "ref": "step_state"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "deletion.reauth_facts": {
+      "direction": "verification_facts",
+      "schema": {
+        "type": "object",
+        "required": {
+          "now": {
+            "ref": "epoch_s"
+          },
+          "bearer": {
+            "type": "object",
+            "required": {
+              "issuer": {
+                "ref": "https_url"
+              },
+              "subject": {
+                "type": "string",
+                "min": 1,
+                "max": 1024
+              },
+              "clientId": {
+                "type": "string",
+                "min": 26,
+                "max": 26,
+                "pattern": "[0-9A-HJKMNP-TV-Z]{26}"
+              }
+            }
+          },
+          "issuedNonce": {
+            "ref": "token_256"
+          },
+          "issuedNonceSubject": {
+            "type": "string",
+            "min": 1,
+            "max": 1024
+          },
+          "issuedNonceExpiresAt": {
+            "ref": "epoch_s"
+          },
+          "issuedNonceConsumed": {
+            "const": false
+          },
+          "signatureValid": {
+            "const": true
+          },
+          "idToken": {
+            "type": "object",
+            "required": {
+              "iss": {
+                "ref": "https_url"
+              },
+              "aud": {
+                "type": "string",
+                "min": 26,
+                "max": 26,
+                "pattern": "[0-9A-HJKMNP-TV-Z]{26}"
+              },
+              "sub": {
+                "type": "string",
+                "min": 1,
+                "max": 1024
+              },
+              "nonce": {
+                "ref": "token_256"
+              },
+              "auth_time": {
+                "ref": "epoch_s"
+              },
+              "iat": {
+                "ref": "epoch_s"
+              },
+              "exp": {
+                "ref": "epoch_s"
+              }
+            },
+            "additional": true
+          }
+        }
+      }
+    },
+    "deletion.error.response": {
+      "direction": "platform_to_owner",
+      "schema": {
+        "type": "object",
+        "required": {
+          "error": {
+            "enum": [
+              "matrix_400",
+              "matrix_401",
+              "matrix_403",
+              "matrix_409",
+              "matrix_429",
+              "matrix_503"
+            ]
+          }
+        },
+        "optional": {
+          "details": {
+            "type": "object",
+            "required": {
+              "reason": {
+                "enum": [
+                  "invalid",
+                  "reauth_required",
+                  "reauth_subject_mismatch",
+                  "deletion_blocked",
+                  "already_requested",
+                  "request_conflict",
+                  "deletion_unavailable"
+                ]
+              }
+            },
+            "optional": {
+              "blockers": {
+                "type": "array",
+                "min": 1,
+                "max": 3,
+                "unique": true,
+                "items": {
+                  "ref": "blocker"
+                }
+              },
+              "requestId": {
+                "ref": "uuid"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "invariants": [
+    {
+      "id": "reauth.same_issuer",
+      "message": "deletion.reauth_facts",
+      "op": "same",
+      "left": "idToken.iss",
+      "right": "bearer.issuer",
+      "required": true
+    },
+    {
+      "id": "reauth.same_subject",
+      "message": "deletion.reauth_facts",
+      "op": "same",
+      "left": "idToken.sub",
+      "right": "bearer.subject",
+      "required": true
+    },
+    {
+      "id": "reauth.calling_client",
+      "message": "deletion.reauth_facts",
+      "op": "same",
+      "left": "idToken.aud",
+      "right": "bearer.clientId",
+      "required": true
+    },
+    {
+      "id": "reauth.issued_nonce",
+      "message": "deletion.reauth_facts",
+      "op": "same",
+      "left": "idToken.nonce",
+      "right": "issuedNonce",
+      "required": true
+    },
+    {
+      "id": "reauth.nonce_bound_to_principal",
+      "message": "deletion.reauth_facts",
+      "op": "same",
+      "left": "issuedNonceSubject",
+      "right": "bearer.subject",
+      "required": true
+    },
+    {
+      "id": "reauth.nonce_unexpired",
+      "message": "deletion.reauth_facts",
+      "op": "le",
+      "left": "now",
+      "right": [
+        "issuedNonceExpiresAt"
+      ],
+      "offset": 0,
+      "required": true
+    },
+    {
+      "id": "reauth.fresh_sign_in",
+      "message": "deletion.reauth_facts",
+      "op": "le",
+      "left": "now",
+      "right": [
+        "idToken.auth_time"
+      ],
+      "offset": 300,
+      "required": true
+    },
+    {
+      "id": "reauth.not_from_the_future",
+      "message": "deletion.reauth_facts",
+      "op": "le",
+      "left": "idToken.auth_time",
+      "right": [
+        "now"
+      ],
+      "offset": 5,
+      "required": true
+    },
+    {
+      "id": "reauth.unexpired",
+      "message": "deletion.reauth_facts",
+      "op": "le",
+      "left": "now",
+      "right": [
+        "idToken.exp"
+      ],
+      "offset": -1,
+      "required": true
+    }
+  ],
+  "state_machines": {
+    "deletion_request": {
+      "states": [
+        "fenced",
+        "in_progress",
+        "completed"
+      ],
+      "initial": [
+        "fenced"
+      ],
+      "terminal": [
+        "completed"
+      ],
+      "transitions": [
+        [
+          "fenced",
+          "in_progress",
+          "outbox_started"
+        ],
+        [
+          "in_progress",
+          "in_progress",
+          "step_retried"
+        ],
+        [
+          "in_progress",
+          "completed",
+          "every_step_done"
+        ]
+      ]
+    },
+    "deletion_step": {
+      "states": [
+        "pending",
+        "running",
+        "done",
+        "failed",
+        "blocked"
+      ],
+      "initial": [
+        "pending"
+      ],
+      "terminal": [
+        "done"
+      ],
+      "transitions": [
+        [
+          "pending",
+          "running",
+          "start"
+        ],
+        [
+          "running",
+          "done",
+          "verified"
+        ],
+        [
+          "running",
+          "failed",
+          "error"
+        ],
+        [
+          "failed",
+          "running",
+          "retry_with_backoff"
+        ],
+        [
+          "running",
+          "blocked",
+          "needs_operator"
+        ],
+        [
+          "blocked",
+          "running",
+          "operator_resolved"
+        ]
+      ]
+    },
+    "principal_state": {
+      "states": [
+        "active",
+        "deleting",
+        "deleted"
+      ],
+      "initial": [
+        "active"
+      ],
+      "terminal": [
+        "deleted"
+      ],
+      "transitions": [
+        [
+          "active",
+          "deleting",
+          "fence"
+        ],
+        [
+          "deleting",
+          "deleted",
+          "every_step_done"
+        ]
+      ]
+    }
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/status-none.response.json",
+      "message": "deletion.status.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/status-blocked.response.json",
+      "message": "deletion.status.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/status-with-apple-link.response.json",
+      "message": "deletion.status.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/status-old-requested-state.response.json",
+      "message": "deletion.status.response",
+      "expect": "reject",
+      "violation": "enum"
+    },
+    {
+      "file": "fixtures/status-without-protons.response.json",
+      "message": "deletion.status.response",
+      "expect": "reject",
+      "violation": "missing"
+    },
+    {
+      "file": "fixtures/request.json",
+      "message": "deletion.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-with-apple-code.json",
+      "message": "deletion.request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-wrong-confirmation.json",
+      "message": "deletion.request",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/request-names-principal.json",
+      "message": "deletion.request",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/accepted.response.json",
+      "message": "deletion.accepted.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/progress-in-progress.response.json",
+      "message": "deletion.progress.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/progress-completed.response.json",
+      "message": "deletion.progress.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/progress-names-principal.response.json",
+      "message": "deletion.progress.response",
+      "expect": "reject",
+      "violation": "forbidden_field"
+    },
+    {
+      "file": "fixtures/reauth.facts.json",
+      "message": "deletion.reauth_facts",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/reauth-stale-sign-in.facts.json",
+      "message": "deletion.reauth_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reauth-other-subject.facts.json",
+      "message": "deletion.reauth_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reauth-replayed-nonce.facts.json",
+      "message": "deletion.reauth_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reauth-nonce-reused.facts.json",
+      "message": "deletion.reauth_facts",
+      "expect": "reject",
+      "violation": "const"
+    },
+    {
+      "file": "fixtures/reauth-nonce-expired.facts.json",
+      "message": "deletion.reauth_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reauth-nonce-other-principal.facts.json",
+      "message": "deletion.reauth_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/reauth-matrix-client-token.facts.json",
+      "message": "deletion.reauth_facts",
+      "expect": "reject",
+      "violation": "invariant"
+    },
+    {
+      "file": "fixtures/error-blocked.response.json",
+      "message": "deletion.error.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/error-already-requested.response.json",
+      "message": "deletion.error.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/error-request-conflict.response.json",
+      "message": "deletion.error.response",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/error-deactivation-called-deletion.response.json",
+      "message": "deletion.error.response",
+      "expect": "reject",
+      "violation": "enum"
+    },
+    {
+      "file": "fixtures/request-lifecycle.sequence.json",
+      "machine": "deletion_request",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/request-skips-steps.sequence.json",
+      "machine": "deletion_request",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/step-retried.sequence.json",
+      "machine": "deletion_step",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/step-done-without-running.sequence.json",
+      "machine": "deletion_step",
+      "expect": "reject",
+      "violation": "transition"
+    },
+    {
+      "file": "fixtures/principal-deleted.sequence.json",
+      "machine": "principal_state",
+      "expect": "accept"
+    },
+    {
+      "file": "fixtures/principal-restored-mid-deletion.sequence.json",
+      "machine": "principal_state",
+      "expect": "reject",
+      "violation": "transition"
+    }
+  ]
+}

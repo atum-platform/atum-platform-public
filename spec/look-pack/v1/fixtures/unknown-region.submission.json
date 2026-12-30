@@ -1,0 +1,9 @@
+{
+  "profile": "atum.look-pack/1",
+  "name": { "en": "Future" },
+  "accent": null,
+  "chat": null,
+  "start_card": null,
+  "regions": { "future_surface": { "ink": "#FFFFFF" } }
+}
+

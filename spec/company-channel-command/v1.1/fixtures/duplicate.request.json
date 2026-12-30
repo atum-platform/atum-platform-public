@@ -1,0 +1,10 @@
+{
+  "requestId": "14000000-0000-4000-8000-000000000001",
+  "operation": "create",
+  "displayName": "Launch",
+  "visibility": "public",
+  "initialMemberRefs": [
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  ]
+}
