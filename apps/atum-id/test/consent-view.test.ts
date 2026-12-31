@@ -22,13 +22,14 @@ for (const locale of ["vi", "en"] as const) {
   const { full: _full, legal: _legal, ...bare } = copy;
 
   describe("Hosted consent view · " + locale, () => {
-    const cases: [string, Pick<ConsentView, "needs_ack" | "link_state">, 1 | 2, string[], string | undefined][] = [
-      ["returning linked", { needs_ack: false, link_state: "linked" }, 1, [], header.subtitleReturning],
+    const cases: [string, Pick<ConsentView, "needs_ack" | "link_state" | "connection_confirmed">, 1 | 2, string[], string | undefined][] = [
+      ["returning linked", { needs_ack: false, link_state: "linked", connection_confirmed: true }, 1, [], header.subtitleReturning],
+      ["linked without evidence of consent", { needs_ack: false, link_state: "linked" }, 1, one, header.subtitleReturning],
       ["first link", { needs_ack: true, link_state: "never_linked" }, 1, both, header.subtitleFirstLink],
       ["first link, terms on record", { needs_ack: false, link_state: "never_linked" }, 1, one, header.subtitleFirstLink],
       ["reconnect", { needs_ack: false, link_state: "unlinked" }, 1, one, header.subtitleReconnect],
       ["linked without current terms", { needs_ack: true, link_state: "linked" }, 1, both, header.subtitleReturning],
-      ["linked, newer connection notice", { needs_ack: false, link_state: "linked" }, 2, one, header.subtitleUpdatedConsent],
+      ["linked, newer connection notice", { needs_ack: false, link_state: "linked", connection_confirmed: true }, 2, one, header.subtitleUpdatedConsent],
       ["unknown state", { needs_ack: false }, 1, one, undefined],
     ];
     for (const [label, state, version, expected, subtitle] of cases) {
@@ -52,7 +53,7 @@ for (const locale of ["vi", "en"] as const) {
     }
 
     it("keeps the one-click card free of legal cards and offers Cancel", () => {
-      const html = renderConsentPage({ ...base, needs_ack: false, link_state: "linked" }, copy);
+      const html = renderConsentPage({ ...base, needs_ack: false, link_state: "linked", connection_confirmed: true }, copy);
       assert.doesNotMatch(html, /class="card"|class="facts|COUNSEL_PLACEHOLDER/);
       assert.ok(html.includes("<bdi>TEST_ONLY_handle</bdi>"));
       assert.ok(html.includes(">" + fill(copy.full.consent.actions.continue) + "</button>"));

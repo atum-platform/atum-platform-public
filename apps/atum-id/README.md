@@ -82,12 +82,15 @@ after build. Declarations are emitted with the JS.
   and stores the new copy digest. Consent uses same-origin referrers and a
   form policy limited to self, the registered client origin and configured
   MAS origin. Other responses use no-referrer. Only the CSS and mark cache.
-  `atum_id_begin` returns `link_state`, which selects the screen. A `linked`
-  account with current account terms, on connection notice version 1, gets a
-  one-click confirmation. It has no checkbox and submits
+  One-click confirmation requires a `linked` account, current terms,
+  connection notice version 1 and positive evidence of prior approval for
+  this client (`connection_confirmed`). It has no checkbox and submits
   `app_connection_version` as a hidden field, so SQL records the same receipt
   and copy digest. Every other case shows the unticked choices: never linked,
-  unlinked, terms due, a later connection notice, or a missing `link_state`.
+  unlinked, terms due, a later connection notice, or missing evidence.
+  The handler rejects a submitted terms version if the screen offered no
+  terms checkbox. Otherwise a stale screen could recreate a withdrawn
+  acknowledgement without showing terms.
   Secondary notes sit in native `<details>` because the page runs no script.
   Migration 0682 pins both copy digests. Changing any string in `src/copy` or
   the legal placeholders needs a matching database change, or approval fails
@@ -124,6 +127,26 @@ Use `new PostgresVault(url, key, ca)` with the same role and a separate
 at shutdown. With Node 24, PG17, pgTAP and OpenSSL on PATH, run
 `pnpm --filter @atum/atum-id build && node apps/atum-id/test/postgres.mjs`
 from the repository root. This creates and removes its own TLS cluster.
+
+### Withdrawal and the single-client limit
+
+Migration 0682 records withdrawals **per interaction**. Withdrawing an approval
+revokes every outstanding grant for that principal and client. It leaves the
+link intact. An earlier unwithdrawn terms approval still satisfies
+`needs_terms`. With Moon as the only registration and connection version 1
+unchanged, that approval necessarily covered Moon too. To withdraw consent
+in full, withdraw **all** applicable approvals, including the original terms
+receipt. SQL then rejects a pending one-click approval as `consent_stale`
+and the next screen shows both unticked choices.
+
+The PostgreSQL adapter checks the entire registration list, including dark
+and disabled rows. It requires the app checkbox once another registration
+exists. The fixture tracks app approvals separately. Before enabling a
+second client, extend SQL to report an unwithdrawn approval scoped to
+principal, client, app and current notice version and recheck it under the
+identity lock at authorization. Global terms and a native link cannot prove
+that approval. Keep the original Moon registration and notice versions
+stable until then.
 
 ## Request and state contract
 

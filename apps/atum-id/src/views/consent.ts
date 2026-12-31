@@ -40,7 +40,8 @@ function appMark(appName: string): string {
  * including a missing `link_state` or a later connection notice, gets the full unticked choices.
  */
 function isFastReturning(view: ConsentView, copy: CopyBundle): boolean {
-  return view.link_state === "linked" && !view.needs_ack && copy.versions.app_connection === 1;
+  return view.link_state === "linked" && view.needs_ack === false &&
+    view.connection_confirmed === true && copy.versions.app_connection === 1;
 }
 
 function reasonFor(view: ConsentView, copy: CopyBundle): keyof typeof SUBTITLES | undefined {

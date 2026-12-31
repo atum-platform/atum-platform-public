@@ -24,6 +24,7 @@ export interface ConsentView {
   needs_ack: boolean;
   /** The pair's state when this screen began. When it is missing, full consent is shown. */
   link_state?: "never_linked" | "linked" | "unlinked";
+  connection_confirmed?: boolean;
 }
 
 export interface ConsentCopy {

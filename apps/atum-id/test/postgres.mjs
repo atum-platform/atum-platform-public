@@ -193,6 +193,7 @@ async function proof(url,ca,sql) {
     const returning = await a.begin({...args,interaction:again});
     assert.equal(returning.link_state,"linked");
     assert.equal(returning.needs_ack,false);
+    assert.equal(returning.connection_confirmed,true);
     const confirmed = await a.authorize({client,interaction:again,decision:"approve",versions:returning.versions,
       locale:"vi",copy_digest:hostedCopy.vi.digest,acknowledged:false});
     assert.equal(confirmed.atum_link_state,"linked");
@@ -201,6 +202,31 @@ async function proof(url,ca,sql) {
     assert.equal(sql(`select concat_ws(',',decision,terms,connection,acknowledged,locale,copy_digest) from atum_id.consents
       where interaction=atum_id.digest('${again}')`),"approve,1,1,f,vi,"+hostedCopy.vi.digest);
     console.log("Returning link_state, one-click receipt and copy digest passed");
+    // Withdrawal targets one receipt, revokes all client grants and leaves the link alone.
+    const withdraw = id => sql(`insert into atum_id.withdrawals(interaction) values(atum_id.digest('${id}'))`);
+    withdraw(again);
+    assert.equal(sql("select count(*) from atum_id.grants where revoked_at is null"),"0");
+    const pending = random();
+    const partial = await a.begin({...args,interaction:pending});
+    assert.equal(partial.link_state,"linked");
+    assert.equal(partial.needs_ack,false); // The original Moon approval still stands.
+    assert.equal(partial.connection_confirmed,true);
+    // Even a dark second registration makes the global terms inference unsafe.
+    sql(`insert into atum_id.clients(client_id,app_id,metadata_sha256)
+      values('other-web','00000000-0000-4000-8000-000000000003',repeat('0',64))`);
+    const multiple = await a.begin({...args,interaction:random()});
+    assert.equal(multiple.needs_ack,false);
+    assert.equal(multiple.link_state,"linked");
+    assert.equal(multiple.connection_confirmed,false);
+    sql("delete from atum_id.clients where client_id='other-web'");
+    withdraw(interaction);
+    await assert.rejects(a.authorize({client,interaction:pending,decision:"approve",versions:partial.versions,
+      locale:"vi",copy_digest:hostedCopy.vi.digest,acknowledged:false}),{code:"consent_stale"});
+    const withdrawn = await a.begin({...args,interaction:random()});
+    assert.equal(withdrawn.link_state,"linked");
+    assert.equal(withdrawn.needs_ack,true);
+    assert.equal(withdrawn.connection_confirmed,false);
+    console.log("Partial and full withdrawal, outstanding screen and second registration passed");
     for (const [table,column] of [["atum.matrix_agents","owner"],["atum.matrix_executors","owner"],
       ["atum_private.cloud_enrollments","owner"],["ledger.principal_accounts","principal"],["ledger.allowance_claims","principal"],
       ["ledger.allowance_identity_bindings","principal"],["atum_private.app_onboarding_first_value_deliveries","principal"]])
