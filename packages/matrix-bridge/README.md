@@ -21,7 +21,7 @@ node assemble.mjs "$DESKTOP_REPO"
 
 The first two checks are independent of Desktop. Assembly reads the public
 `atum-platform/atum-desktop` Git object at
-`3a08112504e35f041bf6bff9fa65380f59cc5754` from a local repository, ignoring
+`65c9881e2cb3718374103ad8df6a710c1d5b6781` from a local repository, ignoring
 working files. It typechecks the combined sources and bundles the SDK host queue,
 error codec and SDK server through esbuild. The temporary source selection is
 removed on exit. No network fetch or private overlay is part of assembly.
@@ -59,9 +59,22 @@ Keep the WASM package resolved by the SDK identical to the direct dependency.
   device, active placement, audience revision, readers, allowed history and
   current lease online. The origin is untrusted. Bind once across hosts using
   the authoritative event and the SHA-256 of the immutable sealed input.
-  Return the server's request UUID. Only `bound` exposes text. A repeated
-  request returns `lookup` with available receipts. Reconcile it against the
-  original run. Launch and its admission are separate application operations.
+  Return the server's request UUID. A fresh `bound` result contains the frozen
+  binding and one in-process `unseal(requestId: string)` function. Neither
+  outcome contains plaintext. A `lookup` has no function, even after a restart.
+  Reconcile it against the original run and any available receipts.
+* Keep the function private to the trusted launch handler. Invoke it only after
+  the online launch claim commits for this request and input digest. Binding
+  alone does not authorize launch. The first call consumes the function before
+  any wait, including on a wrong ID or refusal. It checks the active session
+  and `current(binding)`, re-reads the room, verified event and origin evidence,
+  and refuses a changed binding or committed reply. Keep `current` synchronized
+  with expiry, signed scope, audience, Stop and revocation throughout.
+* On success the promise returns `{ sealed: Uint8Array, body: Uint8Array }`.
+  Check that SHA-256 of the original input ciphertext (`sealed`) equals
+  `binding.inputDigest`. The body is the exact UTF-8 text, including whitespace.
+  Recheck launch authority before use. Never serialize the function, log these
+  bytes or retry disclosure. A lost response or failed check requires reconciliation.
 * Call `commitReply(eventId, requestId, text)` with one final text up to 40,000
   JSON-encoded bytes. The result and delivery intent share one atomic sealed
   write. Record the returned outbox and transaction UUIDs and SHA-256 of the
@@ -80,6 +93,49 @@ Keep the WASM package resolved by the SDK identical to the direct dependency.
 * Startup rejects with `bridge_start_failed`. Operation failures reject with
   `bridge_unavailable`. Withhold content and preserve progress for reconciliation.
   Log only closed fault codes. Keep returned identifiers and content private.
+
+## Optional personal document
+
+Omit `admission.document` by default. Install it only for a scoped, explicitly
+shareable personal document with a live receiving fence covering both the media
+upload and the Matrix send. The bridge has no filesystem selector or upload API.
+Each request has one result slot. A document and a text reply cannot both commit.
+
+1. Call `commitDocument(eventId, requestId)`. The trusted
+   `document.resolve(binding)` reads the exact, already approved result for the
+   original run. Return `{ documentId, documentSha256, recipient, text }` or
+   `null`. Supply the server-issued UUID, approved lowercase SHA-256, owner
+   Matrix user ID and exact UTF-8 text, under the same size limit as a reply.
+   Verify the opened file's scope and revision in the host. Never recreate the
+   document on a read. The sealed outbox returns only `outboxId`,
+   `transactionId` and `payloadSha256`. Persist these with the document ID,
+   identical document digest and original Matrix session.
+2. Use the reserved executor device `ATUM_MAC_<executorId>`. The homeserver
+   must deny direct sends by this device. Call `deliverDocument(eventId)`.
+   The online `document.prepare(intent)` verifies the complete binding, receipt,
+   document ID, digest, recipient, agent fingerprint and fixed `<documentId>.txt`
+   filename. Keep `current(intent)` exact through every wait. Return `'refused'`
+   to deny, or `'admit'` for the sole new upload. After checking the original
+   owner event, membership and peer trust, the bridge records the attempt.
+   The SDK uploads the encrypted media and prepares a Megolm event. The bridge
+   seals that ciphertext in the same journal before handing it to the receiver.
+3. The trusted receiver owns `document.publish(intent, payloadBase64)`. Bind
+   the digest of these exact decoded bytes and the original transaction to an
+   online claim. Only a separate authorized publisher may send the encrypted
+   content. Return `{ outcome: 'published', publishedEvent }` after confirmation,
+   otherwise `{ outcome: 'pending' }` or `{ outcome: 'refused' }`. The bridge
+   verifies the event, encrypting device, filename and decrypted bytes before
+   marking delivery complete and removing the sealed wire payload.
+4. On reconnect, return `{ outcome: 'lookup', publishedEvent }` from prepare
+   only for a confirmed event bound to the same session and transaction.
+   A fresh `'resume'` decision permits only the previously sealed ciphertext
+   to reach the same fenced receiver for reconciliation. It never repeats the
+   media upload or authorizes a second send. Missing evidence stays pending.
+   Never infer delivery from a file listing or substitute a text reply.
+
+New bindings preserve an origin digest or explicit absence inside the sealed
+record. Older bound rows lack this evidence and remain ineligible for document
+delivery. Keep this journal with a compatible reader during rollback.
 
 ## Provenance and notices
 
