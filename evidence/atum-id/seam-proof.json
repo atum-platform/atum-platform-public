@@ -1,0 +1,142 @@
+{
+  "schema": "atum.id.seam-proof/1",
+  "startedAt": "2026-12-31T04:56:29.636Z",
+  "completedAt": "2026-12-31T04:57:23.600Z",
+  "durationMs": 53960,
+  "platformSha": "e7849ce7cc5558d358913f8d0fcc7d020ec55e0f",
+  "harnessTree": "b9900998ba53b3e316edf911bba04bdecf14de59",
+  "moonSha": "cc650d3bc8fcd1a5dff4bfdb27866efe590c584d",
+  "specManifestSha256": "836c3ecacca518e9325c3becaaeed17a208f9c2661a7378d30f6a537ac22b5dd",
+  "specFileDigests": {
+    "README.md": "37b5315105000590712bdadbec9d7d37f8e819850d15a6aefafebd92ac104c2f",
+    "contract.json": "c41ac79d8cac47143ab8cb7b1a3969a91073f33a710e651341e1de586410c215",
+    "vectors.json": "e95c82ca475f3e8753771302cc9a78581ffaae48bb9a077b7dc9481e7f50748c",
+    "PINNED-SHA256": "836c3ecacca518e9325c3becaaeed17a208f9c2661a7378d30f6a537ac22b5dd"
+  },
+  "nodeVersion": "v24.21.0",
+  "pg17Version": "initdb (PostgreSQL) 17.11 (Homebrew)",
+  "platformMigrationsApplied": 616,
+  "moonMigrationsApplied": 9,
+  "summary": {
+    "total": 16,
+    "passed": 16,
+    "failed": 0,
+    "skipped": 0,
+    "totalAssertions": 501,
+    "verdict": "PASS"
+  },
+  "cases": [
+    {
+      "id": "P2-1",
+      "title": "New Google-style upstream signup -> linked Moon session",
+      "status": "passed",
+      "assertions": 11,
+      "durationMs": 586
+    },
+    {
+      "id": "P2-2",
+      "title": "New Apple-relay upstream signup & A3 zero-leakage",
+      "status": "passed",
+      "assertions": 12,
+      "durationMs": 233
+    },
+    {
+      "id": "P2-3",
+      "title": "5x repeat login + real signed app-launch/1 convergence",
+      "status": "passed",
+      "assertions": 76,
+      "durationMs": 549
+    },
+    {
+      "id": "P2-4",
+      "title": "Reverse convergence + v2 bot-panel isolation",
+      "status": "passed",
+      "assertions": 17,
+      "durationMs": 157
+    },
+    {
+      "id": "P2-5",
+      "title": "Existing Moon accounts (Google/OTP/phone/Telegram/Zalo) — zero silent link/merge",
+      "status": "passed",
+      "assertions": 53,
+      "durationMs": 422
+    },
+    {
+      "id": "P2-6",
+      "title": "Account switch, existing-session switch & wrong-environment refusal",
+      "status": "passed",
+      "assertions": 20,
+      "durationMs": 237
+    },
+    {
+      "id": "P2-7",
+      "title": "Legacy migration-171 shadow identity convergence & explicit bridge",
+      "status": "passed",
+      "assertions": 16,
+      "durationMs": 369
+    },
+    {
+      "id": "P2-8",
+      "title": "Disconnect & relink same/different user — monotone epochs & lineage revocation",
+      "status": "passed",
+      "assertions": 29,
+      "durationMs": 406
+    },
+    {
+      "id": "P2-9",
+      "title": "Suspension, deletion request and Google-less recovery",
+      "status": "passed",
+      "assertions": 31,
+      "durationMs": 312
+    },
+    {
+      "id": "P2-10",
+      "title": "Lost acknowledgements, lease recovery, fenced cancellation and activation",
+      "status": "passed",
+      "assertions": 57,
+      "durationMs": 490
+    },
+    {
+      "id": "P2-11",
+      "title": "Zero-Provisioning Proof + Positive Control Detector",
+      "status": "passed",
+      "assertions": 29,
+      "durationMs": 446
+    },
+    {
+      "id": "P2-12",
+      "title": "MAS outage & OP outage — Invariant 10",
+      "status": "passed",
+      "assertions": 14,
+      "durationMs": 114
+    },
+    {
+      "id": "P2-13",
+      "title": "Moon outage, >5m delivery-lag pause & 24h ID session ceiling",
+      "status": "passed",
+      "assertions": 18,
+      "durationMs": 360
+    },
+    {
+      "id": "P2-14",
+      "title": "20-way concurrent race storm",
+      "status": "passed",
+      "assertions": 59,
+      "durationMs": 2176
+    },
+    {
+      "id": "P2-15",
+      "title": "Mid-flow client disablement at every boundary",
+      "status": "passed",
+      "assertions": 33,
+      "durationMs": 612
+    },
+    {
+      "id": "P2-16",
+      "title": "Lifecycle delivery chaos",
+      "status": "passed",
+      "assertions": 26,
+      "durationMs": 275
+    }
+  ]
+}

@@ -1,0 +1,789 @@
+{
+  "schema": "atum.id.evidence-manifest/1",
+  "generated_at": "2026-12-31T04:57:23.600Z",
+  "program": "Atum ID — Unified Log in with Atum (atum.id/1)",
+  "program_status": {
+    "engineering_state": "dark_dependencies_merged_local_seam_only",
+    "live_production_exposure": false,
+    "public_rollout_authorized": false,
+    "default_login_changed": false,
+    "external_provider_approvals": "PENDING_OWNER_GATE",
+    "counsel_sign_off": "PENDING_OWNER_GATE",
+    "summary": "Local synthetic seam only. Recording fake MAS, GoTrue fixture, SQL-backed Shell adapters, in-process Moon handlers, signed delivery pump and a stubbed migration 176 launch authority check. No real browser, live provider, external approval, hosted integration or production conclusion. Historical gate counts are scoped to the listed suites. Signed release artifacts remain required at R0."
+  },
+  "dossiers": {
+    "verification_and_security_audit": "docs/operations/atum-id-verification-and-security-audit.md",
+    "rollout_runbook": "docs/operations/atum-id-rollout.md",
+    "operations_runbook": "docs/operations/atum-id.md",
+    "phase0_session_log": "docs/session-logs/2026-12-31-atum-id-phase0.md",
+    "phase2_3_session_log": "docs/session-logs/2026-12-31-atum-id-seam-and-audit.md",
+    "plan_of_record": "docs/PLAN-OF-RECORD.md",
+    "seam_proof_artifact": "evidence/atum-id/seam-proof.json",
+    "manifest_validator": "evidence/atum-id/verify-manifest.mjs"
+  },
+  "repositories": {
+    "platform": {
+      "repo": "atum-platform/atum-platform",
+      "phase0_pr_url": "https://github.com/atum-platform/atum-platform/pull/1479",
+      "phase0_merged_main_sha": "e4e3546c9bb3248e3c2fe236f8715de0e83559ce",
+      "phase0_reviewed_head_sha": "7830629131af02e7036c87a92d5ef51f5b31b25d",
+      "phase0_review_verdict": "VERDICT: SHIP 7830629131af02e7036c87a92d5ef51f5b31b25d (Fable)",
+      "phase0_state": "merged_dark",
+      "phase2_ws_x_branch": "feat/atum-id-seam-and-evidence",
+      "phase2_ws_x_commit_sha": "c4a738576c2363069382ed43a8d18e31cacd4682",
+      "phase2_ws_x_state": "pending_pr_x",
+      "migration_allocated": "0682",
+      "migration_file": "supabase/migrations/0682_atum_id_provider.sql",
+      "rollback_file": "supabase/rollbacks/0682_atum_id_provider.down.sql",
+      "pgtap_file": "supabase/tests/0682_atum_id_provider.test.sql",
+      "i1a_assembly_lock": "releases/i1a-andy-canary-assembly.lock.json",
+      "session_log": "docs/session-logs/2026-12-31-atum-id-phase0.md",
+      "hosted_ci_status": "BLOCKED_BLACKSMITH_PAUSED",
+      "hosted_ci_run_id": "52899566701",
+      "hosted_ci_note": "PR #1479 had nine failed jobs, one skipped and no successful jobs. Run 52899566701 reported zero steps with Blacksmith paused. Local checks do not establish hosted parity.",
+      "runtime_source_sha": "e7849ce7cc5558d358913f8d0fcc7d020ec55e0f",
+      "harness_tree": "b9900998ba53b3e316edf911bba04bdecf14de59"
+    },
+    "moon": {
+      "repo": "moon-ai-vn/moon2-app",
+      "phase1_pr_url": "https://github.com/moon-ai-vn/moon2-app/pull/614",
+      "phase1_merged_main_sha": "cc650d3bc8fcd1a5dff4bfdb27866efe590c584d",
+      "phase1_pr_head_sha": "a73e733f9e05ddad41031e744f4089da236f8223",
+      "phase1_review_verdict": "VERDICT: SHIP c297fa8e (Fable) + PG16 CI runner fix a73e733f",
+      "phase1_state": "merged_flag_off",
+      "feature_flag": "ATUM_ID_LOGIN_ENABLED=false",
+      "migration_allocated": "313",
+      "migration_file": "database/migration-313-atum-id-login.sql",
+      "rollback_file": "database/rollback-313-atum-id-login.sql",
+      "session_log": "docs/session-logs/2026-12-31-atum-id-login.md",
+      "hosted_ci_status": "FOUR_PASSED_ONE_SKIPPED",
+      "hosted_ci_run_id": "52901223183",
+      "hosted_ci_checks_passed": 4,
+      "hosted_ci_checks_total": 5,
+      "hosted_ci_workflow_jobs": [
+        "advisory / scope",
+        "verify / quality",
+        "verify / worker",
+        "advisory / core-proofs"
+      ],
+      "hosted_ci_checks_skipped": 1,
+      "hosted_ci_skipped_check": "Proof"
+    },
+    "sdk": {
+      "repo": "anka-ventures-labs/expert-app-sdk",
+      "phase3a_pr_url": "https://github.com/anka-ventures-labs/expert-app-sdk/pull/20",
+      "phase3a_merged_main_sha": "0bf0e97d0b9454839098c5139c11a789325360ab",
+      "phase3a_reviewed_head_sha": "55c39d8743927a043b2e59a96da243b319d63b00",
+      "phase3a_review_verdict": "VERDICT: SHIP 55c39d8743927a043b2e59a96da243b319d63b00 (Astra)",
+      "phase3a_state": "merged_unpublished",
+      "package": "@anka-ventures/expert-atum-id@0.1.0",
+      "docs_file": "docs/log-in-with-atum.md",
+      "hosted_ci_status": "PASS",
+      "hosted_ci_checks_passed": 4,
+      "hosted_ci_checks_total": 4
+    }
+  },
+  "frozen_contract": {
+    "contract_id": "atum.id/1",
+    "status": "FROZEN_G1",
+    "revision": 2,
+    "vectors_total": 315,
+    "vector_breakdown": {
+      "request_digest": 15,
+      "client_metadata_digest": 1,
+      "id_token": 82,
+      "client_assertion": 42,
+      "authorization_request": 67,
+      "rp_callback": 29,
+      "discovery": 37,
+      "token_response": 10,
+      "scenario": 32
+    },
+    "pinned_sha256_path": "spec/atum-id/v1/PINNED-SHA256",
+    "verifier_path": "spec/atum-id/v1/verify.mjs",
+    "manifest_sha256": "836c3ecacca518e9325c3becaaeed17a208f9c2661a7378d30f6a537ac22b5dd",
+    "files": {
+      "README.md": {
+        "path": "spec/atum-id/v1/README.md",
+        "sha256": "37b5315105000590712bdadbec9d7d37f8e819850d15a6aefafebd92ac104c2f"
+      },
+      "contract.json": {
+        "path": "spec/atum-id/v1/contract.json",
+        "sha256": "c41ac79d8cac47143ab8cb7b1a3969a91073f33a710e651341e1de586410c215"
+      },
+      "vectors.json": {
+        "path": "spec/atum-id/v1/vectors.json",
+        "sha256": "e95c82ca475f3e8753771302cc9a78581ffaae48bb9a077b7dc9481e7f50748c"
+      }
+    },
+    "cross_repo_fixture_parity": {
+      "moon": "tests/fixtures/atum-id/PINNED-SHA256 (3/3 byte-identical to spec/atum-id/v1)",
+      "sdk": "packages/atum-id/test/fixtures/atum-id-v1/PINNED-SHA256 (3/3 byte-identical to spec/atum-id/v1)"
+    },
+    "related_contracts_preserved": [
+      "spec/claims/v2/README.md",
+      "spec/claims/v2.1/PINNED-SHA256",
+      "spec/lifecycle/v2/PINNED-SHA256",
+      "spec/app-launch/v1/PINNED-SHA256",
+      "spec/app-launch/v2/PINNED-SHA256",
+      "spec/apple-identity/v1/PINNED-SHA256",
+      "spec/account-deletion/v1/PINNED-SHA256"
+    ]
+  },
+  "automated_gates": [
+    {
+      "id": "GATE-SPEC-01",
+      "scope": "platform",
+      "title": "Frozen contract pack SHA-256 pins and 315 deterministic vector verifier",
+      "command": "(cd spec/atum-id/v1 && shasum -a 256 -c PINNED-SHA256) && node spec/atum-id/v1/verify.mjs",
+      "repo_sha": "c4a738576c2363069382ed43a8d18e31cacd4682",
+      "status": "PASS",
+      "cases_total": 315,
+      "passed": 315,
+      "failed": 0,
+      "skipped": 0,
+      "platform_files": [
+        "spec/atum-id/v1/PINNED-SHA256",
+        "spec/atum-id/v1/verify.mjs",
+        "spec/atum-id/v1/contract.json",
+        "spec/atum-id/v1/vectors.json"
+      ]
+    },
+    {
+      "id": "GATE-PLAT-LINEAGE",
+      "scope": "platform",
+      "title": "Canonical lineage, I1A assembly lock, CI gate adoption, protocol tests, and 10-workspace typecheck",
+      "command": "pnpm verify:lineage && pnpm verify:i1a-assembly && pnpm typecheck && pnpm --filter @atum/protocol test",
+      "repo_sha": "7830629131af02e7036c87a92d5ef51f5b31b25d",
+      "status": "PASS",
+      "cases_total": 1724,
+      "passed": 1724,
+      "failed": 0,
+      "skipped": 0,
+      "notes": "LINEAGE_OK migrations=615 max=0682; I1A_ASSEMBLY_OK (6/6 byte-pinned files unchanged); CI_GATE_ADOPTION_OK; @atum/protocol 1,714/1,714; 10/10 workspace pnpm typecheck.",
+      "platform_files": [
+        "releases/i1a-andy-canary-assembly.lock.json",
+        "supabase/migrations/0682_atum_id_provider.sql",
+        "docs/session-logs/2026-12-31-atum-id-phase0.md"
+      ]
+    },
+    {
+      "id": "GATE-TIER-A-G1",
+      "scope": "platform",
+      "title": "Tier A — Private G1 OP harness (real HTTPS OP + recording Fake MAS)",
+      "command": "pnpm --filter @atum/atum-id test:g1",
+      "repo_sha": "7830629131af02e7036c87a92d5ef51f5b31b25d",
+      "status": "PASS",
+      "cases_total": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "notes": "5 G1 test groups passing without skips.",
+      "platform_files": [
+        "apps/atum-id/README.md",
+        "apps/atum-id/src/index.ts",
+        "apps/atum-id/src/provider.ts"
+      ]
+    },
+    {
+      "id": "GATE-TIER-A-CONF",
+      "scope": "platform",
+      "title": "Tier A — Live OP protocol and security conformance suite (N-A1..N-O1)",
+      "command": "ATUM_ID_REQUIRE_LIVE_OP=true pnpm --filter @atum/atum-id test:conformance",
+      "repo_sha": "7830629131af02e7036c87a92d5ef51f5b31b25d",
+      "status": "PASS",
+      "cases_total": 41,
+      "passed": 41,
+      "failed": 0,
+      "skipped": 0,
+      "notes": "5 standalone Fake MAS / RP helper self-tests + 36 live-OP conformance suites over loopback HTTPS.",
+      "platform_files": [
+        "apps/atum-id/test/fake-mas.self.test.ts",
+        "apps/atum-id/test/conformance/authorization.test.ts",
+        "apps/atum-id/test/conformance/token.test.ts",
+        "apps/atum-id/test/conformance/endpoints-and-claims.test.ts",
+        "apps/atum-id/test/conformance/upstream-mas.test.ts",
+        "apps/atum-id/test/conformance/link-complete.test.ts",
+        "apps/atum-id/test/conformance/browser-and-redirects.test.ts",
+        "apps/atum-id/test/conformance/frozen-contract.test.ts"
+      ]
+    },
+    {
+      "id": "GATE-TIER-A-E2E",
+      "scope": "platform",
+      "title": "Tier A — Chrome 159 two-tab consent, switch, and __Host- cookie E2E",
+      "command": "pnpm --filter @atum/atum-id test:e2e",
+      "repo_sha": "7830629131af02e7036c87a92d5ef51f5b31b25d",
+      "status": "PASS",
+      "cases_total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "notes": "1/1 Chrome 159 two-tab E2E passing in 8.1s including teardown.",
+      "platform_files": [
+        "apps/atum-id/test/browser/consent.test.ts"
+      ]
+    },
+    {
+      "id": "GATE-PLAT-PG17-DB",
+      "scope": "platform",
+      "title": "PostgreSQL 17.11 authority proof, pgTAP (0137/0258/0682), and non-superuser CI parity",
+      "command": "node apps/atum-id/test/postgres.mjs",
+      "repo_sha": "7830629131af02e7036c87a92d5ef51f5b31b25d",
+      "status": "PASS",
+      "cases_total": 173,
+      "passed": 173,
+      "failed": 0,
+      "skipped": 0,
+      "notes": "173 pgTAP assertions (41 on 0137 + 35 on 0258 + 97 on 0682), TLS/SCRAM role isolation, 20-way concurrent completions, non-superuser apply/down/up, and 561 green sibling suites with zero regressions across all 576 predecessor suites.",
+      "platform_files": [
+        "apps/atum-id/test/postgres.mjs",
+        "supabase/migrations/0682_atum_id_provider.sql",
+        "supabase/rollbacks/0682_atum_id_provider.down.sql",
+        "supabase/tests/0682_atum_id_provider.test.sql"
+      ]
+    },
+    {
+      "id": "GATE-DEPLOY-CHAT",
+      "scope": "platform",
+      "title": "deploy/chat MAS client isolation, G3 Google scope guardrails, and signup-proof mode registration",
+      "command": "(cd deploy/chat && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest test_atum_id_client test_google_config test_signup test_signup_mode) && deploy/chat/signup-proof/ci.sh modes",
+      "repo_sha": "e7849ce7cc5558d358913f8d0fcc7d020ec55e0f",
+      "status": "PASS",
+      "cases_total": 118,
+      "passed": 118,
+      "failed": 0,
+      "skipped": 0,
+      "notes": "118 tests passed locally. Mode discovery includes atum-id. No Tier B execution.",
+      "platform_files": [
+        "deploy/chat/atum_id_client.py",
+        "deploy/chat/google-config.py",
+        "deploy/chat/test_atum_id_client.py",
+        "deploy/chat/test_google_config.py",
+        "deploy/chat/test_signup.py",
+        "deploy/chat/test_signup_mode.py",
+        "deploy/chat/signup-proof/ci.sh"
+      ]
+    },
+    {
+      "id": "GATE-MOON-PHASE1",
+      "scope": "moon",
+      "title": "Moon checkpoint suites reported for PR #614, 179 targeted and 9 Chrome",
+      "command": "npx vitest run tests/unit/atum-id/ tests/unit/atum-id-migration-313-postgres.test.ts tests/unit/atum-import-boundaries.test.ts && npx playwright test tests/e2e/atum-id/atum-id-login.spec.ts",
+      "repo_sha": "a73e733f9e05ddad41031e744f4089da236f8223",
+      "status": "PASS",
+      "cases_total": 188,
+      "passed": 188,
+      "failed": 0,
+      "skipped": 0,
+      "notes": "Local Moon checkpoint records 179 targeted plus 9 Chrome, separate from the broader 13,273 passed and 16 skipped. GitHub PR head had four passes and Proof skipped. No merged-head CI claim.",
+      "platform_files": []
+    },
+    {
+      "id": "GATE-SDK-PHASE3A",
+      "scope": "sdk",
+      "title": "SDK @anka-ventures/expert-atum-id hosted CI (4/4), unit/vector/live-OP/packed tests (239/239), and starter suite (30/30)",
+      "command": "npm run test:atum-id && npm run test:starter && npm run verify:release",
+      "repo_sha": "55c39d8743927a043b2e59a96da243b319d63b00",
+      "status": "PASS",
+      "cases_total": 269,
+      "passed": 269,
+      "failed": 0,
+      "skipped": 0,
+      "notes": "Hosted CI 4/4 checks PASS on PR #20; 239/239 test:atum-id (including 216 frozen RP vectors, live OP, packed consumer, Rolldown browser-leak guard), 30/30 test:starter, verify:release 40 archive files.",
+      "platform_files": []
+    },
+    {
+      "id": "GATE-PHASE2-SEAM",
+      "scope": "cross-repo",
+      "title": "Local synthetic signed-byte seam against merged Moon main",
+      "command": "PATH=\"/opt/homebrew/opt/node@24/bin:$PATH\" pnpm test:atum-id-seam -- --moon-repo \"$MOON_REPO\" --moon-sha cc650d3bc8fcd1a5dff4bfdb27866efe590c584d",
+      "repo_sha": "e7849ce7cc5558d358913f8d0fcc7d020ec55e0f",
+      "moon_sha": "cc650d3bc8fcd1a5dff4bfdb27866efe590c584d",
+      "status": "PASS",
+      "cases_total": 16,
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "assertions_total": 501,
+      "artifact_path": "evidence/atum-id/seam-proof.json",
+      "platform_files": [
+        "evidence/atum-id/seam-proof.json",
+        "tests/atum-id-seam/run.mjs",
+        "tests/atum-id-seam/scenarios.mjs",
+        "tests/atum-id-seam/README.md"
+      ],
+      "harness_tree": "b9900998ba53b3e316edf911bba04bdecf14de59"
+    }
+  ],
+  "pending_ci_and_staging_gates": [
+    {
+      "id": "PENDING-CI-PLAT",
+      "title": "atum-platform hosted GitHub Actions CI run after Blacksmith org unpause",
+      "status": "PENDING_EXECUTION",
+      "reason": "Run 52899566701 executed 0 steps because Blacksmith services for atum-platform org are paused (https://app.blacksmith.sh/atum-platform/usage).",
+      "required_before": "R0->R1"
+    },
+    {
+      "id": "PENDING-TIER-B-MAS",
+      "title": "Tier B pinned real-MAS signup-proof (SIGNUP_PROOF_MODE=atum-id)",
+      "status": "PENDING_EXECUTION",
+      "command": "SIGNUP_PROOF_MODE=atum-id deploy/chat/signup-proof/run.sh",
+      "reason": "Mode and drive scripts are merged and verified by ci.sh modes; live Docker/real-MAS execution is required before R0->R1.",
+      "required_before": "R0->R1"
+    },
+    {
+      "id": "PENDING-STAGING-SOAK",
+      "title": "Authorized isolated staging run with real MAS, real Supabase Auth/PostgREST, and real browsers",
+      "status": "PENDING_EXECUTION",
+      "reason": "Run SIGNUP_PROOF_MODE=atum-id deploy/chat/signup-proof/run.sh against pinned real MAS and execute P2-1..4, 8..13, 15..16 + G2/G6/A2 in an authorized isolated staging environment with real MAS and real Supabase Auth/PostgREST. Also require full local or authorized isolated integration with actual Auth, Shell endpoints, workers and Moon browser on all 16 cases, including timed outages, live provisioning counters and independent launch authority checks.",
+      "required_before": "R0->R1"
+    }
+  ],
+  "audit_matrices": {
+    "google_casa": [
+      {
+        "id": "G1",
+        "status": "PENDING_OWNER_GATE",
+        "owner_gate": "O4",
+        "title": "Before/after Google Cloud project, client, origin, domain, callback, branding, and Data Access inventory diff",
+        "evidence": "Requires dated operator export from Google Cloud Console / Auth Platform confirming zero incremental Google clients, callbacks, or domains for Atum ID web login."
+      },
+      {
+        "id": "G2",
+        "status": "PENDING_OWNER_GATE",
+        "owner_gate": "O4",
+        "title": "Real-browser outbound Google authorization capture and witnessed test sign-in",
+        "evidence": "Requires operator capture of live outbound Google authorization URL (client, exact callback, decoded scope set) and witnessed test sign-in with visible branding."
+      },
+      {
+        "id": "G3",
+        "status": "PASS_AUTOMATED",
+        "title": "Automated exact-scope (openid profile email) and generated MAS overlay guardrails",
+        "evidence": "118 tests passed across the four deploy/chat modules named in GATE-DEPLOY-CHAT. Provider inventory remains open.",
+        "platform_files": [
+          "deploy/chat/google-config.py",
+          "deploy/chat/test_google_config.py",
+          "deploy/chat/test_signup.py",
+          "deploy/chat/test_signup_mode.py",
+          "deploy/chat/test_atum_id_client.py"
+        ]
+      },
+      {
+        "id": "G4",
+        "status": "PASS_AUTOMATED",
+        "title": "Zero upstream Google identifier, token, fingerprint, or PII leakage across the RP boundary",
+        "evidence": "Verified with synthetic canaries in apps/atum-id/test/conformance/upstream-mas.test.ts and tests/atum-id-seam/scenarios.mjs (P2-1). Purpose, derived-data, and transfer disclosures remain tracked separately under O3 (V3/V5).",
+        "platform_files": [
+          "apps/atum-id/test/conformance/upstream-mas.test.ts",
+          "tests/atum-id-seam/scenarios.mjs",
+          "evidence/atum-id/seam-proof.json"
+        ]
+      },
+      {
+        "id": "G5",
+        "status": "PENDING_OWNER_GATE",
+        "owner_gate": "O4",
+        "title": "Google Auth Platform verification status, publishing, project-sharing, and CASA obligation review",
+        "evidence": "Requires written operator disposition per Google Cloud project against Google authentication brand rules and restricted-scope/CASA policies."
+      },
+      {
+        "id": "G6",
+        "status": "PENDING_OWNER_GATE",
+        "automated_substatus": "PASS_AUTOMATED",
+        "owner_gate": "O4",
+        "title": "Embedded WebView block and real-device system-browser handoff",
+        "evidence": "Automated Playwright & handler refusal for Zalo/FBAN/TikTok WebViews with zero Google/MAS hits passed in Moon (tests/unit/atum-id/handlers-and-headers.test.ts, tests/e2e/atum-id/atum-id-login.spec.ts). Witnessed real-device Android and iOS system-browser handoff & return remains open under O4."
+      }
+    ],
+    "apple": [
+      {
+        "id": "A1",
+        "status": "PENDING_OWNER_GATE",
+        "owner_gate": "O4",
+        "title": "Before/after Apple Developer App ID, Services ID, key IDs, verified domains, and callback inventory",
+        "evidence": "Requires dated operator export confirming zero incremental Apple Services ID / return URL registration for web RPs and web-use eligibility review."
+      },
+      {
+        "id": "A2",
+        "status": "PENDING_OWNER_GATE",
+        "owner_gate": "O4",
+        "title": "Witnessed real Apple signup and repeat login via MAS including Hide My Email and denial",
+        "evidence": "Requires real Apple test account run confirming Hide My Email handling, denial behavior, and identical pairwise sub + Moon UUID on repeat login."
+      },
+      {
+        "id": "A3",
+        "status": "PENDING_OWNER_GATE",
+        "automated_substatus": "PASS_AUTOMATED",
+        "owner_gate": "O4",
+        "title": "Apple relay zero-leakage canary and independent provider notification/revocation reconciliation",
+        "evidence": "Automated Apple private-relay zero-leakage proven across OP and Moon DB/cookies/responses/logs in upstream-mas.test.ts and P2-2. Live Apple server-to-server notification/revocation reconciliation on real MAS remains open under O4/Tier B.",
+        "platform_files": [
+          "apps/atum-id/test/conformance/upstream-mas.test.ts",
+          "tests/atum-id-seam/scenarios.mjs",
+          "evidence/atum-id/seam-proof.json"
+        ]
+      },
+      {
+        "id": "A4",
+        "status": "PENDING_OWNER_GATE",
+        "automated_substatus": "PASS_AUTOMATED",
+        "owner_gate": "O4",
+        "title": "Native distribution Guideline 4.8 gate (web pilot out of native scope)",
+        "evidence": "The web profile permits confidential HTTPS clients. Native registration review, witnessed parity and any exception remain open."
+      },
+      {
+        "id": "A5",
+        "status": "PENDING_OWNER_GATE",
+        "title": "Separation of Apple access revocation, Atum account deletion, and Moon data deletion",
+        "evidence": "P2-9 exercises suspension, acceptance of a deletion request and signed unlink with recovery. Provider revocation, final erasure and independent Moon deletion need separate proof.",
+        "platform_files": [
+          "tests/atum-id-seam/scenarios.mjs",
+          "evidence/atum-id/seam-proof.json",
+          "spec/apple-identity/v1/PINNED-SHA256",
+          "spec/account-deletion/v1/PINNED-SHA256"
+        ],
+        "owner_gate": "O4"
+      }
+    ],
+    "security_rfc9700_db": [
+      {"id": "N-A1", "status": "PASS_AUTOMATED", "title": "Reject missing PKCE code_challenge", "evidence": "apps/atum-id/test/conformance/authorization.test.ts & frozen-contract.test.ts; spec/atum-id/v1/vectors.json (67 auth vectors)", "platform_files": ["apps/atum-id/test/conformance/authorization.test.ts", "spec/atum-id/v1/vectors.json"]},
+      {"id": "N-A2", "status": "PASS_AUTOMATED", "title": "Reject plain or unsupported PKCE code_challenge_method", "evidence": "apps/atum-id/test/conformance/authorization.test.ts & frozen-contract.test.ts", "platform_files": ["apps/atum-id/test/conformance/authorization.test.ts"]},
+      {"id": "N-A3", "status": "PASS_AUTOMATED", "title": "Reject malformed PKCE code_challenge", "evidence": "apps/atum-id/test/conformance/authorization.test.ts & frozen-contract.test.ts", "platform_files": ["apps/atum-id/test/conformance/authorization.test.ts"]},
+      {"id": "N-A4", "status": "PASS_AUTOMATED", "title": "Reject implicit/hybrid response_type and non-query response_mode without redirect", "evidence": "apps/atum-id/test/conformance/authorization.test.ts & frozen-contract.test.ts", "platform_files": ["apps/atum-id/test/conformance/authorization.test.ts"]},
+      {"id": "N-A5", "status": "PASS_AUTOMATED", "title": "Reject byte-different redirect_uri locally without redirecting", "evidence": "apps/atum-id/test/conformance/authorization.test.ts & frozen-contract.test.ts", "platform_files": ["apps/atum-id/test/conformance/authorization.test.ts"]},
+      {"id": "N-A6", "status": "PASS_AUTOMATED", "title": "Reject extra scopes (email/profile/phone/offline_access)", "evidence": "apps/atum-id/test/conformance/authorization.test.ts & frozen-contract.test.ts", "platform_files": ["apps/atum-id/test/conformance/authorization.test.ts"]},
+      {"id": "N-A7", "status": "PASS_AUTOMATED", "title": "Reject prompt=none, request/request_uri objects, claims, and registration params", "evidence": "apps/atum-id/test/conformance/authorization.test.ts & frozen-contract.test.ts", "platform_files": ["apps/atum-id/test/conformance/authorization.test.ts"]},
+      {"id": "N-A8", "status": "PASS_AUTOMATED", "title": "Reject unknown, disabled, dark clients and non-cohort users (zero code / no unverified redirect)", "evidence": "apps/atum-id/test/conformance/authorization.test.ts & supabase/tests/0682_atum_id_provider.test.sql", "platform_files": ["apps/atum-id/test/conformance/authorization.test.ts", "supabase/tests/0682_atum_id_provider.test.sql"]},
+      {"id": "N-T1", "status": "PASS_AUTOMATED", "title": "Reject missing or mismatched PKCE code_verifier", "evidence": "apps/atum-id/test/conformance/token.test.ts", "platform_files": ["apps/atum-id/test/conformance/token.test.ts"]},
+      {"id": "N-T2", "status": "PASS_AUTOMATED", "title": "Reject wrong client_id or redirect_uri at /token", "evidence": "apps/atum-id/test/conformance/token.test.ts", "platform_files": ["apps/atum-id/test/conformance/token.test.ts"]},
+      {"id": "N-T3", "status": "PASS_AUTOMATED", "title": "Reject expired authorization codes (>60s ceiling)", "evidence": "apps/atum-id/test/conformance/token.test.ts", "platform_files": ["apps/atum-id/test/conformance/token.test.ts"]},
+      {"id": "N-T4", "status": "PASS_AUTOMATED", "title": "Single-winner sequential & concurrent code replay revokes grant and completion authority", "evidence": "apps/atum-id/test/conformance/token.test.ts & apps/atum-id/test/postgres.mjs", "platform_files": ["apps/atum-id/test/conformance/token.test.ts", "apps/atum-id/test/postgres.mjs"]},
+      {"id": "N-T5", "status": "PASS_AUTOMATED", "title": "Reject unsupported client auth methods and grant types (refresh, client_credentials, device, exchange)", "evidence": "apps/atum-id/test/conformance/token.test.ts", "platform_files": ["apps/atum-id/test/conformance/token.test.ts"]},
+      {"id": "N-T6", "status": "PASS_AUTOMATED", "title": "Enforce RFC 7523 ES256 private_key_jwt aud/iss/sub/key/exp and cross-process/restart jti replay protection", "evidence": "apps/atum-id/test/conformance/token.test.ts, apps/atum-id/test/postgres.mjs, Moon frozen-vectors.test.ts, SDK frozen-vectors.test.ts", "platform_files": ["apps/atum-id/test/conformance/token.test.ts", "apps/atum-id/test/postgres.mjs"]},
+      {"id": "N-T7", "status": "PASS_AUTOMATED", "title": "Closed 5-field token response, zero refresh_token, <=300s lifetime, opaque access token", "evidence": "apps/atum-id/test/conformance/token.test.ts, frozen-contract.test.ts, Moon frozen-vectors.test.ts (10 token_response vectors), SDK frozen-vectors.test.ts", "platform_files": ["apps/atum-id/test/conformance/token.test.ts", "apps/atum-id/test/conformance/frozen-contract.test.ts"]},
+      {"id": "N-E1", "status": "PASS_AUTOMATED", "title": "Discovery document matches frozen closed allowlist (37 vectors)", "evidence": "apps/atum-id/test/conformance/endpoints-and-claims.test.ts & spec/atum-id/v1/verify.mjs", "platform_files": ["apps/atum-id/test/conformance/endpoints-and-claims.test.ts", "spec/atum-id/v1/verify.mjs"]},
+      {"id": "N-E2", "status": "PASS_AUTOMATED", "title": "Active probing of forbidden endpoints returns 404 even with valid credentials", "evidence": "apps/atum-id/test/conformance/endpoints-and-claims.test.ts & frozen-contract.test.ts", "platform_files": ["apps/atum-id/test/conformance/endpoints-and-claims.test.ts"]},
+      {"id": "N-C1", "status": "PASS_AUTOMATED", "title": "ES256 signature verification before JSON parsing, lifetime <=300s, nonce binding", "evidence": "apps/atum-id/test/conformance/endpoints-and-claims.test.ts, Moon frozen-vectors.test.ts (82 id_token vectors), SDK frozen-vectors.test.ts", "platform_files": ["apps/atum-id/test/conformance/endpoints-and-claims.test.ts"]},
+      {"id": "N-C2", "status": "PASS_AUTOMATED", "title": "Closed ID token claim allowlist by atum_link_state (never_linked vs linked/unlinked)", "evidence": "apps/atum-id/test/conformance/endpoints-and-claims.test.ts, Moon frozen-vectors.test.ts, SDK frozen-vectors.test.ts", "platform_files": ["apps/atum-id/test/conformance/endpoints-and-claims.test.ts"]},
+      {"id": "N-C3", "status": "PASS_AUTOMATED", "title": "Pairwise ps_... subject determinism for same client and distinctness across two apps", "evidence": "apps/atum-id/test/conformance/endpoints-and-claims.test.ts & supabase/tests/0682_atum_id_provider.test.sql", "platform_files": ["apps/atum-id/test/conformance/endpoints-and-claims.test.ts", "supabase/tests/0682_atum_id_provider.test.sql"]},
+      {"id": "N-C4", "status": "PASS_AUTOMATED", "title": "Zero cross-client claim leakage under simultaneous interactions and zero personal/upstream claims", "evidence": "apps/atum-id/test/conformance/endpoints-and-claims.test.ts & apps/atum-id/test/conformance/upstream-mas.test.ts", "platform_files": ["apps/atum-id/test/conformance/endpoints-and-claims.test.ts", "apps/atum-id/test/conformance/upstream-mas.test.ts"]},
+      {"id": "N-C5", "status": "PASS_AUTOMATED", "title": "RP rejection of malformed sub, array/wrong aud, invalid epoch/state, extra claims, bad nonce", "evidence": "Moon tests/unit/atum-id/frozen-vectors.test.ts (82 vectors) & SDK packages/atum-id/test/frozen-vectors.test.ts (216 RP vectors)", "platform_files": ["spec/atum-id/v1/vectors.json"]},
+      {"id": "N-K1", "status": "PASS_AUTOMATED", "title": "OP, RP, and MAS ES256 key rotation overlap, bounded cache refresh, and emergency compromise retirement", "evidence": "apps/atum-id/test/conformance/endpoints-and-claims.test.ts, deploy/atum-id/generate-keys.mjs, SDK client.test.ts", "platform_files": ["apps/atum-id/test/conformance/endpoints-and-claims.test.ts", "deploy/atum-id/generate-keys.mjs"]},
+      {"id": "N-K2", "status": "PASS_AUTOMATED", "title": "Reject unknown kid, wrong curve/alg (RS256/ES384/none), jwk/jku/x5u headers, and stale keys past window", "evidence": "apps/atum-id/test/conformance/endpoints-and-claims.test.ts, Moon frozen-vectors.test.ts (N-K2.n10..n12), SDK client.test.ts", "platform_files": ["apps/atum-id/test/conformance/endpoints-and-claims.test.ts", "spec/atum-id/v1/vectors.json"]},
+      {"id": "N-U1", "status": "PASS_AUTOMATED", "title": "Reject wrong upstream MAS issuer, audience, signing key, nonce, and out-of-window timestamps", "evidence": "apps/atum-id/test/conformance/upstream-mas.test.ts", "platform_files": ["apps/atum-id/test/conformance/upstream-mas.test.ts"]},
+      {"id": "N-U2", "status": "PASS_AUTOMATED", "title": "Reject swapped or replayed upstream MAS state", "evidence": "apps/atum-id/test/conformance/upstream-mas.test.ts", "platform_files": ["apps/atum-id/test/conformance/upstream-mas.test.ts"]},
+      {"id": "N-U3", "status": "PASS_AUTOMATED", "title": "Never downgrade upstream MAS PKCE from S256 to plain", "evidence": "apps/atum-id/test/conformance/upstream-mas.test.ts", "platform_files": ["apps/atum-id/test/conformance/upstream-mas.test.ts"]},
+      {"id": "N-U4", "status": "PASS_AUTOMATED", "title": "Enforce upstream mix-up iss defense and fail closed on unexpected refresh_token", "evidence": "apps/atum-id/test/conformance/upstream-mas.test.ts", "platform_files": ["apps/atum-id/test/conformance/upstream-mas.test.ts"]},
+      {"id": "N-U5", "status": "PASS_AUTOMATED", "title": "Fail closed on upstream MAS token revocation failure while preserving browser MAS session on success", "evidence": "apps/atum-id/test/conformance/upstream-mas.test.ts & apps/atum-id/test/fake-mas.self.test.ts", "platform_files": ["apps/atum-id/test/conformance/upstream-mas.test.ts", "apps/atum-id/test/fake-mas.self.test.ts"]},
+      {"id": "N-U6", "status": "PASS_AUTOMATED", "title": "Fake MAS compliance counters (code+S256 only, zero registration/device/UserInfo) and zero stored upstream tokens", "evidence": "apps/atum-id/test/conformance/upstream-mas.test.ts & apps/atum-id/test/postgres.mjs", "platform_files": ["apps/atum-id/test/conformance/upstream-mas.test.ts", "apps/atum-id/test/postgres.mjs"]},
+      {"id": "N-L1", "status": "PASS_AUTOMATED", "title": "Reject missing bearer or missing client assertion, ID-token substitution, and wrong assertion endpoint/typ", "evidence": "apps/atum-id/test/conformance/link-complete.test.ts", "platform_files": ["apps/atum-id/test/conformance/link-complete.test.ts"]},
+      {"id": "N-L2", "status": "PASS_AUTOMATED", "title": "Reject cross-app/attempt/version/principal/grant swaps, tampered canonical request digest, unbound/expired/superseded claims", "evidence": "apps/atum-id/test/conformance/link-complete.test.ts & supabase/tests/0682_atum_id_provider.test.sql", "platform_files": ["apps/atum-id/test/conformance/link-complete.test.ts", "supabase/tests/0682_atum_id_provider.test.sql"]},
+      {"id": "N-L3", "status": "PASS_AUTOMATED", "title": "Reject stale epoch, revoked/disabled client, and reused jti on /link/complete and /link/status", "evidence": "apps/atum-id/test/conformance/link-complete.test.ts & tests/atum-id-seam/scenarios.mjs (P2-15)", "platform_files": ["apps/atum-id/test/conformance/link-complete.test.ts", "tests/atum-id-seam/scenarios.mjs"]},
+      {"id": "N-L4", "status": "PASS_AUTOMATED", "title": "20-way concurrent completion race, fresh-assertion exact receipt replay, crash after commit, post-expiry refusal", "evidence": "apps/atum-id/test/conformance/link-complete.test.ts, apps/atum-id/test/postgres.mjs, tests/atum-id-seam/scenarios.mjs (P2-10, P2-14)", "platform_files": ["apps/atum-id/test/conformance/link-complete.test.ts", "apps/atum-id/test/postgres.mjs", "tests/atum-id-seam/scenarios.mjs"]},
+      {"id": "N-L5", "status": "PASS_AUTOMATED", "title": "Native desktop/iOS/legacy v1 isolation: ID cannot consume native initiation, native cannot consume atum_id initiation", "evidence": "supabase/tests/0682_atum_id_provider.test.sql + 0137 (41) + 0258 (35) + tests/atum-id-seam/scenarios.mjs (P2-4, P2-14)", "platform_files": ["supabase/tests/0682_atum_id_provider.test.sql", "tests/atum-id-seam/scenarios.mjs"]},
+      {"id": "N-S1", "status": "PASS_AUTOMATED", "title": "PG17 least-privilege login/role separation (atum_id_login -> atum_id_provider), deny anon/authenticated/service_role", "evidence": "apps/atum-id/test/postgres.mjs & supabase/tests/0682_atum_id_provider.test.sql", "platform_files": ["apps/atum-id/test/postgres.mjs", "supabase/tests/0682_atum_id_provider.test.sql"]},
+      {"id": "N-S2", "status": "PASS_AUTOMATED", "title": "Consent immutability, empty search_path, private helper revocations, reconnect role check, Moon migration-313 RLS", "evidence": "apps/atum-id/test/postgres.mjs, supabase/tests/0682_atum_id_provider.test.sql, Moon atum-id-migration-313-postgres.test.ts (8/8)", "platform_files": ["apps/atum-id/test/postgres.mjs", "supabase/tests/0682_atum_id_provider.test.sql"]},
+      {"id": "N-S3", "status": "PASS_AUTOMATED", "title": "Pre- vs post-migration platform function ACL comparison and zero regression across 576 predecessor suites", "evidence": "docs/session-logs/2026-12-31-atum-id-phase0.md (ACL snapshot diff + 561 green sibling suites; 15 unseeded cluster baselines identical before/after)", "platform_files": ["docs/session-logs/2026-12-31-atum-id-phase0.md"]},
+      {"id": "N-R1", "status": "PARTIAL_LOCAL", "title": "App and DB rate-limit buckets returning 429 + Retry-After, surviving rollback, ignoring spoofed forwarding", "evidence": "apps/atum-id/test/conformance/browser-and-redirects.test.ts & apps/atum-id/test/postgres.mjs (note RES-02 for tunnel-side per-IP extraction before R2/R3)", "platform_files": ["apps/atum-id/test/conformance/browser-and-redirects.test.ts", "apps/atum-id/test/postgres.mjs"]},
+      {"id": "N-H1", "status": "PASS_AUTOMATED", "title": "HTTPS security headers (CSP, frame-ancestors none, no-referrer, no-store), __Host- cookies, duplicate cookie & sibling Domain rejection", "evidence": "apps/atum-id/test/conformance/browser-and-redirects.test.ts, apps/atum-id/test/browser/consent.test.ts, Moon handlers-and-headers.test.ts", "platform_files": ["apps/atum-id/test/conformance/browser-and-redirects.test.ts", "apps/atum-id/test/browser/consent.test.ts"]},
+      {"id": "N-H2", "status": "PASS_AUTOMATED", "title": "Exact Origin + one-time CSRF enforcement, two-tab isolation, Back/switch/expired binding, callback URL cleanup", "evidence": "apps/atum-id/test/conformance/browser-and-redirects.test.ts, apps/atum-id/test/browser/consent.test.ts, Moon atum-id-login.spec.ts (9/9)", "platform_files": ["apps/atum-id/test/conformance/browser-and-redirects.test.ts", "apps/atum-id/test/browser/consent.test.ts"]},
+      {"id": "N-O1", "status": "PASS_AUTOMATED", "title": "Redirect fuzzing, prefetch/embed refusal, atomic state spending, RFC 9207 iss on success & error, zero session on failure", "evidence": "apps/atum-id/test/conformance/browser-and-redirects.test.ts, Moon frozen-vectors.test.ts (29 rp_callback vectors C1..C13), SDK frozen-vectors.test.ts", "platform_files": ["apps/atum-id/test/conformance/browser-and-redirects.test.ts", "spec/atum-id/v1/vectors.json"]}
+    ],
+    "vietnam_pdpl": [
+      {
+        "id": "V1",
+        "status": "PASS_AUTOMATED",
+        "title": "Unbundled, unticked VI/EN consent choices, locale switching, decline -> access_denied, withdrawal & re-consent on version bump",
+        "evidence": "apps/atum-id/src/copy/consent.ts, apps/atum-id/test/browser/consent.test.ts, apps/atum-id/test/conformance/authorization.test.ts, tests/atum-id-seam/scenarios.mjs (P2-5, P2-8). Live MAS pre-signup visual check tracked in O3/R2.",
+        "platform_files": [
+          "apps/atum-id/src/copy/consent.ts",
+          "apps/atum-id/test/browser/consent.test.ts"
+        ]
+      },
+      {
+        "id": "V2",
+        "status": "PASS_AUTOMATED",
+        "title": "Immutable SQL consent receipt and withdrawal records with account, transaction, purpose, locale, version, SHA-256 copy digest, server timestamp",
+        "evidence": "supabase/migrations/0682_atum_id_provider.sql, supabase/tests/0682_atum_id_provider.test.sql, apps/atum-id/src/copy/version.ts.",
+        "platform_files": [
+          "supabase/migrations/0682_atum_id_provider.sql",
+          "supabase/tests/0682_atum_id_provider.test.sql",
+          "apps/atum-id/src/copy/version.ts"
+        ]
+      },
+      {
+        "id": "V3",
+        "status": "PENDING_OWNER_GATE",
+        "automated_substatus": "PASS_AUTOMATED",
+        "owner_gate": "O3",
+        "title": "Counsel-approved VI/EN notices, legal entities, controller/processor roles, and published URL hashes",
+        "evidence": "Canonical SHA-256 copy digesting is implemented with explicit COUNSEL_PLACEHOLDER markers in apps/atum-id/src/copy/version.ts (Anka Ventures Vietnam Co., Ltd. vs CÔNG TY TNHH CÔNG NGHỆ MOON AI tax code 0111687437; historical Anka Investment Holdings notice flagged). Counsel must sign off final entities, legal basis, data-sharing terms, and notice URLs before external exposure.",
+        "platform_files": [
+          "apps/atum-id/src/copy/version.ts"
+        ]
+      },
+      {
+        "id": "V4",
+        "status": "PENDING_OWNER_GATE",
+        "automated_substatus": "PASS_AUTOMATED",
+        "owner_gate": "O3",
+        "title": "Per-principal data export, cross-principal denial, disconnect/deletion lifecycle, retention & backup erasure SOP",
+        "evidence": "Disconnect, accepted deletion request with membership_suspended, app_retains protocol semantics, and independent Moon recovery are proven in P2-8 and P2-9. Scheduled retention/erasure purge jobs (RES-03), per-principal export verification, and backup erasure SOP require O2/O3 sign-off.",
+        "platform_files": [
+          "tests/atum-id-seam/scenarios.mjs",
+          "evidence/atum-id/seam-proof.json"
+        ]
+      },
+      {
+        "id": "V5",
+        "status": "PENDING_OWNER_GATE",
+        "owner_gate": "O3",
+        "title": "Law 91/2025/QH15 & Decree 356/2025/NĐ-CP subprocessor inventory, cross-border transfer filing, and distinct-person volume tracking",
+        "evidence": "Requires counsel assessment of subprocessors, jurisdictions, impact/transfer filings, and deduplicated distinct-person counting (never summing per-app pseudonyms)."
+      }
+    ],
+    "phase2_seam": [
+      {"id": "P2-1", "status": "PASS_AUTOMATED", "assertions": 11, "title": "New Google-style upstream signup -> linked Moon session", "artifact_path": "evidence/atum-id/seam-proof.json"},
+      {"id": "P2-2", "status": "PASS_AUTOMATED", "assertions": 12, "title": "New Apple-relay upstream signup & A3 zero-leakage", "artifact_path": "evidence/atum-id/seam-proof.json"},
+      {"id": "P2-3", "status": "PASS_AUTOMATED", "assertions": 76, "title": "5x repeat login + real signed app-launch/1 convergence", "artifact_path": "evidence/atum-id/seam-proof.json"},
+      {"id": "P2-4", "status": "PASS_AUTOMATED", "assertions": 17, "title": "Reverse convergence + v2 bot-panel isolation", "artifact_path": "evidence/atum-id/seam-proof.json"},
+      {"id": "P2-5", "status": "PASS_AUTOMATED", "assertions": 53, "title": "Existing Moon accounts (Google/OTP/phone/Telegram/Zalo) — zero silent link/merge", "artifact_path": "evidence/atum-id/seam-proof.json"},
+      {"id": "P2-6", "status": "PASS_AUTOMATED", "assertions": 20, "title": "Account switch, existing-session switch & wrong-environment refusal", "artifact_path": "evidence/atum-id/seam-proof.json"},
+      {"id": "P2-7", "status": "PASS_AUTOMATED", "assertions": 16, "title": "Legacy migration-171 shadow identity convergence & explicit bridge", "artifact_path": "evidence/atum-id/seam-proof.json"},
+      {"id": "P2-8", "status": "PASS_AUTOMATED", "assertions": 29, "title": "Disconnect & relink same/different user — monotone epochs & lineage revocation", "artifact_path": "evidence/atum-id/seam-proof.json"},
+      {"id": "P2-9", "status": "PASS_AUTOMATED", "assertions": 31, "title": "Suspension, deletion request and Google-less recovery", "artifact_path": "evidence/atum-id/seam-proof.json"},
+      {"id": "P2-10", "status": "PASS_AUTOMATED", "assertions": 57, "title": "Lost acknowledgements, lease recovery, fenced cancellation and activation", "artifact_path": "evidence/atum-id/seam-proof.json"},
+      {"id": "P2-11", "status": "PASS_AUTOMATED", "assertions": 29, "title": "Zero-Provisioning Proof + Positive Control Detector", "artifact_path": "evidence/atum-id/seam-proof.json"},
+      {"id": "P2-12", "status": "PASS_AUTOMATED", "assertions": 14, "title": "MAS outage & OP outage — Invariant 10", "artifact_path": "evidence/atum-id/seam-proof.json"},
+      {"id": "P2-13", "status": "PASS_AUTOMATED", "assertions": 18, "title": "Moon outage, >5m delivery-lag pause & 24h ID session ceiling", "artifact_path": "evidence/atum-id/seam-proof.json"},
+      {"id": "P2-14", "status": "PASS_AUTOMATED", "assertions": 59, "title": "20-way concurrent race storm", "artifact_path": "evidence/atum-id/seam-proof.json"},
+      {"id": "P2-15", "status": "PASS_AUTOMATED", "assertions": 33, "title": "Mid-flow client disablement at every boundary", "artifact_path": "evidence/atum-id/seam-proof.json"},
+      {"id": "P2-16", "status": "PASS_AUTOMATED", "assertions": 26, "title": "Lifecycle delivery chaos", "artifact_path": "evidence/atum-id/seam-proof.json"}
+    ]
+  },
+  "pre_activation_residuals": [
+    {
+      "id": "RES-01",
+      "source": "Fable PR-P0 review & docs/session-logs/2026-12-31-atum-id-phase0.md",
+      "severity": "P2_PRE_ACTIVATION",
+      "blocking_gate": "R0->R1",
+      "title": "Reconcile deploy/atum-id container kit with apps/atum-id HTTPS/ATUM_ID_CONFIG_FILE runtime",
+      "detail": "deploy/atum-id/compose.yaml, .env.example, and cloudflared.yaml.example describe an HTTP listener on 0.0.0.0:3010 with ATUM_ID_ENABLED and ATUM_ID_TRUSTED_PROXY_HEADER, whereas apps/atum-id/src/server.ts reads ATUM_ID_CONFIG_FILE, serves loopback HTTPS with ATUM_ID_TLS_KEY_FILE/ATUM_ID_TLS_CERT_FILE, ignores forwarded headers, and refuses active clients under the real issuer. Kit fails closed and is dark; reconcile before container deployment. Reconcile HTTP 3010 with default HTTPS 8443 and test both kill switches. ATUM_ID_ENABLED alone is ignored. Require PostgreSQL, matching file and DB states, and an independently reviewed activation change before R2.",
+      "platform_files": [
+        "deploy/atum-id/compose.yaml",
+        "deploy/atum-id/.env.example",
+        "deploy/atum-id/cloudflared.yaml.example",
+        "apps/atum-id/src/server.ts"
+      ]
+    },
+    {
+      "id": "RES-02",
+      "source": "Fable PR-P0 review & docs/session-logs/2026-12-31-atum-id-phase0.md",
+      "severity": "P2_PRE_ACTIVATION",
+      "blocking_gate": "R0->R1",
+      "title": "Tunnel-side per-IP rate limiting source",
+      "detail": "Behind one Cloudflare Tunnel container every request shares a single socket peer address, turning per-socket request budgets into global limits. Configure Cloudflare edge WAF rate limits plus a verified trusted-proxy IP source boundary before enabling multi-user cohorts.",
+      "platform_files": [
+        "docs/operations/atum-id.md",
+        "apps/atum-id/src/server.ts"
+      ]
+    },
+    {
+      "id": "RES-03",
+      "source": "Master Plan §§2.1, 2.5, 3.4 V4 & Moon docs/ATUM_ID_LOGIN.md",
+      "severity": "P2_PRE_ACTIVATION",
+      "blocking_gate": "R0->R1",
+      "title": "Scheduled retention/deletion purge and lease reconciler for atum_id tables",
+      "detail": "The OP periodically purges its vault. Define and test retention, export, per-principal erasure and backup handling for all atum_id records including immutable consent, withdrawal, grant and receipt rows. Install Moon expired-login, orphan session and lease reconciliation jobs and dead-letter alerts."
+    },
+    {
+      "id": "RES-04",
+      "source": "Fable PR-P0 review & docs/session-logs/2026-12-31-atum-id-phase0.md",
+      "severity": "P2_PRE_ACTIVATION",
+      "blocking_gate": "R0->R1",
+      "title": "Hosted PG createrole_self_grant check and 0682 non-superuser reapply guard",
+      "detail": "0682_atum_id_provider.sql fails closed if the target PostgreSQL host enables createrole_self_grant, and reapplying 0682 over itself as a non-superuser stops at '0682 unsafe role atum_id_owner' due to the option-less self-grant membership row. Confirm host settings before first hosted apply.",
+      "platform_files": [
+        "supabase/migrations/0682_atum_id_provider.sql"
+      ]
+    },
+    {
+      "id": "RES-05",
+      "source": "Fable PR-M1 review & Moon docs/ATUM_ID_LOGIN.md",
+      "severity": "P2_PRE_ACTIVATION",
+      "blocking_gate": "R0->R1",
+      "title": "Moon auth.* trigger privilege verification and outbox delivery-lag monitor installation",
+      "detail": "Moon migration 313 requires trigger creation privilege on auth.sessions, auth.refresh_tokens, and auth.users for the migration role, GoTrue user-agent preservation verification, and a trusted delivery-lag monitor updating atum_id.configuration.{observed_at, oldest_undelivered_at} (missing/stale observations fail closed and refuse all ID grants)."
+    },
+    {
+      "id": "RES-06",
+      "source": "Fable PR-M1 review & Moon docs/ATUM_ID_LOGIN.md",
+      "severity": "P2_PRE_ACTIVATION",
+      "blocking_gate": "R2->R3",
+      "title": "Recovery route availability independent of ATUM_ID_LOGIN_ENABLED kill switch",
+      "detail": "ATUM_ID_LOGIN_ENABLED=false currently closes all five /auth/atum/* handlers including /auth/atum/recovery. Decouple recovery redemption from new-signup shutdown before general users depend on synthetic Atum ID accounts. Prove start, status, recovery and finish while signup alone is disabled. Preserve returning-user access independently."
+    },
+    {
+      "id": "RES-07",
+      "source": "Fable PR-M1 review (moon2-app session log P2 list)",
+      "severity": "P2_DEFERRED",
+      "blocking_gate": "R2->R3",
+      "title": "Moon P2 polish: lookup_atum_id_auth index, expired-grant UX code, flag-off 404 probe, forward-repair rollback policy, exact negative reason assertions",
+      "detail": "Add supporting index on auth.users for lookup_atum_id_auth before scale; map grant-expired window (300s..600s) to expired-restart UX instead of 503 outage; eliminate per-visit 404 probe to /auth/atum/start while flag off; use forward-repair SQL on databases with existing atum_account_links rows (rollback-313 refuses by design); assert exact contract refusal reasons on Moon negative vectors."
+    },
+    {
+      "id": "RES-08",
+      "source": "atum-platform PR #1479 CI run 52899566701",
+      "severity": "P1_PRE_ACTIVATION",
+      "blocking_gate": "R0->R1",
+      "title": "Unpause atum-platform org Blacksmith CI runners and capture green hosted CI on exact release SHA",
+      "detail": "Hosted CI run 52899566701 executed 0 steps because Blacksmith services for atum-platform are paused (https://app.blacksmith.sh/atum-platform/usage). Local checks were reported on 7830629131af02e7036c87a92d5ef51f5b31b25d, but green hosted CI is required before R0->R1."
+    },
+    {
+      "id": "RES-09",
+      "source": "Master Plan §4 Phase 0 Tier B & Phase 2 staging gate",
+      "severity": "P1_PRE_ACTIVATION",
+      "blocking_gate": "R0->R1",
+      "title": "Execute Tier B pinned real-MAS signup-proof and authorized isolated staging soak",
+      "detail": "Run SIGNUP_PROOF_MODE=atum-id deploy/chat/signup-proof/run.sh against pinned real MAS and execute P2-1..4, 8..13, 15..16 + G2/G6/A2 in an authorized isolated staging environment with real MAS and real Supabase Auth/PostgREST. Also require full local or authorized isolated integration with actual Auth, Shell endpoints, workers and Moon browser on all 16 cases, including timed outages, live provisioning counters and independent launch authority checks."
+    },
+    {
+      "id": "RES-10",
+      "source": "docs/session-logs/2026-12-31-atum-id-phase0.md & Master Plan §1.2",
+      "severity": "P2_PRE_ACTIVATION",
+      "blocking_gate": "R1->R2",
+      "title": "Replace dark zero metadata_sha256 for moon-web and verify live Moon app version/launch profile/eligibility",
+      "detail": "Migration 0682 seeds moon-web dark with an unactivatable zero metadata digest. Supply reviewed production client metadata digest, confirm Moon's approved active app version, non-cohort-gated eligibility row, and configured v1/v2 launch profile before R2."
+    },
+    {
+      "id": "RES-11",
+      "source": "Master Plan §§3.4, 7 (O3) & apps/atum-id/src/copy/version.ts",
+      "severity": "P1_PRE_ACTIVATION",
+      "blocking_gate": "R2->R3",
+      "title": "Counsel approval O3 and replacement of COUNSEL_PLACEHOLDER legal entity constants",
+      "detail": "Replace all COUNSEL_PLACEHOLDER strings in apps/atum-id/src/copy/version.ts and Moon lib/atum/id-copy.ts after counsel signs off legal entities, controller/processor roles, published VI/EN notice URLs, and Law 91/2025/QH15 + Decree 356/2025/NĐ-CP assessments (V3..V5).",
+      "platform_files": [
+        "apps/atum-id/src/copy/version.ts"
+      ]
+    }
+  ],
+  "owner_gates": [
+    {
+      "id": "O1",
+      "status": "OPEN",
+      "owner_role": "Infrastructure & Platform Operator",
+      "blocks_gate": "R0->R1",
+      "title": "Capacity, DNS, TLS certificates, dedicated Cloudflare Tunnel, trusted proxy, edge rate limits, and log redaction",
+      "prerequisites": [
+        "RES-01",
+        "RES-02"
+      ],
+      "required_evidence": [
+        "Dedicated id.atumplatform.com Cloudflare Tunnel & edge rules (HSTS, TLS >= 1.2, cache bypass, Rocket Loader off)",
+        "Reconciled deploy/atum-id container kit and verified loopback origin",
+        "Edge WAF per-IP rate limits and redacted ingress/application access log proof"
+      ]
+    },
+    {
+      "id": "O2",
+      "status": "OPEN",
+      "owner_role": "Database & Secrets Operator",
+      "blocks_gate": "R0->R1",
+      "title": "Least-privilege DB logins/roles, managed secrets, ES256 key rotation, backups, retention purge, and tested restore",
+      "prerequisites": [
+        "RES-03",
+        "RES-04",
+        "RES-05"
+      ],
+      "required_evidence": [
+        "Dedicated atum_id_login -> atum_id_provider verify-full TLS credentials (0600) and createrole_self_grant check",
+        "Moon auth.* trigger permissions, GoTrue user-agent check, and delivery-lag monitor installation",
+        "Pre-migration backups, tested restore drill, and scheduled retention/orphan cleanup jobs"
+      ]
+    },
+    {
+      "id": "O3",
+      "status": "OPEN",
+      "owner_role": "Legal & Privacy Counsel",
+      "blocks_gate": "R2->R3",
+      "title": "Vietnam PDPL Law 91/2025/QH15 & Decree 356/2025/NĐ-CP approval of entities, roles, notices, and filings (V3–V5)",
+      "prerequisites": [
+        "RES-11"
+      ],
+      "required_evidence": [
+        "Signed legal disposition confirming controller/processor roles for Anka Ventures Vietnam Co., Ltd. and CÔNG TY TNHH CÔNG NGHỆ MOON AI (0111687437)",
+        "Approved VI/EN consent & terms copy with final published URLs and verified SHA-256 digests (zero COUNSEL_PLACEHOLDERs)",
+        "Subprocessor inventory, cross-border transfer/impact assessment record, retention/erasure SOP, and deduplicated distinct-person thresholds"
+      ]
+    },
+    {
+      "id": "O4",
+      "status": "OPEN",
+      "owner_role": "Google & Apple Account Operators",
+      "blocks_gate": "R2->R3",
+      "title": "Google & Apple inventories, verification disposition, and witnessed real-device flows (G1/G2/G5/G6, A1/A2/A3)",
+      "prerequisites": [
+        "RES-09"
+      ],
+      "required_evidence": [
+        "Dated before/after Google Cloud & Apple Developer inventories proving zero incremental clients/callbacks/domains (G1, A1)",
+        "Written Google Auth Platform verification/CASA disposition per project (G5)",
+        "Witnessed real-browser Google (G2) & Apple Hide My Email (A2) flows, Android/iOS WebView handoff (G6), and Apple revocation reconciliation (A3)",
+        "Independent Apple revocation, deletion and retention evidence for A5"
+      ]
+    },
+    {
+      "id": "O5",
+      "status": "OPEN",
+      "owner_role": "Product & Platform Owner",
+      "blocks_gate": "R1->R2",
+      "title": "Approved MAS signup modes, provider admission, Moon app eligibility, and launch profile verification",
+      "prerequisites": [
+        "RES-10"
+      ],
+      "required_evidence": [
+        "Reviewed production moon-web client metadata_sha256 digest and approved active Moon app version",
+        "Confirmed MAS signup_mode settings (password/Google/Apple admission & emergency closure)",
+        "Verified production Moon launch v1/v2 configuration and non-cohort-gated app eligibility"
+      ]
+    },
+    {
+      "id": "O6",
+      "status": "OPEN",
+      "owner_role": "Product & Platform Owner",
+      "blocks_gate": "R0->R1 and R2->R3",
+      "title": "Authorization for production migrations, staged exposure, and residual risk acceptance",
+      "prerequisites": [
+        "RES-06",
+        "RES-08",
+        "RES-09",
+        "O1",
+        "O2",
+        "O5"
+      ],
+      "required_evidence": [
+        "Green hosted CI on exact release SHAs across all 3 repos + Tier B real-MAS proof + isolated staging soak",
+        "Explicit written acceptance of 24h absolute ID session ceiling, 5-minute outbox lag pause, and residual revocation window",
+        "Proven Google-less recovery surviving Level 1 entry shutdown and verified MAS cookie/account isolation"
+      ]
+    },
+    {
+      "id": "O7",
+      "status": "OPEN",
+      "owner_role": "Product & Platform Owner",
+      "blocks_gate": "R4->R5",
+      "title": "Acceptance of pre-registered A/B cohort evidence before updating Plan of Record new-user default",
+      "prerequisites": [
+        "O3",
+        "O4",
+        "O6"
+      ],
+      "required_evidence": [
+        ">=14 days and >=300 exposed account-step sessions per arm at R3/R4",
+        "One-sided 90% LCB for (B - A) onboarding completion > -3 percentage points with zero stop-guardrail triggers",
+        "Plan of Record (docs/PLAN-OF-RECORD.md) amendment recording cohort decision and remaining unenabled clients"
+      ]
+    }
+  ]
+}

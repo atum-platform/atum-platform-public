@@ -1,0 +1,8 @@
+# Copy to $ATUM_ID_RUNTIME/cloudflared.yaml (mode 0600) with the dedicated tunnel UUID.
+# Routes ONLY id.atumplatform.com to the isolated atum-id service; all other hosts get 404.
+tunnel: <tunnel-uuid>
+credentials-file: /etc/cloudflared/tunnel.json
+ingress:
+  - hostname: id.atumplatform.com
+    service: http://atum-id:3010
+  - service: http_status:404

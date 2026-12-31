@@ -1,0 +1,29 @@
+{
+  "name": "@atum/atum-id",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "exports": "./dist/index.js",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "test:g1": "pnpm build && node dist/harness/g1.js",
+    "test:conformance": "pnpm build && tsc --noEmit -p test/tsconfig.json && ATUM_ID_REQUIRE_LIVE_OP=true node --test test/*.test.ts test/conformance/*.test.ts",
+    "test:e2e": "pnpm build && node --test test/browser/*.test.ts",
+    "test": "pnpm test:g1 && pnpm test:conformance"
+  },
+  "dependencies": {
+    "jose": "6.3.1",
+    "oidc-provider": "9.16.4",
+    "openid-client": "6.8.8",
+    "postgres": "3.4.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0",
+    "@types/node": "24.10.0",
+    "@types/oidc-provider": "9.16.1",
+    "typescript": "5.9.3"
+  }
+}
