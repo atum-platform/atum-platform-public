@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 // @ts-ignore -- repository integration dependency has no installed declarations
 import { Pool } from "pg";
-import { canonicalJson, PERSONAL_ADMISSION_PROFILE as profile } from "@atum/protocol";
+import { canonicalJson, deviceSignedBytes, PERSONAL_ADMISSION_PROFILE as profile } from "@atum/protocol";
+import { enrollDeviceInput, enrollmentVerdicts } from "../../src/lib/device-services.ts";
 import { agentHomeSignedBytes } from "../../src/lib/matrix-agent-home.ts";
 import { personalMacAdmission } from "../../src/lib/personal-mac-admission.ts";
 import { personalLaunchFingerprint, probePersonalWork, type PersonalWorkConnection } from "../../src/lib/personal-work-host.ts";
@@ -27,8 +28,25 @@ test("personal Mac receiver and native SQL races", { skip: !socket }, async t =>
   const { owner, agent, v, approval, requestId, peer } = await (async () => {
     try {
       assert.equal((await one("select current_setting('atum.cloud_native_test',true) as safe")).safe, "true");
-      await one("select set_config('test.identity',$1,true),set_config('test.environment',$2,true)",
-        [keys.publicKey.export({ type: "spki", format: "der" }).toString("hex"), environment]);
+      const approvalKey = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
+      const body = {
+        deviceServiceId: uuid(), displayName: "Mac A", platform: "macos", osVersion: "15.3",
+        identityKey: keys.publicKey.export({ type: "spki", format: "der" }).toString("base64url"),
+        approvalKey: approvalKey.publicKey.export({ type: "spki", format: "der" }).toString("base64url"),
+        matrix: { userId: "@owner:authority.test", deviceId: "MAC-A", fingerprint: "C".repeat(43) },
+        enrollmentEpoch: 1, scopes: ["files","send_file"], issuedAt: Date.now(),
+        controllerKeys: ["plJGzaJ5hHeUynWfTlm_C9mDvu1-KPgOm21oBLYWsxg"],
+      };
+      const signature = (key: typeof keys.privateKey) => sign("sha256", deviceSignedBytes("EnrollDevice", body),
+        { key, dsaEncoding: "ieee-p1363" }).toString("base64url");
+      const enrollment = enrollDeviceInput({ body, sigs: {
+        identity: signature(keys.privateKey), approval: signature(approvalKey.privateKey),
+      } });
+      assert.deepEqual(enrollmentVerdicts(enrollment, null), {
+        identityValid: true, approvalValid: true, previousApprovalValid: false,
+      });
+      assert.equal(enrollmentVerdicts({ ...enrollment, body: { ...body, displayName: "other" } }, null).identityValid, false);
+      await one("select set_config('test.enrollment',$1,true),set_config('test.environment',$2,true)", [body, environment]);
       await tx.query(readFileSync(new URL("./personal-mac-admission.sql", import.meta.url), "utf8"));
       const { owner, agent } = await one("select current_setting('test.owner') as owner,current_setting('test.agent') as agent");
       const roomId = "!dm:authority.test";
@@ -158,6 +176,15 @@ test("personal Mac receiver and native SQL races", { skip: !socket }, async t =>
   try {
     const read = () => admin.query("select atum_private.personal_mac_check($1,$2,null)", [owner, requestId]);
     for (const mutation of [
+      "delete from atum_private.personal_mac_registrations",
+      "update atum_private.personal_mac_registrations set room='!other:test'",
+      "update atum_private.matrix_execution_policies set destination_order=array_append(destination_order,'cloud')",
+      "update atum_private.agent_home_placements set location_kind='cloud',location_device_service_id=null",
+      "update atum_private.device_services set enrollment_epoch=enrollment_epoch+1",
+      "update atum.matrix_agents set mas_user='other'",
+      "update atum.matrix_executors set device='ATUM_MAC_'||gen_random_uuid()",
+      "update atum_private.agent_home_publication_publishers set publisher_id=gen_random_uuid()",
+      "update atum_private.agent_home_publication_publishers set device_id='ATUM_HOME_PUBLISHER_'||repeat('A',32)",
       "update atum_private.work_device_liveness set tunnel_state='offline'",
       "update atum_private.work_routes set route_epoch=2",
       "update atum_private.work_phone_hosts set environment_id=gen_random_uuid()",
@@ -235,7 +262,40 @@ test("personal Mac receiver and native SQL races", { skip: !socket }, async t =>
     assert.equal(enqueue.state, "queued", JSON.stringify(enqueue));
     const claim = await result("select atum.agent_home_publication_claim_one($1,'sender',45) result", [file.outboxId]);
     const args = [file.outboxId, claim.rows[0].leaseToken];
-    const lease = () => result("select atum.agent_home_publication_lease($1,'sender',$2,45) result", args);
+    const { publisherId, publisherDeviceId } = claim.rows[0];
+    assert.match(publisherDeviceId, /^ATUM_HOME_PUBLISHER_[A-F0-9]{32}$/);
+    const publisher = [publisherId, publisherDeviceId];
+    const pins = [...publisher, "PublisherSession"];
+    const lease = (pair = pins) => result("select atum_private.personal_mac_publication_lease($1,'sender',$2,45,$3,$4,$5) result",
+      [...args, ...pair]);
+    const current = (pair = pins) => result("select atum_private.personal_mac_publication_current($1,'sender',$2,$3,$4,$5) result",
+      [...args,...pair]);
+    const mint = (pair = publisher) => result("select atum_private.personal_mac_publisher($1,$2,$3,$4) result",
+      [owner,requestId,...pair]);
+    assert.equal((await result("select atum.agent_home_publication_lease($1,'sender',$2,45) result", args)).outcome, "refused");
+    assert.equal(await mint([uuid(), publisherDeviceId]), false);
+    assert.equal(await mint([publisherId, "ATUM_HOME_PUBLISHER_" + "A".repeat(32)]), false);
+    assert.equal(await mint(), true);
+    assert.equal(await mint(), false, "unknown create cannot be retried without inventory");
+    assert.equal(await current(), false);
+    await db.query("savepoint missing");
+    await assert.rejects(lease(), /personal_stale/);
+    await db.query("rollback to missing");
+    assert.equal(await result("select atum.agent_home_publication_publisher_session($1,$2,$3,$4) result",
+      [owner, agent, publisherId, pins[2]]), true);
+    await db.query("savepoint cleanup");
+    const clear = (session: string) => result("select atum.agent_home_publication_publisher_session_clear($1,$2,$3,$4) result",
+      [owner, agent, publisherId, session]);
+    assert.equal(await clear("Wrong"), false);
+    assert.equal(await mint(), false);
+    assert.equal(await clear(pins[2]), true);
+    assert.equal(await mint(), true);
+    await db.query("rollback to cleanup");
+    for (const wrong of [[uuid(), pins[1], pins[2]], [publisherId, "other", pins[2]], [...publisher,"Different"]]) {
+      await db.query("savepoint mismatch");
+      await assert.rejects(lease(wrong), /personal_stale/);
+      await db.query("rollback to mismatch");
+    }
     await db.query("reset role");
     await db.query("savepoint live");
     const stop = "select atum_private.personal_mac_record($1,'stop','stopped',null)";
@@ -251,16 +311,44 @@ test("personal Mac receiver and native SQL races", { skip: !socket }, async t =>
     ]) {
       await db.query(fault, [requestId]);
       await db.query("set local role service_role");
+      assert.equal(await mint(), false, fault);
       assert.deepEqual(await lease(), { outcome: "refused", reason: "stale_authority" }, fault);
       await db.query("rollback to live");
     }
     await db.query("set local role service_role");
     const sent = await lease();
     assert.equal(sent.outcome, "sending");
+    assert.equal(await mint(), false);
+    assert.equal(await current(), true);
+    assert.equal(await current([...publisher,"Different"]), false);
+    await db.query("reset role");
+    await db.query("savepoint sending");
+    for (const fault of [
+      "update atum_private.agent_home_publication_publishers set session_id=null",
+      "update atum_private.agent_home_publication_publishers set publisher_id=gen_random_uuid()",
+      "update atum_private.agent_home_publication_outbox set lease_token=gen_random_uuid()",
+      "update atum_private.agent_home_publication_outbox set lease_expires_at=now()",
+      "update atum_private.agent_home_publication_outbox set lease_owner='changed'",
+      "update atum_private.agent_home_publication_outbox set transaction_id='changed'",
+      "update atum_private.agent_home_publication_outbox set executor_term=executor_term+1",
+      "update atum_private.personal_mac_registrations set pending_request=gen_random_uuid()",
+      "update atum_private.personal_mac_turns set wire_sha256=repeat('0',64)",
+    ]) {
+      await db.query(fault);
+      assert.equal(await current(), false, fault);
+      await db.query("rollback to sending");
+    }
+    await db.query("set local role service_role");
     assert.equal(Buffer.from(sent.payloadBase64, "base64").toString(), wire);
     assert.deepEqual(await lease(), { outcome: "refused", reason: "stale_authority" });
     await db.query("reset role");
+    await db.query("savepoint withdrawal");
+    await db.query("select atum_private.personal_mac_withdraw($1,$2,$3)", [owner,agent,v.executor]);
+    assert.equal(await current(), false);
+    assert.equal((await lease()).outcome, "refused");
+    await db.query("rollback to withdrawal");
     await db.query(stop, [requestId]);
+    assert.equal(await current(), false);
     assert.equal((await lease()).outcome, "refused");
     await db.query("savepoint stopped");
     await result("select atum.agent_home_publication_fail($1,'sender',$2,'uncertain') result", args);
@@ -292,6 +380,10 @@ test("personal Mac receiver and native SQL races", { skip: !socket }, async t =>
     assert.equal(await pending, "refused");
   } finally { await writer.query("rollback"); writer.release(); }
   assert.equal(await check(signed("publish")), "refused");
+  assert.equal((await pool.query("select atum_private.personal_mac_withdraw($1,$2,$3) b",
+    [owner,agent,v.executor])).rows[0].b.action, "revoke");
+  assert.equal((await pool.query("select stopped_at is not null stopped from atum_private.personal_mac_turns where request_id=$1",
+    [requestId])).rows[0].stopped, true);
   await record("stop","stopped");
   assert.equal((await pool.query("select publish from atum_private.personal_mac_turns where request_id=$1", [requestId])).rows[0].publish, "completed");
 });
