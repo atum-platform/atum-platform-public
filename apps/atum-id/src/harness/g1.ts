@@ -258,14 +258,14 @@ async function screen(target: string) {
   ok(await browser(path), 400);
   const html = ok(await browser(action)).body;
   const fields = Object.fromEntries(
-    [...html.matchAll(/type="hidden" name="([^"]+)" value="([^"]+)"/g)].map((m) => [m[1], m[2]]),
+    [...html.matchAll(/type="(?:hidden|checkbox)" name="([^"]+)" value="([^"]+)"/g)].map((m) => [m[1], m[2]]),
   );
   return (decision: string, from = origin, override: Params = {}) =>
     decision === "switch"
       ? send(action.replace(/consent$/, "switch"), { csrf: fields.csrf }, { origin: from }, true)
       : send(
           action.replace(/consent$/, "decision"),
-          { ...fields, decision, account_terms_version: "1", app_connection_version: "1", ...override },
+          { ...fields, decision, ...override },
           { origin: from },
           true,
         );
