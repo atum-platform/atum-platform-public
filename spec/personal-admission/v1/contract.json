@@ -1,0 +1,74 @@
+{
+  "contract_id": "atum.personal-admission",
+  "version": 1,
+  "status": "frozen",
+  "dependencies": [
+    {"contract":"atum.agent-home/2.5","path":"spec/agent-home/v2.5","sha256":"bb3b4f9f532a5c76056c17f940dc4f13772c777cf7a001063e643f2abcfb7fbc"}
+  ],
+  "pack_files": [
+    "README.md",
+    "contract.json",
+    "fixtures/admit.json",
+    "fixtures/billing.json",
+    "fixtures/denied.json",
+    "fixtures/document.json",
+    "fixtures/host.json",
+    "fixtures/inherited.json",
+    "fixtures/launch.json",
+    "fixtures/lookup.json",
+    "fixtures/missing-capability.json",
+    "fixtures/old-host.json",
+    "fixtures/publish.json",
+    "fixtures/team.json",
+    "fixtures/unknown-host.json",
+    "fixtures/wider.json"
+  ],
+  "types": {
+    "profile": {"const":"atum.personal-admission/1"},
+    "uuid": {"type":"string","pattern":"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"},
+    "digest": {"type":"string","pattern":"[0-9a-f]{64}"},
+    "id": {"type":"string","pattern":"[A-Za-z0-9:._-]{1,200}"}
+  },
+  "directions": {
+    "host_to_bridge": {"forbidden_fields":["*credential*","*token*"]},
+    "executor_to_platform": {"forbidden_fields":["*credential*","*token*","companyId","payer","tools","owner","recipient","workspaceId"]},
+    "receiver_internal": {"forbidden_fields":[]}
+  },
+  "messages": {
+    "host": {"direction":"host_to_bridge","schema":{"type":"object","required":{
+      "profile":{"ref":"profile"},"capability":{"const":"encrypted_owner_dm_document"},
+      "environmentId":{"ref":"uuid"},"environmentKeySha256":{"ref":"digest"},
+      "processGeneration":{"type":"integer","min":1,"max":9007199254740991}
+    },"additional":false}},
+    "check": {"direction":"executor_to_platform","schema":{"anyOf":[
+      {"type":"object","required":{
+        "profile":{"ref":"profile"},"phase":{"const":"launch"},"requestId":{"ref":"uuid"},"inputDigest":{"ref":"digest"}
+      },"additional":false},
+      {"type":"object","required":{
+        "profile":{"ref":"profile"},"phase":{"enum":["document","publish"]},"requestId":{"ref":"uuid"},"inputDigest":{"ref":"digest"},
+        "threadId":{"ref":"id"},"runId":{"ref":"id"},"documentSha256":{"ref":"digest"}
+      },"additional":false}
+    ]}},
+    "decision": {"direction":"receiver_internal","schema":{"anyOf":[
+      {"type":"object","required":{"outcome":{"enum":["admit","lookup"]}},"additional":false},
+      {"type":"object","required":{"outcome":{"const":"refused"},
+        "reason":{"enum":["unsupported_host","invalid_request","unavailable","stale_authority","conflict"]}},"additional":false}
+    ]}}
+  },
+  "fixtures": [
+    {"file":"fixtures/host.json","message":"host","expect":"accept"},
+    {"file":"fixtures/old-host.json","message":"host","expect":"reject","violation":"const"},
+    {"file":"fixtures/unknown-host.json","message":"host","expect":"reject","violation":"const"},
+    {"file":"fixtures/missing-capability.json","message":"host","expect":"reject","violation":"missing"},
+    {"file":"fixtures/launch.json","message":"check","expect":"accept"},
+    {"file":"fixtures/document.json","message":"check","expect":"accept"},
+    {"file":"fixtures/publish.json","message":"check","expect":"accept"},
+    {"file":"fixtures/team.json","message":"check","expect":"reject","violation":"forbidden_field"},
+    {"file":"fixtures/billing.json","message":"check","expect":"reject","violation":"forbidden_field"},
+    {"file":"fixtures/inherited.json","message":"check","expect":"reject","violation":"forbidden_field"},
+    {"file":"fixtures/wider.json","message":"check","expect":"reject","violation":"forbidden_field"},
+    {"file":"fixtures/admit.json","message":"decision","expect":"accept"},
+    {"file":"fixtures/lookup.json","message":"decision","expect":"accept"},
+    {"file":"fixtures/denied.json","message":"decision","expect":"accept"}
+  ]
+}

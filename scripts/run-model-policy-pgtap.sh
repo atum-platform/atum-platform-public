@@ -59,11 +59,21 @@ unwind_company_base_mac_if_installed() {
     strip_transaction "$repo_root/supabase/rollbacks/0676_company_base_macs.down.sql"
   fi
 }
-# 0675 changes 0668's Mac order and snapshot revision bodies. It is the newest unit, so it unwinds first.
+# 0683 calls work_multimac_company_host. Keep 0675's dependent check intact and
+# remove only an unused 0683 in the historical suite's own transaction.
+unwind_personal_mac_if_installed() {
+  local installed
+  installed="$("$@" -Atc "select to_regclass('atum_private.personal_mac_turns') is not null")"
+  if [[ "$installed" == t ]]; then
+    strip_transaction "$repo_root/supabase/rollbacks/0683_personal_mac_admission.down.sql"
+  fi
+}
+# 0675 changes 0668's Mac order and snapshot revision bodies.
 unwind_multimac_if_installed() {
   local installed
   installed="$("$@" -Atc "select to_regclass('atum_private.work_relay_priority') is not null")"
   if [[ "$installed" == t ]]; then
+    unwind_personal_mac_if_installed "$@"
     strip_transaction "$repo_root/supabase/rollbacks/0675_work_relay_priority.down.sql"
   fi
 }
@@ -188,10 +198,13 @@ case "$suite_name" in
     # The rollback, its refusals and the re-apply run inside the suite's own transaction (delimiters stripped).
     mac_tmp="$(mktemp -d "${TMPDIR:-/tmp}/atum-relay-priority-0675.XXXXXX")"
     trap 'unstage_sql "$mac_tmp"' EXIT
+    # The suite executes mac_down repeatedly, including a second rollback
+    # refusal. Unwind its successor once, outside those repeated assertions.
+    unwind_personal_mac_if_installed "$@" > "$mac_tmp/pre.sql"
     strip_transaction "$repo_root/supabase/rollbacks/0675_work_relay_priority.down.sql" > "$mac_tmp/down.sql"
     strip_transaction "$repo_root/supabase/migrations/0675_work_relay_priority.sql" > "$mac_tmp/up.sql"
     stage_sql "$mac_tmp" "$@"
-    "$@" -v mac_down="$staged_dir/down.sql" -v mac_up="$staged_dir/up.sql" -f "$suite"
+    "$@" -v mac_down="$staged_dir/down.sql" -v mac_up="$staged_dir/up.sql" -c BEGIN -f "$staged_dir/pre.sql" -f "$suite"
     exit 0
     ;;
   0538_account_google_admission.test.sql)
