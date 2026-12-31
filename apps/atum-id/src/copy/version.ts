@@ -45,11 +45,11 @@ export const ATUM_APP_CONNECTION_CONSENT_COPY_VERSION =
  */
 export const COUNSEL_PLACEHOLDER_TAG = "COUNSEL_PLACEHOLDER" as const;
 
-/** COUNSEL_PLACEHOLDER (Gate O3): Confirm Atum platform controller name — currently Anka Ventures Vietnam Company Limited vs historical Anka Investment Holdings. */
+/** Owner-confirmed (Gate O3, 2026-12-31): Atum platform controller name. */
 export const ATUM_CONTROLLER_NAME_PLACEHOLDER_VI =
-  "[COUNSEL_PLACEHOLDER: CÔNG TY TNHH ANKA VENTURES VIETNAM]" as const;
+  "CÔNG TY TNHH ANKA VENTURES VIETNAM" as const;
 export const ATUM_CONTROLLER_NAME_PLACEHOLDER_EN =
-  "[COUNSEL_PLACEHOLDER: Anka Ventures Vietnam Company Limited]" as const;
+  "Anka Ventures Vietnam Company Limited" as const;
 export const ATUM_CONTROLLER_NAME_PLACEHOLDER = {
   marker: COUNSEL_PLACEHOLDER_TAG,
   gate: "O3",
@@ -57,11 +57,11 @@ export const ATUM_CONTROLLER_NAME_PLACEHOLDER = {
   en: ATUM_CONTROLLER_NAME_PLACEHOLDER_EN,
 } as const;
 
-/** COUNSEL_PLACEHOLDER (Gate O3): Confirm external app controller name for Moon — currently CÔNG TY TNHH CÔNG NGHỆ MOON AI (tax code 0111687437) vs Anka Ventures Vietnam Company Limited. */
+/** Owner-confirmed (Gate O3, 2026-12-31): Moon external app controller name. */
 export const APP_CONTROLLER_NAME_PLACEHOLDER_VI =
-  "[COUNSEL_PLACEHOLDER: CÔNG TY TNHH CÔNG NGHỆ MOON AI]" as const;
+  "CÔNG TY TNHH CÔNG NGHỆ MOON AI" as const;
 export const APP_CONTROLLER_NAME_PLACEHOLDER_EN =
-  "[COUNSEL_PLACEHOLDER: Moon AI Technology Company Limited (CÔNG TY TNHH CÔNG NGHỆ MOON AI)]" as const;
+  "Moon AI Technology Company Limited" as const;
 export const APP_CONTROLLER_NAME_PLACEHOLDER = {
   marker: COUNSEL_PLACEHOLDER_TAG,
   gate: "O3",
@@ -69,13 +69,13 @@ export const APP_CONTROLLER_NAME_PLACEHOLDER = {
   en: APP_CONTROLLER_NAME_PLACEHOLDER_EN,
 } as const;
 
-/** COUNSEL_PLACEHOLDER (Gate O3): Confirm final Atum account Terms & Privacy URLs and published text versions. */
+/** Owner-confirmed (Gate O3, 2026-12-31): Atum account Terms & Privacy URLs. */
 export const ATUM_TERMS_URL_PLACEHOLDER =
   "https://www.atumplatform.com/terms" as const;
 export const ATUM_PRIVACY_URL_PLACEHOLDER =
   "https://www.atumplatform.com/privacy" as const;
 
-/** COUNSEL_PLACEHOLDER (Gate O3): Confirm final Moon Terms & Privacy URLs for per-app disclosure links. */
+/** Owner-confirmed (Gate O3, 2026-12-31): Moon Terms & Privacy URLs. */
 export const APP_TERMS_URL_PLACEHOLDER =
   "https://moon.atumplatform.com/chinh-sach/dieu-khoan-ai-va-du-lieu" as const;
 export const APP_PRIVACY_URL_PLACEHOLDER =
@@ -84,7 +84,7 @@ export const APP_PRIVACY_URL_PLACEHOLDER =
 export const LEGAL_PLACEHOLDERS = {
   marker: COUNSEL_PLACEHOLDER_TAG,
   counselGate: "O3" as const,
-  counselApproved: false as const,
+  counselApproved: true as const,
   atumController: ATUM_CONTROLLER_NAME_PLACEHOLDER,
   appController: APP_CONTROLLER_NAME_PLACEHOLDER,
   urls: {
