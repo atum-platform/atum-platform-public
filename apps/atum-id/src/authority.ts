@@ -23,6 +23,10 @@ export interface Presentation {
   app_version_id?: string;
   versions: Versions;
   needs_ack: boolean;
+  /** Absent only on screens stored before this field existed. The view then shows full consent. */
+  link_state?: Pair["atum_link_state"];
+  /** A native link alone is not evidence of consent to share with this client. */
+  connection_confirmed?: boolean;
 }
 export interface Decision {
   interaction: string;
@@ -118,6 +122,9 @@ export class FixtureAuthority implements AuthorityStore {
   readonly cohort = new Set<string>();
   readonly decisions: Decision[] = [];
   readonly outbox = new Set<string>();
+  // Principals with a recorded terms acknowledgement. Like SQL's needs_terms, it spans clients.
+  private readonly acknowledged = new Set<string>();
+  private readonly connections = new Set<string>();
   private readonly pending = new Map<string, { client: string; principal: string; deadline: number }>();
   private readonly claims = new Map<
     string,
@@ -143,7 +150,10 @@ export class FixtureAuthority implements AuthorityStore {
       "access_denied",
     );
   }
-  async begin(i: Begin) {
+  private termsKey(principal: string) {
+    return this.versions.account_terms + ":" + principal;
+  }
+  async begin(i: Begin): Promise<Presentation> {
     const principal = sha256(JSON.stringify([i.verified_issuer, i.verified_sub]));
     this.eligible(i.client, principal);
     check(!this.pending.has(i.interaction));
@@ -153,7 +163,9 @@ export class FixtureAuthority implements AuthorityStore {
       account_label: "Fixture " + principal.slice(0, 8),
       app_label: i.client,
       versions: { ...this.versions },
-      needs_ack: true,
+      needs_ack: !this.acknowledged.has(this.termsKey(principal)),
+      link_state: this.pairs.get(i.client + ":" + principal)?.atum_link_state ?? "never_linked",
+      connection_confirmed: this.connections.has(i.client + ":" + principal + ":" + this.versions.app_connection),
     };
   }
   async authorize(i: Decision): Promise<Approval | null> {
@@ -166,11 +178,14 @@ export class FixtureAuthority implements AuthorityStore {
         sameVersions(i.versions, this.versions),
     );
     this.eligible(p.client, p.principal);
-    check(i.decision !== "approve" || i.acknowledged);
+    const terms = this.termsKey(p.principal);
+    check(i.decision !== "approve" || i.acknowledged || this.acknowledged.has(terms));
     this.pending.delete(i.interaction);
     this.decisions.push(structuredClone(i));
     if (i.decision !== "approve") return null;
+    if (i.acknowledged) this.acknowledged.add(terms);
     const key = p.client + ":" + p.principal;
+    this.connections.add(key + ":" + i.versions.app_connection);
     const pair = this.pairs.get(key) ?? {
       sub: "ps_" + random(),
       atum_installation_id: randomUUID(),
@@ -429,7 +444,7 @@ export class PostgresAuthority implements AuthorityStore {
     check(r.outcome === "ok" && Array.isArray(r.clients), 500, "server_error");
     return r.clients;
   }
-  async begin(i: Begin) {
+  async begin(i: Begin): Promise<Presentation> {
     await this.charge("ip:" + i.ip_bucket, 60);
     await this.charge("subject:" + i.verified_sub, 30);
     const r = await this.run<{
@@ -447,10 +462,19 @@ export class PostgresAuthority implements AuthorityStore {
       r.outcome === "consent_required" &&
         r.decisions_required.includes("app_connection") &&
         uuid.test(r.app.app_id) &&
-        uuid.test(r.app.app_version_id),
+        uuid.test(r.app.app_version_id) &&
+        ["never_linked", "linked", "unlinked"].includes(r.link_state),
       500,
       "server_error",
     );
+    const needs_ack = r.decisions_required.includes("account_terms");
+    // 0682 only exposes global terms. An unwithdrawn terms approval necessarily
+    // covered Moon v1 only while Moon is the sole registration, including dark rows.
+    let connection_confirmed = false;
+    if (i.client === "moon-web" && r.link_state === "linked" && !needs_ack && r.versions.app_connection === 1) {
+      const clients = await this.clientStates();
+      connection_confirmed = clients.length === 1 && clients[0]?.client_id === i.client && clients[0].app_id === r.app.app_id;
+    }
     return {
       principal: sha256(JSON.stringify([i.interaction, i.verified_issuer, i.verified_sub])),
       account_label: r.account_label,
@@ -458,7 +482,9 @@ export class PostgresAuthority implements AuthorityStore {
       app_id: r.app.app_id,
       app_version_id: r.app.app_version_id,
       versions: r.versions,
-      needs_ack: r.decisions_required.includes("account_terms"),
+      needs_ack,
+      connection_confirmed,
+      link_state: r.link_state,
     };
   }
   async authorize(i: Decision) {

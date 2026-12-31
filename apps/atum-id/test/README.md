@@ -16,6 +16,8 @@ Node 24 (`node:test`, `node:assert`, `node:crypto`, `node:http`, `node:https`) c
 | `conformance/endpoints-and-claims.test.ts` | `N-E1..N-E2`, `N-C1..N-C5`, `N-K1..N-K2` (frozen discovery, forbidden endpoints actively probed with live credentials, claim allowlist by state, pairwise determinism & 2-app distinctness, concurrent cross-client isolation, OP/RP/MAS key rotation & attacker key header rejection). |
 | `conformance/upstream-mas.test.ts` | `N-U1..N-U6`, G4/A3 canaries (wrong `iss`/`aud`/key/`nonce`/timestamps, swapped/replayed `state`, `plain` PKCE non-downgrade, mix-up `iss`, unexpected `refresh_token`, failed `/oauth2/revoke` fail-closed, switch-account same-`sub` refusal, zero PII/token leakage across RP boundary & storage). |
 | `conformance/link-complete.test.ts` | `N-L1..N-L4` (missing bearer/assertion, ID-token substitution, wrong `aud` / swapped token assertion, tampered canonical digest, cross-app/attempt/grant swaps, unbound/expired/superseded claim, stale epoch, disabled client, concurrent duplicate completion race, fresh-assertion exact receipt replay, reused `jti` rejection, post-expiry refusal). |
+| `consent-view.test.ts` | Hosted consent renderer in both locales: which unticked choices each `link_state` shows, fail-safe cases, visible and folded disclosures, and copy digests against migration 0682. |
+| `conformance/returning-consent.test.ts` | First-time, one-click returning, cancel, language switch and reconnect consent against the live OP, including the recorded receipt. |
 | `conformance/browser-and-redirects.test.ts` | `N-H1..H2`, `N-O1`, `N-R1` (CSP/`frame-ancestors 'none'`/`same-origin` on consent, `no-referrer` elsewhere and `no-store`, `__Host-` cookies, duplicate cookie rejection, spoofed `X-Forwarded-Host` ignored, cross-origin POST & CSRF rejection, two-tab isolation, expired interaction, prefetch/embed fetch headers, redirect fuzzing, rate-limit `429` + `Retry-After` + recovery). |
 
 ---
@@ -25,8 +27,8 @@ Node 24 (`node:test`, `node:assert`, `node:crypto`, `node:http`, `node:https`) c
 Run `pnpm --filter @atum/atum-id test:conformance` from the workspace root.
 The suite always builds the app, typechecks the tests and runs the live target.
 Missing wiring is fatal even without `ATUM_ID_REQUIRE_LIVE_OP=true`.
-The five standalone tests exercise the fake and RP helpers. The remaining
-36 tests boot the real OP and the recording MAS on ephemeral HTTPS ports.
+The standalone tests exercise the fake, the RP helpers and the consent view.
+The conformance tests boot the real OP and the recording MAS on ephemeral HTTPS ports.
 
 Each test worker temporarily trusts its own generated certificate, then
 restores its CA list. The launcher regenerates keys and registrations and
@@ -40,7 +42,8 @@ against the real OP, checks the canonical link digests, closed token shape,
 endpoint denials and localized forms. The separate pack verifier covers
 deterministic offline signatures and the scenario descriptions.
 
-Run `pnpm --filter @atum/atum-id test:e2e` for the two-tab Chrome proof.
+Run `pnpm --filter @atum/atum-id test:e2e` for the Chrome proof. It covers two
+tabs, first-time and one-click returning consent, and the 390x844 layout.
 Chrome uses the machine's installed browser (override the Playwright
 channel with `ATUM_ID_BROWSER`) in a disposable context. Its resolver
 maps synthetic RP HTTPS callbacks to a private sink and blocks other DNS.
