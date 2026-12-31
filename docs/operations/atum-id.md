@@ -250,3 +250,7 @@ Verification after Level 4 rollback:
   `python3 -m unittest discover -s deploy/chat -p "test_atum_id_client.py"` (plus `test_google_config.py`, `test_prepare.py`, `test_templates.py`, `test_clients.py`, `test_aws_ops.py`).
 - **Tier B Pinned Real-MAS Proof:**
   `SIGNUP_PROOF_MODE=atum-id deploy/chat/signup-proof/run.sh` (also executed automatically by `deploy/chat/signup-proof/ci.sh`) verifies static registration in MAS Postgres, exact callback + near-miss rejection, PKCE `S256` + `client_secret_basic` enforcement, token revocation + browser session survival, stock consent isolation (Atum ID, foreign public, near-match confidential vs first-party positive control), `prompt=login` account switching, and real MAS rollback + grant pruning.
+
+### Hosted consent copy digest (2026-12-31)
+
+The hosted VI/EN consent copy (`apps/atum-id/src/copy/consent.ts`, version `atum-id.copy.v1.2026-12-31`) is pinned by SHA-256 in the `atum_id.clients.copy_vi` / `copy_en` defaults of `0682_atum_id_provider.sql`; `apps/atum-id/test/consent-view.test.ts` fails when they drift. Any wording change must re-pin both defaults and the three literals in `supabase/tests/0682_atum_id_provider.test.sql`. The "shared" bullet must keep naming everything the ID token carries: the pairwise anonymous ID and the connection (link) status claims.
