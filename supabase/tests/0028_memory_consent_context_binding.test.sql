@@ -351,7 +351,10 @@ select is(
       then 'matrix_app_bot_chat_chips_dismiss' else null end,
     -- Canonical native app-confirm request fingerprints use only owner/app/
     -- initiation/claim IDs; no tokens, secrets or signing bytes enter this hash.
-    'matrix_confirm_app_link',
+    -- 0682 moves that body unchanged to the private atum_id.consume_return behind
+    -- a wrapper that hashes nothing, so the public name leaves this set.
+    case when to_regprocedure('atum_id.consume_return(uuid,uuid,uuid,text,boolean)') is null
+      then 'matrix_confirm_app_link' else null end,
     -- 0238's off switch hashes the same strict envelope shape (a request ID and a revision
     -- fence) for the same replay/conflict detection; nothing else.
     'matrix_execution_policy_off',

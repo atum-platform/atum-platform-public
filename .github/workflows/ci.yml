@@ -325,6 +325,8 @@ jobs:
             python3 spec/lifecycle/v2/validate.py
             node --experimental-strip-types spec/app-launch/v1/validate.ts
             python3 spec/app-launch/v1/validate.py
+            node spec/atum-id/v1/verify.mjs
+            (cd spec/atum-id/v1 && shasum -a 256 -c PINNED-SHA256)
             pnpm verify:audience-one-pack:portable
             pnpm verify:ecosystem-console-contract
             pnpm test:commercial-shadow
@@ -667,7 +669,7 @@ jobs:
             tap_psql=(psql "$CI_DATABASE_URL" -X -t -A -v ON_ERROR_STOP=1)
             tap_file="$test_file"
             case "${test_file##*/}" in
-              0573_account_deletion_*|0574_account_deletion_*|0587_account_deletion_*|0605_account_deletion_*|0610_strangers_to_bot.test.sql|0612_audience_scopes_s1a.test.sql|0635_contacts_personal_v1.test.sql|0636_company_people_roles_v1.test.sql|0637_payment_authority_v1.test.sql|0640_contact_auto_connect_on_invite_v1.test.sql|0641_work_phone_authority_v1.test.sql|0642_agent_memory_exclusion_v1.test.sql|0643_contacts_agent_reach_v1.test.sql|0644_drive_write_receipts_v1.test.sql|0646_company_work_authority_v1.test.sql|0651_app_registry_authority.test.sql|0652_bot_api_serving_gate_and_stop_verbs.test.sql|0653_app_submission_intake.test.sql)
+              0573_account_deletion_*|0574_account_deletion_*|0587_account_deletion_*|0605_account_deletion_*|0610_strangers_to_bot.test.sql|0612_audience_scopes_s1a.test.sql|0635_contacts_personal_v1.test.sql|0636_company_people_roles_v1.test.sql|0637_payment_authority_v1.test.sql|0640_contact_auto_connect_on_invite_v1.test.sql|0641_work_phone_authority_v1.test.sql|0642_agent_memory_exclusion_v1.test.sql|0643_contacts_agent_reach_v1.test.sql|0644_drive_write_receipts_v1.test.sql|0646_company_work_authority_v1.test.sql|0651_app_registry_authority.test.sql|0652_bot_api_serving_gate_and_stop_verbs.test.sql|0653_app_submission_intake.test.sql|0682_atum_id_provider.test.sql)
                 # These disposable tests simulate distinct database session logins.
                 tap_psql=(docker exec -i "supabase_db_$CI_SUPABASE_PROJECT_ID"
                   psql -U supabase_admin -d postgres -X -t -A -v ON_ERROR_STOP=1)

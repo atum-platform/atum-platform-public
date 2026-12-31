@@ -28,6 +28,7 @@
     "test:app-registration-seam": "node scripts/run-app-registration-seam.mjs",
     "test:app-manage-wire-seam": "node scripts/run-app-manage-wire-seam.mjs",
     "test:panel-context-seam": "node scripts/run-panel-context-seam.mjs",
+    "test:atum-id-seam": "node tests/atum-id-seam/run.mjs",
     "verify:app-integration": "node scripts/verify-app-integration.mjs",
     "verify:hosted-provider-e2e": "node scripts/verify-hosted-provider-e2e.mjs",
     "verify:ci-gate-adoption": "python3 .github/verify-public-ci.py",
