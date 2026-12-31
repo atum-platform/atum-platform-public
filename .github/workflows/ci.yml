@@ -178,6 +178,9 @@ jobs:
       - name: Check SQLite backup consistency during concurrent writes
         run: python3 -I -B -m unittest discover -s client/packages/cloud-computer/backup -p test_held_wal.py
 
+      - name: Check incremental Gmail collection and stalled windows
+        run: python3 -I -B -m unittest discover -s client/packages/cloud-computer -p test_attention_mail.py
+
       - name: Install dependencies
         run: |
           node scripts/prepare-apple-root.mjs

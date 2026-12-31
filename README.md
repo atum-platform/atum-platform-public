@@ -47,6 +47,14 @@ The tests use disposable databases and a simulated pause in message intake.
 They check that the backup reflects the instant intake paused, even when
 writers resume before the copy finishes. No live agent or storage account is required.
 
+### Incremental Gmail collection
+
+Run `python3 -I -B -m unittest discover -s client/packages/cloud-computer -p test_attention_mail.py`
+for the standalone reader with synthetic pages. It reads the oldest outstanding window
+first and limits each pass to eight calls. Only a verified complete segment moves
+the cursor. An incomplete history must stay marked as such until the reader reaches
+the present. This test needs no account, account data or network access.
+
 ## Headless Matrix bridge
 
 See [the build and verification guide](packages/matrix-bridge/README.md) for the
