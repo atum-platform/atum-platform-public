@@ -4,14 +4,17 @@ import { isBuiltin } from 'node:module'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { build } from 'esbuild'
 
-const desktop = '65c9881e2cb3718374103ad8df6a710c1d5b6781'
+const desktop = '48df417dcf2fdd53722970369b91ecf16e5b57c3'
 const repo = process.argv[2]
 if (!repo) throw Error('usage: node assemble.mjs <desktop-repository>')
+const proof = { 'engine-host': 'src/engine/engine-host.ts', 'owner-proof': 'src/owner-proof.ts' }
+const includeProof = process.argv.includes('--proof')
 // esbuild embeds module paths in the child. A random directory makes identical
 // inputs produce different bytes. Exclusive creation also serializes dist writes.
 const sdk = '.sdk-input'
 mkdirSync(sdk, { mode: 0o700 })
 try {
+  if (!includeProof) for (const name of Object.keys(proof)) rmSync('dist/' + name + '.mjs', { force: true })
   const archive = execFileSync('git', ['-C', repo, 'archive', desktop,
     'apps/desktop/src/matrix', 'apps/desktop/shared', 'packages/atum-kit/pet/pet.ts', 'packages/device-protocol', 'packages/app-bot-audience.ts', 'packages/model-client/src/google-path.ts'],
     { maxBuffer: 64 * 1024 * 1024 })
@@ -23,8 +26,8 @@ try {
   }))
   const result = await build({
     tsconfig,
-    entryPoints: { bridge: 'src/bridge.ts', 'engine-child': 'src/engine/engine-child.ts',
-      ...(process.argv.includes('--proof') ? { 'engine-host': 'src/engine/engine-host.ts' } : {}) },
+    entryPoints: { bridge: 'src/entry.ts', 'engine-child': 'src/engine/engine-child.ts',
+      ...(includeProof ? proof : {}) },
     outdir: 'dist', outExtension: { '.js': '.mjs' },
     platform: 'node', format: 'esm', target: 'node22', bundle: true, packages: 'external',
     define: { 'process.env.NODE_ENV': '"production"' },
@@ -49,7 +52,6 @@ try {
   console.log([...imports].sort())
   execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '-p', tsconfig], { stdio: 'inherit' })
   mkdirSync('dist', { recursive: true })
-  if (!process.argv.includes('--proof')) rmSync('dist/engine-host.mjs', { force: true })
   for (const file of result.outputFiles) writeFileSync(file.path, file.contents)
 } finally {
   rmSync(sdk, { recursive: true, force: true })

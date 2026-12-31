@@ -31,18 +31,17 @@ async function duringStartup<T>(pending: Promise<T>, signal?: AbortSignal) {
   finally { cancel.removeEventListener('abort', reject) }
 }
 
-export function initializeOwnerBridge(options: InitializeOwnerBridgeOptions) {
-  return open({ first: options })
+type Reopen = Omit<BridgeOptions, 'admission'> & { admission?: BridgeOptions['admission'] }
+type Inspector = {
+  owner: { userId: string; deviceId: string; fingerprint: string }
+  inspect: (userId: string, deviceId: string, current: () => boolean,
+    send: (command: MatrixSdkHostCommand) => Promise<unknown>) => Promise<void>
 }
 
-/** Attach to an independently enrolled agent. No enrollment, join, raw queue or snapshot API. */
-export function startOwnerBridge(options: BridgeOptions) {
-  return open({ attach: options })
-}
-
-function open(mode: { first: InitializeOwnerBridgeOptions }): Promise<{ agentFingerprint: string }>
-function open(mode: { attach: BridgeOptions }): Promise<Bridge>
-async function open(mode: { first: InitializeOwnerBridgeOptions } | { attach: BridgeOptions }) {
+export function open(mode: { first: InitializeOwnerBridgeOptions }): Promise<{ agentFingerprint: string }>
+export function open(mode: { attach: BridgeOptions }): Promise<Bridge>
+export function open(mode: { attach: Reopen }, proof: Inspector): Promise<undefined>
+export async function open(mode: { first: InitializeOwnerBridgeOptions } | { attach: Reopen }, proof?: Inspector) {
   let key: Buffer | undefined
   try {
     const first = 'first' in mode ? mode.first : undefined
@@ -97,6 +96,12 @@ async function open(mode: { first: InitializeOwnerBridgeOptions } | { attach: Br
         owner = peer.parse(saved)
       }
     }
+
+    // Only the separate lab entry can supply an inspector. Authenticate the
+    // observed owner against the sealed reservation before requesting a session.
+    if (proof && (!reserved || !owner || first || !(signal instanceof AbortSignal) ||
+        proof.owner.userId !== ownerUserId || proof.owner.deviceId !== owner.ownerDevice ||
+        proof.owner.fingerprint !== owner.ownerFingerprint)) throw Error()
 
     let valid = true
     const isBound = () => valid && current()
@@ -202,8 +207,24 @@ async function open(mode: { first: InitializeOwnerBridgeOptions } | { attach: Br
         writeDurably(pin, bytes)
         return { agentFingerprint }
       }
+      if (proof) {
+        let active = true
+        const live = () => active && isBound() && sink.ready()
+        try {
+          if (!live()) throw Error()
+          await duringStartup(Promise.race([
+            proof.inspect(agentUserId, deviceId, live, value => sink.command(value, 30_000, live)),
+            engine.exited.then(() => { throw Error() })
+          ]), signal)
+          if (!live()) throw Error()
+        } finally { active = false }
+        await stop()
+        if (!current()) throw Error()
+        return
+      }
+      if (!attach?.admission) throw Error()
       return {
-        ...ownerTurns(a, directory, secret, sink, attach!.admission, agentFingerprint),
+        ...ownerTurns(a, directory, secret, sink, attach.admission, agentFingerprint),
         ready: () => sink.ready(),
         stop
       }
