@@ -14,7 +14,7 @@ export const DEFAULT_LOCALE: Locale = "vi";
  * Bump whenever any rendered consent, notice, or legal wording changes so
  * server-side consent receipts and V3 verification hashes stay exact.
  */
-export const COPY_VERSION = "atum-id.copy.v1.2026-12-30" as const;
+export const COPY_VERSION = "atum-id.copy.v1.2026-12-31" as const;
 
 /**
  * Separate receipt version identifiers for the two unbundled consent acts
@@ -23,9 +23,9 @@ export const COPY_VERSION = "atum-id.copy.v1.2026-12-30" as const;
  *   2. Per-app connection consent (pairwise anonymous identifier scope)
  */
 export const ATUM_ACCOUNT_TERMS_COPY_VERSION =
-  "atum-id.account-terms.v1.2026-12-30" as const;
+  "atum-id.account-terms.v1.2026-12-31" as const;
 export const ATUM_APP_CONNECTION_CONSENT_COPY_VERSION =
-  "atum-id.app-connection.v1.2026-12-30" as const;
+  "atum-id.app-connection.v1.2026-12-31" as const;
 
 /**
  * Marker tag identifying legal text/entity constants that remain placeholders

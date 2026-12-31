@@ -177,7 +177,7 @@ ${account}
 ${decisionForm(view, bundle, confirmedConnection(bundle), t(c.actions.continue), t(c.actions.cancel))}
 </div>`,
       footer: `<p>${t(c.chrome.securityNote)}</p>
-${more(t(c.receiptNotice.versionLabel), ...receipt)}`,
+${more(t(c.appConnection.badgeOptional), ...receipt, t(c.receiptNotice.versionLabel))}`,
     });
   }
 
@@ -186,7 +186,7 @@ ${more(t(c.receiptNotice.versionLabel), ...receipt)}`,
         "account-terms",
         t(c.accountTerms.heading),
         more(t(c.accountTerms.badgeRequired), t(c.accountTerms.separationNote), t(c.accountTerms.preSignupNotice)),
-        `<p>${t(c.accountTerms.summary)} ${links([legal.urls.atumTerms, t(c.accountTerms.termsLinkText)], [legal.urls.atumPrivacy, t(c.accountTerms.privacyLinkText)])}</p>
+        `<p class="meta">${t(c.accountTerms.summary)} · ${links([legal.urls.atumTerms, t(c.accountTerms.termsLinkText)], [legal.urls.atumPrivacy, t(c.accountTerms.privacyLinkText)])}</p>
 ${choice("account_terms_version", bundle.versions.account_terms, t(c.accountTerms.checkboxLabel), t(c.accountTerms.validationRequired))}`,
       )
     : "";
@@ -194,10 +194,15 @@ ${choice("account_terms_version", bundle.versions.account_terms, t(c.accountTerm
   const connection = section(
     "app-connection",
     t(c.appConnection.heading),
-    more(t(c.appConnection.badgeOptional), t(c.appConnection.declineConsequence)),
+    more(
+      t(c.appConnection.badgeOptional),
+      t(c.appConnection.declineConsequence),
+      ...receipt,
+      t(c.receiptNotice.versionLabel),
+    ),
     `${bullets("shared", t(c.appConnection.whatIsSharedHeading), c.appConnection.whatIsSharedBullets.map(t))}
 ${bullets("withheld", t(c.appConnection.whatIsNotSharedHeading), c.appConnection.whatIsNotSharedBullets.map(t))}
-<p>${t(c.appConnection.controllerDisclosure)} ${links([legal.urls.appTerms, t(c.appConnection.appTermsLinkText)], [legal.urls.appPrivacy, t(c.appConnection.appPrivacyLinkText)])}</p>
+<p class="meta">${t(c.appConnection.controllerDisclosure)} · ${links([legal.urls.appTerms, t(c.appConnection.appTermsLinkText)], [legal.urls.appPrivacy, t(c.appConnection.appPrivacyLinkText)])}</p>
 ${choice("app_connection_version", bundle.versions.app_connection, t(c.appConnection.checkboxLabel), t(c.appConnection.validationRequired))}`,
   );
 
@@ -206,8 +211,7 @@ ${choice("app_connection_version", bundle.versions.app_connection, t(c.appConnec
     main: `${intro}
 ${account}
 ${decisionForm(view, bundle, terms + "\n" + connection, t(c.actions.continue), t(c.actions.decline))}`,
-    footer: `<p>${t(c.chrome.securityNote)}</p>
-${more(t(c.receiptNotice.versionLabel), ...receipt, t(c.accountBanner.verifyAccountHint) + " " + t(c.accountBanner.switchAccountHelper))}`,
+    footer: `<p>${t(c.chrome.securityNote)}</p>`,
   });
 }
 
