@@ -698,6 +698,8 @@ export interface MasAuthority {
   synapseUserAccountData?(matrixUser: string): Promise<Record<string, unknown>>;
   /** Live homeserver media upload limit (`m.upload.size`) read via authenticated media config. */
   synapseMediaConfig?(): Promise<{ uploadSize: number }>;
+  /** Trusted operator inventory of a dedicated actor, before the first device exists. */
+  personalActorSessions?(masUser: string): Promise<Array<{ id: string; humanName: string; scope: string }>>;
   /** Complete bounded enumeration for reconciling a lost app-bot session create. */
   personalSessions?(binding: { masUser: string; deviceId: string }): Promise<Array<{ id: string; humanName: string; scope: string }>>;
   /** The rooms a local Matrix user has joined, from Synapse's admin joined-rooms read on the same
@@ -1241,6 +1243,30 @@ export function masAuthority(config: MatrixAuthorityConfig, options: MasAuthorit
     return !bindCommitted && (!bindAttempted || confirmed4xx || flagRequested);
   };
 
+  const listActorSessions = async (masUser: string, requireComplete = false) => {
+    const sessions: Array<{ id: string; humanName: string; scope: string }> = [];
+    let after: string | undefined;
+    for (let page = 0; page < 10; page++) {
+      const query = new URLSearchParams({ "filter[actor_user]": masUser,
+        "filter[status]": "active", "page[first]": "100", ...(after ? { "page[after]": after } : {}) });
+      const body = await operatorGetJson(`/api/admin/v1/personal-sessions?${query}`, 256 * 1024, { nonTransient: true, preserveJsonError: true });
+      if (!Array.isArray(body?.data) || body.data.length > 100) throw unavailable("mas_unavailable");
+      if (requireComplete && (!object(body.links) || !(body.links.next == null ||
+        (typeof body.links.next === "string" && body.links.next.length > 0)))) throw unavailable("mas_unavailable");
+      for (const item of body.data) {
+        const attrs = item?.attributes;
+        if (item?.type !== "personal-session" || typeof item.id !== "string" || !MAS_USER_ID.test(item.id)
+          || !object(attrs) || typeof attrs.human_name !== "string" || typeof attrs.scope !== "string"
+          || attrs.actor_user_id !== masUser || attrs.revoked_at !== null) throw unavailable("mas_unavailable");
+        sessions.push({ id: item.id, humanName: attrs.human_name, scope: attrs.scope });
+      }
+      if (!body.links?.next) return sessions;
+      const last = body.data.at(-1)?.id;
+      if (!last || last === after) throw unavailable("mas_unavailable");
+      after = last;
+    }
+    throw unavailable("mas_unavailable");
+  };
   const authority: MasAuthority = {
     introspect: (token) => operation(async () => {
       const key = `${config.issuer}\0${config.introspectionClientId}\0${createHash("sha256").update(token, "utf8").digest("hex")}`;
@@ -1483,29 +1509,14 @@ export function masAuthority(config: MatrixAuthorityConfig, options: MasAuthorit
       try { await finishOwnDeviceSessions({ request: operatorRequest, json: boundedJson }, binding); }
       catch (error) { throw asUnavailable(error); }
     }),
+    personalActorSessions: (masUser) => operation(async () => {
+      if (!MAS_USER_ID.test(masUser)) throw unavailable("binding_invalid");
+      return listActorSessions(masUser, true);
+    }),
     personalSessions: (binding) => operation(async () => {
       if (!MAS_USER_ID.test(binding.masUser) || !/^(?:ATUM_APP_BOT_[A-Z]+_[1-9][0-9]*|ATUM_HERMES_[a-f0-9]{32})$/u.test(binding.deviceId))
         throw unavailable("binding_invalid");
-      const sessions: Array<{ id: string; humanName: string; scope: string }> = [];
-      let after: string | undefined;
-      for (let page = 0; page < 10; page++) {
-        const query = new URLSearchParams({ "filter[actor_user]": binding.masUser,
-          "filter[status]": "active", "page[first]": "100", ...(after ? { "page[after]": after } : {}) });
-        const body = await operatorGetJson(`/api/admin/v1/personal-sessions?${query}`, 256 * 1024, { nonTransient: true, preserveJsonError: true });
-        if (!Array.isArray(body?.data) || body.data.length > 100) throw unavailable("mas_unavailable");
-        for (const item of body.data) {
-          const attrs = item?.attributes;
-          if (item?.type !== "personal-session" || typeof item.id !== "string" || !MAS_USER_ID.test(item.id)
-            || !object(attrs) || typeof attrs.human_name !== "string" || typeof attrs.scope !== "string"
-            || attrs.actor_user_id !== binding.masUser || attrs.revoked_at !== null) throw unavailable("mas_unavailable");
-          sessions.push({ id: item.id, humanName: attrs.human_name, scope: attrs.scope });
-        }
-        if (!body.links?.next) return sessions;
-        const last = body.data.at(-1)?.id;
-        if (!last || last === after) throw unavailable("mas_unavailable");
-        after = last;
-      }
-      throw unavailable("mas_unavailable");
+      return listActorSessions(binding.masUser);
     }),
     synapseRoomState: (roomId) => operation(async () => {
       const result = await readSynapseRoomState(roomId, false);
@@ -2104,6 +2115,149 @@ export async function createMatrixAgent(
   return created.agent;
 }
 
+/** Shared 0156 participant checks and native executor lifecycle. The operator
+ * hooks are server composition only, never selected by a route or request. */
+export function matrixExecutorAuthority(
+  mas: Pick<MasAuthority, "userStatus" | "session">, call: Rpc, note: MatrixDiagnostics,
+  personal?: {
+    begin(action: "enroll" | "revoke", checkedActor?: string): Promise<any>;
+    verify(session: string, token: string, expiresAt: number): Promise<number>;
+    finish(operation: string, session: string, expiresAt: number, late: boolean): Promise<boolean>;
+    activate(session: string, token: string, expiresAt: number): Promise<void>;
+  },
+) {
+  // Only SQL resolves the target: never trust a client-supplied MAS user or principal.
+  // Local agents and MAS-bound app proxies share this seam; an external Turn provider's
+  // own service identity is unrelated. Cleanup/recovery/completion never call it.
+  async function activeParticipant(owner: DomainIdentity, name: string, args: Record<string, unknown>) {
+    const binding = await call(name, { p_owner: owner.principal, ...args });
+    if (!object(binding) || binding.issuer !== owner.issuer || !uuid(binding.agentPrincipal)
+      || typeof binding.masUser !== "string" || !/^[0-9A-Za-z]{1,64}$/.test(binding.masUser)
+      || !(binding.appId === null || uuid(binding.appId))) throw unavailable("binding_invalid");
+    let status;
+    try { status = await mas.userStatus({ issuer: binding.issuer, masUser: binding.masUser }); }
+    catch (error) { throw asUnavailable(error); }
+    if (status === "locked" || status === "deactivated") {
+      const suspended = await call("matrix_suspend_mas_participant", { p_owner: owner.principal,
+        p_agent: binding.agentPrincipal, p_issuer: binding.issuer, p_mas_user: binding.masUser });
+      if (suspended !== true) throw unavailable("binding_invalid");
+      throw new MatrixAuthorityError(403);
+    }
+    if (status !== "active") throw unavailable("binding_invalid");
+    return binding;
+  }
+  const activeExecutor = (owner: DomainIdentity, executorId: string, extra: Record<string, unknown> = {}) =>
+    activeParticipant(owner, "matrix_executor_mas_binding", { p_executor: executorId, ...extra });
+  // A local executor serves the named agent, or the person's default agent (0146).
+  async function enroll(owner: DomainIdentity, executorId: string, revoke: boolean, app?: { id: string; version: string | null }, agent?: string, hostDevice?: string) {
+    const begin = personal?.begin ?? ((action: "revoke" | "enroll") => call(!app && hostDevice !== undefined && action === "enroll" ? "matrix_local_executor_begin" : app ? "matrix_app_executor_begin" : agent ? "matrix_agent_executor_begin" : "matrix_executor_begin", {
+      p_owner: owner.principal, p_executor: executorId, p_action: action,
+      ...(app ? { p_app: app.id, p_version: app.version } : hostDevice !== undefined && action === "enroll"
+        ? { p_agent: agent ?? null, p_host_device: hostDevice } : agent ? { p_agent: agent } : {}),
+    }));
+    // Before begin: an unavailable/malformed status must leave the same UUID retryable,
+    // not durably create a pending executor for a personal session we never attempted.
+    const checked = revoke ? null : await activeExecutor(owner, executorId, { p_enroll: true,
+      ...(app ? { p_app: app.id } : agent ? { p_agent: agent } : {}) });
+    const binding = await begin(revoke ? "revoke" : "enroll", checked?.masUser as string | undefined);
+    if (binding.issuer !== owner.issuer) throw new MatrixAuthorityError(403);
+    if (checked && (binding.issuer !== checked.issuer || binding.masUser !== checked.masUser
+      || binding.agentPrincipal !== checked.agentPrincipal || (binding.appId ?? null) !== checked.appId))
+      throw unavailable("binding_invalid");
+    if (binding.action === "done") return null;
+    if (binding.action === "pending") {
+      // Fenced, but its MAS session was never recorded: an unknown create or one lost
+      // before finish. The operator reconciles it by this UUID (runbook step 3).
+      note("atum_matrix_executor_pending", { executor: executorId, reason: "session_unknown" });
+      throw unavailable("binding_invalid");
+    }
+    if (binding.action === "revoke") {
+      await mas.session("revoke", binding).catch((error) => {
+        note("atum_matrix_executor_revoke_unconfirmed", { executor: executorId, reason: "provider_revoke_failed" });
+        throw error;
+      });
+      await call("matrix_executor_revoked", { p_owner: owner.principal, p_executor: executorId, p_session: binding.sessionId })
+        .catch((error) => {
+          note("atum_matrix_executor_revoke_unconfirmed", { executor: executorId, reason: "terminal_record_failed" });
+          throw error;
+        });
+      return null;
+    }
+    if (!["create","rotate"].includes(binding.action) || revoke) throw unavailable("binding_invalid");
+    const finish = (session: string, expiresAt: number, late = false) => personal
+      ? personal.finish(binding.operationId, session, expiresAt, late)
+      : call("matrix_executor_finish", { p_owner: owner.principal, p_executor: executorId,
+        p_operation: binding.operationId, p_session: session, p_expires: new Date(expiresAt).toISOString() });
+    let result: any;
+    try { result = await mas.session(binding.action, { ...binding, executorId }); }
+    catch {
+      // A failed rotation has a known session: withdraw local authority and
+      // attempt revocation. An unknown create cannot safely be repeated.
+      if (binding.action === "rotate") {
+        const fenced = await begin("revoke").then(() => true, () => false);
+        const revoked = await mas.session("revoke", binding).then(() => true, () => false);
+        const terminal = revoked &&
+          (await call("matrix_executor_revoked", {
+          p_owner: owner.principal, p_executor: executorId, p_session: binding.sessionId,
+        }).then(() => true, () => false,
+          ));
+        note("atum_matrix_executor_compensation", { executor: executorId, reason: "rotate_failed", fenced, revoked, terminal });
+      } else note("atum_matrix_executor_pending", { executor: executorId, reason: "create_outcome_unknown" });
+      throw unavailable("mas_unavailable");
+    }
+    const session = result?.data?.id, attrs = result?.data?.attributes;
+    let expiresAt = Date.parse(attrs?.expires_at);
+    if (typeof session !== "string" || !/^[A-Za-z0-9]+$/.test(session) || session.length > 255) {
+      // A session exists that this response cannot name: nothing here can revoke it.
+      note("atum_matrix_executor_pending", { executor: executorId,
+        reason: binding.action === "create" ? "create_response_unusable" : "rotate_response_unusable" });
+      throw unavailable("mas_unavailable");
+    }
+    let failure = "credential_invalid";
+    try {
+      if (typeof attrs?.access_token !== "string" || !attrs.access_token || attrs.access_token.length > 8192 ||
+        !Number.isFinite(expiresAt) || expiresAt <= Date.now() || expiresAt > Date.now() + 3605000) throw unavailable("mas_unavailable");
+      if (app && (binding.appId !== app.id || binding.appVersionId !== app.version ||
+        !uuid(binding.installationId) || !Number.isSafeInteger(binding.linkEpoch) || binding.linkEpoch < 1)) {
+        failure = "app_binding_mismatch";
+        throw unavailable("binding_invalid");
+      }
+      failure = "finish_failed";
+      if (personal) expiresAt = await personal.verify(session, attrs.access_token, expiresAt);
+      const accepted = await finish(session, expiresAt);
+      if (accepted !== true) {
+        failure = "finish_rejected";
+        throw unavailable("store_unavailable");
+      }
+      if (personal) {
+        await personal.activate(session, attrs.access_token, expiresAt);
+        return null;
+      }
+      return { ...owner, executorId, agentPrincipal: binding.agentPrincipal, userId: binding.userId,
+        deviceId: binding.deviceId, accessToken: attrs.access_token, expiresAt,
+        ...(app ? { appId: binding.appId, installationId: binding.installationId,
+          appVersionId: binding.appVersionId, linkEpoch: binding.linkEpoch } : {}) };
+    } catch {
+      // A received but uncommitted credential must not escape. Best-effort revoke;
+      // an outage retains the pending operation for operator reconciliation.
+      const fenced = await begin("revoke").then(() => true, () => false);
+      // The first finish may have failed before committing the known session.
+      // On the now-revoking row, finish records the ID without activating it.
+      const recorded = fenced && Number.isFinite(expiresAt) && expiresAt > Date.now() &&
+        (await finish(session, expiresAt, true).then(() => true, () => false));
+      const revoked = await mas.session("revoke", { sessionId: session }).then(() => true, () => false);
+      const terminal = revoked &&
+        (await call("matrix_executor_revoked", {
+        p_owner: owner.principal, p_executor: executorId, p_session: session,
+      }).then(() => true, () => false,
+        ));
+      note("atum_matrix_executor_compensation", { executor: executorId, reason: failure, fenced, recorded, revoked, terminal });
+      throw unavailable(failure === "app_binding_mismatch" ? "binding_invalid" : failure === "credential_invalid" ? "mas_unavailable" : "store_unavailable");
+    }
+  }
+  return { activeParticipant, activeExecutor, enroll };
+}
+
 export function matrixDomainHandler(config: Pick<MatrixAuthorityConfig,"issuer"|"nativeClientId"|"iosDomainClientId"|"iosMatrixClientId"|"iosCombinedClientId"|"macCombinedClientId"|"browserCombinedClientId"|"matrixBindingEnabled"|"workPhoneEnabled"|"workPhoneAudience"|"workPhoneCapabilitiesRevision"|"namedIdentityCache">, mas: MasAuthority, rpc: Rpc, appLinks?: MatrixAppLinks, appWorkspace?: MatrixAppWorkspace, appProxies?: MatrixAppProxies, agentDefinitions?: MatrixAgentDefinitions, report: MatrixDiagnostics = consoleDiagnostics, wallet?: MatrixWallet, browser?: MatrixBrowserConfig, cloud?: MatrixCloudDomain,
   store?: MatrixStoreDomain,
   protonCheckout?: MatrixProtonCheckoutDomain,
@@ -2178,130 +2332,7 @@ export function matrixDomainHandler(config: Pick<MatrixAuthorityConfig,"issuer"|
       })]);
     } finally { clearTimeout(timer); }
   };
-  // Only SQL resolves the target: never trust a client-supplied MAS user or principal.
-  // Local agents and MAS-bound app proxies share this seam; an external Turn provider's
-  // own service identity is unrelated. Cleanup/recovery/completion never call it.
-  async function activeParticipant(owner: DomainIdentity, name: string, args: Record<string, unknown>) {
-    const binding = await call(name, { p_owner: owner.principal, ...args });
-    if (!object(binding) || binding.issuer !== owner.issuer || !uuid(binding.agentPrincipal)
-      || typeof binding.masUser !== "string" || !/^[0-9A-Za-z]{1,64}$/.test(binding.masUser)
-      || !(binding.appId === null || uuid(binding.appId))) throw unavailable("binding_invalid");
-    let status;
-    try { status = await mas.userStatus({ issuer: binding.issuer, masUser: binding.masUser }); }
-    catch (error) { throw asUnavailable(error); }
-    if (status === "locked" || status === "deactivated") {
-      const suspended = await call("matrix_suspend_mas_participant", { p_owner: owner.principal,
-        p_agent: binding.agentPrincipal, p_issuer: binding.issuer, p_mas_user: binding.masUser });
-      if (suspended !== true) throw unavailable("binding_invalid");
-      throw new MatrixAuthorityError(403);
-    }
-    if (status !== "active") throw unavailable("binding_invalid");
-    return binding;
-  }
-  const activeExecutor = (owner: DomainIdentity, executorId: string, extra: Record<string, unknown> = {}) =>
-    activeParticipant(owner, "matrix_executor_mas_binding", { p_executor: executorId, ...extra });
-  // A local executor serves the named agent, or the person's default agent (0146).
-  async function enroll(owner: DomainIdentity, executorId: string, revoke: boolean, app?: { id: string; version: string | null }, agent?: string, hostDevice?: string) {
-    const begin = (action: "revoke" | "enroll") => call(!app && hostDevice !== undefined && action === "enroll" ? "matrix_local_executor_begin" : app ? "matrix_app_executor_begin" : agent ? "matrix_agent_executor_begin" : "matrix_executor_begin", {
-      p_owner: owner.principal, p_executor: executorId, p_action: action,
-      ...(app ? { p_app: app.id, p_version: app.version } : hostDevice !== undefined && action === "enroll"
-        ? { p_agent: agent ?? null, p_host_device: hostDevice } : agent ? { p_agent: agent } : {}),
-    });
-    // Before begin: an unavailable/malformed status must leave the same UUID retryable,
-    // not durably create a pending executor for a personal session we never attempted.
-    const checked = revoke ? null : await activeExecutor(owner, executorId, { p_enroll: true,
-      ...(app ? { p_app: app.id } : agent ? { p_agent: agent } : {}) });
-    const binding = await begin(revoke ? "revoke" : "enroll");
-    if (binding.issuer !== owner.issuer) throw new MatrixAuthorityError(403);
-    if (checked && (binding.issuer !== checked.issuer || binding.masUser !== checked.masUser
-      || binding.agentPrincipal !== checked.agentPrincipal || (binding.appId ?? null) !== checked.appId))
-      throw unavailable("binding_invalid");
-    if (binding.action === "done") return null;
-    if (binding.action === "pending") {
-      // Fenced, but its MAS session was never recorded: an unknown create or one lost
-      // before finish. The operator reconciles it by this UUID (runbook step 3).
-      note("atum_matrix_executor_pending", { executor: executorId, reason: "session_unknown" });
-      throw unavailable("binding_invalid");
-    }
-    if (binding.action === "revoke") {
-      await mas.session("revoke", binding).catch((error) => {
-        note("atum_matrix_executor_revoke_unconfirmed", { executor: executorId, reason: "provider_revoke_failed" });
-        throw error;
-      });
-      await call("matrix_executor_revoked", { p_owner: owner.principal, p_executor: executorId, p_session: binding.sessionId })
-        .catch((error) => {
-          note("atum_matrix_executor_revoke_unconfirmed", { executor: executorId, reason: "terminal_record_failed" });
-          throw error;
-        });
-      return null;
-    }
-    if (!["create","rotate"].includes(binding.action) || revoke) throw unavailable("binding_invalid");
-    let result: any;
-    try { result = await mas.session(binding.action, { ...binding, executorId }); }
-    catch {
-      // A failed rotation has a known session: withdraw local authority and
-      // attempt revocation. An unknown create cannot safely be repeated.
-      if (binding.action === "rotate") {
-        const fenced = await begin("revoke").then(() => true, () => false);
-        const revoked = await mas.session("revoke", binding).then(() => true, () => false);
-        const terminal = revoked &&
-          (await call("matrix_executor_revoked", {
-          p_owner: owner.principal, p_executor: executorId, p_session: binding.sessionId,
-        }).then(() => true, () => false,
-          ));
-        note("atum_matrix_executor_compensation", { executor: executorId, reason: "rotate_failed", fenced, revoked, terminal });
-      } else note("atum_matrix_executor_pending", { executor: executorId, reason: "create_outcome_unknown" });
-      throw unavailable("mas_unavailable");
-    }
-    const session = result?.data?.id, attrs = result?.data?.attributes;
-    const expiresAt = Date.parse(attrs?.expires_at);
-    if (typeof session !== "string" || !/^[A-Za-z0-9]+$/.test(session) || session.length > 255) {
-      // A session exists that this response cannot name: nothing here can revoke it.
-      note("atum_matrix_executor_pending", { executor: executorId,
-        reason: binding.action === "create" ? "create_response_unusable" : "rotate_response_unusable" });
-      throw unavailable("mas_unavailable");
-    }
-    let failure = "credential_invalid";
-    try {
-      if (typeof attrs?.access_token !== "string" || !attrs.access_token || attrs.access_token.length > 8192 ||
-        !Number.isFinite(expiresAt) || expiresAt <= Date.now() || expiresAt > Date.now() + 3605000) throw unavailable("mas_unavailable");
-      if (app && (binding.appId !== app.id || binding.appVersionId !== app.version ||
-        !uuid(binding.installationId) || !Number.isSafeInteger(binding.linkEpoch) || binding.linkEpoch < 1)) {
-        failure = "app_binding_mismatch";
-        throw unavailable("binding_invalid");
-      }
-      failure = "finish_failed";
-      const accepted = await call("matrix_executor_finish", { p_owner: owner.principal, p_executor: executorId,
-        p_operation: binding.operationId, p_session: session, p_expires: new Date(expiresAt).toISOString() });
-      if (accepted !== true) {
-        failure = "finish_rejected";
-        throw unavailable("store_unavailable");
-      }
-      return { ...owner, executorId, agentPrincipal: binding.agentPrincipal, userId: binding.userId,
-        deviceId: binding.deviceId, accessToken: attrs.access_token, expiresAt,
-        ...(app ? { appId: binding.appId, installationId: binding.installationId,
-          appVersionId: binding.appVersionId, linkEpoch: binding.linkEpoch } : {}) };
-    } catch {
-      // A received but uncommitted credential must not escape. Best-effort revoke;
-      // an outage retains the pending operation for operator reconciliation.
-      const fenced = await begin("revoke").then(() => true, () => false);
-      // The first finish may have failed before committing the known session.
-      // On the now-revoking row, finish records the ID without activating it.
-      const recorded = fenced && Number.isFinite(expiresAt) && expiresAt > Date.now() &&
-        (await call("matrix_executor_finish", {
-        p_owner: owner.principal, p_executor: executorId, p_operation: binding.operationId,
-        p_session: session, p_expires: new Date(expiresAt).toISOString(),
-      }).then(() => true, () => false));
-      const revoked = await mas.session("revoke", { sessionId: session }).then(() => true, () => false);
-      const terminal = revoked &&
-        (await call("matrix_executor_revoked", {
-        p_owner: owner.principal, p_executor: executorId, p_session: session,
-      }).then(() => true, () => false,
-        ));
-      note("atum_matrix_executor_compensation", { executor: executorId, reason: failure, fenced, recorded, revoked, terminal });
-      throw unavailable(failure === "app_binding_mismatch" ? "binding_invalid" : failure === "credential_invalid" ? "mas_unavailable" : "store_unavailable");
-    }
-  }
+  const { activeParticipant, activeExecutor, enroll } = matrixExecutorAuthority(mas, call, note);
   // A MAS user create whose outcome is unknown is retried through its reservation, where
   // a 409 finds the account the earlier attempt made; never a second account.
   async function reservedUser(kind: "default" | "agent" | "app", create: () => Promise<{ id: string; matrixUser: string }>) {

@@ -1,3 +1,4 @@
+import { startServiceWithHealth, serviceEvents } from './service-fixture.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
@@ -13,11 +14,10 @@ import {
   MatrixBrainIndexer,
   MatrixMemoryControl,
   PIN_PATH,
-  findFreeLoopbackPort,
   readDriveBrainPin,
   revokeMatrixOAuthClients,
 } from '../src/index.mjs';
-import { loadCliServiceConfig, runDriveBrainService, runMatrixCliCommand } from '../src/cli.mjs';
+import { loadCliServiceConfig, runMatrixCliCommand } from '../src/cli.mjs';
 import { platformKey } from '../../local-brain/src/pin.mjs';
 
 const OWNER_A = '61000000-0000-4000-8000-000000000001';
@@ -580,18 +580,14 @@ test('Wave G1 Option A: native revokeMatrixOAuthClients revokes ONLY matrix clie
 
     // 2. Verify runDriveBrainService binds native `gbrain serve --http` directly on config.port even with matrix config present.
     const { binaryPath, pinPath, logPath } = await createFakeGbrain(work);
-    const servicePort = await findFreeLoopbackPort();
-    const healthPort = await findFreeLoopbackPort();
     const abort = new AbortController();
-    const svcPromise = runDriveBrainService({
+    const { port: servicePort, healthPort, servicePromise: svcPromise } = await startServiceWithHealth({
       root: serviceRoot,
       brain: nativeBrainDir,
       driveRoot,
       driveBase: 'https://drive.atum.test/files',
       binary: binaryPath,
       databaseUrl: 'postgresql://atum:secret@127.0.0.1:5432/atum_g1_direct_serve',
-      port: servicePort,
-      healthPort,
       publicUrl: 'https://brain.atum.test',
       bootstrapTokenFile: tokenFile,
       pollIntervalMs: 60_000,
@@ -608,7 +604,7 @@ test('Wave G1 Option A: native revokeMatrixOAuthClients revokes ONLY matrix clie
         if (!ok) await new Promise(r => setTimeout(r, 50));
       }
       assert.equal(ok, true, 'service must reach /healthz 200 directly');
-      const events = (await readFile(logPath, 'utf8')).trim().split('\n').map(l => JSON.parse(l));
+      const events = await serviceEvents(logPath);
       const listenEvent = events.find(e => e.action === 'serve_http_listening');
       assert.equal(listenEvent?.port, servicePort, 'native gbrain serve must bind config.port directly with zero MCP proxy');
     } finally {

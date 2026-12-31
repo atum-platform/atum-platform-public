@@ -1,3 +1,4 @@
+import { startServiceWithHealth, serviceEvents } from './service-fixture.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { execFile, spawn } from 'node:child_process';
@@ -2136,7 +2137,6 @@ test('REQ-GBRAIN-CRON-WORK-MAGIC-01: PG17 service runs fast synchronous Work pro
 
     const bootstrapFile = join(root, 'bootstrap.token');
     await writeFile(bootstrapFile, 'k'.repeat(64) + '\n', { mode: 0o600 });
-    const healthPort = await freePort();
     const port = await freePort();
     await writeFile(failDeleteSlugFile, 'brain/work-projects/stale');
     await assert.rejects(runDriveBrainService({
@@ -2146,16 +2146,14 @@ test('REQ-GBRAIN-CRON-WORK-MAGIC-01: PG17 service runs fast synchronous Work pro
     assert.doesNotMatch(await readFile(stateFile, 'utf8'), /serve_started/);
     await rm(failDeleteSlugFile);
     const abort = new AbortController();
-    const servicePromise = runDriveBrainService({
+    const { port: boundPort, healthPort, servicePromise } = await startServiceWithHealth({
       root: serviceRoot,
       driveBase: 'https://drive.example/dav/spaces/fixture',
       binary: binaryPath,
       databaseUrl: dsn,
-      port,
       publicUrl: 'https://00000000-0000-4000-8000-000000000010.brain.example',
       bootstrapTokenFile: bootstrapFile,
       pollIntervalMs: 80,
-      healthPort,
       sources,
     }, { signal: abort.signal, pinPath: pinFile, logError: () => {} });
     try {
@@ -2168,10 +2166,10 @@ test('REQ-GBRAIN-CRON-WORK-MAGIC-01: PG17 service runs fast synchronous Work pro
         if (status !== 200) await new Promise(r => setTimeout(r, 80));
       }
       assert.equal(status, 200);
-      const events = (await readFile(stateFile, 'utf8')).trim().split('\n').map(line => JSON.parse(line));
+      const events = await serviceEvents(stateFile);
       const serveEvent = events.find(event => event.action === 'serve_started');
       assert.ok(serveEvent, 'native gbrain serve must start');
-      assert.equal(serveEvent.port, port, 'native gbrain serve must bind config.port directly with zero MCP proxy');
+      assert.equal(serveEvent.port, boundPort, 'native gbrain serve must bind config.port directly with zero MCP proxy');
       assert.doesNotMatch(await readFile(fakeSourcesFile, 'utf8'), /docs\.google\.com/, 'stale projector page deleted before serve');
     } finally {
       abort.abort();
@@ -2198,21 +2196,17 @@ test('G2-A: per-source cadence & fault isolation in runDriveBrainService keep dr
     const bootstrapFile = join(root, 'bootstrap.token');
     await writeFile(bootstrapFile, 'k'.repeat(64) + '\n', { mode: 0o600 });
 
-    const port = await freePort();
-    const healthPort = await freePort();
     const abort = new AbortController();
     const logs = [];
 
-    const servicePromise = runDriveBrainService({
+    const { healthPort, servicePromise } = await startServiceWithHealth({
       root: join(root, 'private'),
       driveBase: 'https://drive.example/dav/spaces/fixture',
       binary: binaryPath,
       databaseUrl: 'postgresql://gb_user:pw@127.0.0.1:5432/gbrain_g2a_cadence',
-      port,
       publicUrl: 'https://00000000-0000-4000-8000-000000000009.brain.example',
       bootstrapTokenFile: bootstrapFile,
       pollIntervalMs: 80,
-      healthPort,
       sources: [
         { id: 'drive-brain', roots: [{ name: 'Brain', path: driveBrainDir }], provenanceClass: 'native', cadenceMs: 80, deleteMissing: false },
         { id: 'gdrive', roots: [{ name: 'GDrive', path: gdriveDir }], provenanceClass: 'google', cadenceMs: 450, deleteMissing: true },
@@ -2256,7 +2250,7 @@ test('G2-A: per-source cadence & fault isolation in runDriveBrainService keep dr
         const res = await fetch(`http://127.0.0.1:${healthPort}/healthz`, { signal: AbortSignal.timeout(500) });
         const body = await res.json();
         const driveReceipt = JSON.parse(await readFile(join(root, 'private/sources/drive-brain/index-status.json'), 'utf8'));
-        const events = (await readFile(stateFile, 'utf8')).trim().split('\n').map(l => JSON.parse(l));
+        const events = await serviceEvents(stateFile);
         const driveImports = events.filter(e => e.action === 'import' && e.source === 'drive-brain').length;
         if (
           res.status === 200
@@ -3101,6 +3095,22 @@ test('G2-A Sol-R1-P1#4: deletion refuses mismatched source_id, rejects ambiguous
   }
 });
 
+test('a live event log exposes only complete lines and never hides corruption', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'drive-log-'));
+  const file = join(root, 'events.jsonl');
+  try {
+    await writeFile(file, '{"n":1}\n{"n":');
+    assert.deepEqual(await serviceEvents(file), [{ n: 1 }]);
+    await assert.rejects(serviceEvents(file, { finished: true }), /incomplete_service_event/);
+    await writeFile(file, '2}\n', { flag: 'a' });
+    assert.deepEqual(await serviceEvents(file), [{ n: 1 }, { n: 2 }]);
+    await writeFile(file, '{broken\n', { flag: 'a' });
+    await assert.rejects(serviceEvents(file), SyntaxError);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test('G2-A Sol-R1-P1#6: slow/stalled secondary source never blocks native Drive refresh and malformed secondary receipt never stops primary service', async () => {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'drive-brain-g2a-p1-6-')));
   try {
@@ -3121,41 +3131,35 @@ test('G2-A Sol-R1-P1#6: slow/stalled secondary source never blocks native Drive 
     await writeFile(bootstrapFile, 'p'.repeat(64) + '\n', { mode: 0o600 });
 
     const serviceRoot = join(root, 'private');
-    const port = await freePort();
-    const healthPort = await freePort();
     const abort = new AbortController();
     const logs = [];
-    let serviceExitedEarly = false;
 
-    const servicePromise = runDriveBrainService({
+    const { assertRunning, healthPort, servicePromise } = await startServiceWithHealth({
       root: serviceRoot,
       driveBase: 'https://drive.example/dav/spaces/fixture',
       binary: binaryPath,
       databaseUrl: 'postgresql://gb_user:pw@127.0.0.1:5432/gbrain_g2a_p1_6',
-      port,
       publicUrl: 'https://00000000-0000-4000-8000-000000000016.brain.example',
       bootstrapTokenFile: bootstrapFile,
       pollIntervalMs: 60,
-      healthPort,
       sources: [
         { id: 'drive-brain', roots: [{ name: 'Brain', path: driveBrainDir }], provenanceClass: 'native', cadenceMs: 60, deleteMissing: false },
         { id: 'gdrive', roots: [{ name: 'GDrive', path: gdriveDir }], provenanceClass: 'google', cadenceMs: 120, deleteMissing: true },
       ],
-    }, { signal: abort.signal, pinPath: pinFile, logError: line => logs.push(line) }).finally(() => {
-      if (!abort.signal.aborted) serviceExitedEarly = true;
-    });
+    }, { signal: abort.signal, pinPath: pinFile, logError: line => logs.push(line) });
 
     let testFailed = false;
     try {
       // (a) Primary native listener MUST become 200 healthy and refresh native edits WHILE gdrive's gated import is still in flight!
       let nativeReadyWhileGdriveInFlight = false;
       const readyDeadline = Date.now() + 10_000;
-      while (Date.now() < readyDeadline && !serviceExitedEarly) {
+      while (Date.now() < readyDeadline) {
+        assertRunning();
         try {
           const res = await fetch(`http://127.0.0.1:${healthPort}/healthz`, { signal: AbortSignal.timeout(500) });
           if (res.status === 200) {
             const body = await res.json();
-            const events = existsSync(stateFile) ? (await readFile(stateFile, 'utf8')).trim().split('\n').map(l => JSON.parse(l)) : [];
+            const events = existsSync(stateFile) ? await serviceEvents(stateFile) : [];
             const gdriveStarted = events.some(e => e.action === 'import_started' && e.source === 'gdrive');
             const gdriveFinished = events.some(e => e.action === 'import' && e.source === 'gdrive');
             if (body.ok && gdriveStarted && !gdriveFinished) {
@@ -3174,9 +3178,10 @@ test('G2-A Sol-R1-P1#6: slow/stalled secondary source never blocks native Drive 
       await writeFile(join(driveBrainDir, 'native.md'), '# Native v2 while gdrive stalled\n');
       let nativeRefreshedBeforeGdriveFinished = false;
       const refreshDeadline = Date.now() + 10_000;
-      while (Date.now() < refreshDeadline && !serviceExitedEarly) {
+      while (Date.now() < refreshDeadline) {
+        assertRunning();
         await new Promise(r => setTimeout(r, 40));
-        const events = (await readFile(stateFile, 'utf8')).trim().split('\n').map(l => JSON.parse(l));
+        const events = await serviceEvents(stateFile);
         const driveImports = events.filter(e => e.action === 'import' && e.source === 'drive-brain').length;
         const gdriveFinished = events.filter(e => e.action === 'import' && e.source === 'gdrive').length;
         if (driveImports >= 2 && gdriveFinished === 0) {
@@ -3193,8 +3198,9 @@ test('G2-A Sol-R1-P1#6: slow/stalled secondary source never blocks native Drive 
       const gdriveReceiptPath = join(serviceRoot, 'sources/gdrive/index-status.json');
       let gdriveFinishedAfterRelease = false;
       const gdriveFinishDeadline = Date.now() + 10_000;
-      while (Date.now() < gdriveFinishDeadline && !serviceExitedEarly) {
-        const events = (await readFile(stateFile, 'utf8')).trim().split('\n').map(l => JSON.parse(l));
+      while (Date.now() < gdriveFinishDeadline) {
+        assertRunning();
+        const events = await serviceEvents(stateFile);
         const hasGdriveImportEvent = events.some(e => e.action === 'import' && e.source === 'gdrive');
         let receiptCommitted = false;
         if (hasGdriveImportEvent && existsSync(gdriveReceiptPath)) {
@@ -3230,11 +3236,12 @@ test('G2-A Sol-R1-P1#6: slow/stalled secondary source never blocks native Drive 
 
       let sawIsolatedMalformedReceipt = false;
       const corruptDeadline = Date.now() + 10_000;
-      while (Date.now() < corruptDeadline && !serviceExitedEarly) {
+      while (Date.now() < corruptDeadline) {
+        assertRunning();
         await new Promise(r => setTimeout(r, 60));
         const res = await fetch(`http://127.0.0.1:${healthPort}/healthz`, { signal: AbortSignal.timeout(500) });
         const body = await res.json();
-        const events = (await readFile(stateFile, 'utf8')).trim().split('\n').map(l => JSON.parse(l));
+        const events = await serviceEvents(stateFile);
         const driveImports = events.filter(e => e.action === 'import' && e.source === 'drive-brain').length;
         if (
           res.status === 200
@@ -3246,7 +3253,7 @@ test('G2-A Sol-R1-P1#6: slow/stalled secondary source never blocks native Drive 
           break;
         }
       }
-      assert.equal(serviceExitedEarly, false, 'malformed secondary receipt MUST NOT terminate runDriveBrainService');
+      assertRunning();
       assert.equal(sawIsolatedMalformedReceipt, true, 'primary service must stay 200 & refresh while malformed secondary receipt degrades gdrive only');
     } catch (error) {
       testFailed = true;
@@ -3258,6 +3265,7 @@ test('G2-A Sol-R1-P1#6: slow/stalled secondary source never blocks native Drive 
         await servicePromise.catch(() => {});
       } else {
         await servicePromise;
+        await serviceEvents(stateFile, { finished: true });
       }
     }
   } finally {

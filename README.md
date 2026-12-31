@@ -31,20 +31,39 @@ grant must stop the action before content is sent. The rollback refuses to disca
 After the normal workspace install, build with `pnpm --filter @atum/protocol build`.
 Run `pnpm --filter @atum/protocol exec vitest run test/personal-admission.test.ts` for the
 contract vectors. Use Node 24 to check the Work binding and Stop with
-`node --experimental-strip-types --test --test-concurrency=1 apps/shell/src/lib/personal-mac-stop.test.ts apps/shell/src/lib/personal-work-host.test.ts`.
+`node --experimental-strip-types --test --test-concurrency=1 apps/shell/src/lib/personal-mac-enrollment.test.ts apps/shell/src/lib/personal-mac-stop.test.ts apps/shell/src/lib/personal-work-host.test.ts`.
 The Work fixture contains a disposable signed challenge.
 
 Migration 0685 records when publication begins. Stop can cancel an unsent
 document. Once sending begins, a worker that loses its lease must defer to
-the outbox. It cannot declare a refusal or send another copy. No account,
-credential, room, publisher or background service is provisioned by this change.
+the outbox. It cannot declare a refusal or send another copy. Migration 0686 reserves one new executor and a
+different sender for a single encrypted room. Only a trusted operator can make
+this reservation. No route, background sweep or account is enabled.
+
+The [coordinator](apps/shell/src/lib/personal-mac-enrollment.ts) needs a verified
+owner sign-in, a signed service on the same Mac, a fresh agent already joined to
+the approved room, and an independently checked receiving guard. The caller must
+supply the signed host and current-connection checks, check other login types
+and retain the executor ID before it starts. Revalidate them after waits. A
+device name cannot establish ownership. Keep the first successful initializer
+in memory for the [bridge](packages/matrix-bridge/README.md#integration-contract).
+Before renewal, verify the signed-in owner and a fresh signed report from the
+Mac holding the current lease. Rotate the credential for the same session and
+device without requesting a second initializer. A document being sent can leave the
+registered sender's own short session on the agent account. Renewal ignores
+that session and stops on any other device. Stop intake locally before withdrawing.
+
+The publisher reserves its session under its own outbox claim. It must verify
+both the session and the actual device before sending. If a session might exist
+but creation was never confirmed, leave the reservation in place. Reconcile
+against the issuer before any new attempt. Never clear it on a timeout.
 
 With PostgreSQL 17 and pgTAP installed, set `PG_BIN` to the database bin
 directory and run `bash apps/shell/test/integration/personal-mac-admission.sh`.
 Run it again with `--publication` for the outbox, Stop and lease handoff tests.
-Each invocation replays through 0685 on a new socket-only database, checks
-unused rollback and reapplication, and confirms that used receipts prevent
-rollback. Transport and model responses are simulated.
+Each invocation replays through 0686 on a new socket-only database, checks
+unused rollback and reapplication, and confirms that registrations and receipts
+prevent rollback. Transport and model responses are simulated.
 
 For optional client checks, set `D` and `M` to Desktop and Mobile checkouts at
 `642aa4a282` and `fec513eade` with matching local main branches, then run
@@ -52,8 +71,14 @@ For optional client checks, set `D` and `M` to Desktop and Mobile checkouts at
 
 Run the historical 0564, 0646, 0668 and 0675 suites on an unused disposable
 database with `bash scripts/run-model-policy-pgtap.sh <suite.sql> psql -XqAt -v ON_ERROR_STOP=1`.
-The harness unwinds 0685 before 0683 inside each affected transaction so
-0675 keeps its dependency check. Never remove used receipts to run tests.
+The harness unwinds 0686, 0685 and 0683 in that order inside each affected transaction so
+0675 keeps its dependency check. Never remove registered devices or receipts to run tests.
+For the native test runner on a source checkout, set
+`ATUM_NATIVE_PGTAP_MIGRATION_MAX=0686` and pass explicit suite filenames
+to `bash scripts/test-generic-pgtap-native.sh`.
+Before pushing a migration, run `python3 .github/verify-public-ci.py` with
+PyYAML installed. Its reviewed migration limit must match the latest
+migration included in the database checks.
 
 ### Personal Google connections
 

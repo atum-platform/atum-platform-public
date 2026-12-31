@@ -4,9 +4,11 @@ import { z } from "zod";
 import { agentHomePublicationWorker } from "./agent-home-publication-worker.ts";
 import { verifyAgentHomeSignature } from "./matrix-agent-home.ts";
 import type { MasAuthority, Rpc } from "./matrix-authority.ts";
+import { personalSessionExpiry } from "./matrix-device-session.ts";
 import {
   PERSONAL_SEND_SQL, PersonalLiveSchema, PersonalLockedSchema, personalMacAdmission, type PersonalReceiver,
 } from "./personal-mac-admission.ts";
+import { matrixJson } from "./team-space-wave2.ts";
 
 type Fetch = (input: string | URL, init?: RequestInit) => Promise<Response>;
 type Reason = "unsupported_host" | "invalid_request" | "unavailable" | "stale_authority" | "conflict"
@@ -19,7 +21,7 @@ export type PersonalPublicationDecision =
 export type PersonalPublicationGate = PersonalReceiver & {
   /** Service-role `atum` RPC, as in agent-home-publication-runtime.ts. */
   rpc: Rpc;
-  mas: Pick<MasAuthority, "session" | "userStatus">;
+  mas: Pick<MasAuthority, "introspect" | "session" | "userStatus">;
   homeserverUrl: string;
   fetch?: Fetch;
   /** atum_private.personal_mac_record(id,'publish',result,evidence) from the trusted reconciler, never service_role. */
@@ -55,24 +57,36 @@ const refused = (reason: Reason) => ({ outcome: "refused", reason }) as const;
 const stable = (row: Facts) => canonicalJson({ ...row, nowPlatform: 0, publish: "", wireSha256: null, publishedEvent: null,
   authority: { ...row.authority, leaseExpiresAtPlatform: 0 } });
 
-// Fresh locked facts. SQL raises for a stopped, expired or rebound turn.
-async function read(gate: PersonalPublicationGate, requestId: string): Promise<Facts> {
+// The registered publisher and this invocation's session, checked in SQL before the mint,
+// at the lease and immediately before the PUT. Service-role calls, never through PostgREST.
+const PUBLISHER_SQL = "select atum_private.personal_mac_publisher($1,$2,$3,$4,$5,$6) as result";
+const LEASE_SQL = "select atum_private.personal_mac_publication_lease($1,$2,$3,$4,$5,$6,$7) as result";
+const CURRENT_SQL = "select atum_private.personal_mac_publication_current($1,$2,$3,$4,$5,$6) as result";
+
+// One short transaction on the receiver's connection, closed before any network I/O.
+async function sql(gate: PersonalPublicationGate, text: string, values: unknown[], commit = false): Promise<any> {
   const client = await gate.connect();
   let discard = false;
   try {
     await client.query("begin");
     await client.query("set local statement_timeout='3s'");
-    return facts.parse((await client.query(PERSONAL_SEND_SQL, [gate.owner, requestId, null, null])).rows[0]?.result);
+    const result = (await client.query(text, values)).rows[0]?.result;
+    if (commit) await client.query("commit");
+    return result;
   } finally {
     try { await client.query("rollback"); } catch { discard = true; }
     client.release(discard);
   }
 }
+// Fresh locked facts. SQL raises for a stopped, expired or rebound turn.
+const read = async (gate: PersonalPublicationGate, requestId: string): Promise<Facts> =>
+  facts.parse(await sql(gate, PERSONAL_SEND_SQL, [gate.owner, requestId, null, null]));
 
 /**
  * Receiving side of one encrypted personal document. The Mac hands over ciphertext and two
  * signed frames. The existing outbox and publisher worker make the only send, on one
  * transaction ID, after a fresh check of the turn. An unknown outcome is never sent again.
+ * The send uses one session minted and verified in this call for the registered publisher.
  * Disabled by default. Require independent denial of direct sends from the executor device.
  */
 export async function personalMacPublication(gate: PersonalPublicationGate, raw: unknown): Promise<PersonalPublicationDecision> {
@@ -131,7 +145,10 @@ export async function personalMacPublication(gate: PersonalPublicationGate, raw:
       { p_owner: gate.owner, p_agent: agent, p_outbox: outboxId }));
 
     // The worker's RPC and fetch callbacks assign these. Keep them wide for the checks below.
-    let attempt = "none" as "none" | "lease_lost" | "withheld" | "unknown" | "rejected" | "accepted";
+    let attempt = "none" as "none" | "lease_lost" | "withheld" | "unminted" | "unknown" | "rejected" | "accepted";
+    let claim = undefined as { leaseToken: string; publisherId: string; publisherDeviceId: string } | undefined;
+    let binding = undefined as { issuer: string; masUser: string } | undefined;
+    let minted = undefined as { id: string; token: string; expiresAt: number } | undefined;
     let published = undefined as string | undefined;
     const outbox = (await state()).state;
     if ((publish === "started" && ["queued", "admitted"].includes(outbox))
@@ -140,8 +157,10 @@ export async function personalMacPublication(gate: PersonalPublicationGate, raw:
         encodeURIComponent(transactionId)}`, gate.homeserverUrl).href;
       const current = async () => {
         const now = await read(gate, id);
+        const released = await sql(gate, CURRENT_SQL, [outboxId, workerId, claim!.leaseToken, claim!.publisherId,
+          claim!.publisherDeviceId, minted!.id], true);
         const proof = PersonalLiveSchema.parse(gate.resolve(id, "publish"));
-        return gate.enabled === true && gate.peer.current() === true && now.publish === "started"
+        return released === true && minted!.expiresAt > Date.now() && gate.enabled === true && gate.peer.current() === true && now.publish === "started"
           && now.wireSha256 === publication.payloadSha256 && stable(now) === stable(before)
           && proof.owner === gate.owner && proof.requestId === id
           && proof.receivingSendFence
@@ -150,7 +169,8 @@ export async function personalMacPublication(gate: PersonalPublicationGate, raw:
       // The worker's only network effect. One exact PUT, checked against the turn just before it leaves.
       const send: Fetch = async (input, init) => {
         const exact = attempt === "none" && String(input) === url && init?.method === "PUT"
-          && typeof init.body === "string" && sha(init.body) === publication.payloadSha256;
+          && typeof init.body === "string" && sha(init.body) === publication.payloadSha256
+          && new Headers(init.headers).get("authorization") === `Bearer ${minted?.token}`;
         attempt = "withheld";
         if (!exact || !await current().catch(() => false)) return new Response(null, { status: 403 });
         attempt = "unknown";
@@ -169,17 +189,67 @@ export async function personalMacPublication(gate: PersonalPublicationGate, raw:
         return new Response(body, { status: 200, headers: { "content-type": "application/json" } });
       };
       const workerId = "personal:" + randomUUID();
+      // MAS introspection and Synapse must both name the pinned actor and the publisher device.
+      const verified = async () => {
+        const token = await gate.mas.introspect(minted!.token);
+        const device = claim!.publisherDeviceId;
+        try {
+          minted!.expiresAt = personalSessionExpiry(token, binding!.issuer, binding!.masUser, device, minted!.expiresAt);
+        } catch { return false; }
+        const who = await matrixJson((gate.fetch ?? fetch) as typeof fetch, new URL(gate.homeserverUrl).origin,
+          "/_matrix/client/v3/account/whoami", minted!.token) as { user_id?: unknown; device_id?: unknown; is_guest?: unknown } | null;
+        return who?.user_id === approval.agentUserId && who.device_id === device && who.is_guest !== true;
+      };
+      const mas: PersonalPublicationGate["mas"] = {
+        introspect: token => gate.mas.introspect(token),
+        userStatus: input => gate.mas.userStatus(input),
+        session: async (action, input) => {
+          // A session this call did not mint is left for reconciliation: no revoke, no second mint.
+          if (action !== "create") {
+            if (action !== "revoke" || !minted || input?.sessionId !== minted.id) throw Error("personal_session");
+            return gate.mas.session(action, input);
+          }
+          if (attempt !== "none" || minted || !claim || input?.executorId !== claim.publisherId
+            || input.deviceId !== claim.publisherDeviceId || await sql(gate, PUBLISHER_SQL,
+              [gate.owner, id, claim.publisherId, claim.publisherDeviceId, workerId, claim.leaseToken], true) !== true) {
+            attempt = "withheld";
+            throw Error("personal_session");
+          }
+          // Until its ID is recorded the session may exist unseen in MAS. This turn never mints again.
+          attempt = "unminted";
+          const provider: any = await gate.mas.session(action, input);
+          if (typeof provider?.data?.id !== "string") throw Error("personal_session");
+          minted = { id: provider.data.id, token: provider.data.attributes?.access_token,
+            expiresAt: Date.parse(provider.data.attributes?.expires_at) };
+          return provider;
+        },
+      };
       const rpc: Rpc = async (name, args, options) => {
-        // The worker would retry an unanswered PUT. Park it as effect-unknown instead.
-        if (name === "agent_home_publication_fail" && attempt === "unknown") {
-          return gate.rpc(name, { ...args, p_disposition: "uncertain" }, options);
+        // The worker would retry. Park an unanswered PUT as effect-unknown and close a withheld turn.
+        if (name === "agent_home_publication_fail" && ["unknown", "withheld", "unminted"].includes(attempt)) {
+          return gate.rpc(name, { ...args, p_disposition: attempt === "unknown" ? "uncertain" : "permanent" }, options);
+        }
+        if (name === "agent_home_publication_lease") {
+          if (!claim || !binding || typeof minted?.token !== "string" || !await verified()) {
+            attempt = "withheld";
+            await gate.rpc("agent_home_publication_fail", { p_outbox: outboxId, p_worker: workerId, p_lease: args.p_lease,
+              p_disposition: "permanent" });
+            return { outcome: "refused", reason: "stale_authority" };
+          }
+          const leased = await sql(gate, LEASE_SQL, [outboxId, workerId, claim.leaseToken, args.p_lease_seconds,
+            claim.publisherId, claim.publisherDeviceId, minted.id], true);
+          // A successor may already be sending. Only the outbox can settle a lost claim.
+          if (leased?.outcome === "refused" && leased.reason === "stale_authority") attempt = "lease_lost";
+          return leased;
         }
         const result = await gate.rpc(name, args, options);
-        // A successor may already be sending. Only the outbox can settle a lost claim.
-        if (name === "agent_home_publication_lease" && result?.outcome === "refused"
-          && result.reason === "stale_authority") attempt = "lease_lost";
+        if (name === "agent_home_publication_publisher_binding") binding = result;
+        if (name === "agent_home_publication_publisher_session" && result === true && attempt === "unminted") attempt = "none";
         const row = name === "agent_home_publication_claim_one" ? result?.rows?.[0] : undefined;
-        if (row?.state !== "sending") return result;
+        if (row?.state !== "sending") {
+          claim = row ?? claim;
+          return result;
+        }
         // An earlier lease on this row lapsed with no recorded outcome. Its PUT may have reached
         // Synapse, so the worker never sees the row again.
         attempt = "unknown";
@@ -188,16 +258,19 @@ export async function personalMacPublication(gate: PersonalPublicationGate, raw:
         return { rows: [] };
       };
       await agentHomePublicationWorker({
-        rpc, mas: gate.mas, homeserverUrl: gate.homeserverUrl, fetch: send, workerId,
+        rpc, mas, homeserverUrl: gate.homeserverUrl, fetch: send, workerId,
         targetOutboxId: outboxId, claimLimit: 1, receiptsSweep: false,
       })().catch(() => undefined);
       if (attempt === "unknown") {
         if (publish === "started") await gate.record(id, "unknown", null);
         return refused("uncertain");
       }
-      if (attempt === "withheld" || attempt === "rejected") {
+      if (attempt === "withheld" || attempt === "unminted" || attempt === "rejected") {
+        // A stale claimant cannot settle a successor's outbox. Refusal must
+        // have committed under this lease before it can close the receipt.
+        if ((await state()).state !== "refused") return { outcome: "pending" };
         await gate.record(id, attempt === "rejected" ? "failed_no_effect" : "refused", null);
-        return refused(attempt === "rejected" ? "no_effect" : "stale_authority");
+        return refused(attempt === "withheld" ? "stale_authority" : "no_effect");
       }
     }
     if (publish === "refused" || publish === "failed_no_effect") return refused("no_effect");
