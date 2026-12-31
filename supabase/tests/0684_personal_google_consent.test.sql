@@ -29,13 +29,31 @@ select ok(not has_table_privilege('authenticated','atum_private.google_oauth_ope
  and not has_table_privilege('service_role','atum_private.google_connections','SELECT')
  and not has_function_privilege('anon','atum.google_connection_begin(uuid,jsonb)','EXECUTE')
  and not has_function_privilege('authenticated','atum.google_connection_callback_finish(uuid,jsonb)','EXECUTE')
+ and not has_function_privilege('service_role','atum_private.google_legacy_begin_snapshot()','EXECUTE')
+ and not has_function_privilege('authenticated','atum_private.google_legacy_begin_snapshot()','EXECUTE')
+ and not has_function_privilege('anon','atum_private.google_legacy_begin_snapshot()','EXECUTE')
  and not has_function_privilege('service_role','atum_private.google_personal_scopes(text[])','EXECUTE'),
  'no new client or service access to custody');
 select is(pg_temp.status()->>'revision','0','no connection yet');
+-- A legacy /1 begin waiting behind the upgrade resumes with the old
+-- column list. It needs the same baseline as a newly compiled /1 begin.
+create function pg_temp.queued_begin(n int) returns boolean language sql as $$
+ insert into atum_private.google_oauth_operations(
+   operation,owner,request_id,request_hash,return_to,state_hash,
+   verifier_ciphertext,key_version,state,expires_at)
+ values(md5('op'||n)::uuid,pg_temp.person(),md5('request'||n)::uuid,repeat('a',64),
+   'desktop',repeat(md5('state'||n),2),pg_temp.sealed('v'),1,'pending',clock_timestamp()+interval '5 minutes')
+ returning base_revision=0 and base_state='disconnected' and requested_scopes is null $$;
+select ok(pg_temp.queued_begin(91),'queued legacy begin captures the original connection');
+select is(pg_temp.take(91)->>'state','exchange','queued link can reach consent');
+select is(atum.google_connection_callback_finish(md5('op91')::uuid,jsonb_build_object(
+ 'profile','atum.google-connection/1','state','refused','reason','provider_refused'))->>'reason',
+ 'provider_refused','finish honors the provider response instead of rejecting a missing snapshot');
 select throws_ok($$select pg_temp.offer(1,0,'{}')$$,'P0001','matrix_invalid','no identity-only consent');
 select throws_ok($$select pg_temp.offer(1,0,'{other}')$$,'P0001','matrix_invalid','deny unknown service');
 select throws_ok($$select pg_temp.offer(1,0,'{gmail,gmail}')$$,'P0001','matrix_invalid','deny duplicate scopes');
 select is(pg_temp.offer(1,0,'{gmail,drive}')->>'state','pending','begin a personal connection');
+select throws_ok($$select pg_temp.queued_begin(92)$$,'PT409','matrix_conflict','queued legacy begin cannot supersede personal consent');
 select is(pg_temp.offer(1,0,'{gmail,drive}')->>'operationId',md5('op1')::uuid::text,'exact retries reuse the operation');
 select throws_ok($$select pg_temp.offer(1,0,'{gmail}')$$,'PT409','matrix_conflict','same request cannot change services');
 select is(pg_temp.take(1)->'requestedScopes',to_jsonb(pg_temp.scopes('{gmail,drive}')),'server remembers selection');
@@ -44,6 +62,7 @@ select throws_ok($$select pg_temp.complete(1,'{gmail}',null)$$,'P0001','matrix_i
 select is(pg_temp.complete(1,'{gmail}')->>'state','connected','accept fewer than requested');
 select is(pg_temp.take(1)->>'profile','atum.google-connection/3','terminal replay retains profile');
 select is(pg_temp.status()->'scopes',to_jsonb(pg_temp.scopes('{gmail}')),'status only reports actual scopes');
+select throws_ok($$select pg_temp.queued_begin(93)$$,'PT409','matrix_conflict','queued legacy begin cannot replace limited access');
 select is(pg_temp.status()->>'profile','atum.google-connection/3','limited status never wears /1');
 select is((select c->>'status' from jsonb_array_elements(atum.account_connections(pg_temp.person())->'connections') c
  where c->>'id'='google'),'needs_attention','legacy account registry never claims full access');
