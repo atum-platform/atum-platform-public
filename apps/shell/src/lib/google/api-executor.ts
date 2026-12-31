@@ -48,6 +48,7 @@ const MAX_CALENDAR_HISTORY_RESULTS = 250
 const MAX_CALENDAR_AGGREGATE = 500
 const MAX_CALENDARS = 25
 const MAX_DRIVE_RESULTS = 20
+const MAX_DRIVE_INCREMENTAL_PAGES = 5
 const DEFAULT_READ_CONCURRENCY = 5
 const DEFAULT_MAX_READ_RETRIES = 2
 const DEFAULT_RETRY_BASE_DELAY_MS = 250
@@ -63,13 +64,17 @@ const EXPORT_TYPES: Record<string, string> = {
 
 const MODIFIED_AFTER = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2}))?$/
 const CALENDAR_DATE = /^(\d{4})-(\d{2})-(\d{2})(?:T|$)/
-/** The request grammar's opaque cursor bound, applied again to what Gmail hands back. */
-function pageToken(value: unknown): value is string {
-  return typeof value === 'string' && value.length >= 1 && value.length <= 512 &&
+/** Opaque provider values must survive a round trip through the request grammar. */
+function opaqueValue(value: unknown, max: number): value is string {
+  return typeof value === 'string' && value.length >= 1 && value.length <= max &&
     [...value].every(character => {
       const code = character.codePointAt(0)!
       return code >= 0x20 && code !== 0x7f
     })
+}
+
+function pageToken(value: unknown): value is string {
+  return opaqueValue(value, 512)
 }
 
 /** A real calendar day: Date.parse would otherwise normalize 2026-02-31 into March. */
@@ -812,24 +817,70 @@ export class GoogleApiExecutor implements GoogleToolExecutor {
       ...(request.query ? [`fullText contains '${request.query.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`] : []),
       ...(after ? [`modifiedTime > '${after}'`] : [])
     ].join(' and ')
-    const query = new URLSearchParams({
-      q, pageSize: String(MAX_DRIVE_RESULTS),
-      orderBy: request.sort === 'viewed' ? 'viewedByMeTime desc' : 'modifiedTime desc',
-      fields: 'files(id,name,mimeType,modifiedTime,viewedByMeTime,size)'
-    })
-    const value = await this.json(input, `${DRIVE}/files?${query}`)
-    return {
-      files: (Array.isArray(value.files) ? value.files : []).flatMap(file => {
-        if (!file || typeof file !== 'object' || Array.isArray(file)) return []
+    const orderBy = request.sort === 'viewed' ? 'viewedByMeTime desc' : 'modifiedTime desc'
+    const incremental = Boolean(after) && !request.query && request.sort !== 'viewed'
+    const maxPages = incremental ? MAX_DRIVE_INCREMENTAL_PAGES : 1
+    const files: Array<Record<string, unknown>> = []
+    const seenTokens = new Set<string>()
+    let cursorToken: string | undefined
+    let truncated = false
+
+    for (let page = 0; page < maxPages; page += 1) {
+      // A stale, dense search would otherwise replay the newest rows forever.
+      // Reserve the last read for a separate oldest-first page. Never continue a
+      // descending page token in another order or claim the middle was covered.
+      const oldest = incremental && !request.sort && page === MAX_DRIVE_INCREMENTAL_PAGES - 1 &&
+        this.now().getTime() - Date.parse(after) > 3_600_000
+      const query = new URLSearchParams({
+        q, pageSize: String(MAX_DRIVE_RESULTS), orderBy: oldest ? 'modifiedTime' : orderBy,
+        fields: 'nextPageToken,incompleteSearch,files(id,name,mimeType,modifiedTime,viewedByMeTime,size)',
+        ...(cursorToken && !oldest ? { pageToken: cursorToken } : {})
+      })
+      const value = await this.json(input, `${DRIVE}/files?${query}`)
+      if ('error' in value || !Array.isArray(value.files) || value.files.length > MAX_DRIVE_RESULTS) {
+        throw new GoogleApiError('response_invalid')
+      }
+      if (value.incompleteSearch !== undefined && typeof value.incompleteSearch !== 'boolean') {
+        throw new GoogleApiError('response_invalid')
+      }
+      const next = value.nextPageToken
+      if (next !== undefined && (!pageToken(next) || (!oldest && seenTokens.has(next)))) {
+        throw new GoogleApiError('response_invalid')
+      }
+      const rows = value.files.map(file => {
+        if (!file || typeof file !== 'object' || Array.isArray(file)) throw new GoogleApiError('response_invalid')
         const row = file as JsonRecord
-        const id = cleanText(row.id, 200)
-        if (!id) return []
-        return [{ sourceId: GOOGLE_DRIVE_SOURCE, fileId: id, name: cleanText(row.name, 500),
+        const id = row.id
+        if ('error' in row || !opaqueValue(id, 200) || !id.trim()) throw new GoogleApiError('response_invalid')
+        // Incremental readers use the version timestamp to distinguish edits.
+        if (incremental && value.incompleteSearch === false &&
+            (typeof row.modifiedTime !== 'string' || row.modifiedTime.length > 64 ||
+             !row.modifiedTime.includes('T') || !realCalendarDay(row.modifiedTime) ||
+             !Number.isFinite(Date.parse(row.modifiedTime)))) throw new GoogleApiError('response_invalid')
+        return {
+          sourceId: GOOGLE_DRIVE_SOURCE, fileId: id, name: cleanText(row.name, 500),
           mimeType: cleanText(row.mimeType, 200), modifiedAt: cleanText(row.modifiedTime, 64),
           ...(row.viewedByMeTime ? { viewedAt: cleanText(row.viewedByMeTime, 64) } : {}),
-          ...(row.size !== undefined ? { size: Number(row.size) } : {}) }]
+          ...(row.size !== undefined ? { size: Number(row.size) } : {})
+        }
       })
+      if (oldest) {
+        return { files, truncated: true, ...(value.incompleteSearch === false ? { oldestFiles: rows } : {}) }
+      }
+      files.push(...rows)
+      if (value.incompleteSearch !== false) {
+        truncated = true
+        break
+      }
+      if (!next) break
+      seenTokens.add(next)
+      if (page + 1 >= maxPages) {
+        truncated = true
+        break
+      }
+      cursorToken = next
     }
+    return { files, truncated }
   }
 
   private async readFile(input: GoogleToolExecution,
