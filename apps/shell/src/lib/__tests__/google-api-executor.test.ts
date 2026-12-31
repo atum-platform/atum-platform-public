@@ -968,8 +968,9 @@ describe('bounded Drive search pagination and coverage proof', () => {
 
   it('proves coverage across bounded incremental pages without exposing nextPageToken', async () => {
     const urls: URL[] = []
+    const longToken = 'drive+' + 'A/B=C?'.repeat(90)
     const pages = [
-      { files: Array.from({ length: 20 }, (_, i) => driveFile(`f-${i}`)), nextPageToken: 'p2', incompleteSearch: false },
+      { files: Array.from({ length: 20 }, (_, i) => driveFile(`f-${i}`)), nextPageToken: longToken, incompleteSearch: false },
       { files: [], nextPageToken: 'p3', incompleteSearch: false },
       { files: [driveFile('f-20'), driveFile('f-21')], incompleteSearch: false },
     ]
@@ -987,11 +988,12 @@ describe('bounded Drive search pagination and coverage proof', () => {
       'nextPageToken,incompleteSearch,files(id,name,mimeType,modifiedTime,viewedByMeTime,size)'
     )
     expect(urls[0]!.searchParams.get('pageToken')).toBeNull()
-    expect(urls[1]!.searchParams.get('pageToken')).toBe('p2')
+    expect(urls[1]!.searchParams.get('pageToken')).toBe(longToken)
     expect(urls[2]!.searchParams.get('pageToken')).toBe('p3')
     expect(result.truncated).toBe(false)
     expect(result.files).toHaveLength(22)
     expect(result).not.toHaveProperty('nextPageToken')
+    expect(JSON.stringify(result)).not.toContain(longToken)
   })
 
   it('marks dense, incomplete, omitted-flag, and paged manual searches truncated without extra calls', async () => {
@@ -1030,7 +1032,9 @@ describe('bounded Drive search pagination and coverage proof', () => {
       expect(res.truncated).toBe(true)
     }
 
-    // 3. Manual queries (query, sort: viewed, or no modifiedAfter) stay single-page.
+    // 3. Manual queries (query, sort: viewed, or no modifiedAfter) stay single-page,
+    // including when Drive returns an opaque nextPageToken longer than 512 chars.
+    const longToken = 'drive+' + 'A/B=C?'.repeat(90)
     for (const req of [
       { action: 'search_drive', query: 'budget', modifiedAfter: '2026-12-31T03:00:00.000Z' } as const,
       { action: 'search_drive', sort: 'viewed', modifiedAfter: '2026-12-31T03:00:00.000Z' } as const,
@@ -1039,11 +1043,12 @@ describe('bounded Drive search pagination and coverage proof', () => {
       let seen = 0
       const exec = new GoogleApiExecutor({ fetchImpl: (async () => {
         seen += 1
-        return response({ files: [driveFile('m-1')], nextPageToken: 'p2', incompleteSearch: false })
+        return response({ files: [driveFile('m-1')], nextPageToken: longToken, incompleteSearch: false })
       }) as typeof fetch })
       const res = await exec.execute(execution(req)) as any
       expect(seen).toBe(1)
       expect(res.truncated).toBe(true)
+      expect(JSON.stringify(res)).not.toContain(longToken)
     }
   })
 
@@ -1093,7 +1098,9 @@ describe('bounded Drive search pagination and coverage proof', () => {
       { files: ['a', 'b'].map(suffix => ({ ...driveFile('same'), id: 'x'.repeat(200) + suffix })), incompleteSearch: false },
       { files: [], incompleteSearch: 'false' },
       { files: [], incompleteSearch: false, nextPageToken: '' },
+      { files: [], incompleteSearch: false, nextPageToken: 123 },
       { files: [], incompleteSearch: false, nextPageToken: 'bad\ntok' },
+      { files: [], incompleteSearch: false, nextPageToken: 'bad\x7ftok' },
     ]
     for (const body of badSingle) {
       const exec = new GoogleApiExecutor({ fetchImpl: (async () => response(body)) as typeof fetch })
@@ -1102,16 +1109,18 @@ describe('bounded Drive search pagination and coverage proof', () => {
       }))).rejects.toThrow('response_invalid')
     }
 
-    // Repeating nextPageToken loop is rejected on page 2.
-    let loopCalls = 0
-    const looping = new GoogleApiExecutor({ fetchImpl: (async () => {
-      loopCalls += 1
-      return response({ files: [driveFile(`l-${loopCalls}`)], nextPageToken: 'same', incompleteSearch: false })
-    }) as typeof fetch })
-    await expect(looping.execute(execution({
-      action: 'search_drive', modifiedAfter: '2026-12-31T03:00:00.000Z',
-    }))).rejects.toThrow('response_invalid')
-    expect(loopCalls).toBe(2)
+    // Repeating nextPageToken loop is rejected on page 2 (including >512 opaque Drive tokens).
+    for (const repeated of ['same', 'drive+' + 'A/B=C?'.repeat(90)]) {
+      let loopCalls = 0
+      const looping = new GoogleApiExecutor({ fetchImpl: (async () => {
+        loopCalls += 1
+        return response({ files: [driveFile(`l-${loopCalls}`)], nextPageToken: repeated, incompleteSearch: false })
+      }) as typeof fetch })
+      await expect(looping.execute(execution({
+        action: 'search_drive', modifiedAfter: '2026-12-31T03:00:00.000Z',
+      }))).rejects.toThrow('response_invalid')
+      expect(loopCalls).toBe(2)
+    }
 
     // Mid-pagination 403 denied fails cleanly instead of returning page 1.
     let page = 0

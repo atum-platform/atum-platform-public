@@ -77,6 +77,21 @@ function pageToken(value: unknown): value is string {
   return opaqueValue(value, 512)
 }
 
+/**
+ * Drive `nextPageToken` is an opaque server-to-server cursor already bounded by
+ * MAX_GOOGLE_RESPONSE_BYTES and encoded via URLSearchParams, so do not impose
+ * Gmail's 512-char request-grammar limit. Reject empty, non-string, or ASCII
+ * control characters without copying the token into an array.
+ */
+function drivePageToken(value: unknown): value is string {
+  if (typeof value !== 'string' || value.length === 0) return false
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i)
+    if (code < 0x20 || code === 0x7f) return false
+  }
+  return true
+}
+
 /** A real calendar day: Date.parse would otherwise normalize 2026-02-31 into March. */
 function realCalendarDay(value: string): boolean {
   const match = CALENDAR_DATE.exec(value)
@@ -844,7 +859,7 @@ export class GoogleApiExecutor implements GoogleToolExecutor {
         throw new GoogleApiError('response_invalid')
       }
       const next = value.nextPageToken
-      if (next !== undefined && (!pageToken(next) || (!oldest && seenTokens.has(next)))) {
+      if (next !== undefined && (!drivePageToken(next) || (!oldest && seenTokens.has(next)))) {
         throw new GoogleApiError('response_invalid')
       }
       const rows = value.files.map(file => {
@@ -873,11 +888,11 @@ export class GoogleApiExecutor implements GoogleToolExecutor {
         break
       }
       if (!next) break
-      seenTokens.add(next)
       if (page + 1 >= maxPages) {
         truncated = true
         break
       }
+      seenTokens.add(next)
       cursorToken = next
     }
     return { files, truncated }
