@@ -960,3 +960,204 @@ it('does not turn a secondary reauthorization failure or malformed primary into 
       .rejects.toThrow(malformed ? 'response_invalid' : 'binding_changed')
   }
 })
+
+describe('bounded Drive search pagination and coverage proof', () => {
+  const driveFile = (id: string) => ({
+    id, name: `Doc ${id}`, mimeType: 'text/plain', modifiedTime: '2026-12-31T04:00:00.000Z',
+  })
+
+  it('proves coverage across bounded incremental pages without exposing nextPageToken', async () => {
+    const urls: URL[] = []
+    const pages = [
+      { files: Array.from({ length: 20 }, (_, i) => driveFile(`f-${i}`)), nextPageToken: 'p2', incompleteSearch: false },
+      { files: [], nextPageToken: 'p3', incompleteSearch: false },
+      { files: [driveFile('f-20'), driveFile('f-21')], incompleteSearch: false },
+    ]
+    const executor = new GoogleApiExecutor({ fetchImpl: (async url => {
+      urls.push(new URL(String(url)))
+      return response(pages[urls.length - 1])
+    }) as typeof fetch })
+
+    const result = await executor.execute(execution({
+      action: 'search_drive', modifiedAfter: '2026-12-31T03:00:00.000Z',
+    })) as any
+
+    expect(urls).toHaveLength(3)
+    expect(urls[0]!.searchParams.get('fields')).toBe(
+      'nextPageToken,incompleteSearch,files(id,name,mimeType,modifiedTime,viewedByMeTime,size)'
+    )
+    expect(urls[0]!.searchParams.get('pageToken')).toBeNull()
+    expect(urls[1]!.searchParams.get('pageToken')).toBe('p2')
+    expect(urls[2]!.searchParams.get('pageToken')).toBe('p3')
+    expect(result.truncated).toBe(false)
+    expect(result.files).toHaveLength(22)
+    expect(result).not.toHaveProperty('nextPageToken')
+  })
+
+  it('marks dense, incomplete, omitted-flag, and paged manual searches truncated without extra calls', async () => {
+    // 1. Dense incremental stops at 5 pages (100 files) -> truncated: true.
+    let calls = 0
+    const dense = new GoogleApiExecutor({ now: () => new Date('2026-12-31T03:30:00Z'), fetchImpl: (async () => {
+      calls += 1
+      return response({
+        files: Array.from({ length: 20 }, (_, i) => driveFile(`p${calls}-${i}`)),
+        nextPageToken: `tok-${calls + 1}`, incompleteSearch: false,
+      })
+    }) as typeof fetch })
+    const denseResult = await dense.execute(execution({
+      action: 'search_drive', modifiedAfter: '2026-12-31T03:00:00.000Z',
+    })) as any
+    expect(calls).toBe(5)
+    expect(denseResult.files).toHaveLength(100)
+    expect(denseResult.truncated).toBe(true)
+    expect(denseResult).not.toHaveProperty('oldestFiles')
+
+    // 2. incompleteSearch: true or omitted stops immediately with truncated: true.
+    for (const incompleteSearch of [true, undefined]) {
+      let seen = 0
+      const exec = new GoogleApiExecutor({ fetchImpl: (async () => {
+        seen += 1
+        return response({
+          files: [driveFile('f-1')],
+          nextPageToken: 'p2',
+          ...(incompleteSearch === undefined ? {} : { incompleteSearch }),
+        })
+      }) as typeof fetch })
+      const res = await exec.execute(execution({
+        action: 'search_drive', modifiedAfter: '2026-12-31T03:00:00.000Z',
+      })) as any
+      expect(seen).toBe(1)
+      expect(res.truncated).toBe(true)
+    }
+
+    // 3. Manual queries (query, sort: viewed, or no modifiedAfter) stay single-page.
+    for (const req of [
+      { action: 'search_drive', query: 'budget', modifiedAfter: '2026-12-31T03:00:00.000Z' } as const,
+      { action: 'search_drive', sort: 'viewed', modifiedAfter: '2026-12-31T03:00:00.000Z' } as const,
+      { action: 'search_drive' } as const,
+    ]) {
+      let seen = 0
+      const exec = new GoogleApiExecutor({ fetchImpl: (async () => {
+        seen += 1
+        return response({ files: [driveFile('m-1')], nextPageToken: 'p2', incompleteSearch: false })
+      }) as typeof fetch })
+      const res = await exec.execute(execution(req)) as any
+      expect(seen).toBe(1)
+      expect(res.truncated).toBe(true)
+    }
+  })
+
+  it('uses a separate first page in ascending order only for stale incremental overflow', async () => {
+    for (const sort of [undefined, 'modified'] as const) {
+      for (const incompleteSearch of [false, true, undefined]) {
+        const urls: URLSearchParams[] = []
+        const api = new GoogleApiExecutor({
+          now: () => new Date('2027-01-01T03:00:00Z'),
+          fetchImpl: async url => {
+            urls.push(new URL(String(url)).searchParams)
+            return response({
+              files: [driveFile(String(urls.length))], nextPageToken: 'page-' + urls.length,
+              incompleteSearch: urls.length === 5 ? incompleteSearch : false,
+            })
+          },
+        })
+        const result = await api.execute(execution({
+          action: 'search_drive', modifiedAfter: '2026-12-31T03:00:00Z', ...(sort ? { sort } : {}),
+        })) as any
+        expect(urls).toHaveLength(5)
+        expect(urls[4]!.get('q')).toBe(urls[0]!.get('q'))
+        expect(urls[4]!.get('orderBy')).toBe(sort ? 'modifiedTime desc' : 'modifiedTime')
+        expect(urls[4]!.get('pageToken')).toBe(sort ? 'page-4' : null)
+        expect(result.truncated).toBe(true)
+        expect(result.files).toHaveLength(sort ? 5 : 4)
+        if (!sort && incompleteSearch === false) expect(result.oldestFiles[0].fileId).toBe('5')
+        else expect(result).not.toHaveProperty('oldestFiles')
+        expect(JSON.stringify(result)).not.toContain('page-')
+      }
+    }
+  })
+
+  it('rejects malformed, overfull, repeating-token, dropped-row, and denied Drive responses', async () => {
+    const badSingle = [
+      { error: 'failed', files: [] },
+      {},
+      { files: null, incompleteSearch: false },
+      { files: Array.from({ length: 21 }, (_, i) => driveFile(`over-${i}`)), incompleteSearch: false },
+      { files: [null], incompleteSearch: false },
+      { files: [{ name: 'Missing id' }], incompleteSearch: false },
+      { files: [{ id: '   ' }], incompleteSearch: false },
+      { files: [{ id: 'broken', error: 'failed' }], incompleteSearch: false },
+      { files: [{ id: 'no-version' }], incompleteSearch: false },
+      { files: [{ id: 'bad-version', modifiedTime: '2026-02-31T00:00:00Z' }], incompleteSearch: false },
+      // Clipping these IDs makes the two rows identical to the incremental reader.
+      { files: ['a', 'b'].map(suffix => ({ ...driveFile('same'), id: 'x'.repeat(200) + suffix })), incompleteSearch: false },
+      { files: [], incompleteSearch: 'false' },
+      { files: [], incompleteSearch: false, nextPageToken: '' },
+      { files: [], incompleteSearch: false, nextPageToken: 'bad\ntok' },
+    ]
+    for (const body of badSingle) {
+      const exec = new GoogleApiExecutor({ fetchImpl: (async () => response(body)) as typeof fetch })
+      await expect(exec.execute(execution({
+        action: 'search_drive', modifiedAfter: '2026-12-31T03:00:00.000Z',
+      }))).rejects.toThrow('response_invalid')
+    }
+
+    // Repeating nextPageToken loop is rejected on page 2.
+    let loopCalls = 0
+    const looping = new GoogleApiExecutor({ fetchImpl: (async () => {
+      loopCalls += 1
+      return response({ files: [driveFile(`l-${loopCalls}`)], nextPageToken: 'same', incompleteSearch: false })
+    }) as typeof fetch })
+    await expect(looping.execute(execution({
+      action: 'search_drive', modifiedAfter: '2026-12-31T03:00:00.000Z',
+    }))).rejects.toThrow('response_invalid')
+    expect(loopCalls).toBe(2)
+
+    // Mid-pagination 403 denied fails cleanly instead of returning page 1.
+    let page = 0
+    const denied = new GoogleApiExecutor({ fetchImpl: (async () => {
+      page += 1
+      if (page === 1) return response({ files: [driveFile('ok-1')], nextPageToken: 'p2', incompleteSearch: false })
+      return response({ error: 'forbidden' }, 403)
+    }) as typeof fetch })
+    await expect(denied.execute(execution({
+      action: 'search_drive', modifiedAfter: '2026-12-31T03:00:00.000Z',
+    }))).rejects.toThrow('denied')
+  })
+})
+
+describe('personal Google read permissions', () => {
+  const identity = ['openid', 'https://www.googleapis.com/auth/userinfo.email']
+  const read = (service: string) => [...identity, 'https://www.googleapis.com/auth/' + service + '.readonly']
+  it('Drive-only status and search never probe Gmail or Calendar', async () => {
+    const fetchImpl = vi.fn(async () => response({ files: [] }))
+    const executor = new GoogleApiExecutor({ fetchImpl })
+    expect(await executor.execute(withScopes({ action: 'status' }, read('drive')))).toMatchObject({
+      accounts: [{ gmail: false, send: false, calendar: false, drive: true, sources: [{ kind: 'drive' }] }]
+    })
+    expect(fetchImpl).not.toHaveBeenCalled()
+    await executor.execute(withScopes({ action: 'search_drive', query: 'budget' }, read('drive')))
+    expect(fetchImpl).toHaveBeenCalledOnce()
+  })
+  it('Calendar read lists the agenda and suppresses write access even on owner calendars', async () => {
+    const fetchImpl = vi.fn(async (url: string | URL | Request) => response({
+      items: String(url).includes('calendarList') ? [{ id: 'primary', accessRole: 'owner' }] : []
+    }))
+    const executor = new GoogleApiExecutor({ fetchImpl })
+    expect(await executor.execute(withScopes({ action: 'status' }, read('calendar')))).toMatchObject({
+      accounts: [{ gmail: false, calendar: true, drive: false, sources: [{ kind: 'calendar', writable: false }] }]
+    })
+    await executor.execute(withScopes({ action: 'agenda', when: 'today' }, read('calendar')))
+    expect(fetchImpl.mock.calls.every(([url]) => String(url).includes('/calendar/v3/'))).toBe(true)
+  })
+  it('Gmail-only cannot read Drive, see an agenda or prepare any changes', async () => {
+    const fetchImpl = vi.fn()
+    const executor = new GoogleApiExecutor({ fetchImpl })
+    for (const action of ['search_drive', 'read_file', 'agenda', 'mailbox', 'send_email',
+      'create_label', 'create_event', 'update_event', 'create_draft', 'update_draft']) {
+      await expect(executor.execute(withScopes({ action } as MatrixGoogleToolRequest, read('gmail'))))
+        .rejects.toThrow('scope_missing')
+    }
+    expect(fetchImpl).not.toHaveBeenCalled()
+  })
+})

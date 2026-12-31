@@ -1,4 +1,11 @@
 import {
+  GOOGLE_PERSONAL_PROFILE, GOOGLE_PERSONAL_SCOPES, GOOGLE_PERSONAL_SERVICES,
+  GOOGLE_PERSONAL_READ, GOOGLE_PROFILE_HEADER, GooglePersonalConnectRequestSchema,
+  GoogleLimitedStatusRecordSchema, GooglePersonalDisconnectRequestSchema, GooglePersonalScopesSchema,
+} from "@atum/protocol";
+import type { MatrixGoogleToolAction } from "./google/matrix-google-tools.ts";
+import { allowsPersonalRead } from "./google/personal-access.ts";
+import {
   createCipheriv,
   createDecipheriv,
   createHash,
@@ -110,6 +117,7 @@ interface ConnectionGrant {
   readonly ownerPrincipal: string;
   readonly revision: number;
   readonly refreshCiphertext: string;
+  readonly googleSub?: string;
   readonly keyVersion: number;
   readonly scopes: string[];
 }
@@ -333,6 +341,15 @@ function granted(value: unknown): string[] | null {
     ? [...GOOGLE_SCOPES] : null;
 }
 
+// A limited bearer may contain only selected read scopes. Never relabel
+// a wider bearer, even if its intersection with the request looks usable.
+function personalGrant(value: unknown, requested: readonly string[]): string[] | null {
+  if (typeof value !== "string") return null;
+  const parsed = GooglePersonalScopesSchema.safeParse(value.split(/\s+/u).filter(Boolean));
+  if (!parsed.success || !parsed.data.every(scope => requested.includes(scope))) return null;
+  return GOOGLE_PERSONAL_SCOPES.filter(scope => parsed.data.includes(scope));
+}
+
 // The identity Google verified for the consenting person, read from the id_token that came back on the authorization-code exchange.
 // That exchange is a direct TLS call to Google's own token endpoint, so OpenID Connect Core 3.1.3.7 lets the client accept the
 // token without checking its signature; its audience, issuer, expiry and verified email are still checked. Nothing here is
@@ -359,14 +376,26 @@ export function googleIdentity(idToken: unknown, clientId: string, nowMs: number
 }
 
 const grantKeys = ["ownerPrincipal", "revision", "refreshCiphertext", "keyVersion", "scopes"];
+// Only the two MCP prepare RPCs return a pinned subject for a limited grant.
+// Their caller must supply an allowed command. Legacy raw mints never do.
 function validGrant(value: Record<string, unknown>): value is Record<string, unknown> & ConnectionGrant {
   return uuid(value.ownerPrincipal)
     && Number.isSafeInteger(value.revision) && Number(value.revision) >= 1 && SEALED.test(String(value.refreshCiphertext))
-    && Number.isSafeInteger(value.keyVersion) && Number(value.keyVersion) >= 1 && scopes(value.scopes) !== null;
+    && Number.isSafeInteger(value.keyVersion) && Number(value.keyVersion) >= 1 && Array.isArray(value.scopes)
+    && ("googleSub" in value
+      ? typeof value.googleSub === "string" && clean(value.googleSub, 255)
+      : scopes(value.scopes) !== null);
 }
 
-function prepared(value: unknown): PreparedToken {
-  if (!object(value) || !exact(value, [...grantKeys, "agentPrincipal", "latchedAt"])
+function grantFields(value: Record<string, unknown>, action?: MatrixGoogleToolAction) {
+  if (!("googleSub" in value)) return grantKeys;
+  if (!Array.isArray(value.scopes) || !allowsPersonalRead(value.scopes, action))
+    throw new CloudAuthorityError(403, "not_eligible");
+  return [...grantKeys, "googleSub"];
+}
+
+function prepared(value: unknown, action?: MatrixGoogleToolAction): PreparedToken {
+  if (!object(value) || !exact(value, [...grantFields(value, action), "agentPrincipal", "latchedAt"])
     || !validGrant(value) || !uuid(value.agentPrincipal)
     || !Number.isSafeInteger(value.latchedAt) || Number(value.latchedAt) < 0) {
     throw new CloudAuthorityError(503, "unavailable");
@@ -374,7 +403,18 @@ function prepared(value: unknown): PreparedToken {
   return value as unknown as PreparedToken;
 }
 
-function publicInput(value: unknown, kind: "connect" | "disconnect" | "token" | "latch") {
+function publicInput(value: unknown, kind: "connect" | "disconnect" | "token" | "latch"): Record<string, unknown> {
+  if (object(value) && value.profile === GOOGLE_PERSONAL_PROFILE) {
+    if (kind === "connect") {
+      const parsed = GooglePersonalConnectRequestSchema.safeParse(value);
+      if (!parsed.success) throw new CloudAuthorityError(400, "invalid");
+      const { services, ...input } = parsed.data;
+      return { ...input, requestedScopes: [...GOOGLE_PERSONAL_SCOPES.slice(0, 2),
+        ...GOOGLE_PERSONAL_SERVICES.filter(service => services.includes(service)).map(service => GOOGLE_PERSONAL_READ[service])] };
+    }
+    if (kind === "disconnect" && GooglePersonalDisconnectRequestSchema.safeParse(value).success) return value;
+    throw new CloudAuthorityError(400, "invalid");
+  }
   if (!object(value) || value.profile !== GOOGLE_CONNECTION_PROFILE || !uuid(value.requestId)) {
     throw new CloudAuthorityError(400, "invalid");
   }
@@ -423,7 +463,7 @@ function status(value: unknown): Record<string, unknown> {
 }
 
 function callbackResult(value: unknown): Record<string, unknown> {
-  if (!object(value) || value.profile !== GOOGLE_CONNECTION_PROFILE || !uuid(value.operationId)
+  if (!object(value) || (value.profile !== GOOGLE_CONNECTION_PROFILE && value.profile !== GOOGLE_PERSONAL_PROFILE) || !uuid(value.operationId)
     || (value.state === "connected" && !exact(value, ["profile", "state", "operationId"]))
     || (value.state === "refused" && (!exact(value, ["profile", "state", "operationId", "reason"])
       || !["invalid", "expired", "provider_refused", "provider_unavailable", "google_account_mismatch"].includes(String(value.reason))))
@@ -451,6 +491,13 @@ const CALLBACK_COPY = Object.freeze({
     en: ["Could not connect", "Ask for a new connect link and try again."] },
 });
 
+const PERSONAL_CALLBACK_COPY = {
+  connected: { vi: ["Đã kết nối Google", "Atum đã có quyền dùng các dịch vụ Google bạn cho phép. Bạn có thể đóng trang này."],
+    en: ["Google is connected", "Atum can now use the Google services you allowed. You can close this tab."] },
+  provider_refused: { vi: ["Google chưa cấp quyền", "Chưa có dịch vụ Google nào được kết nối. Bạn có thể đóng trang này và thử lại trong Atum."],
+    en: ["Google did not grant access", "No Google services were connected. You can close this tab and try again in Atum."] },
+} as const;
+
 export function wantsHtml(request: Request): boolean {
   return (request.headers.get("accept") ?? "").toLowerCase().includes("text/html");
 }
@@ -469,7 +516,8 @@ export async function googleCallbackPage(result: Response, returnTo?: GoogleCall
   const safeReturnTo: GoogleCallbackReturnTo | undefined =
     candidateReturnTo === "desktop" || candidateReturnTo === "mobile" ? candidateReturnTo : undefined;
   const deepLink = safeReturnTo ? CALLBACK_RETURN_TARGETS[safeReturnTo] : undefined;
-  const [vi, en] = [CALLBACK_COPY[key].vi, CALLBACK_COPY[key].en];
+  const { vi, en } = record.profile === GOOGLE_PERSONAL_PROFILE && (key === "connected" || key === "provider_refused")
+    ? PERSONAL_CALLBACK_COPY[key] : CALLBACK_COPY[key];
   const ok = key === "connected";
   const cta = deepLink
     ? `<p class="cta"><a href="${deepLink}">Mở Atum · Open Atum</a></p>`
@@ -501,7 +549,11 @@ export async function revokeGoogleRefreshCredential(
     const revoked = await fetchImpl(REVOKE, { method: "POST", redirect: "error", cache: "no-store",
       headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
       body: new URLSearchParams({ token: refresh }), signal: AbortSignal.timeout(15_000) });
-    return revoked.ok ? "confirmed" : "unknown";
+    if (revoked.ok) return "confirmed";
+    // Google answers 400 invalid_token for a credential it already expired or
+    // revoked. Nothing is left to revoke, and since 0684 an unconfirmed
+    // revocation blocks every reconnect, so this must not stay unknown.
+    return revoked.status === 400 && (await tryJson(revoked))?.error === "invalid_token" ? "confirmed" : "unknown";
   } catch { return "unknown"; }
 }
 
@@ -522,8 +574,22 @@ export function googleConnectionAuthority(rpc: Rpc, deps: GoogleDeps = {}) {
     return result;
   };
 
-  const finishCallback = async (operationId: string, body: Record<string, unknown>) =>
-    callbackResult(await rpc("google_connection_callback_finish", { p_operation: operationId, p_input: body }));
+  const readOnlyConnectEnabled = () => {
+    const current = env();
+    if (current.ATUM_MATRIX_GOOGLE_PERSONAL_ENABLED !== "true") return false;
+    // A configuration error closes new offers without hiding existing custody.
+    try { return configuration(current) !== null; }
+    catch (error) {
+      if (error instanceof CloudAuthorityError) return false;
+      throw error;
+    }
+  };
+
+  const finishCallback = async (operationId: string, body: Record<string, unknown>) => {
+    const result = callbackResult(await rpc("google_connection_callback_finish", { p_operation: operationId, p_input: body }));
+    if (result.profile !== body.profile || result.operationId !== operationId) throw new CloudAuthorityError(503, "unavailable");
+    return result;
+  };
 
   const executeTokenRefresh = async (grant: ConnectionGrant, cfg: GoogleConfiguration): Promise<CachedGoogleAccessToken> => {
     let refresh: string;
@@ -584,7 +650,19 @@ export function googleConnectionAuthority(rpc: Rpc, deps: GoogleDeps = {}) {
     catch { throw new CloudAuthorityError(503, "provider_unavailable"); }
 
     const ttl = Number(body.expires_in);
-    const returnedScopes = body.scope === undefined ? [...GOOGLE_SCOPES] : granted(body.scope);
+    const returnedScopes = grant.googleSub ? personalGrant(body.scope, grant.scopes)
+      : body.scope === undefined ? [...GOOGLE_SCOPES] : granted(body.scope);
+    if (grant.googleSub && (returnedScopes?.length !== grant.scopes.length
+      || (body.id_token !== undefined && googleIdentity(body.id_token, cfg.clientId, now())?.sub !== grant.googleSub))) {
+      // Scope drift, missing scope evidence or an identity change invalidates
+      // the whole revision. A rotated bearer cannot revive a parked grant.
+      const parked = await rpc("google_connection_token_failed_if_current", {
+        p_owner: grant.ownerPrincipal, p_revision: grant.revision, p_expected_refresh_ciphertext: grant.refreshCiphertext,
+      });
+      if (parked !== true) throw new CloudAuthorityError(503, "provider_unavailable");
+      evictOwnerCache(tokenCache, grant.ownerPrincipal, grant.revision, inFlightRefreshes);
+      throw new InvalidGrantParkedError();
+    }
     const rotatedRefreshToken = body.refresh_token;
     if (typeof body.access_token !== "string" || !ACCESS_TOKEN.test(body.access_token)
       || body.access_token === refresh || body.access_token === rotatedRefreshToken
@@ -628,7 +706,7 @@ export function googleConnectionAuthority(rpc: Rpc, deps: GoogleDeps = {}) {
       accessToken: body.access_token,
       expiresAt,
       reusableUntil,
-      scopes: [...GOOGLE_SCOPES],
+      scopes: returnedScopes,
       keyVersion: grant.keyVersion,
       clientId: cfg.clientId,
     };
@@ -645,7 +723,8 @@ export function googleConnectionAuthority(rpc: Rpc, deps: GoogleDeps = {}) {
     const key = cacheKeyFor(grant.ownerPrincipal, grant.revision);
     const cached = tokenCache.get(key);
     if (cached !== undefined) {
-      if (cached.clientId === cfg.clientId && cached.keyVersion === grant.keyVersion && now() < cached.reusableUntil) {
+      if (cached.scopes.length === grant.scopes.length && grant.scopes.every(scope => cached.scopes.includes(scope))
+        && cached.clientId === cfg.clientId && cached.keyVersion === grant.keyVersion && now() < cached.reusableUntil) {
         confirming.set(cached, (confirming.get(cached) ?? 0) + 1);
         try {
           if (await confirm() !== true) {
@@ -668,7 +747,8 @@ export function googleConnectionAuthority(rpc: Rpc, deps: GoogleDeps = {}) {
     // Single-flight coalescing per (owner, revision, keyVersion, clientId) so concurrent requests on an
     // expiring/evicted token share ONE OAuth refresh call and never race refresh-token rotation CAS.
     // Every coalesced caller still runs its own `confirm()` before receiving the minted access token.
-    const flightKey = flightKeyFor(grant.ownerPrincipal, grant.revision, grant.keyVersion, cfg.clientId);
+    const flightKey = flightKeyFor(grant.ownerPrincipal, grant.revision, grant.keyVersion, cfg.clientId)
+      + (grant.googleSub ? "\0" + grant.scopes.join(" ") : "");
     let flight = inFlightRefreshes.get(flightKey);
     if (!flight || (flight.token && flight.token.expiresAt <= now())) {
       flight = { promise: executeTokenRefresh(grant, cfg), callers: 0 };
@@ -698,12 +778,11 @@ export function googleConnectionAuthority(rpc: Rpc, deps: GoogleDeps = {}) {
     }
   };
 
-  const mint = async (value: unknown, confirm: (grant: PreparedToken) => Promise<unknown>,
+  const mint = async (grant: PreparedToken, confirm: (grant: PreparedToken) => Promise<unknown>,
     confirmReason: "not_connected" | "not_eligible",
-    invalidGrantReason: "not_connected" | "reconnect" = "not_connected"): Promise<Record<string, unknown>> => {
-    const grant = prepared(value);
+    invalidGrantReason: "not_connected" | "reconnect" = "not_connected") => {
     const access = await refreshAccess(grant, () => confirm(grant), confirmReason, invalidGrantReason);
-    return { profile: GOOGLE_CONNECTION_PROFILE, state: "active",
+    return { profile: grant.googleSub ? GOOGLE_PERSONAL_PROFILE : GOOGLE_CONNECTION_PROFILE, state: "active",
       ...access, latchState: "latched",
       modelPolicy: "google_protected_only" };
   };
@@ -719,7 +798,19 @@ export function googleConnectionAuthority(rpc: Rpc, deps: GoogleDeps = {}) {
           throw new CloudAuthorityError(400, "invalid");
         if (resource === "google-status") {
           if (request.method !== "GET" || request.body !== null) throw new CloudAuthorityError(400, "invalid");
-          return cloudReply(status(await rpc("google_connection_status", { p_owner: owner.principal })));
+          const profile = request.headers.get(GOOGLE_PROFILE_HEADER) ?? GOOGLE_CONNECTION_PROFILE;
+          if (profile !== GOOGLE_CONNECTION_PROFILE && profile !== GOOGLE_PERSONAL_PROFILE)
+            throw new CloudAuthorityError(400, "invalid");
+          const current: unknown = await rpc("google_connection_status", { p_owner: owner.principal });
+          const limited = object(current) && current.profile === GOOGLE_PERSONAL_PROFILE;
+          if (profile === GOOGLE_CONNECTION_PROFILE) {
+            if (limited) throw new CloudAuthorityError(403, "not_eligible");
+            return cloudReply(status(current));
+          }
+          const parsed = limited ? GoogleLimitedStatusRecordSchema.safeParse(current) : null;
+          if (parsed && !parsed.success) throw new CloudAuthorityError(503, "unavailable");
+          const record = parsed?.data ?? status(current);
+          return cloudReply({ ...record, profile, readOnlyConnectEnabled: readOnlyConnectEnabled() });
         }
         const cfg = config();
         if (request.method !== "POST") throw new CloudAuthorityError(400, "invalid");
@@ -728,7 +819,12 @@ export function googleConnectionAuthority(rpc: Rpc, deps: GoogleDeps = {}) {
           : typeof resource === "object" && resource.action === "google-latch" ? "latch" : null;
         if (!action) throw new CloudAuthorityError(400, "invalid");
         const input = publicInput(await cloudBody(request, 4096), action);
+        const requestedProfile = request.headers.get(GOOGLE_PROFILE_HEADER);
+        if (requestedProfile !== null && requestedProfile !== input.profile) throw new CloudAuthorityError(400, "invalid");
         if (action === "connect") {
+          const selected = input.requestedScopes as string[] | undefined;
+          if (selected && env().ATUM_MATRIX_GOOGLE_PERSONAL_ENABLED !== "true")
+            throw new CloudAuthorityError(403, "not_eligible");
           const operationId = randomUUID().toLowerCase();
           const state = random(32).toString("base64url");
           const verifier = random(32).toString("base64url");
@@ -753,10 +849,10 @@ export function googleConnectionAuthority(rpc: Rpc, deps: GoogleDeps = {}) {
           const challenge = createHash("sha256").update(pkce.verifier, "utf8").digest("base64url");
           const authorize = new URL(AUTHORIZE);
           for (const [key, value] of Object.entries({ client_id: cfg.clientId, redirect_uri: cfg.redirectUri,
-            response_type: "code", scope: GOOGLE_SCOPES.join(" "), access_type: "offline", prompt: "consent",
-            include_granted_scopes: "true", state: pkce.state, code_challenge: challenge, code_challenge_method: "S256" }))
+            response_type: "code", scope: (selected ?? GOOGLE_SCOPES).join(" "), access_type: "offline", prompt: "consent",
+            include_granted_scopes: selected ? "false" : "true", state: pkce.state, code_challenge: challenge, code_challenge_method: "S256" }))
             authorize.searchParams.set(key, value);
-          return cloudReply({ profile: GOOGLE_CONNECTION_PROFILE, state: "authorization_required",
+          return cloudReply({ profile: input.profile, state: "authorization_required",
             operationId: stored.operationId, authorizeUrl: authorize.toString(), expiresAt: stored.expiresAt });
         }
         if (action === "disconnect") {
@@ -771,16 +867,19 @@ export function googleConnectionAuthority(rpc: Rpc, deps: GoogleDeps = {}) {
           const outcome = await revokeGoogleRefreshCredential(owner.principal, preparedDisconnect, cfg, fetchImpl);
           await rpc("google_connection_disconnect_finish", { p_owner: owner.principal,
             p_operation: preparedDisconnect.operationId, p_outcome: outcome });
-          return cloudReply({ profile: GOOGLE_CONNECTION_PROFILE, state: "revoking",
+          return cloudReply({ profile: input.profile, state: "revoking",
             operationId: preparedDisconnect.operationId, revision: preparedDisconnect.revision });
         }
         if (typeof resource !== "object" || !uuid(resource.id)) throw new CloudAuthorityError(400, "invalid");
         if (action === "latch") return cloudReply(await rpc("google_agent_latch", {
           p_owner: owner.principal, p_agent: resource.id, p_input: input,
         }));
-        return cloudReply(await mint(await rpc("google_owner_token_prepare", {
+        const ownerGrant = prepared(await rpc("google_owner_token_prepare", {
           p_owner: owner.principal, p_agent: resource.id, p_input: input,
-        }), grant => rpc("google_owner_token_confirm", {
+        }));
+        if (ownerGrant.ownerPrincipal !== owner.principal || ownerGrant.agentPrincipal !== resource.id)
+          throw new CloudAuthorityError(403, "not_eligible");
+        return cloudReply(await mint(ownerGrant, grant => rpc("google_owner_token_confirm", {
           p_owner: owner.principal,p_agent: resource.id,p_revision: grant.revision,
         }), "not_connected"));
       } catch (error) { return cloudFailure(error); }
@@ -788,6 +887,7 @@ export function googleConnectionAuthority(rpc: Rpc, deps: GoogleDeps = {}) {
 
     callback: async (request: Request): Promise<Response> => {
       let operationId: string | undefined;
+      let profile: typeof GOOGLE_CONNECTION_PROFILE | typeof GOOGLE_PERSONAL_PROFILE = GOOGLE_CONNECTION_PROFILE;
       try {
         if (request.method !== "GET" || request.headers.has("authorization") || request.headers.has("cookie")
           || request.headers.has("x-atum-principal")) throw new CloudAuthorityError(400, "invalid");
@@ -820,9 +920,15 @@ export function googleConnectionAuthority(rpc: Rpc, deps: GoogleDeps = {}) {
           if (returnTo) callbackReturnToMap.set(res, returnTo);
           return res;
         };
+        const selected = taken.profile === GOOGLE_PERSONAL_PROFILE
+          ? GooglePersonalScopesSchema.safeParse(taken.requestedScopes) : null;
+        if (selected) {
+          if (!selected.success) throw new CloudAuthorityError(503, "unavailable");
+          profile = GOOGLE_PERSONAL_PROFILE;
+        } else if ("requestedScopes" in taken || "profile" in taken) throw new CloudAuthorityError(503, "unavailable");
         operationId = taken.operationId;
         if (providerError) return replyCallback(await finishCallback(operationId, {
-          profile: GOOGLE_CONNECTION_PROFILE, state: "refused", reason: "provider_refused",
+          profile, state: "refused", reason: "provider_refused",
         }));
         let pkce: Record<string, unknown>;
         try {
@@ -832,12 +938,12 @@ export function googleConnectionAuthority(rpc: Rpc, deps: GoogleDeps = {}) {
           pkce = parsed;
         } catch {
           return replyCallback(await finishCallback(operationId, {
-            profile: GOOGLE_CONNECTION_PROFILE, state: "refused", reason: "provider_unavailable",
+            profile, state: "refused", reason: "provider_unavailable",
           }));
         }
         if (pkce.state !== state || typeof pkce.verifier !== "string" || pkce.verifier.length !== 43)
           return replyCallback(await finishCallback(operationId, {
-            profile: GOOGLE_CONNECTION_PROFILE, state: "refused", reason: "invalid",
+            profile, state: "refused", reason: "invalid",
           }));
         let response: Response;
         try {
@@ -848,33 +954,33 @@ export function googleConnectionAuthority(rpc: Rpc, deps: GoogleDeps = {}) {
               redirect_uri: cfg.redirectUri }), signal: AbortSignal.timeout(15_000) });
         } catch {
           return replyCallback(await finishCallback(operationId, {
-            profile: GOOGLE_CONNECTION_PROFILE, state: "refused", reason: "provider_unavailable",
+            profile, state: "refused", reason: "provider_unavailable",
           }));
         }
         const body = await json(response);
-        const grantedScopes = granted(body.scope);
+        const grantedScopes = selected ? personalGrant(body.scope, selected.data) : granted(body.scope);
         if (!response.ok || typeof body.refresh_token !== "string" || !clean(body.refresh_token, 8192) || !grantedScopes) {
           return replyCallback(await finishCallback(operationId, {
-            profile: GOOGLE_CONNECTION_PROFILE, state: "refused",
+            profile, state: "refused",
             reason: response.status >= 500 ? "provider_unavailable" : "provider_refused",
           }));
         }
         // Which Google account consented: without a verified identity the grant could not be pinned, so it is not stored.
         const identity = googleIdentity(body.id_token, cfg.clientId, now());
         if (!identity) return replyCallback(await finishCallback(operationId, {
-          profile: GOOGLE_CONNECTION_PROFILE, state: "refused", reason: "provider_refused",
+          profile, state: "refused", reason: "provider_refused",
         }));
         const refreshCiphertext = sealGoogleCredential(body.refresh_token, cfg.sealingKey, "refresh",
           String(taken.ownerPrincipal), undefined, random);
-        const finished = await finishCallback(operationId, { profile: GOOGLE_CONNECTION_PROFILE,
-          state: "connected", refreshCiphertext, keyVersion: cfg.keyVersion, scopes: [...GOOGLE_SCOPES],
+        const finished = await finishCallback(operationId, { profile,
+          state: "connected", refreshCiphertext, keyVersion: cfg.keyVersion, scopes: grantedScopes,
           googleSub: identity.sub, googleEmail: identity.email });
         if (finished.state === "connected") {
           evictOwnerCache(tokenCache, String(taken.ownerPrincipal), undefined, inFlightRefreshes);
         }
-        // A different Google account than the pinned one: the database kept the existing grant. The refresh token Google just
-        // issued for the other account is stored nowhere; revoke it so it does not linger there either (best effort).
-        if (finished.state === "refused" && finished.reason === "google_account_mismatch") {
+        // Preserve /1 cleanup. A rejected personal exchange stores nothing.
+        // Revoking an unrelated account could invalidate another owner's grant.
+        if (!selected && finished.state === "refused" && finished.reason === "google_account_mismatch") {
           await fetchImpl(REVOKE, { method: "POST", redirect: "error", cache: "no-store",
             headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
             body: new URLSearchParams({ token: body.refresh_token }), signal: AbortSignal.timeout(15_000) })
@@ -882,7 +988,7 @@ export function googleConnectionAuthority(rpc: Rpc, deps: GoogleDeps = {}) {
         }
         return replyCallback(finished);
       } catch (error) {
-        if (operationId) await finishCallback(operationId, { profile: GOOGLE_CONNECTION_PROFILE,
+        if (operationId) await finishCallback(operationId, { profile,
           state: "refused", reason: "provider_unavailable" }).catch(() => undefined);
         return cloudFailure(error);
       }
@@ -892,7 +998,7 @@ export function googleConnectionAuthority(rpc: Rpc, deps: GoogleDeps = {}) {
      * (0538) re-checks the bearer, agent ownership, account Google policy and source gate at both ends. */
     hostToken: async (credential: string) => {
       config(); // The provider flag closes the mint before SQL is asked for anything.
-      return mint(await rpc("agent_runtime_google_prepare", { p_credential: credential }),
+      return mint(prepared(await rpc("agent_runtime_google_prepare", { p_credential: credential })),
         grant => rpc("agent_runtime_google_confirm", { p_credential: credential, p_revision: grant.revision }), "not_eligible");
     },
 
@@ -933,9 +1039,10 @@ export function googleConnectionAuthority(rpc: Rpc, deps: GoogleDeps = {}) {
       evictOwnerCache(tokenCache, ownerPrincipal, revision, inFlightRefreshes);
     },
 
-    mcpToken: async (owner: string, agent: string) => {
+    mcpToken: async (owner: string, agent: string, action?: MatrixGoogleToolAction) => {
       config();
-      const grant = prepared(await rpc("google_mcp_prepare", { p_owner: owner, p_agent: agent, p_request: systemRandomUUID() }));
+      const grant = prepared(await rpc("google_mcp_prepare", { p_owner: owner, p_agent: agent, p_request: systemRandomUUID() }), action);
+      if (grant.ownerPrincipal !== owner || grant.agentPrincipal !== agent) throw new CloudAuthorityError(403, "not_eligible");
       const token = await mint(grant,
         current => rpc("google_mcp_confirm", { p_owner: owner, p_agent: agent, p_revision: current.revision }),
         "not_eligible", "reconnect");
@@ -947,10 +1054,10 @@ export function googleConnectionAuthority(rpc: Rpc, deps: GoogleDeps = {}) {
         p_owner: owner, p_agent: agent, p_revision: revision }) !== true) throw new CloudAuthorityError(403, "not_eligible");
     },
 
-    mcpOwnerToken: async (owner: string) => {
+    mcpOwnerToken: async (owner: string, action?: MatrixGoogleToolAction) => {
       config();
       const grant: unknown = await rpc("google_mcp_human_prepare", { p_owner: owner });
-      if (!object(grant) || !exact(grant, grantKeys) || !validGrant(grant) || grant.ownerPrincipal !== owner)
+      if (!object(grant) || !exact(grant, grantFields(grant, action)) || !validGrant(grant) || grant.ownerPrincipal !== owner)
         throw new CloudAuthorityError(503, "unavailable");
       const access = await refreshAccess(grant, () => confirmHumanMcp(owner, grant.revision), "not_connected", "reconnect");
       return { ...access, connectionRevision: grant.revision };
@@ -964,9 +1071,9 @@ export function googleConnectionAuthority(rpc: Rpc, deps: GoogleDeps = {}) {
     controllerToken: async (controller: string, digest: string, input: unknown) => {
       config(); // The provider flag closes the mint before SQL is asked for anything.
       const body = googleControllerTokenInput(input);
-      return mint(await rpc("google_controller_token_prepare", {
+      return mint(prepared(await rpc("google_controller_token_prepare", {
         p_controller: controller, p_credential_digest: digest, p_input: body,
-      }), grant => rpc("google_controller_token_confirm", {
+      })), grant => rpc("google_controller_token_confirm", {
         p_controller: controller,p_credential_digest: digest,p_input: body,p_revision: grant.revision,
       }), "not_eligible");
     },

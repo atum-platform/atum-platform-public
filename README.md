@@ -39,6 +39,25 @@ For optional client checks, set `D` and `M` to Desktop and Mobile checkouts at
 
 With PostgreSQL 17 and pgTAP, use `bash scripts/run-model-policy-pgtap.sh <suite.sql> psql -XqAt -v ON_ERROR_STOP=1` against a disposable, unused database. Run 0564, 0646, 0668 and 0675 before and after applying 0683. The harness first rolls back an unused 0683 inside the test transaction so 0675 retains its dependency check. A used installation must retain its receipts. The four suites passed 20, 525, 81 and 320 assertions respectively in each schema. The test transaction left the installed migrations intact.
 
+### Personal Google connections
+
+Migration 0684 supports a separate read-only grant for a selected subset of
+Gmail, Drive and Calendar. The offer defaults to off. Only a client that
+requests `atum.google-connection/3` and sees both a matching status profile
+and `readOnlyConnectEnabled: true` can offer the new flow. Keep
+`ATUM_MATRIX_GOOGLE_PERSONAL_ENABLED` unset until all readers are ready.
+Do not retry a failed request with broader permissions. Existing full
+connections use the original profile. Disconnect them before switching.
+
+Run `pnpm --filter @atum/protocol exec vitest run test/google-personal.test.ts`.
+For the end-to-end check, apply through 0684 to an empty disposable PostgreSQL
+17 cluster with the test roles. Set `PGPORT` and `ATUM_GOOGLE_TEST_SOCKET` to
+its port and Unix socket directory. Run
+`node scripts/matrix-authority/google-personal-seam.mjs` from the repository
+root. The check uses simulated OAuth, writes inside a transaction and rolls
+it back. Run the pgTAP suite for 0684 separately. Disable new offers before
+a rollback. The down migration refuses to drop active limited grants.
+
 ### SQLite backup checks
 
 On Linux or macOS with Python 3.11 or later, run
@@ -60,3 +79,16 @@ the present. This test needs no account, account data or network access.
 See [the build and verification guide](packages/matrix-bridge/README.md) for the
 owner device. The build uses the pinned public Desktop SDK. The bridge adds
 no service, delivery permission or tenant enrollment.
+
+### Incremental Drive reads
+
+A Drive search with only `modifiedAfter` can read up to five pages of 20
+files. An incomplete or unconfirmed search returns `truncated: true`. For
+a busy interval older than an hour, the last request can return an
+oldest-first prefix in `oldestFiles`. The main `files` list stays newest
+first. Readers can process the prefix with overlap while keeping the
+interval partial. Never advance past a tie or treat a missing coverage
+flag as proof of completion. The server keeps page tokens private.
+
+Run `pnpm --filter shell exec vitest run src/lib/__tests__/google-api-executor.test.ts src/lib/__tests__/google-mcp.test.ts`
+with synthetic responses. These tests need no Google account.
