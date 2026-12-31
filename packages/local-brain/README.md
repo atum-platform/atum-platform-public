@@ -144,6 +144,13 @@ CI lane fetches and verifies the pinned Linux binary before its complete suite, 
 `pnpm --filter @atum/local-brain test:integration` runs only those, and fails instead of
 skipping when the binary is missing.
 
+The test harness starts each service with its own process group. A startup refusal
+must retain its original error and exit code 2. When the service has already exited
+on its own, the guard can finish checking for descendants within the existing
+cleanup deadline. A surviving child, guard failure or hung start still fails the test.
+Run `node --test test/bounded-brain.test.mjs` in this package to exercise the delayed
+scan and the refusal with a surviving child, using only the offline fixture.
+
 ## Known limits (S3)
 
 - **Refused operation IDs.** Accepted receipts are durable. Refused operation IDs
