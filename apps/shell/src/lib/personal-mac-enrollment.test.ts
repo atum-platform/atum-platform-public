@@ -10,6 +10,7 @@ const roomId = "!room:test", hostDevice = "HOSTDEVICE01", agentUserId = "@agent:
 const target = { owner, agent, deviceServiceId, executorId, roomId, hostDevice, agentUserId };
 const deviceId = "ATUM_MAC_" + executorId, actor = "Agent1", sessionId = "Session1";
 const identity = { agentPrincipal: agent, executorId, userId: agentUserId, deviceId };
+const publisherDevice = "ATUM_HOME_PUBLISHER_" + "A".repeat(32);
 const scope = (id: string) => "urn:matrix:client:api:* urn:matrix:client:device:" + id;
 const expected = /personal_mac_unconfirmed/;
 
@@ -42,6 +43,7 @@ function fixture() {
   const state = {
     cloud: false, current: true, locked: false, round: 0, lease: randomUUID(), lost: "", wrong: "",
     status: "absent", session: null as string | null, revoked: false, exp: Math.floor(Date.now()/1000) + 1800,
+    extra: "",
     hook: (_name: string) => {},
   };
   const event = (name: string) => {
@@ -88,7 +90,11 @@ function fixture() {
       async personalActorSessions(user) {
         event("inventory");
         assert.equal(user, actor);
-        return state.session || state.wrong === "inventory" ? [{ id: sessionId, humanName: "test", scope: scope(deviceId) }] : [];
+        return [
+          ...(state.session || state.wrong === "inventory" ? [{ id: sessionId, humanName: "test", scope: scope(deviceId) }] : []),
+          ...(state.extra ? [{ id: "Other1", humanName: "test",
+            scope: scope(state.extra).replaceAll("matrix:", "matrix:org.matrix.msc2967.") }] : []),
+        ];
       },
       async personalSessionStatus(id) {
         assert.equal(id, sessionId);
@@ -133,7 +139,7 @@ function fixture() {
         event("guard");
         if (state.cloud || (args[7] && (args[7] !== state.status || args[8] !== operationId || args[9] !== state.session)))
           return { rows: [] };
-        return rows({ lease: state.lease, term: 2 });
+        return rows({ lease: state.lease, term: 2, publisher: publisherDevice });
       }
       const name = /atum_private.personal_mac_(\w+)\(/.exec(sql)?.[1];
       if (name === "withdraw") {
@@ -315,4 +321,20 @@ test("Synapse must confirm the agent's sole authorized room before mint, renewal
     if (phase === "renew") assert.ok(!f.events.includes("rotate"));
     assert.equal(f.events.filter(e => e === "adopt").length, renewal ? 1 : 0);
   }
+});
+
+test("renewal tolerates the registered publisher's own session for the actor and no other device", async () => {
+  const first = fixture();
+  first.state.extra = publisherDevice;
+  await assert.rejects(first.enroll(), expected);
+  assert.ok(!first.events.includes("enroll"));
+  const f = fixture();
+  await f.enroll();
+  f.state.extra = publisherDevice;
+  await f.renew();
+  assert.equal(f.events.filter(e => e === "adopt").length, 2);
+  f.state.extra = "ATUM_AGENT_OTHER";
+  await assert.rejects(f.renew(), expected);
+  assert.equal(f.events.filter(e => e === "rotate").length, 1);
+  assert.equal(f.state.status, "revoked");
 });

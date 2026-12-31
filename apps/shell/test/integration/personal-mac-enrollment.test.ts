@@ -40,7 +40,7 @@ test("personal reservation serializes native create, initialization, renewal and
     const actions: string[] = [], initializers: boolean[] = [];
     let expires = Math.floor(Date.now() / 1000) + 1800;
     const scope = (id: string) => "urn:matrix:client:api:* urn:matrix:client:device:" + id;
-    let active = false;
+    let active = false, publisher = "";
     const host = personalMacEnrollment({ owner: { principal, issuer, subject }, agent, deviceServiceId, executorId,
       roomId: room, hostDevice, agentUserId }, {
       enabled: true, config: { issuer, nativeClientId: "native", macCombinedClientId: "combined" },
@@ -57,7 +57,11 @@ test("personal reservation serializes native create, initialization, renewal and
       mas: {
         userStatus: async () => "active",
         synapseJoinedRooms: async () => [room],
-        personalActorSessions: async () => active ? [{ id: sessionId, humanName: "test", scope: scope(deviceId) }] : [],
+        // A document send may hold the registered publisher's own session during renewal.
+        personalActorSessions: async () => [
+          ...(active ? [{ id: sessionId, humanName: "test", scope: scope(deviceId) }] : []),
+          ...(publisher ? [{ id: "PublisherSession", humanName: "test", scope: scope(publisher) }] : []),
+        ],
         personalSessionStatus: async () => active ? "active" : "revoked",
         introspect: async token => ({ active: true, token_type: "access_token", nbf: 1, exp: expires,
           ...(token === "host" ? { sub: subject, client_id: "combined", scope: "openid urn:atum:account " + scope(hostDevice) }
@@ -81,6 +85,9 @@ test("personal reservation serializes native create, initialization, renewal and
     assert.equal((await query("select atum.matrix_executor_lease($1,jsonb_build_object('operation','acquire','executorId',$2::uuid,'protocol',2)) b",
       [principal, executorId])).b.held, true);
     await query("select atum.matrix_agent_home_read($1,$2)",[principal,agent]);
+    publisher = (await query("select publisher_device d from atum_private.personal_mac_registrations where executor=$1",
+      [executorId])).d;
+    assert.match(publisher, /^ATUM_HOME_PUBLISHER_[0-9A-F]{32}$/u);
     await host.renew();
     await host.withdraw();
     assert.deepEqual(actions, ["create","rotate","close","revoke"]);

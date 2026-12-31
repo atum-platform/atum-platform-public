@@ -47,7 +47,9 @@ supply the signed host and current-connection checks, check other login types
 and retain the executor ID before it starts. Revalidate them after waits. A
 device name cannot establish ownership. Keep the first successful initializer
 in memory for the [bridge](packages/matrix-bridge/README.md#integration-contract).
-Reuse the same session ID on renewal. Stop intake locally before withdrawing.
+Reuse the same session ID on renewal. A document being sent can leave the
+registered sender's own short session on the agent account. Renewal ignores
+that session and stops on any other device. Stop intake locally before withdrawing.
 
 The publisher reserves its session under its own outbox claim. It must verify
 both the session and the actual device before sending. If a session might exist

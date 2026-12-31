@@ -3,7 +3,7 @@ import {
   matrixExecutorAuthority, verifyMatrixBindingRequest,
   type DomainIdentity, type MasAuthority, type Rpc,
 } from "./matrix-authority.ts";
-import { personalSessionExpiry } from "./matrix-device-session.ts";
+import { matrixScopeDevices, personalSessionExpiry } from "./matrix-device-session.ts";
 
 type Target = {
   owner: DomainIdentity; agent: string; deviceServiceId: string; executorId: string;
@@ -37,7 +37,9 @@ function requireProof(value: unknown): asserts value {
 
 // One autocommit read after external waits. The 0686 definers independently
 // lock and recheck registration pins on each write. Never hold locks over MAS.
-const live = `select jsonb_build_object('lease',c.lease_id,'term',c.executor_term) as result
+const live = `select jsonb_build_object('lease',c.lease_id,'term',c.executor_term,
+    'publisher',(select q.publisher_device from atum_private.personal_mac_registrations q
+      where q.owner_id=$1 and q.agent=$2 and q.service=$3 and q.executor=$4)) as result
   from atum_private.device_services s
   left join atum_private.agent_home_current_executor($1,$2) c on c.executor=$4 and c.device_service=$3
   where (atum.agent_home_cloud_only_status()->'enabled')='false'::jsonb
@@ -79,7 +81,7 @@ export function personalMacEnrollment(target: Target, deps: Operator) {
     const renew = action === "renew";
     let proof: Awaited<ReturnType<Operator["verifyHost"]>>;
     let operation: string | null = null, prior: string | null = null, actor: string;
-    let lease: string | null = null;
+    let lease: string | null = null, publisher: string | null = null;
     function current() {
       requireProof(!closed && deps.enabled === true && proof.current() === true);
     }
@@ -96,7 +98,9 @@ export function personalMacEnrollment(target: Target, deps: Operator) {
         subject, hostDevice, state, operation, session, deviceId, roomId]);
       requireProof(isPlainObject(row) && auth.expiresAt * 1000 > Date.now());
       if (renew) {
-        requireProof(typeof row.lease === "string" && UUID_LOWER_RE.test(row.lease) && Number.isSafeInteger(row.term));
+        requireProof(typeof row.lease === "string" && UUID_LOWER_RE.test(row.lease) && Number.isSafeInteger(row.term)
+          && typeof row.publisher === "string" && row.publisher);
+        publisher = row.publisher;
         const value = row.lease + ":" + row.term;
         lease ??= value;
         requireProof(value === lease);
@@ -113,7 +117,11 @@ export function personalMacEnrollment(target: Target, deps: Operator) {
         }
         current();
         const sessions = await mas.personalActorSessions?.(actor);
-        requireProof(Array.isArray(sessions) && (renew ? sessions.length === 1 && sessions[0]!.id === prior : !sessions.length));
+        requireProof(Array.isArray(sessions));
+        // The registered publisher mints its own short session for this actor
+        // during a send. Rotation leaves it alone. Any other device is foreign.
+        const held = renew ? sessions.filter(s => matrixScopeDevices(s.scope).join() !== publisher) : sessions;
+        requireProof(renew ? held.length === 1 && held[0]!.id === prior : !held.length);
         await check(renew ? "rotating" : "creating", prior);
         current();
         const result = await mas.session(kind, binding);

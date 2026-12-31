@@ -7,6 +7,10 @@ const atumAccountScope = "urn:atum:account";
 const combinedDevice = /^[A-Za-z0-9._~!$&'()*+,;=:@/\-]{10,255}$/u;
 const ulid = /^[0-7][0-9A-HJKMNP-TV-Z]{25}$/u;
 
+/** Every Matrix device a stored scope names, under either alias. */
+export const matrixScopeDevices = (scope: string) => [...new Set(scope.split(" ").flatMap(value =>
+  devicePrefixes.flatMap(prefix => value.startsWith(prefix) ? [value.slice(prefix.length)] : [])))];
+
 /** The domain bearer has only openid. Prove the calling Matrix device with its
  * own access token, introspected by the same trusted MAS connection. */
 export function currentMatrixDevice(result: any, issuer: string, subject: string, now = Date.now()): string {
