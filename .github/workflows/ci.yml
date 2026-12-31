@@ -398,7 +398,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: atum-platform/atum-desktop
-          ref: 48df417dcf2fdd53722970369b91ecf16e5b57c3
+          ref: 9214d3dbaf500fc5cf0a7f1fd8ade55a76fafae7
           path: .matrix-sdk
           persist-credentials: false
           sparse-checkout-cone-mode: false

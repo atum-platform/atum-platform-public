@@ -4,7 +4,7 @@ import { isBuiltin } from 'node:module'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { build } from 'esbuild'
 
-const desktop = '48df417dcf2fdd53722970369b91ecf16e5b57c3'
+const desktop = '9214d3dbaf500fc5cf0a7f1fd8ade55a76fafae7'
 const repo = process.argv[2]
 if (!repo) throw Error('usage: node assemble.mjs <desktop-repository>')
 const proof = { 'engine-host': 'src/engine/engine-host.ts', 'owner-proof': 'src/owner-proof.ts' }

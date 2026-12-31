@@ -21,7 +21,7 @@ node assemble.mjs "$DESKTOP_REPO"
 
 The first two checks are independent of Desktop. Assembly reads the public
 `atum-platform/atum-desktop` Git object at
-`48df417dcf2fdd53722970369b91ecf16e5b57c3` from a local repository, ignoring
+`9214d3dbaf500fc5cf0a7f1fd8ade55a76fafae7` from a local repository, ignoring
 working files. It typechecks the combined sources and bundles the SDK host queue,
 error codec and SDK server through esbuild. The temporary source selection is
 removed on exit. No network fetch or private overlay is part of assembly.

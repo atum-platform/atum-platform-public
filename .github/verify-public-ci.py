@@ -57,7 +57,7 @@ for name, job in jobs.items():
                     and set(options) == {"repository", "ref", "path", "persist-credentials",
                                          "sparse-checkout-cone-mode", "sparse-checkout"}
                     and options["repository"] == "atum-platform/atum-desktop"
-                    and options["ref"] == "48df417dcf2fdd53722970369b91ecf16e5b57c3"
+                    and options["ref"] == "9214d3dbaf500fc5cf0a7f1fd8ade55a76fafae7"
                     and options["path"] == ".matrix-sdk" and options["persist-credentials"] == "false"
                     and options["sparse-checkout-cone-mode"] == "false"
                     and options["sparse-checkout"].splitlines() == [
