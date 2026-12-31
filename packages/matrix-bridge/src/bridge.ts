@@ -55,7 +55,7 @@ export async function startOwnerBridge(options: BridgeOptions): Promise<Bridge> 
       if (!sink.ready() || !Array.isArray(devices) || !devices.some(d => d.userId === agentUserId &&
         d.deviceId === deviceId && d.fingerprint === agentFingerprint)) throw Error()
       return {
-        ...ownerTurns(a, directory, key, sink, options.admission),
+        ...ownerTurns(a, directory, key, sink, options.admission, agentFingerprint),
         ready: () => sink.ready(),
         async stop() {
           await sink.stop()
