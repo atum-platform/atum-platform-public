@@ -322,11 +322,21 @@ export function sameVersions(a: Versions, b: Versions) {
   return a.account_terms === b.account_terms && a.app_connection === b.app_connection;
 }
 
+const SUPAVISOR_POOLER_HOST =
+  /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.pooler\.supabase\.com$/;
+const SUPAVISOR_LOGIN_USER = /^atum_id_login\.[a-z0-9]{10,32}$/;
+
 export function providerDatabase(url: string, ca?: string) {
   const dsn = new URL(url);
+  const hostname = dsn.hostname.toLowerCase();
+  const isPoolerHost = hostname.length <= 253 && SUPAVISOR_POOLER_HOST.test(hostname);
+  const isSessionPort = dsn.port === "" || dsn.port === "5432";
+  const validLogin =
+    (dsn.username === "atum_id_login" && (!isPoolerHost || isSessionPort)) ||
+    (isPoolerHost && SUPAVISOR_LOGIN_USER.test(dsn.username) && isSessionPort);
   check(
     ["postgres:", "postgresql:"].includes(dsn.protocol) &&
-      dsn.username === "atum_id_login" &&
+      validLogin &&
       !dsn.search &&
       !dsn.hash,
   );
@@ -341,6 +351,13 @@ export function providerDatabase(url: string, ca?: string) {
 }
 
 export async function assertProvider(tx: postgres.TransactionSql) {
+  try {
+    await tx`set local role atum_id_provider`;
+    await tx`set local statement_timeout = '5000ms'`;
+    await tx`set local lock_timeout = '2000ms'`;
+  } catch {
+    throw new Refusal(503, "temporarily_unavailable");
+  }
   const [role] = await tx`select session_user, current_user`;
   check(
     role?.session_user === "atum_id_login" && role.current_user === "atum_id_provider",
