@@ -3,7 +3,20 @@
 -- sweeps, Teams, controller, host and Drive indexing). The owner and their
 -- default assistant use the scope-aware Shell MCP broker, never raw tokens.
 begin;
-lock table atum_private.google_oauth_operations, atum_private.google_connections in access exclusive mode;
+-- A sign-in may start after the operator's preflight. Check again under
+-- both locks. An exchange can still be awaiting Google after link expiry.
+set local transaction_timeout = '2s';
+set local lock_timeout = '200ms';
+lock table atum_private.google_oauth_operations, atum_private.google_connections in access exclusive mode nowait;
+do $drain$
+begin
+  if exists (
+    select from atum_private.google_oauth_operations
+    where state='exchanging' or (state='pending' and expires_at>clock_timestamp())
+  ) then
+    raise exception '0684 requires drained Google sign-ins';
+  end if;
+end $drain$;
 
 create function atum_private.google_personal_scopes(s text[]) returns boolean
 language sql immutable strict set search_path=pg_catalog,pg_temp as $$
@@ -27,12 +40,36 @@ alter table atum_private.google_connections
     or (state<>'limited' and atum_private.google_scopes_valid(scopes))
     or (state<>'ready' and google_sub is not null and atum_private.google_personal_scopes(scopes)));
 
--- A null request set denotes /1. Pre-upgrade exchanges have no baseline
--- and must be restarted. No existing connection or credential is rewritten.
+-- A null request set denotes /1. Leave previous connections and expired
+-- operations untouched. The callback rejects an expired link.
 alter table atum_private.google_oauth_operations
   add column requested_scopes text[] check (atum_private.google_personal_scopes(requested_scopes)),
   add column base_revision bigint,
   add column base_state text;
+
+-- A /1 begin that entered the old function while the migration held the
+-- lock can still insert its old column list after commit. It already holds
+-- the owner lock. Only that insert needs the missing connection snapshot.
+create function atum_private.google_legacy_begin_snapshot() returns trigger
+language plpgsql set search_path=pg_catalog,pg_temp as $$
+declare c atum_private.google_connections;
+begin
+  select * into c from atum_private.google_connections where owner=new.owner for update;
+  if c.disconnect_operation is not null
+    or (c.state<>'disconnected' and not atum_private.google_scopes_valid(c.scopes))
+    or exists(select from atum_private.google_oauth_operations where owner=new.owner
+      and requested_scopes is not null and state in ('pending','exchanging'))
+  then raise exception 'matrix_conflict' using errcode='PT409',detail='stale_revision'; end if;
+  new.base_revision:=coalesce(c.revision,0);
+  new.base_state:=coalesce(c.state,'disconnected');
+  return new;
+end $$;
+revoke all on function atum_private.google_legacy_begin_snapshot()
+  from public,anon,authenticated,service_role,ledger_service,atum_drive_ingress;
+create trigger google_legacy_begin_snapshot before insert on atum_private.google_oauth_operations
+  for each row when (new.state='pending' and new.requested_scopes is null
+    and new.base_revision is null and new.base_state is null)
+  execute function atum_private.google_legacy_begin_snapshot();
 
 do $guard$
 begin

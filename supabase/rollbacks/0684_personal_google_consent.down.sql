@@ -1,10 +1,12 @@
 -- Disable new offers first. Disconnect through the normal owner revoke
 -- path and let exchanges drain. Never promote or discard a sealed grant.
 begin;
-lock table atum_private.google_oauth_operations, atum_private.google_connections in access exclusive mode;
+set local transaction_timeout = '2s';
+set local lock_timeout = '200ms';
+lock table atum_private.google_oauth_operations, atum_private.google_connections in access exclusive mode nowait;
 update atum_private.google_oauth_operations set state='refused', reason='expired',
   verifier_ciphertext=null, updated_at=clock_timestamp()
-  where state in ('pending','exchanging') and expires_at<=clock_timestamp();
+  where state='pending' and expires_at<=clock_timestamp();
 do $guard$
 begin
   if exists(select 1 from atum_private.google_connections where atum_private.google_personal_scopes(scopes))
@@ -254,6 +256,8 @@ end $patch$;
 -- Old callbacks must not report limited success under /1 after rollback.
 update atum_private.google_oauth_operations set state='refused',reason='invalid'
   where requested_scopes is not null and state='connected';
+drop trigger google_legacy_begin_snapshot on atum_private.google_oauth_operations;
+drop function atum_private.google_legacy_begin_snapshot();
 alter table atum_private.google_oauth_operations drop column requested_scopes, drop column base_revision, drop column base_state;
 alter table atum_private.google_connections
   drop constraint google_connections_state_check, drop constraint google_connections_check6,
