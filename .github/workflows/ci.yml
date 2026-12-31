@@ -385,6 +385,32 @@ jobs:
           pnpm --filter @atum/protocol exec node --input-type=module -e "import('@atum/protocol')"
           pnpm --filter @atum/protocol exec node -e "require('@atum/protocol')"
 
+      - name: Read pinned public Desktop SDK
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: atum-platform/atum-desktop
+          ref: 3a08112504e35f041bf6bff9fa65380f59cc5754
+          path: .matrix-sdk
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /apps/desktop/src/matrix/
+            /apps/desktop/shared/
+            /packages/atum-kit/pet/pet.ts
+            /packages/device-protocol/
+            /packages/app-bot-audience.ts
+            /packages/model-client/src/google-path.ts
+
+      - name: Verify Matrix bridge and production entry points
+        working-directory: packages/matrix-bridge
+        run: |
+          node assemble.mjs ../../.matrix-sdk --proof
+          node --test test/assembly.test.mjs
+          sha256sum dist/bridge.mjs dist/engine-child.mjs > "$RUNNER_TEMP/bridge.sha256"
+          node assemble.mjs ../../.matrix-sdk
+          test ! -e dist/engine-host.mjs
+          sha256sum --check "$RUNNER_TEMP/bridge.sha256"
+
   commerce:
     name: verify / commerce
     needs: [changes]

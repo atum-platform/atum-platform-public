@@ -54,3 +54,9 @@ for the standalone reader with synthetic pages. It reads the oldest outstanding 
 first and limits each pass to eight calls. Only a verified complete segment moves
 the cursor. An incomplete history must stay marked as such until the reader reaches
 the present. This test needs no account, account data or network access.
+
+## Headless Matrix bridge
+
+See [the build and verification guide](packages/matrix-bridge/README.md) for the
+owner device. The build uses the pinned public Desktop SDK. The bridge adds
+no service, delivery permission or tenant enrollment.
