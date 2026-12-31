@@ -38,3 +38,11 @@ For optional client checks, set `D` and `M` to Desktop and Mobile checkouts at
 `bash packages/protocol/test/personal-admission-clients.sh` on macOS.
 
 With PostgreSQL 17 and pgTAP, use `bash scripts/run-model-policy-pgtap.sh <suite.sql> psql -XqAt -v ON_ERROR_STOP=1` against a disposable, unused database. Run 0564, 0646, 0668 and 0675 before and after applying 0683. The harness first rolls back an unused 0683 inside the test transaction so 0675 retains its dependency check. A used installation must retain its receipts. The four suites passed 20, 525, 81 and 320 assertions respectively in each schema. The test transaction left the installed migrations intact.
+
+### SQLite backup checks
+
+On Linux or macOS with Python 3.11 or later, run
+`python3 -I -B -m unittest discover -s client/packages/cloud-computer/backup -p test_held_wal.py`.
+The tests use disposable databases and a simulated pause in message intake.
+They check that the backup reflects the instant intake paused, even when
+writers resume before the copy finishes. No live agent or storage account is required.
