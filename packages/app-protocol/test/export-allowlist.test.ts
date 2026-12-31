@@ -138,8 +138,15 @@ const ALLOWED_EXTERNAL_IMPORTS = /^(?:zod|@noble\/hashes\/[a-z0-9/_-]+\.js)$/u;
 
 function declaredExports(): string[] {
   const file = fileURLToPath(new URL("../src/index.ts", import.meta.url));
+  // Name-only export graph check: skip ambient ES/DOM libs and @types packages
+  // so cold ts.createProgram stays well under the default test timeout while
+  // keeping full module and re-export resolution intact.
   const program = ts.createProgram([file], {
-    module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, noEmit: true,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    noEmit: true,
+    noLib: true,
+    types: [],
   });
   const checker = program.getTypeChecker();
   const source = program.getSourceFile(file);

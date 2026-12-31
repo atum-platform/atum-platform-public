@@ -476,18 +476,35 @@ select is((select outcome from atum_private.agent_sweep_health where agent=curre
 create function pg_temp.warmup_timeline(p_late boolean default false) returns text language plpgsql as $timeline$
 declare c jsonb; t jsonb; d jsonb; r jsonb; outbox uuid; idx integer;
  offsets integer[]:=array[300,900,2100,3600];
+ base_at timestamptz:=date_trunc('milliseconds',transaction_timestamp())-interval '20 seconds';
+ late_anchor timestamptz:=date_trunc('milliseconds',transaction_timestamp())-interval '26 hours';
+ due_at timestamptz; prev_due_ms bigint; cur_due_ms bigint;
 begin
- update atum_private.agent_sweep_state set warmup_release_count=0,warmup_next_index=1,warmup_next_due_at=clock_timestamp(),
+ -- Give simulated on-time nudges distinct ordered overdue milliseconds before the
+ -- near-now fixture slots, and give late readiness one fixed 26h anchor so server
+ -- settlement advances each distinct overdue due instant (+5/+15/+35/+60m).
+ update atum_private.agent_sweep_state set warmup_release_count=0,warmup_next_index=1,
+   warmup_anchor_at=case when p_late then late_anchor else base_at+interval '1 millisecond'-make_interval(secs=>offsets[1]) end,
+   warmup_next_due_at=case when p_late then atum_private.agent_sweep_warmup_due(late_anchor,1,current_setting('w.owner_zone'))
+     else base_at+interval '1 millisecond' end,
+   next_due_at=clock_timestamp()+interval '2 hours',
    active_occurrence=null,checks_held=0,checks_used=0,models_held=0,models_used=0,
    model_micro_protons_held=0,model_micro_protons_used=0
    where agent=current_setting('f.agent')::uuid;
  delete from atum_private.agent_sweep_findings where agent=current_setting('f.agent')::uuid;
  for idx in 1..4 loop
-   update atum_private.agent_sweep_state set warmup_anchor_at=clock_timestamp()-make_interval(secs=>case when p_late then 26*3600+idx else offsets[idx]+2 end),
-     warmup_next_due_at=clock_timestamp()-interval '1 second',next_due_at=clock_timestamp()+interval '2 hours'
-     where agent=current_setting('f.agent')::uuid;
+   if not p_late then
+     due_at:=base_at+idx*interval '1 millisecond';
+     update atum_private.agent_sweep_state set warmup_anchor_at=due_at-make_interval(secs=>offsets[idx]),
+       warmup_next_due_at=due_at,next_due_at=clock_timestamp()+interval '2 hours'
+       where agent=current_setting('f.agent')::uuid;
+   end if;
    c:=pg_temp.claim('atum.agent-sweep/1.1',gen_random_uuid());
    if (c->>'warmupNudgeIndex')::integer is distinct from idx then return 'claim:'||idx||':'||c::text; end if;
+   cur_due_ms:=(c->>'effectiveDueAt')::bigint;
+   if cur_due_ms is null or (prev_due_ms is not null and cur_due_ms<=prev_due_ms)
+     then return 'order:'||idx||':'||coalesce(prev_due_ms::text,'null')||':'||coalesce(cur_due_ms::text,'null'); end if;
+   prev_due_ms:=cur_due_ms;
    t:=pg_temp.take_work(); d:=pg_temp.dispatch((c->>'occurrenceId')::uuid);
    if d->>'decision' is distinct from 'dispatched' then return 'dispatch:'||idx||':'||d::text; end if;
    outbox:=gen_random_uuid();
@@ -584,7 +601,8 @@ select is((select count(*) from atum_private.cloud_agent_queue where agent_princ
  and state='taken'),0::bigint,'every timeline queue item terminates');
 
 -- Preserve model-cap refusal as a cap, rather than falsely reporting owner revocation.
-update atum_private.agent_sweep_state set warmup_next_due_at=null,next_due_at=clock_timestamp()-interval '1 second',
+update atum_private.agent_sweep_state set warmup_next_due_at=null,
+ next_due_at=date_trunc('milliseconds',transaction_timestamp())-interval '10 seconds',
  models_used=16,models_held=0 where agent=current_setting('f.agent')::uuid;
 
 create temporary table cap_claim as select pg_temp.claim('atum.agent-sweep/1.1',gen_random_uuid()) r;
