@@ -22,5 +22,6 @@ COPY --from=prod /app/apps/atum-id ./
 COPY --from=build /app/apps/atum-id/dist ./dist
 COPY apps/atum-id/public/ ./public/
 USER node
+EXPOSE 8443
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD ["node","dist/healthcheck.js"]
 CMD ["node","dist/server.js"]

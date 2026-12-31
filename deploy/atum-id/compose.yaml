@@ -1,7 +1,7 @@
 # apps/atum-id isolated deployment on atum-prod.
 # Host layout: kit /opt/atum/src/atum-id, private runtime (0700)
-# /srv/atum-media/atum-services/atum-id (atum-id.env 0600, keys/ 0700,
-# secrets/ 0700, cloudflared.yaml 0600, tunnel.json 0600).
+# /srv/atum-media/atum-services/atum-id (atum-id.env 0600, config/ 0700,
+# keys/ 0700, secrets/ 0700, tls/ 0700, cloudflared.yaml 0600, tunnel.json 0600).
 # See deploy/atum-id/README.md and docs/operations/atum-id.md.
 name: atum-id
 
@@ -26,17 +26,19 @@ services:
     tmpfs:
       - /tmp:size=64m,noexec,nosuid,nodev
     volumes:
+      - ${ATUM_ID_RUNTIME}/config:/run/atum-id/config:ro
       - ${ATUM_ID_RUNTIME}/keys:/run/atum-id/keys:ro
       - ${ATUM_ID_RUNTIME}/secrets:/run/atum-id/secrets:ro
+      - ${ATUM_ID_RUNTIME}/tls:/run/atum-id/tls:ro
     # Hard ceiling so a leak restarts this container without starving chat or shell.
     mem_limit: 512m
     memswap_limit: 512m
     cpus: 1.0
     pids_limit: 256
-    ports: ['127.0.0.1:21895:3010']
+    ports: ['127.0.0.1:21895:8443']
     networks: [atum_id]
     healthcheck:
-      test: [CMD, node, -e, "fetch('http://127.0.0.1:3010/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      test: [CMD, node, dist/healthcheck.js]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -47,11 +49,13 @@ services:
     # Dark by default: public traffic starts only when explicitly enabled with --profile connector.
     profiles: [connector]
     image: cloudflare/cloudflared:2026.9.3@sha256:072c067d25ccbe61d46e18f0d0723255f2bb5304f7317caa95b27031520ff92c
-    user: '0:0'
+    # Match the 0600 tunnel files and origin CA without DAC override capabilities.
+    user: '1000:1000'
     command: [tunnel, --no-autoupdate, --config, /etc/cloudflared/config.yml, run]
     volumes:
       - ${ATUM_ID_RUNTIME}/tunnel.json:/etc/cloudflared/tunnel.json:ro
       - ${ATUM_ID_RUNTIME}/cloudflared.yaml:/etc/cloudflared/config.yml:ro
+      - ${ATUM_ID_RUNTIME}/tls/ca.pem:/etc/cloudflared/origin-ca.pem:ro
     mem_limit: 128m
     memswap_limit: 128m
     pids_limit: 128

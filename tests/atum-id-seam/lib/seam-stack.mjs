@@ -408,6 +408,7 @@ export async function createSeamStack({ platformRoot, moonRepo, pg17, moon }) {
     const cookieKeys = [randomBytes(32).toString("base64url")];
 
     const opHandler = opModule.createAtumIdApp({
+      enabled: true,
       issuer: OP_ISSUER,
       clients: [staticClient],
       signingKeys: [opSigningKey.privateJwk],
@@ -424,7 +425,7 @@ export async function createSeamStack({ platformRoot, moonRepo, pg17, moon }) {
         revocation_endpoint: `${MAS_ISSUER}oauth2/revoke`,
         alg: "ES256",
       },
-    });
+    }, { ATUM_ID_ALLOW_PRODUCTION_ISSUER: "true" });
 
     opServer = createHttpsServer(tls, opHandler);
     opServer.listen(0, "127.0.0.1");

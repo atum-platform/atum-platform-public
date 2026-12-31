@@ -317,6 +317,8 @@ export function providerDatabase(url: string, ca?: string) {
   );
   return postgres(url, {
     ssl: { rejectUnauthorized: true, ca },
+    // postgres.js otherwise prints raw database notices to stdout, including in the purge CLI.
+    onnotice: () => {},
     max: 4,
     connect_timeout: 5,
     connection: { options: "-c role=atum_id_provider", statement_timeout: 5000, lock_timeout: 2000 },

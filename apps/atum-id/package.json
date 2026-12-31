@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc",
     "start": "node dist/server.js",
+    "purge": "node dist/purge.js",
     "test:g1": "pnpm build && node dist/harness/g1.js",
     "test:conformance": "pnpm build && tsc --noEmit -p test/tsconfig.json && ATUM_ID_REQUIRE_LIVE_OP=true node --test test/*.test.ts test/conformance/*.test.ts",
     "test:e2e": "pnpm build && node --test test/browser/*.test.ts",

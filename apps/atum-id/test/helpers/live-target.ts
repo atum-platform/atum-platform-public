@@ -65,7 +65,7 @@ export async function createTestTarget(t: TestContext): Promise<OpTarget> {
   const cookieKeys = [random()];
   let signingKeys = [signingKey("op-first")];
   function install() {
-    const handler = createAtumIdApp({ issuer, mas, clients, signingKeys, cookieKeys, vault, authority: db });
+    const handler = createAtumIdApp({ enabled: true, issuer, mas, clients, signingKeys, cookieKeys, vault, authority: db });
     op.removeAllListeners("request");
     op.on("request", handler);
   }
