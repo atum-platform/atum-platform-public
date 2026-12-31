@@ -32,6 +32,7 @@ jobs = ci["jobs"]
 require(set(jobs) == {"changes", "quality", "commerce", "gateway", "gateway-arm64", "integration"}, "job inventory")
 public = "github.event.repository.visibility == 'public'"
 ready = public + " && (github.event_name != 'pull_request' || !github.event.pull_request.draft)"
+sdk_steps = []
 for name, job in jobs.items():
     condition = public if name == "quality" else ready
     if name not in ("quality", "changes"):
@@ -51,6 +52,21 @@ for name, job in jobs.items():
         require(re.fullmatch(r"(actions/checkout|actions/setup-node|actions/setup-python|oven-sh/setup-bun)@[0-9a-f]{40}", action),
                 f"{name} unapproved action or floating revision")
         options = step["with"]
+        if "repository" in options:
+            require(name == "quality" and action == "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+                    and set(options) == {"repository", "ref", "path", "persist-credentials",
+                                         "sparse-checkout-cone-mode", "sparse-checkout"}
+                    and options["repository"] == "atum-platform/atum-desktop"
+                    and options["ref"] == "3a08112504e35f041bf6bff9fa65380f59cc5754"
+                    and options["path"] == ".matrix-sdk" and options["persist-credentials"] == "false"
+                    and options["sparse-checkout-cone-mode"] == "false"
+                    and options["sparse-checkout"].splitlines() == [
+                        "/apps/desktop/src/matrix/", "/apps/desktop/shared/", "/packages/atum-kit/pet/pet.ts",
+                        "/packages/device-protocol/", "/packages/app-bot-audience.ts",
+                        "/packages/model-client/src/google-path.ts",
+                    ], "unexpected secondary checkout")
+            sdk_steps.append(step)
+            continue
         require(not {"cache", "token", "repository", "ref"} & options.keys(), f"{name} action inputs")
         if action.startswith("actions/checkout@"):
             require(options["persist-credentials"] == "false", f"{name} checkout credentials")
@@ -59,6 +75,11 @@ for name, job in jobs.items():
         elif action.startswith("oven-sh/setup-bun@"):
             require(options["no-cache"] == "true", f"{name} Bun cache")
 
+require(len(sdk_steps) == 1 and "if" not in sdk_steps[0], "missing pinned Desktop SDK")
+require(any(step.get("working-directory") == "packages/matrix-bridge" and "if" not in step
+            and "node --test test/assembly.test.mjs" in step.get("run", "")
+            and "test ! -e dist/engine-host.mjs" in step.get("run", "")
+            for step in jobs["quality"]["steps"]), "missing Matrix assembly checks")
 for job, check in (("quality", "portable"), ("integration", "integration")):
     require(jobs[job]["name"] == "${{ github.event_name == 'pull_request' && !github.event.pull_request.draft && "
             + f"'verify / {check}' || 'advisory / {check}'" + " }}", f"{job} check name")
@@ -71,11 +92,13 @@ workspace = yaml.safe_load(Path("pnpm-workspace.yaml").read_text())
 require({"apps/*", "packages/*"} <= set(workspace["packages"]), "workspace discovery")
 for path in (
     "apps/execution-request-authority", "apps/shell", "packages/app-protocol", "packages/drive-brain",
-    "packages/local-brain", "packages/protocol", "packages/specialist-protocol", "packages/store-contract",
+    "packages/local-brain", "packages/matrix-bridge", "packages/protocol", "packages/specialist-protocol", "packages/store-contract",
     "packages/troly-lite",
 ):
     scripts = json.loads((Path(path) / "package.json").read_text())["scripts"]
     checks = {"test"} if path.endswith("-brain") else {"test", "build", "typecheck"}
+    if path == "packages/matrix-bridge":
+        checks = {"test", "assemble", "typecheck"}
     require(checks <= scripts.keys(), f"{path} scripts")
 require(len(list(Path("supabase/tests").glob("*.sql"))) >= 576, "incomplete database test suite")
 require(len(list(Path("catalog/store").glob("hub-*.yaml"))) >= 37, "incomplete free Hub catalogue")

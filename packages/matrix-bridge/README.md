@@ -26,6 +26,11 @@ working files. It typechecks the combined sources and bundles the SDK host queue
 error codec and SDK server through esbuild. The temporary source selection is
 removed on exit. No network fetch or private overlay is part of assembly.
 
+Public CI checks out only the selected SDK files at that commit. It compares both
+production entry points byte for byte with the proof build, then confirms the
+privileged host is absent. Run one assembly at a time per checkout. After an
+interrupted build, inspect the ignored `.sdk-input` directory before removing it.
+
 Ship only `dist/bridge.mjs` and its sibling `dist/engine-child.mjs`, with the
 locked production dependency tree, WASM and notices. The optional proof build
 adds a privileged engine host for isolated testing. Never distribute that entry.

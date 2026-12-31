@@ -33,6 +33,9 @@ Keep the original notices and licence texts with the material they cover.
 * GBrain and PGlite retain their respective MIT and Apache License 2.0
   terms. See GBRAIN-LICENSE and PGLITE-LICENSE in packages/local-brain/licenses/.
   The terms of separately obtained dependencies and tools remain in effect.
+* packages/matrix-bridge/ uses the public Desktop SDK at the revision in its
+  README. Preserve Desktop's notices, including the Hermes Agent MIT notice
+  below for inherited material, and the licences of the bundled dependencies.
 * services/marketplace/packages/api/package.json keeps the MIT licence
   declaration and author credit of its upstream template. They describe the
   upstream template material only and grant no licence in company
