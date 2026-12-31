@@ -10,10 +10,12 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import * as bridge from '../dist/bridge.mjs'
+import * as ownerProof from '../dist/owner-proof.mjs'
 import { SdkTokenSink, SessionKeeper, startMatrixEngineHost, executorStorageKey } from '../dist/engine-host.mjs'
 
 test('only initialization and attach exported, real child rejects damaged store before sync', async t => {
   assert.deepEqual(Object.keys(bridge), ['initializeOwnerBridge', 'startOwnerBridge'])
+  assert.deepEqual(Object.keys(ownerProof), ['runOwnerRecoveryProof'])
   const directory = mkdtempSync(join(tmpdir(), 'matrix-'))
   t.after(() => rmSync(directory, { recursive: true, force: true }))
   const key = randomBytes(32)
@@ -45,7 +47,7 @@ test('commission once, restore pinned Rust identity and await exit on withdrawal
   const abort = new AbortController()
   const claim = { executorId, deviceId, userId: agentUserId, initializer: true }
   const session = { ...claim, matrixSession: assignment.matrixSession, accessToken: randomUUID(), expiresAt: Date.now() + 3600000 }
-  let claims = 0, requests = 0, live = true, child, ed, duplicate = false, verified = true, joined = true
+  let claims = 0, requests = 0, posts = 0, live = true, child, ed, duplicate = false, verified = true, joined = true
   const first = { assignment, store, baseUrl: 'https://example.invalid', signal: abort.signal,
     ownerDevice, ownerFingerprint, isBound: () => live, session: async () => { requests++; return session },
     claimInitializer: async a => { assert.deepEqual(a, assignment); claims++; return claim },
@@ -58,6 +60,7 @@ test('commission once, restore pinned Rust identity and await exit on withdrawal
   // Only the homeserver-facing SDK commands are answered locally.
   const fork = childProcess.fork
   const verifiedIds = new Set()
+  let request, responses = 0
   const mock = t.mock.method(childProcess, 'fork', (_, args, options) => {
     const engine = child = fork(new URL('./identity.ts', import.meta.url), args,
       { ...options, execArgv: ['--experimental-transform-types'] })
@@ -71,12 +74,15 @@ test('commission once, restore pinned Rust identity and await exit on withdrawal
     engine.send = ({ t, store, id, value: cmd }) => {
       if (t === 'start') return send({ ...store, userId: agentUserId, deviceId })
       if (t === 'exit') return send('stop')
+      posts++
       let value = null
       switch (cmd.kind) {
         case 'stop': break
         case 'peerIdentityRead': value = joined ? null : 'changed'; break
         case 'readAssistantRoom': value = undefined; break
         case 'agentTrustStatus': value = { ownKey: ed, peerKey: ownerFingerprint }; break
+        case 'securityStatus': value = { recovery: 'ready', verification: request }; break
+        case 'verificationRespond': responses++; break
         case 'verify': verifiedIds.add(cmd.deviceId); break
         case 'devices': {
           const own = cmd.userId === agentUserId
@@ -127,7 +133,8 @@ test('commission once, restore pinned Rust identity and await exit on withdrawal
   duplicate = true
   await assert.rejects(init({ store: fresh() }), rejected)
   duplicate = false
-  await assert.rejects(init({ store: fresh(), readAgentFingerprint: async () => { joined = false; return ed } }), rejected)
+  const nullPin = fresh()
+  await assert.rejects(init({ store: nullPin, readAgentFingerprint: async () => { joined = false; return ed } }), rejected)
   joined = true
   verifiedIds.clear()
   const initializing = init()
@@ -142,6 +149,65 @@ test('commission once, restore pinned Rust identity and await exit on withdrawal
   await assert.rejects(open({ assignment: { ...assignment, roomId: '!' + randomUUID() } }), rejected)
   await assert.rejects(open({ agentFingerprint: ownerFingerprint }), rejected)
   assert.equal(requests, previous)
+  const owner = { userId: ownerUserId, deviceId: ownerDevice, fingerprint: ownerFingerprint }
+  const attach = { assignment, store, baseUrl: first.baseUrl, signal: abort.signal,
+    isBound: first.isBound, session: first.session, agentFingerprint: ed }
+  let ran = 0, leaked
+  const proof = (patch = {}, peer = owner, fn = async () => { ran++ }) =>
+    ownerProof.runOwnerRecoveryProof({ ...attach, ...patch }, peer, fn)
+  for (const [patch, peer] of [
+    [{}, { ...owner, userId: user() }], [{}, { ...owner, deviceId: randomUUID() }],
+    [{}, { ...owner, fingerprint: ed }], [{ agentFingerprint: ownerFingerprint }, owner],
+    [{ store: nullPin }, owner], [{ signal: undefined }, owner]
+  ]) await assert.rejects(proof(patch, peer), rejected)
+  assert.deepEqual([requests, ran], [previous, 0])
+  const ordinary = await open({ owner, exercise: async () => { ran++ } })
+  await ordinary.stop()
+  assert.equal(ran, 0)
+  assert.equal(await proof({}, owner, async agent => {
+    ran++
+    leaked = agent
+    assert.ok(Object.isFrozen(agent) && Object.isFrozen(agent.identity))
+    assert.deepEqual(Object.keys(agent).sort(), ['command', 'identity'])
+    assert.deepEqual(agent.identity, { userId: agentUserId, deviceId })
+    assert.deepEqual(await agent.command({ kind: 'agentTrustStatus', peer: { userId: ownerUserId, deviceId: ownerDevice } }),
+      { ownKey: ed, peerKey: ownerFingerprint })
+    request = { userId: ownerUserId, deviceId: ownerDevice, incoming: true, id: randomUUID(), state: 'requested' }
+    const accept = { kind: 'verificationRespond', id: request.id, action: 'accept' }
+    await agent.command({ kind: 'securityStatus' })
+    await assert.rejects(agent.command({ ...accept, action: 'confirm' }))
+    await agent.command(accept)
+    assert.equal(responses, 1)
+    request = { ...request, deviceId: randomUUID() }
+    await agent.command({ kind: 'securityStatus' })
+    const sent = posts
+    for (const bad of [
+      accept, { kind: 'ownerStatus' }, { kind: 'agentIdentityCreate', key: '', reset: true },
+      { kind: 'agentTrustStatus', peer: { userId: ownerUserId, deviceId: randomUUID() } },
+      { kind: 'agentTrustStatus', peer: { userId: agentUserId, deviceId: ownerDevice } },
+      { kind: 'agentTrustStatus', peer: { userId: ownerUserId, deviceId: ownerDevice }, extra: 1 },
+      { kind: 'devices', userId: ownerUserId },
+      { kind: 'agentRecoveryKey', userId: agentUserId, ownerKey: ownerFingerprint },
+      { kind: 'verificationRespond', id: randomUUID(), action: 'accept' }
+    ]) await assert.rejects(agent.command(bad))
+    assert.equal(posts, sent)
+  }), undefined)
+  assert.equal(ran, 1)
+  assert.equal(child.exitCode, 0)
+  const afterProof = posts
+  await assert.rejects(leaked.command({ kind: 'agentTrustStatus', peer: { userId: ownerUserId, deviceId: ownerDevice } }))
+  assert.equal(posts, afterProof)
+  await assert.rejects(proof({}, owner, async () => { ran++; throw Error('boom') }), rejected)
+  assert.deepEqual([ran, child.exitCode], [2, 0])
+  const withdrawn = new AbortController()
+  await assert.rejects(proof({ signal: withdrawn.signal }, owner, async agent => {
+    leaked = agent
+    withdrawn.abort()
+    await new Promise(() => {})
+  }), rejected)
+  assert.equal(child.exitCode, 0)
+  await assert.rejects(leaked.command({ kind: 'securityStatus' }))
+
   verified = false
   await assert.rejects(open(), rejected)
   verified = true
