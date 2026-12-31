@@ -20,3 +20,19 @@ The deployment scripts under deploy and the planner under ops are test dependenc
 pin-only host-ops fixture.
 Never apply this snapshot to an existing database or use it as a release artifact.
 Release verification, deployment and complete frozen pack checks remain private.
+
+## Personal Mac admission
+
+The optional [personal admission profile](spec/personal-admission/v1/README.md) binds one
+approved document action to its owner, device and online lease. The migration grants no client
+write access and enables no placement. No route invokes this profile yet. A missing or stale
+grant must stop the action before content is sent. The rollback refuses to discard receipts.
+
+After the normal workspace install, build with `pnpm --filter @atum/protocol build`.
+Run `pnpm --filter @atum/protocol exec vitest run test/personal-admission.test.ts` for the
+contract vectors. With PostgreSQL 17 and pgTAP installed, set `PG_BIN` to the database bin
+directory and run `bash apps/shell/test/integration/personal-mac-admission.sh`. It creates
+a disposable socket-only cluster for concurrent admission, retries, expiry and rollback.
+For optional client checks, set `D` and `M` to Desktop and Mobile checkouts at
+`642aa4a282` and `fec513eade` with matching local main branches, then run
+`bash packages/protocol/test/personal-admission-clients.sh` on macOS.
