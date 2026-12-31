@@ -9,6 +9,7 @@ import {
   now,
   sha256,
   Refusal,
+  resolveAtumIdEnabled,
   validateConfig,
   type AtumIdOptions,
   type Runtime,
@@ -18,6 +19,7 @@ import { ATUM_ID_COPY, pickAtumIdLocale } from "./copy/index.js";
 import { interactions, normalizeCookies, selectCookies } from "./interaction.js";
 import { json, navigation, authorizationError, resolveClientIp } from "./http.js";
 import { handleLink } from "./link-complete.js";
+import { PostgresAuthority } from "./authority.js";
 import { createProvider } from "./provider.js";
 import { UpstreamMas } from "./upstream-mas.js";
 
@@ -34,14 +36,20 @@ const assets = new Map([
   ["/atum-mark.svg", { mime: "image/svg+xml", body: readFileSync(new URL("../public/atum-mark.svg", import.meta.url)) }],
 ]);
 
-export function createAtumIdApp(options: AtumIdOptions): RequestListener {
+export function createAtumIdApp(
+  options: AtumIdOptions,
+  env: NodeJS.ProcessEnv = process.env,
+): RequestListener {
   const c: Runtime = {
     ...options,
     issuer: options.issuer ?? ISSUER,
     views: options.views ?? atumIdViews,
-    enabled: options.enabled ?? true,
+    enabled: resolveAtumIdEnabled(options.enabled, env.ATUM_ID_ENABLED),
   };
   validateConfig(c);
+  if (c.issuer === ISSUER && c.clients.some(({ status }) => status === "cohort" || status === "live")) {
+    check(env.ATUM_ID_ALLOW_PRODUCTION_ISSUER === "true" && c.authority instanceof PostgresAuthority);
+  }
   const origin = new URL(c.issuer);
   const op = createProvider(c);
   const interact = interactions(c, op, new UpstreamMas(c.mas, c.issuer));
@@ -98,7 +106,7 @@ export function createAtumIdApp(options: AtumIdOptions): RequestListener {
         }
         if (
           path === "/authorize" ||
-          /^\/authorize\/[\w-]{43}$/.test(path) ||
+          path.startsWith("/authorize/") ||
           path === "/token" ||
           path.startsWith("/interaction/") ||
           path === "/upstream/callback" ||

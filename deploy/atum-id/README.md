@@ -80,8 +80,8 @@ docker compose up -d --wait
 
 # Verify loopback HTTPS healthcheck (returns {"ok":true,"enabled":false} while dark)
 curl --cacert "$ATUM_ID_RUNTIME/tls/ca.pem" \
-  --resolve id.atumplatform.com:21895:127.0.0.1 \
-  https://id.atumplatform.com:21895/healthz
+  --connect-to id.atumplatform.com:443:127.0.0.1:21895 \
+  https://id.atumplatform.com/healthz
 
 # Enable public routing ONLY after activation approval
 docker compose --profile connector up -d --wait

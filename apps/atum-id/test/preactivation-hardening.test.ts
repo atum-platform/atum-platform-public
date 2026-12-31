@@ -15,6 +15,7 @@ import {
   ISSUER,
   MAS_ISSUER,
   MemoryVault,
+  PostgresAuthority,
   createAtumIdApp,
   metadataDigest,
   now,
@@ -125,6 +126,36 @@ describe("PA-1 RES-01 — ATUM_ID_ENABLED kill switch, startup parity & producti
     assert.equal(resolveAtumIdEnabled(false, "true"), false);
     assert.equal(resolveAtumIdEnabled(true, "yes"), false);
     assert.equal(resolveAtumIdEnabled(true, "1"), false);
+    assert.equal(resolveAtumIdEnabled(true, ""), false);
+  });
+
+  it("applies the kill switch and real authority requirement to the exported request handler", async (t) => {
+    const tls = localTls();
+    const server = createServer(tls);
+    await new Promise<void>((res) => server.listen(0, "127.0.0.1", res));
+    t.after(() => new Promise<void>((res) => server.close(() => res())));
+    const issuer = `https://127.0.0.1:${(server.address() as AddressInfo).port}/`;
+    const client = makeClient("moon");
+    const options = {
+      issuer, clients: [client], mas: makeLocalMas(), signingKeys: [makeEs256Key("op-direct").priv],
+      cookieKeys: [random()], vault: new MemoryVault(randomBytes(32)), authority: new FixtureAuthority([client]),
+    };
+    for (const handler of [
+      createAtumIdApp(options, {}),
+      createAtumIdApp({ ...options, enabled: true }, { ATUM_ID_ENABLED: "false" }),
+    ]) {
+      server.on("request", handler);
+      assert.equal((await httpsSend(issuer, tls.cert, "/token", { method: "POST" })).status, 503);
+      server.off("request", handler);
+    }
+
+    const prod = { ...options, issuer: ISSUER, mas: makeLocalMas(MAS_ISSUER), enabled: true };
+    const optIn = { ATUM_ID_ALLOW_PRODUCTION_ISSUER: "true" };
+    assert.throws(() => createAtumIdApp(prod, optIn), /invalid_request/);
+    const authority = new PostgresAuthority("postgres://atum_id_login@localhost/postgres");
+    t.after(() => authority.close());
+    assert.throws(() => createAtumIdApp({ ...prod, authority }, {}), /invalid_request/);
+    assert.doesNotThrow(() => createAtumIdApp({ ...prod, authority }, optIn));
   });
 
   it("ATUM_ID_ENABLED=false returns 200 { ok: true, enabled: false } on /healthz, passes healthcheck.js, and fails closed (503, no-store, zero writes) on all active endpoints", async (t) => {
@@ -217,6 +248,7 @@ describe("PA-1 RES-01 — ATUM_ID_ENABLED kill switch, startup parity & producti
     const disabledEndpoints: Array<{ method: string; path: string; body?: string }> = [
       { method: "GET", path: `/authorize?client_id=${client.client_id}&redirect_uri=${encodeURIComponent(client.redirect_uri)}&response_type=code&scope=openid&state=${random()}&nonce=${random()}&code_challenge=${random()}&code_challenge_method=S256` },
       { method: "GET", path: `/authorize/${uid}` },
+      { method: "GET", path: "/authorize/expired" },
       { method: "POST", path: "/token", body: "grant_type=authorization_code&code=abc" },
       { method: "GET", path: `/interaction/${uid}` },
       { method: "GET", path: `/interaction/${uid}/consent` },
@@ -287,6 +319,13 @@ describe("PA-1 RES-01 — ATUM_ID_ENABLED kill switch, startup parity & producti
     const statusDriftAuthority = new FixtureAuthority([{ ...client, status: "dark" }]);
     await assert.rejects(
       startAtumIdServer(env, { authority: statusDriftAuthority, verifyParity: true }),
+      /invalid_request/,
+    );
+
+    await assert.rejects(
+      startAtumIdServer({ ...env, ATUM_ID_ENABLED: "false" }, {
+        authority: new FixtureAuthority([{ ...client, app_id: randomUUID() }]), verifyParity: true,
+      }),
       /invalid_request/,
     );
 
@@ -529,6 +568,7 @@ describe("PA-1 RES-02 — Fail-closed trusted Cloudflare Tunnel client-IP extrac
       const port = (server.address() as AddressInfo).port;
       const issuer = `https://127.0.0.1:${port}/`;
       const app = createAtumIdApp({
+        enabled: true,
         issuer,
         clients: [client],
         signingKeys: [opKey.priv],
@@ -643,6 +683,12 @@ describe("PA-1 RES-03 — Periodic purge loop & one-shot purge CLI guards", () =
     assert.equal(badArgs.stdout.includes(secret), false);
     assert.equal(badArgs.stderr.includes(secret), false);
 
+    for (const args of [["--config", "--dry-run", "--config", "valid.json"], ["--config", "a", "--config", "b"]]) {
+      const ambiguous = spawnSync(process.execPath, [PURGE_SCRIPT, ...args], { encoding: "utf8" });
+      assert.equal(ambiguous.status, 1);
+      assert.deepEqual(JSON.parse(ambiguous.stderr), { ok: false, error: "invalid_arguments" });
+    }
+
     const noDb = spawnSync(process.execPath, [PURGE_SCRIPT, "--dry-run"], {
       env: { PATH: process.env.PATH },
       encoding: "utf8",
@@ -731,12 +777,18 @@ describe("PA-1 RES-10 — generate-keys.mjs metadata-digest matches frozen atum.
     assert.equal(linkRun.status, 1);
 
     // 6. Rejects loopback redirect URI
-    const badRedirect = { ...reg, redirect_uri: "https://127.0.0.1/cb" };
-    const badRedirectRun = spawnSync(process.execPath, [GENERATE_KEYS_SCRIPT, "metadata-digest", "--stdin"], {
-      input: JSON.stringify(badRedirect),
-      encoding: "utf8",
-    });
-    assert.equal(badRedirectRun.status, 1);
+    for (const invalid of [
+      { ...reg, redirect_uri: "https://127.0.0.1/cb" },
+      { ...reg, redirect_uri: "https://rp.localhost/cb" },
+      { ...reg, redirect_uri: "https://rp.localhost./cb" },
+      { ...reg, unrecognized: true },
+    ]) {
+      const rejected = spawnSync(process.execPath, [GENERATE_KEYS_SCRIPT, "metadata-digest", "--stdin"], {
+        input: JSON.stringify(invalid),
+        encoding: "utf8",
+      });
+      assert.equal(rejected.status, 1);
+    }
   });
 });
 
@@ -807,6 +859,7 @@ describe("PA-1 RES-01 — deploy/atum-id Compose, .env.example, Dockerfile & clo
 
     // Cloudflared dark connector profile + verified TLS with local CA pin
     assert.match(compose, /profiles:\s*\[connector\]/);
+    assert.match(compose, /cloudflared:\s*\n[\s\S]*user: '1000:1000'/);
     assert.ok(compose.includes("/tls/ca.pem:/etc/cloudflared/origin-ca.pem:ro"));
     assert.match(cloudflared, /caPool:\s*\/etc\/cloudflared\/origin-ca\.pem/);
     assert.match(cloudflared, /originServerName:\s*id\.atumplatform\.com/);

@@ -146,7 +146,7 @@ function validateRedirectUri(uri) {
     parsed.password !== '' ||
     /[?#%*\\]/.test(uri) ||
     /(?:^|\/)\.\.?(?:\/|$)/.test(parsed.pathname) ||
-    /^(?:localhost|127\.|\[)/.test(parsed.hostname)
+    /^(?:localhost|127\.|\[)|\.localhost\.?$/.test(parsed.hostname)
   ) {
     fail('redirect_uri violates frozen atum.id/1 redirect URI rules')
   }

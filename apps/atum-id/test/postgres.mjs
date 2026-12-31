@@ -230,7 +230,13 @@ async function proofPurgeCli(url, ca, dir, sql) {
     assert.equal(dry.deletedVaultRows, 0);
     assert.equal(dry.deletedIngressRows, 0);
 
+    // postgres.js prints notices by default. A server message must never reach CLI output.
+    sql(`create function public.purge_notice() returns trigger language plpgsql as $$
+      begin raise notice 'SYNTHETIC_PRIVATE_NOTICE'; return null; end $$;
+      create trigger purge_notice after delete on atum_id.vault for each statement
+      execute function public.purge_notice()`);
     const liveRaw = run(process.execPath, [purgeJs, "--config", configPath], { env });
+    assert.equal(liveRaw.includes("SYNTHETIC_PRIVATE_NOTICE"), false);
     assert.equal(liveRaw.includes(storageKey), false, "purge live leaked storageKey");
     assert.equal(liveRaw.includes(url), false, "purge live leaked database URL");
     const live = JSON.parse(liveRaw);

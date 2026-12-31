@@ -52,6 +52,7 @@ Required host files under `$ATUM_ID_RUNTIME` (`/srv/atum-media/atum-services/atu
 ### `ATUM_ID_ENABLED` Fail-Closed Kill Switch & Startup Parity Guard
 
 - **Precedence:** `ATUM_ID_ENABLED=false` **always** overrides `enabled: true` in `atum-id.json`. When `ATUM_ID_ENABLED` is unset, `atum-id` stays disabled unless `config.enabled === true`. Any value other than `"true"` or `"false"` fails startup.
+- After changing `atum-id.env`, recreate the service with `docker compose up -d --force-recreate --wait atum-id` so Compose reloads the environment. Confirm `enabled: false` on the loopback health probe before relying on shutdown. A plain restart retains the old environment.
 - **Disabled endpoint matrix (`ATUM_ID_ENABLED=false`):**
   - `GET /healthz` → HTTP `200`, `Cache-Control: no-store`, `{"ok":true,"enabled":false}` (passes `node dist/healthcheck.js` liveness).
   - `GET /.well-known/openid-configuration` and `GET /jwks` (no query string) → HTTP `200` read-only public metadata/JWKS for `R1` dark loopback verification (zero DB/vault writes).
@@ -59,6 +60,7 @@ Required host files under `$ATUM_ID_RUNTIME` (`/srv/atum-media/atum-services/atu
   - `/authorize`, `/authorize/*`, `/token`, `/interaction/*`, `/upstream/callback`, `/link/complete`, `/link/status` → fail closed with HTTP `503`, `Cache-Control: no-store`, `Retry-After: 5`, zero cookies set, zero grant/DB/vault writes, and zero MAS calls.
   - All other/forbidden endpoints (`/userinfo`, `/register`, `/logout`, etc.) → HTTP `404`, `Cache-Control: no-store`.
 - **Startup parity & production issuer guards:**
+  - Configure PostgreSQL even for the R1 host drill. With the seeded zero digest, omit the dark registration from the file (`clients: []`) until reviewed metadata is available. The connector runs as UID 1000 to read its three owner-only mounts with all capabilities dropped.
   - When `ATUM_ID_DATABASE_URL` (`PostgresAuthority`) is wired, `server.js` queries `atum_id.atum_id_client_states()` before opening the listener and refuses startup if any configured client's `app_id`, `status`, or `metadata_sha256` drifts (or if any `cohort`/`live` DB row is missing from local static config).
   - Production issuer (`https://id.atumplatform.com/`) with any `cohort`/`live` client is refused at startup unless **both** `ATUM_ID_ALLOW_PRODUCTION_ISSUER=true` **and** `ATUM_ID_DATABASE_URL` are set.
 

@@ -63,7 +63,8 @@ export function resolveAtumIdEnabled(
   configEnabled: boolean | undefined,
   envValue: string | undefined,
 ): boolean {
-  if (envValue !== undefined && envValue !== "") {
+  if (configEnabled !== undefined && typeof configEnabled !== "boolean") return false;
+  if (envValue !== undefined) {
     if (envValue === "false") return false;
     if (envValue === "true") return configEnabled !== false;
     return false;
@@ -180,7 +181,7 @@ export function validateConfig(c: Runtime) {
         !u.username &&
         !u.password &&
         !/[?#%*\\]/.test(d.redirect_uri) &&
-        (local || !/^(localhost|127\.|\[)/.test(u.hostname)),
+        (local || !/^(localhost|127\.|\[)|\.localhost\.?$/.test(u.hostname)),
     );
     check(
       /^[a-z][a-z0-9-]{2,62}$/.test(d.client_id) &&

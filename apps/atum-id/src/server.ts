@@ -84,7 +84,7 @@ export function resolveServerConfig(env: NodeJS.ProcessEnv = process.env) {
   const config: FileConfig = JSON.parse(readPrivateFile(env.ATUM_ID_CONFIG_FILE).toString("utf8"));
   const issuer = config.issuer ?? ISSUER;
   const envEnabled = env.ATUM_ID_ENABLED;
-  check(envEnabled === undefined || envEnabled === "" || envEnabled === "true" || envEnabled === "false");
+  check(envEnabled === undefined || envEnabled === "true" || envEnabled === "false");
   const enabled = resolveAtumIdEnabled(config.enabled, envEnabled);
 
   const url = env.ATUM_ID_DATABASE_URL || undefined;
@@ -197,7 +197,7 @@ export async function startAtumIdServer(
     mas: resolved.mas,
     vault,
     authority,
-  });
+  }, env);
 
   const server = createServer(
     {
@@ -222,7 +222,7 @@ export async function startAtumIdServer(
     const mustVerifyParity =
       Boolean(resolved.url) ||
       authority instanceof PostgresAuthority ||
-      Boolean(overrides.verifyParity && resolved.enabled);
+      overrides.verifyParity === true;
     if (mustVerifyParity) {
       const states = await authority.clientStates();
       verifyStartupClientParity(resolved.config.clients, states);

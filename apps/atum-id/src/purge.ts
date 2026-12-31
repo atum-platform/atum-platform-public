@@ -1,6 +1,7 @@
 import { lstatSync, readFileSync, realpathSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 import { PostgresVault } from "./adapter.js";
 import { check } from "./config.js";
 
@@ -21,19 +22,19 @@ function readPrivateFile(path: string): Buffer {
 }
 
 export function parsePurgeArgs(argv: string[]) {
-  let configPath: string | undefined;
-  let dryRun = false;
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
-    if (arg === "--config" && i + 1 < argv.length) {
-      configPath = argv[++i];
-    } else if (arg === "--dry-run") {
-      dryRun = true;
-    } else {
+  try {
+    const { values } = parseArgs({
+      args: argv,
+      options: { config: { type: "string", multiple: true }, "dry-run": { type: "boolean" } },
+    });
+    const configPath = values.config?.[0];
+    if (values.config && (values.config.length !== 1 || !configPath || configPath.startsWith("-"))) {
       throw new Error("invalid_arguments");
     }
+    return { configPath, dryRun: values["dry-run"] === true };
+  } catch {
+    throw new Error("invalid_arguments");
   }
-  return { configPath, dryRun };
 }
 
 export async function runPurgeCli(
