@@ -126,7 +126,7 @@ export const ATUM_ID_CONSENT_COPY: Record<Locale, AtumIdConsentCopy> = {
       defaultChecked: false,
       heading: "Điều khoản Atum",
       badgeRequired: "Chi tiết",
-      summary: "Atum do {atumController} vận hành",
+      summary: "Atum · {atumController}",
       checkboxLabel:
         "Tôi từ 18 tuổi trở lên và đồng ý Điều khoản và Quyền riêng tư của Atum.",
       termsLinkText: "Điều khoản",
@@ -142,9 +142,11 @@ export const ATUM_ID_CONSENT_COPY: Record<Locale, AtumIdConsentCopy> = {
       defaultChecked: false,
       heading: "Kết nối với {appName}",
       badgeOptional: "Chi tiết",
-      controllerDisclosure: "{appName} do {appController} vận hành",
+      controllerDisclosure: "{appName} · {appController}",
       whatIsSharedHeading: "Chỉ chia sẻ",
-      whatIsSharedBullets: ["Mã ẩn danh riêng cho {appName} và trạng thái kết nối, để đăng nhập."],
+      whatIsSharedBullets: [
+        "Chỉ dùng mã ẩn danh và trạng thái kết nối để đăng nhập — không chia sẻ email hay SĐT.",
+      ],
       whatIsNotSharedHeading: "Không chia sẻ",
       whatIsNotSharedBullets: [
         "Email, SĐT, tài khoản Google/Apple hay tên Atum.",
@@ -214,7 +216,7 @@ export const ATUM_ID_CONSENT_COPY: Record<Locale, AtumIdConsentCopy> = {
       defaultChecked: false,
       heading: "Atum Terms",
       badgeRequired: "Details",
-      summary: "Atum is operated by {atumController}",
+      summary: "Atum · {atumController}",
       checkboxLabel: "I am 18+ and agree to Atum’s Terms and Privacy Policy.",
       termsLinkText: "Terms",
       privacyLinkText: "Privacy",
@@ -228,9 +230,11 @@ export const ATUM_ID_CONSENT_COPY: Record<Locale, AtumIdConsentCopy> = {
       defaultChecked: false,
       heading: "Connect with {appName}",
       badgeOptional: "Details",
-      controllerDisclosure: "{appName} is operated by {appController}",
+      controllerDisclosure: "{appName} · {appController}",
       whatIsSharedHeading: "Shared",
-      whatIsSharedBullets: ["An anonymous ID unique to {appName} and your connection status, for sign-in."],
+      whatIsSharedBullets: [
+        "Uses only an anonymous ID and connection status to sign in — never your email or phone.",
+      ],
       whatIsNotSharedHeading: "Not shared",
       whatIsNotSharedBullets: [
         "Email, phone, Google/Apple details, or your Atum handle.",
