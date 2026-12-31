@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { hostedCopy, type ConsentView, type CopyBundle } from "../dist/index.js";
-import { atumIdViews, renderConsentPage } from "../dist/views/index.js";
+import { ATUM_ID_COPY, ATUM_ID_ERROR_CODES } from "../dist/copy/index.js";
+import { atumIdViews, renderConsentPage, renderErrorPage } from "../dist/views/index.js";
 
 const base = {
   action: "/interaction/x/decision", switchAction: "/interaction/x/switch", csrf: "csrf-value",
@@ -81,6 +82,22 @@ for (const locale of ["vi", "en"] as const) {
     it("matches the copy digest that SQL accepts", () => {
       const sql = readFileSync(new URL("../../../supabase/migrations/0682_atum_id_provider.sql", import.meta.url), "utf8");
       assert.equal(new RegExp("copy_" + locale + " text not null default '([a-f0-9]{64})'").exec(sql)?.[1], copy.digest);
+    });
+
+    it("renders every typed error page cleanly with zero unresolved tokens or inline script", () => {
+      for (const code of ATUM_ID_ERROR_CODES) {
+        const html = renderErrorPage(code, locale, {
+          copy: ATUM_ID_COPY,
+          appName: "Moon",
+          returnUrl: "https://moon.example/",
+          retryUrl: "https://moon.example/login",
+          switchAccount: { action: "/interaction/x/switch", csrf: "csrf-value" },
+          languagePath: "/error",
+        });
+        assert.doesNotMatch(html, /\{(?:appName|code|handle|atumController|appController|copyVersion)\}/, code);
+        assert.doesNotMatch(html, /<script|\son\w+=|\sstyle=/i, code);
+        assert.ok(html.includes(code), code);
+      }
     });
   });
 }
