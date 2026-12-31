@@ -63,6 +63,10 @@ unwind_company_base_mac_if_installed() {
 # remove only an unused 0683 in the historical suite's own transaction.
 unwind_personal_mac_if_installed() {
   local installed
+  installed="$("$@" -Atc "select to_regprocedure('atum_private.personal_mac_start_send(uuid,uuid,jsonb,text)') is not null")"
+  if [[ "$installed" == t ]]; then
+    strip_transaction "$repo_root/supabase/rollbacks/0685_personal_mac_send.down.sql"
+  fi
   installed="$("$@" -Atc "select to_regclass('atum_private.personal_mac_turns') is not null")"
   if [[ "$installed" == t ]]; then
     strip_transaction "$repo_root/supabase/rollbacks/0683_personal_mac_admission.down.sql"

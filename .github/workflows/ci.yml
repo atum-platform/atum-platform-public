@@ -387,6 +387,12 @@ jobs:
           pnpm --filter @atum/protocol exec node --input-type=module -e "import('@atum/protocol')"
           pnpm --filter @atum/protocol exec node -e "require('@atum/protocol')"
 
+      - name: Verify personal Work binding and Stop
+        run: |
+          node --experimental-strip-types --test --test-concurrency=1 \
+            apps/shell/src/lib/personal-mac-stop.test.ts \
+            apps/shell/src/lib/personal-work-host.test.ts
+
       - name: Read pinned public Desktop SDK
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

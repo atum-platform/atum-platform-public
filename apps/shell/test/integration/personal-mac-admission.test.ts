@@ -4,15 +4,17 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 // @ts-ignore -- repository integration dependency has no installed declarations
 import { Pool } from "pg";
-import { PERSONAL_ADMISSION_PROFILE as profile } from "@atum/protocol";
+import { canonicalJson, PERSONAL_ADMISSION_PROFILE as profile } from "@atum/protocol";
 import { agentHomeSignedBytes } from "../../src/lib/matrix-agent-home.ts";
 import { personalMacAdmission } from "../../src/lib/personal-mac-admission.ts";
+import { personalLaunchFingerprint, probePersonalWork, type PersonalWorkConnection } from "../../src/lib/personal-work-host.ts";
 
 const socket = process.env.ATUM_PERSONAL_TEST_SOCKET;
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 const uuid = randomUUID;
 const keys = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
-const environment = generateKeyPairSync("ed25519").publicKey.export({ format: "pem", type: "spki" }).toString().trim();
+const workKeys = generateKeyPairSync("ed25519");
+const environment = workKeys.publicKey.export({ format: "pem", type: "spki" }).toString().trim();
 
 test("personal Mac receiver and native SQL races", { skip: !socket }, async t => {
   assert.match(socket!, /^\/tmp\/atum-personal\.[a-zA-Z0-9]{6}$/u);
@@ -22,7 +24,7 @@ test("personal Mac receiver and native SQL races", { skip: !socket }, async t =>
   const one = async (sql: string, args: unknown[] = []) => (await tx.query(sql, args)).rows[0];
   const bindSql = "select atum_private.personal_mac_bind($1,$2,$3) as id";
   await tx.query("begin");
-  const { owner, agent, v, approval, requestId } = await (async () => {
+  const { owner, agent, v, approval, requestId, peer } = await (async () => {
     try {
       assert.equal((await one("select current_setting('atum.cloud_native_test',true) as safe")).safe, "true");
       await one("select set_config('test.identity',$1,true),set_config('test.environment',$2,true)",
@@ -31,32 +33,53 @@ test("personal Mac receiver and native SQL races", { skip: !socket }, async t =>
       const { owner, agent } = await one("select current_setting('test.owner') as owner,current_setting('test.agent') as agent");
       const roomId = "!dm:authority.test";
       const v = (await one("select atum_private.personal_mac_authority($1,$2,$3) v", [owner, agent, roomId])).v;
+      const challenges = new Set<string>();
+      const peer: PersonalWorkConnection = {
+        connectionId: uuid(), environmentId: v.environmentId, environmentKeyPem: environment,
+        current: () => true,
+        async probe(input) {
+          assert.deepEqual(Object.keys(input).sort(), ["challenge", "connectionId"]);
+          assert.equal(input.connectionId, this.connectionId);
+          assert.ok(!challenges.has(input.challenge));
+          challenges.add(input.challenge);
+          const host = { profile, capability: "encrypted_owner_dm_document", environmentId: this.environmentId,
+            environmentKeySha256: hash(environment), processGeneration: 3 };
+          const bytes = profile + ":probe\n" + canonicalJson({ ...input, host });
+          return { host, signature: sign(null, createHash("sha256").update(bytes).digest(), workKeys.privateKey).toString("base64url") };
+        },
+      };
+      const result = await probePersonalWork(peer);
+      assert.ok(result);
+      assert.equal(result.host.environmentKeySha256, v.environmentKeySha256);
+      const inputDigest = hash("sealed"), providerBindingSha256 = hash("synthetic selection");
       const approval = {
-        host: { profile, capability: "encrypted_owner_dm_document", environmentId: v.environmentId,
-          environmentKeySha256: hash(environment), processGeneration: 3 },
+        host: result.host,
         source: "encrypted_owner_dm", ownerUserId: v.ownerUserId, agentUserId: v.agentUserId, senderDevice: "OWNER",
         deviceServiceId: v.placement.location.deviceServiceId, roomId, eventId: "$one", audienceRevision: 1,
-        accountEpoch: 2, connectionId: uuid(), inputDigest: hash("sealed"), selection: v.selection,
-        provider: "approved_personal_unattended", providerBindingSha256: hash("synthetic selection"), isolated: true,
-        workPrincipal: "test", launchFingerprint: hash("launch"), matrixSession: v.matrixSession, expiresAt: Date.now() + 300000,
+        accountEpoch: 2, connectionId: result.connectionId, inputDigest, selection: v.selection,
+        provider: "approved_personal_unattended", providerBindingSha256, isolated: true,
+        workPrincipal: result.workPrincipal,
+        launchFingerprint: personalLaunchFingerprint(result.host, result.connectionId, inputDigest, providerBindingSha256),
+        matrixSession: v.matrixSession, expiresAt: Date.now() + 300000,
       };
       const requestId = (await one(bindSql, [owner, agent, approval])).id;
       await tx.query("commit");
-      return { owner, agent, v, approval, requestId };
+      return { owner, agent, v, approval, requestId, peer };
     } finally {
       await tx.query("rollback");
       tx.release();
     }
   })();
   const device = approval.deviceServiceId;
-  const work = { threadId: "thread", runId: "run", documentSha256: hash("file"), principal: "test", fingerprint: hash("launch") };
+  const work = { threadId: "thread", runId: "run", documentSha256: hash("file"),
+    principal: approval.workPrincipal, fingerprint: approval.launchFingerprint };
   const file = { documentId: (await pool.query("select document_id from atum_private.personal_mac_turns where request_id=$1",
     [requestId])).rows[0].document_id, documentSha256: work.documentSha256, payloadSha256: hash("outbox"),
     matrixSession: v.matrixSession, outboxId: uuid(), transactionId: uuid() };
   const proof = { owner, requestId, approval, authenticated: true, stopped: false, receivingSendFence: true,
     work: null as typeof work | null, file: null as typeof file | null };
   const receiver = {
-    owner, enabled: true, resolve: () => proof,
+    owner, peer, enabled: true, resolve: () => proof,
     connect: async () => {
       const c = await pool.connect();
       await c.query("set role service_role");
@@ -110,6 +133,13 @@ test("personal Mac receiver and native SQL races", { skip: !socket }, async t =>
       "where expires_at-issued_at=interval '15 minutes'")).rows, [{ capped: 8 }]);
   } finally { await long.query("rollback"); long.release(); }
   assert.equal(await check(signed(), { ...receiver, enabled: false }), "refused");
+  for (const change of [{ current: () => false }, { connectionId: uuid() },
+    { probe: async () => ({ host: approval.host }) }, { probe: async () => { throw Error("offline"); } }]) {
+    assert.equal(await check(signed(), { ...receiver, peer: { ...peer, ...change } }), "refused");
+  }
+  let connected = true;
+  assert.equal(await check(signed(), { ...receiver, peer: { ...peer, current: () => connected },
+    resolve: () => { connected = false; return proof; } }), "refused");
   assert.equal(await check(signed(), { ...receiver, resolve: () => { throw Error("offline"); } }), "refused");
   assert.equal(await check(signed(), { ...receiver, resolve: () => ({ ...proof, owner: uuid() }) }), "refused");
   assert.equal(await check(signed(), { ...receiver, owner: uuid() }), "refused");
@@ -180,6 +210,68 @@ test("personal Mac receiver and native SQL races", { skip: !socket }, async t =>
   proof.file = file;
   assert.equal(await check(signed("publish"), { ...receiver, resolve: () => ({ ...proof, receivingSendFence: false }) }), "refused");
   assert.equal(await check(signed("publish",{ documentSha256: hash("other") })), "refused");
+  // Real 0284 enqueue and send lease, on the same signed approval. Roll back
+  // the entire experiment so the independent replay race below starts fresh.
+  const wire = JSON.stringify({ algorithm: "m.megolm.v1.aes-sha2", session_id: "test", ciphertext: "YQ" });
+  const db = await pool.connect();
+  const result = async (sql: string, args: unknown[] = []) => (await db.query(sql, args)).rows[0].result;
+  const start = (digest: string) => result("select atum_private.personal_mac_start_send($1,$2,$3,$4) result",
+    [owner, requestId, signed("publish"), digest]);
+  try {
+    await db.query("begin");
+    await db.query("set local role service_role");
+    assert.equal((await start(hash(wire))).outcome, "admit");
+    assert.equal((await start(hash(wire))).outcome, "lookup");
+    await db.query("savepoint bound");
+    await assert.rejects(start(hash("replacement")), /personal_conflict/);
+    await db.query("rollback to bound");
+    const { meta: { commandId, sequence, nonce, issuedAt, expiresAt }, fence } = signed("publish");
+    const frame = { fence, expectedPlacementRevision: v.placement.placementRevision,
+      moveSerializationRevision: v.placement.placementRevision, outboxId: file.outboxId,
+      roomId: approval.roomId, transactionId: file.transactionId, payloadSha256: hash(wire),
+      replay: { commandId, sequence, nonce, issuedAt, expiresAt } };
+    const enqueue = await result("select atum.agent_home_publication_enqueue($1,$2,$3,$4,true,'m.room.encrypted',$5,0,1) result",
+      [owner, agent, frame, v.keyId, Buffer.from(wire).toString("base64")]);
+    assert.equal(enqueue.state, "queued", JSON.stringify(enqueue));
+    const claim = await result("select atum.agent_home_publication_claim_one($1,'sender',45) result", [file.outboxId]);
+    const args = [file.outboxId, claim.rows[0].leaseToken];
+    const lease = () => result("select atum.agent_home_publication_lease($1,'sender',$2,45) result", args);
+    await db.query("reset role");
+    await db.query("savepoint live");
+    const stop = "select atum_private.personal_mac_record($1,'stop','stopped',null)";
+    for (const fault of [
+      stop, "update atum_private.personal_mac_turns set expires_at=issued_at+interval '1 microsecond' where request_id=$1",
+      "update atum_private.personal_mac_turns set publish='unknown' where request_id=$1",
+      "update atum_private.personal_mac_turns set wire_sha256=null where request_id=$1",
+      "update atum_private.personal_mac_turns set wire_sha256=repeat('0',64) where request_id=$1",
+      "update atum_private.agent_home_publication_outbox set operation_id=gen_random_uuid() where operation_id=$1",
+      "update atum_private.agent_home_publication_outbox set operation_kind='job' where operation_id=$1",
+      "update atum_private.agent_home_publication_outbox set room_id='!wrong:test' where operation_id=$1",
+      "update atum_private.agent_home_publication_outbox set transaction_id='other' where operation_id=$1",
+    ]) {
+      await db.query(fault, [requestId]);
+      await db.query("set local role service_role");
+      assert.deepEqual(await lease(), { outcome: "refused", reason: "stale_authority" }, fault);
+      await db.query("rollback to live");
+    }
+    await db.query("set local role service_role");
+    const sent = await lease();
+    assert.equal(sent.outcome, "sending");
+    assert.equal(Buffer.from(sent.payloadBase64, "base64").toString(), wire);
+    assert.deepEqual(await lease(), { outcome: "refused", reason: "stale_authority" });
+    await db.query("reset role");
+    await db.query(stop, [requestId]);
+    assert.equal((await lease()).outcome, "refused");
+    await db.query("savepoint stopped");
+    await result("select atum.agent_home_publication_fail($1,'sender',$2,'uncertain') result", args);
+    // 0281 retains ambiguous sends for an hour before settling them as
+    // uncertain. During that interval no worker may reissue the event.
+    assert.equal(await result("select state='sending' and lease_token is null and next_attempt_at>=created_at+interval '60 minutes' as result " +
+      "from atum_private.agent_home_publication_outbox where outbox_id=$1", [file.outboxId]), true);
+    assert.deepEqual(await result("select atum.agent_home_publication_claim_one($1,'other',45) result", [file.outboxId]), { rows: [] });
+    await db.query("rollback to stopped");
+    assert.equal((await result("select atum.agent_home_publication_complete($1,'sender',$2,'$already-sent') result", args)).outcome, "published");
+  } finally { await db.query("rollback"); db.release(true); }
   await race("publish");
   await record("publish","unknown");
   assert.equal(await check(signed("publish")), "lookup");

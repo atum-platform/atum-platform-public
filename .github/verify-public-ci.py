@@ -106,7 +106,7 @@ require("catalog/store" in jobs["changes"]["steps"][-1]["run"], "catalogue chang
 
 # Advance alongside the reviewed migration ceiling in the release controls.
 versions = [p.name[:4] for p in Path("supabase/migrations").glob("[0-9][0-9][0-9][0-9]_*.sql")]
-require(max(versions, default=None) == "0684", "migration ceiling needs review")
+require(max(versions, default=None) == "0685", "migration ceiling needs review")
 
 # The original full-pack pins stay immutable. Check the bytes available here
 # independently, including each pin itself, without regenerating any pack.

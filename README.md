@@ -30,14 +30,30 @@ grant must stop the action before content is sent. The rollback refuses to disca
 
 After the normal workspace install, build with `pnpm --filter @atum/protocol build`.
 Run `pnpm --filter @atum/protocol exec vitest run test/personal-admission.test.ts` for the
-contract vectors. With PostgreSQL 17 and pgTAP installed, set `PG_BIN` to the database bin
-directory and run `bash apps/shell/test/integration/personal-mac-admission.sh`. It creates
-a disposable socket-only cluster for concurrent admission, retries, expiry and rollback.
+contract vectors. Use Node 24 to check the Work binding and Stop with
+`node --experimental-strip-types --test --test-concurrency=1 apps/shell/src/lib/personal-mac-stop.test.ts apps/shell/src/lib/personal-work-host.test.ts`.
+The Work fixture contains a disposable signed challenge.
+
+Migration 0685 records when publication begins. Stop can cancel an unsent
+document. Once sending begins, a worker that loses its lease must defer to
+the outbox. It cannot declare a refusal or send another copy. No account,
+credential, room, publisher or background service is provisioned by this change.
+
+With PostgreSQL 17 and pgTAP installed, set `PG_BIN` to the database bin
+directory and run `bash apps/shell/test/integration/personal-mac-admission.sh`.
+Run it again with `--publication` for the outbox, Stop and lease handoff tests.
+Each invocation replays through 0685 on a new socket-only database, checks
+unused rollback and reapplication, and confirms that used receipts prevent
+rollback. Transport and model responses are simulated.
+
 For optional client checks, set `D` and `M` to Desktop and Mobile checkouts at
 `642aa4a282` and `fec513eade` with matching local main branches, then run
 `bash packages/protocol/test/personal-admission-clients.sh` on macOS.
 
-With PostgreSQL 17 and pgTAP, use `bash scripts/run-model-policy-pgtap.sh <suite.sql> psql -XqAt -v ON_ERROR_STOP=1` against a disposable, unused database. Run 0564, 0646, 0668 and 0675 before and after applying 0683. The harness first rolls back an unused 0683 inside the test transaction so 0675 retains its dependency check. A used installation must retain its receipts. The four suites passed 20, 525, 81 and 320 assertions respectively in each schema. The test transaction left the installed migrations intact.
+Run the historical 0564, 0646, 0668 and 0675 suites on an unused disposable
+database with `bash scripts/run-model-policy-pgtap.sh <suite.sql> psql -XqAt -v ON_ERROR_STOP=1`.
+The harness unwinds 0685 before 0683 inside each affected transaction so
+0675 keeps its dependency check. Never remove used receipts to run tests.
 
 ### Personal Google connections
 

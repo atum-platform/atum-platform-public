@@ -11,7 +11,7 @@ initdb -D "$tmp/data" -U postgres -A trust --no-locale -E UTF8 >"$tmp/init.log"
 pg_ctl -D "$tmp/data" -o "-h '' -k $tmp -p $PGPORT -c timezone=UTC -F -c shared_buffers=24MB" -l "$tmp/pg.log" -w start
 psql -Xq -v ON_ERROR_STOP=1 -f scripts/cloud-native-bootstrap.sql
 for file in supabase/migrations/[0-9][0-9][0-9][0-9]_*.sql; do
-  [[ "$file" < supabase/migrations/0684 ]] || break
+  [[ "$file" < supabase/migrations/0686 ]] || break
   if [[ "$file" == */0013_* ]]; then
     sed '/^create extension if not exists pg_net /d; /^create extension if not exists pg_cron;/d' "$file" > "$tmp/0013.sql"
     file="$tmp/0013.sql"
@@ -19,11 +19,24 @@ for file in supabase/migrations/[0-9][0-9][0-9][0-9]_*.sql; do
   printf 'begin;\n\\i %s\ncommit;\n' "$file"
 done >"$tmp/replay.sql"
 psql -Xq -v ON_ERROR_STOP=1 -f "$tmp/replay.sql" >"$tmp/replay.log" 2>&1 || { tail -20 "$tmp/replay.log"; exit 1; }
-psql -Xq -v ON_ERROR_STOP=1 -f supabase/rollbacks/0683_personal_mac_admission*.sql -f supabase/migrations/0683_personal_mac_admission*.sql
+psql -Xq -v ON_ERROR_STOP=1 -f supabase/rollbacks/0685_personal_mac_send.down.sql \
+  -f supabase/rollbacks/0683_personal_mac_admission*.sql -f supabase/migrations/0683_personal_mac_admission*.sql \
+  -f supabase/migrations/0685_personal_mac_send.sql
 psql -XqAt -v ON_ERROR_STOP=1 -f supabase/tests/0683_personal_mac_admission*.test.sql >"$tmp/tap"
 if [[ $(grep -c '^ok ' "$tmp/tap") != 32 ]] || grep -Eq '^not ok|Looks like' "$tmp/tap"; then cat "$tmp/tap"; exit 1; fi
 echo PERSONAL_PGTAP_OK_32
-ATUM_PERSONAL_TEST_SOCKET="$tmp" node --experimental-strip-types --test apps/shell/test/integration/personal-mac-admission.test.ts
+psql -XqAt -v ON_ERROR_STOP=1 -f supabase/tests/0685_personal_mac_send.test.sql >"$tmp/send"
+if [[ $(grep -c '^ok ' "$tmp/send") != 25 ]] || grep -Eq '^not ok|Looks like' "$tmp/send"; then cat "$tmp/send"; exit 1; fi
+echo PERSONAL_SEND_PGTAP_OK_25
+case "$#" in
+  0) ATUM_PERSONAL_TEST_SOCKET="$tmp" node --experimental-strip-types --test apps/shell/test/integration/personal-mac-admission.test.ts ;;
+  1) [[ "$1" == --publication ]] || exit 2
+    (cd apps/shell && ATUM_PERSONAL_TEST_SOCKET="$tmp" node node_modules/vitest/vitest.mjs run \
+      --pool=threads --maxWorkers=1 src/lib/__tests__/{personal-mac-publication,agent-home-publication-worker}.test.ts) ;;
+  *) echo "Usage: $0 [--publication]" >&2; exit 2 ;;
+esac
+if psql -Xq -v ON_ERROR_STOP=1 -f supabase/rollbacks/0685_personal_mac_send.down.sql >"$tmp/rollback.log" 2>&1; then exit 1; fi
+grep -q 'personal_receipts_retained' "$tmp/rollback.log"
 if psql -Xq -v ON_ERROR_STOP=1 -f supabase/rollbacks/0683_personal_mac_admission*.sql >"$tmp/rollback.log" 2>&1; then exit 1; fi
 grep -q 'personal_receipts_retained' "$tmp/rollback.log"
 echo PERSONAL_RECEIPTS_RETAINED
