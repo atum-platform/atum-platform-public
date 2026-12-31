@@ -62,7 +62,7 @@ begin
         where (u.rolname=n or p.rolname=n)
         and not (p.rolname='atum_id_provider' and u.rolname='atum_id_login'
           and m.set_option and not m.inherit_option and not m.admin_option)
-        and not (p.rolname=n and m.admin_option and not m.inherit_option and not m.set_option
+        and not (p.rolname=n and not m.inherit_option and not m.set_option
           and (u.rolsuper or u.rolname=current_user or (u.rolname='postgres' and u.rolcreaterole))))
       then raise exception '0682 unsafe role %',n; end if;
   end loop;
@@ -660,7 +660,7 @@ revoke create on schema atum_id from atum_id_owner;
 do $restore$
 begin
   if not (select rolsuper from pg_roles where rolname=current_user) then
-    execute format('grant atum_id_owner to %I with inherit false, set false',current_user);
+    execute format('revoke atum_id_owner from %I granted by %I',current_user,current_user);
   end if;
 end $restore$;
 commit;
