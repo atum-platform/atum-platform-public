@@ -25,11 +25,11 @@ for (const locale of ["vi", "en"] as const) {
   describe("Hosted consent view · " + locale, () => {
     const cases: [string, Pick<ConsentView, "needs_ack" | "link_state" | "connection_confirmed">, 1 | 2, string[], string | undefined][] = [
       ["returning linked", { needs_ack: false, link_state: "linked", connection_confirmed: true }, 1, [], header.subtitleReturning],
-      ["linked without evidence of consent", { needs_ack: false, link_state: "linked" }, 1, one, header.subtitleReturning],
-      ["first link", { needs_ack: true, link_state: "never_linked" }, 1, both, header.subtitleFirstLink],
-      ["first link, terms on record", { needs_ack: false, link_state: "never_linked" }, 1, one, header.subtitleFirstLink],
+      ["linked without evidence of consent", { needs_ack: false, link_state: "linked" }, 1, one, undefined],
+      ["first link", { needs_ack: true, link_state: "never_linked" }, 1, both, undefined],
+      ["first link, terms on record", { needs_ack: false, link_state: "never_linked" }, 1, one, undefined],
       ["reconnect", { needs_ack: false, link_state: "unlinked" }, 1, one, header.subtitleReconnect],
-      ["linked without current terms", { needs_ack: true, link_state: "linked" }, 1, both, header.subtitleReturning],
+      ["linked without current terms", { needs_ack: true, link_state: "linked" }, 1, both, undefined],
       ["linked, newer connection notice", { needs_ack: false, link_state: "linked", connection_confirmed: true }, 2, one, header.subtitleUpdatedConsent],
       ["unknown state", { needs_ack: false }, 1, one, undefined],
     ];
@@ -46,6 +46,7 @@ for (const locale of ["vi", "en"] as const) {
           if (version === 2) assert.match(boxes(html).at(-1)!, /value="2"/);
           assert.match(html, /name="decision" value="deny" formnovalidate/);
           assert.doesNotMatch(html, /<script|\son\w+=|\sstyle=/i);
+          assert.doesNotMatch(html, /\{(?:appName|code|handle|atumController|appController|copyVersion)\}/);
         }
         const html = atumIdViews.consent({ ...base, ...state }, version === 2 ? v2(copy) : copy);
         for (const text of Object.values(header).slice(1))
@@ -60,19 +61,34 @@ for (const locale of ["vi", "en"] as const) {
       assert.ok(html.includes(">" + fill(copy.full.consent.actions.continue) + "</button>"));
       assert.ok(html.includes(">" + copy.full.consent.actions.cancel + "</button>"));
       assert.ok(html.includes(`name="copy_digest" value="${copy.digest}"`));
+      const footer = /<footer>([\s\S]*?)<\/footer>/.exec(html)?.[1] ?? "";
+      const legal = copy.legal!;
+      for (const text of [legal.atumController, legal.appController, ...Object.values(legal.urls).map(url => `href="${url}"`)])
+        assert.ok(footer.includes(text), text);
     });
 
-    it("keeps every first-time disclosure, with only secondary notes folded away", () => {
+    it("renders one clean card without 'not shared' bullets and places entities in the muted footer", () => {
       const html = renderConsentPage({ ...base, needs_ack: true, link_state: "never_linked" }, copy);
-      const folded = [...html.matchAll(/<details class="more">[\s\S]*?<\/details>/g)].map(([tag]) => tag).join("");
-      const open = html.replace(/<details class="more">[\s\S]*?<\/details>/g, "");
+      const main = /<main>([\s\S]*?)<\/main>/.exec(html)?.[1] ?? "";
+      const footer = /<footer>([\s\S]*?)<\/footer>/.exec(html)?.[1] ?? "";
+      const folded = [...footer.matchAll(/<details class="more">[\s\S]*?<\/details>/g)].map(([tag]) => tag).join("");
+      const openFooter = footer.replace(/<details class="more">[\s\S]*?<\/details>/g, "");
       const { accountTerms, appConnection, receiptNotice } = copy.full.consent;
       const legal = copy.legal!;
-      for (const text of [legal.atumController, legal.appController, accountTerms.checkboxLabel, appConnection.checkboxLabel,
-        appConnection.whatIsSharedHeading, ...appConnection.whatIsSharedBullets,
-        appConnection.whatIsNotSharedHeading, ...appConnection.whatIsNotSharedBullets,
-        ...Object.values(legal.urls).map(url => `href="${url}"`)])
-        assert.ok(open.includes(fill(text)), text);
+
+      assert.doesNotMatch(html, /class="card"|class="facts|COUNSEL_PLACEHOLDER/);
+      assert.equal(html.includes(appConnection.whatIsSharedHeading), false);
+      assert.equal(html.includes(appConnection.whatIsNotSharedHeading), false);
+      for (const item of appConnection.whatIsNotSharedBullets)
+        assert.equal(html.includes(fill(item)), false, item);
+
+      for (const text of [accountTerms.checkboxLabel, appConnection.checkboxLabel, appConnection.whatIsSharedBullets[0]])
+        assert.ok(main.includes(fill(text)), text);
+      assert.equal(main.includes(legal.atumController), false);
+      assert.equal(main.includes(legal.appController), false);
+
+      for (const text of [legal.atumController, legal.appController, ...Object.values(legal.urls).map(url => `href="${url}"`)])
+        assert.ok(openFooter.includes(text), text);
       for (const text of [accountTerms.separationNote, accountTerms.preSignupNotice, appConnection.declineConsequence,
         receiptNotice.recordSummary, receiptNotice.withdrawalHint])
         assert.ok(folded.includes(fill(text)), text);

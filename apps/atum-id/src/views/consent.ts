@@ -51,11 +51,11 @@ function reasonFor(view: ConsentView, copy: CopyBundle): keyof typeof SUBTITLES 
   return undefined;
 }
 
-function heading(appName: string, title: string, subtitle: string, compact: boolean): string {
-  return `<div class="intro${compact ? " compact" : ""}">
-<div class="lockup" aria-hidden="true"><img src="/atum-mark.svg" width="52" height="52" alt=""><span class="link-line"></span>${appMark(appName)}</div>
+function heading(appName: string, title: string, subtitle: string): string {
+  return `<div class="intro">
+<div class="lockup" aria-hidden="true"><img src="/atum-mark.svg" width="48" height="48" alt=""><span class="link-line"></span>${appMark(appName)}</div>
 <h1>${title}</h1>
-${subtitle && `<p class="subtitle">${subtitle}</p>`}
+${subtitle ? `<p class="subtitle">${subtitle}</p>` : ""}
 </div>`;
 }
 
@@ -75,9 +75,20 @@ function confirmedConnection(copy: CopyBundle): string {
  * One unbundled choice. It is never rendered ticked. `required` stops an incomplete approval in the
  * browser, and the decline button opts out of it with `formnovalidate`.
  */
-function choice(name: string, version: number, label: string, problem = ""): string {
-  return `<label class="choice"><input type="checkbox" name="${name}" value="${escapeHtml(version)}" required><span>${label}</span></label>
-${problem && `<p class="problem">${problem}</p>`}`;
+function choice(
+  name: string,
+  version: number,
+  label: string,
+  problem = "",
+  hint = "",
+  hintId = "",
+): string {
+  const describedBy = hint && hintId ? ` aria-describedby="${escapeHtml(hintId)}"` : "";
+  return `<div class="choice-group">
+<label class="choice"><input type="checkbox" name="${name}" value="${escapeHtml(version)}"${describedBy} required><span>${label}</span></label>
+${hint ? `<p class="choice-hint"${hintId ? ` id="${escapeHtml(hintId)}"` : ""}>${hint}</p>` : ""}
+${problem ? `<p class="problem">${problem}</p>` : ""}
+</div>`;
 }
 
 // autocomplete="off" stops browsers from restoring an earlier tick when the page is reloaded.
@@ -118,19 +129,6 @@ ${notes.map((note) => `<p class="note">${note}</p>`).join("\n")}
 </details>`;
 }
 
-function bullets(kind: "shared" | "withheld", title: string, items: string[]): string {
-  return `<div class="facts ${kind}"><h3>${title}</h3>
-<ul role="list">${items.map((item) => `<li>${item}</li>`).join("")}</ul></div>`;
-}
-
-function section(id: string, title: string, notes: string, body: string): string {
-  return `<section class="card" aria-labelledby="${id}">
-<div class="card-head"><h2 id="${id}">${title}</h2>
-${notes}</div>
-${body}
-</section>`;
-}
-
 /**
  * The full consent page. `copy` is normally the bundle the server also checks `copy_digest` against.
  * Raw `ATUM_ID_COPY[locale]` works for previews, where its digest carries no legal copy.
@@ -154,14 +152,22 @@ export function renderConsentPage(
 
   const fastReturning = isFastReturning(view, bundle);
   const reason = options.reason ?? reasonFor(view, bundle);
-  const subtitle = reason ? t(c.header[SUBTITLES[reason]]) : "";
-  const intro = heading(view.app_label, t(c.header.title), subtitle, !fastReturning);
+  const showSubtitle =
+    reason === "reconnect" ||
+    reason === "updated_consent" ||
+    (reason === "returning" && fastReturning);
+  const subtitle = showSubtitle ? t(c.header[SUBTITLES[reason]]) : "";
+  const intro = heading(view.app_label, t(c.header.title), subtitle);
   const account = `<section class="account" aria-label="${t(c.accountBanner.sectionLabel)}">
 <p class="signed-in">${t(view.account_label.trim() ? c.accountBanner.signedInAs : c.accountBanner.signedInAsFallback)}</p>
 ${switchForm(view, t(c.accountBanner.switchAccountButton))}
 ${options.freshAuth ? `<p class="note">${t(c.accountBanner.freshAuthNotice)}</p>` : ""}
 </section>`;
   const receipt = [t(c.receiptNotice.recordSummary), t(c.receiptNotice.withdrawalHint)];
+  const legalFooter = `<div class="legal-lines">
+<p class="legal-line">${t(c.accountTerms.summary)} · ${links([legal.urls.atumTerms, t(c.accountTerms.termsLinkText)], [legal.urls.atumPrivacy, t(c.accountTerms.privacyLinkText)])}</p>
+<p class="legal-line">${t(c.appConnection.controllerDisclosure)} · ${links([legal.urls.appTerms, t(c.appConnection.appTermsLinkText)], [legal.urls.appPrivacy, t(c.appConnection.appPrivacyLinkText)])}</p>
+</div>`;
   const shell = {
     lang: bundle.locale,
     title: c.chrome.pageTitle.replace("{appName}", () => view.app_label),
@@ -172,46 +178,49 @@ ${options.freshAuth ? `<p class="note">${t(c.accountBanner.freshAuthNotice)}</p>
   if (fastReturning) {
     return page({
       ...shell,
-      main: `<div class="returning">${intro}
+      main: `<div class="sheet returning">${intro}
 ${account}
 ${decisionForm(view, bundle, confirmedConnection(bundle), t(c.actions.continue), t(c.actions.cancel))}
 </div>`,
-      footer: `<p>${t(c.chrome.securityNote)}</p>
-${more(t(c.appConnection.badgeOptional), ...receipt, t(c.receiptNotice.versionLabel))}`,
+      footer: `${legalFooter}
+${more(t(c.appConnection.badgeOptional), ...receipt, t(c.receiptNotice.versionLabel), t(c.chrome.securityNote))}`,
     });
   }
 
-  const terms = view.needs_ack
-    ? section(
-        "account-terms",
-        t(c.accountTerms.heading),
-        more(t(c.accountTerms.badgeRequired), t(c.accountTerms.separationNote), t(c.accountTerms.preSignupNotice)),
-        `<p class="meta">${t(c.accountTerms.summary)} · ${links([legal.urls.atumTerms, t(c.accountTerms.termsLinkText)], [legal.urls.atumPrivacy, t(c.accountTerms.privacyLinkText)])}</p>
-${choice("account_terms_version", bundle.versions.account_terms, t(c.accountTerms.checkboxLabel), t(c.accountTerms.validationRequired))}`,
+  const termsChoice = view.needs_ack
+    ? choice(
+        "account_terms_version",
+        bundle.versions.account_terms,
+        t(c.accountTerms.checkboxLabel),
+        t(c.accountTerms.validationRequired),
       )
     : "";
-
-  const connection = section(
-    "app-connection",
-    t(c.appConnection.heading),
-    more(
-      t(c.appConnection.badgeOptional),
-      t(c.appConnection.declineConsequence),
-      ...receipt,
-      t(c.receiptNotice.versionLabel),
-    ),
-    `${bullets("shared", t(c.appConnection.whatIsSharedHeading), c.appConnection.whatIsSharedBullets.map(t))}
-${bullets("withheld", t(c.appConnection.whatIsNotSharedHeading), c.appConnection.whatIsNotSharedBullets.map(t))}
-<p class="meta">${t(c.appConnection.controllerDisclosure)} · ${links([legal.urls.appTerms, t(c.appConnection.appTermsLinkText)], [legal.urls.appPrivacy, t(c.appConnection.appPrivacyLinkText)])}</p>
-${choice("app_connection_version", bundle.versions.app_connection, t(c.appConnection.checkboxLabel), t(c.appConnection.validationRequired))}`,
+  const connectionHint = c.appConnection.whatIsSharedBullets[0] ? t(c.appConnection.whatIsSharedBullets[0]) : "";
+  const connectionChoice = choice(
+    "app_connection_version",
+    bundle.versions.app_connection,
+    t(c.appConnection.checkboxLabel),
+    t(c.appConnection.validationRequired),
+    connectionHint,
+    "app-connection-hint",
   );
+  const choices = `<div class="choices">${termsChoice ? `${termsChoice}\n` : ""}${connectionChoice}</div>`;
+  const detailNotes = [
+    ...(view.needs_ack ? [t(c.accountTerms.separationNote), t(c.accountTerms.preSignupNotice)] : []),
+    t(c.appConnection.declineConsequence),
+    ...receipt,
+    t(c.receiptNotice.versionLabel),
+    t(c.chrome.securityNote),
+  ];
 
   return page({
     ...shell,
-    main: `${intro}
+    main: `<div class="sheet">${intro}
 ${account}
-${decisionForm(view, bundle, terms + "\n" + connection, t(c.actions.continue), t(c.actions.decline))}`,
-    footer: `<p>${t(c.chrome.securityNote)}</p>`,
+${decisionForm(view, bundle, choices, t(c.actions.continue), t(c.actions.decline))}
+</div>`,
+    footer: `${legalFooter}
+${more(t(c.appConnection.badgeOptional), ...detailNotes)}`,
   });
 }
 
@@ -220,12 +229,12 @@ function renderMinimalConsent(view: ConsentView, copy: CopyBundle): string {
   const t = (template: string) => fill(template, { appName: view.app_label });
   const fastReturning = isFastReturning(view, copy);
   const terms = view.needs_ack
-    ? `<section class="card">${choice("account_terms_version", copy.versions.account_terms, t(copy.acknowledge))}</section>`
+    ? choice("account_terms_version", copy.versions.account_terms, t(copy.acknowledge))
     : "";
   const body = fastReturning
     ? confirmedConnection(copy)
-    : `${terms}<section class="card">${choice("app_connection_version", copy.versions.app_connection, t(copy.connect))}</section>`;
-  const main = `${heading(view.app_label, t(copy.title), escapeHtml(view.app_label), !fastReturning)}
+    : `<div class="choices">${terms ? `${terms}\n` : ""}${choice("app_connection_version", copy.versions.app_connection, t(copy.connect))}</div>`;
+  const main = `${heading(view.app_label, t(copy.title), "")}
 <section class="account"><p class="signed-in"><bdi>${escapeHtml(view.account_label)}</bdi></p>
 ${switchForm(view, t(copy.switch))}</section>
 ${decisionForm(view, copy, body, t(copy.approve), t(copy.decline))}`;
@@ -234,7 +243,7 @@ ${decisionForm(view, copy, body, t(copy.approve), t(copy.decline))}`;
     title: copy.title.replace("{appName}", () => view.app_label),
     brand: "Atum ID",
     language: { path: "", label: copy.locale === "vi" ? "English" : "Tiếng Việt" },
-    main: fastReturning ? `<div class="returning">${main}</div>` : main,
+    main: `<div class="sheet${fastReturning ? " returning" : ""}">${main}</div>`,
   });
 }
 
