@@ -154,6 +154,8 @@
     "overrides": {
       "json-schema-to-ts": "file:vendor/json-schema-to-ts-3.1.1.tgz",
       "@babel/runtime": "file:vendor/babel-runtime-7.29.2.tgz",
+      "matrix-js-sdk@42.4.0>@babel/runtime": "8.0.5",
+      "matrix-js-sdk@42.4.0>@matrix-org/matrix-sdk-crypto-wasm": "18.8.0",
       "ts-algebra": "file:vendor/ts-algebra-2.0.0.tgz",
       "cross-spawn@>=7.0.0 <7.1.0": "^7.1.0"
     }

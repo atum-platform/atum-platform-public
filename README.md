@@ -46,3 +46,9 @@ On Linux or macOS with Python 3.11 or later, run
 The tests use disposable databases and a simulated pause in message intake.
 They check that the backup reflects the instant intake paused, even when
 writers resume before the copy finishes. No live agent or storage account is required.
+
+## Headless Matrix bridge
+
+See [the build and verification guide](packages/matrix-bridge/README.md) for the
+owner device. The build uses the pinned public Desktop SDK. The bridge adds
+no service, delivery permission or tenant enrollment.
