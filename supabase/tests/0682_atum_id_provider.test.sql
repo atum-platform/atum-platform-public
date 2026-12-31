@@ -38,7 +38,7 @@ create function pg_temp.start_id(uid text,sub text default 'TEST_ONLY_0682') ret
 $$;
 create function pg_temp.decide(uid text,choice text default 'approve') returns jsonb language sql as $$
   select atum_id.atum_id_authorize(repeat(uid,43),choice,'{"account_terms":1,"app_connection":1}','vi',
-    'a37361d848a8a4f073bc8c80dd8eeaaf2230f8f523ad669acc3ab12006564212')
+    '091565a3cf7f0b43ffd0492c226e0188cc7aed6108b40cc71ec62003156fe479')
 $$;
 select is(pg_temp.start_id('a')->>'reason','client_denied','dark refused');
 select throws_ok($$select atum_id.atum_id_begin('moon-web','short','https://auth.atumplatform.com/','subject',repeat('a',64))$$,
@@ -147,7 +147,7 @@ select throws_ok('delete from atum_id.consents','55000','atum_id_immutable','no 
 select throws_ok('truncate atum_id.receipts','55000','atum_id_immutable','no truncating');
 select ok(exists(select from atum_id.consents s join binding b using(interaction)
   where s.acknowledged and s.locale='vi' and s.recorded_at<=clock_timestamp() and s.terms=1
-    and s.connection=1 and s.copy_digest='a37361d848a8a4f073bc8c80dd8eeaaf2230f8f523ad669acc3ab12006564212'),
+    and s.connection=1 and s.copy_digest='091565a3cf7f0b43ffd0492c226e0188cc7aed6108b40cc71ec62003156fe479'),
   'immutable receipt includes locale, versions, parties, timestamp and copy');
 set constraints all immediate;
 select is_empty($$select from atum.matrix_agents where owner in (select principal from binding)$$,'no agent');
@@ -185,7 +185,7 @@ select is(atum_id.atum_id_begin('moon-web',repeat('k',43),'https://other.example
   'identity_denied','untrusted issuer rejected');
 select is(pg_temp.start_id('k','TEST_ONLY_0682_NEW')->>'outcome','consent_required','second principal');
 select is(atum_id.atum_id_authorize(repeat('k',43),'approve','{"app_connection":1}','vi',
-  'a37361d848a8a4f073bc8c80dd8eeaaf2230f8f523ad669acc3ab12006564212')->>'reason',
+  '091565a3cf7f0b43ffd0492c226e0188cc7aed6108b40cc71ec62003156fe479')->>'reason',
   'consent_stale','missing current account terms acknowledgement');
 create temp table second_flow as select pg_temp.decide('k') approval;
 select is(atum_id.atum_id_bind_token((approval->>'grant_ref')::uuid,repeat('8',64),now()+interval '500s')->>'reason',
