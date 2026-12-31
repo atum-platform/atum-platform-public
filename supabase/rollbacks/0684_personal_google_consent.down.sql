@@ -240,6 +240,10 @@ begin
       $s$if atum.google_mcp_human_confirm(p_owner,p_revision) is distinct from true
     or not exists(select 1 from atum_private.google_connections where owner=p_owner and revision=p_revision and state='ready') then$s$, $s$if atum.google_mcp_human_confirm(p_owner,p_revision) is distinct from true then$s$])
   ) as changes(fn,pre,post,edits) loop
+    -- 0688 may already hold this routine in its stricter form. Keep it.
+    if r.fn='atum.google_connection_disconnect_finish(uuid,uuid,text)'::regprocedure
+      and (select md5(prosrc) from pg_proc where oid=r.fn)='6bbaca8861e2fea07557971baa83d393'
+    then continue; end if;
     if (select md5(prosrc) from pg_proc where oid=r.fn) is distinct from r.pre then
       raise exception '0684 predecessor drift: %', r.fn;
     end if;

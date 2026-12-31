@@ -568,21 +568,39 @@ export function googleConnectionAuthority(rpc: Rpc, deps: GoogleDeps = {}) {
   const inFlightRefreshes = deps.inFlightRefreshes
     ?? (hasInjectedDeps || deps.tokenCache ? new Map<string, RefreshFlight>() : sharedInFlightRefreshes);
 
-  const config = () => {
-    const result = configuration(env());
+  const config = (current = env()) => {
+    const result = configuration(current);
     if (!result) throw new CloudAuthorityError(503, "unavailable");
     return result;
   };
 
-  const readOnlyConnectEnabled = () => {
-    const current = env();
-    if (current.ATUM_MATRIX_GOOGLE_PERSONAL_ENABLED !== "true") return false;
-    // A configuration error closes new offers without hiding existing custody.
-    try { return configuration(current) !== null; }
+  type GoogleProfileMode = "legacy_compat" | "personal_enabled" | "personal_disabled";
+
+  const profileMode = (current: Record<string, string | undefined>): GoogleProfileMode => {
+    const compat = current.ATUM_MATRIX_GOOGLE_LEGACY_COMPAT;
+    const personal = current.ATUM_MATRIX_GOOGLE_PERSONAL_ENABLED;
+    if (compat !== undefined && compat !== "false" && compat !== "true") return "personal_disabled";
+    // A configuration error closes new offers and legacy compatibility without hiding existing custody.
+    let coreValid: boolean;
+    try { coreValid = configuration(current) !== null; }
     catch (error) {
-      if (error instanceof CloudAuthorityError) return false;
-      throw error;
+      if (error instanceof CloudAuthorityError) coreValid = false;
+      else throw error;
     }
+    if (!coreValid) return "personal_disabled";
+    if (compat === "true") {
+      return personal === undefined || personal === "false" ? "legacy_compat" : "personal_disabled";
+    }
+    return personal === "true" ? "personal_enabled" : "personal_disabled";
+  };
+
+  const statusRecord = (current: unknown): { limited: boolean; record: Record<string, unknown> } => {
+    if (object(current) && current.profile === GOOGLE_PERSONAL_PROFILE) {
+      const parsed = GoogleLimitedStatusRecordSchema.safeParse(current);
+      if (!parsed.success) throw new CloudAuthorityError(503, "unavailable");
+      return { limited: true, record: parsed.data };
+    }
+    return { limited: false, record: status(current) };
   };
 
   const finishCallback = async (operationId: string, body: Record<string, unknown>) => {
@@ -801,18 +819,17 @@ export function googleConnectionAuthority(rpc: Rpc, deps: GoogleDeps = {}) {
           const profile = request.headers.get(GOOGLE_PROFILE_HEADER) ?? GOOGLE_CONNECTION_PROFILE;
           if (profile !== GOOGLE_CONNECTION_PROFILE && profile !== GOOGLE_PERSONAL_PROFILE)
             throw new CloudAuthorityError(400, "invalid");
-          const current: unknown = await rpc("google_connection_status", { p_owner: owner.principal });
-          const limited = object(current) && current.profile === GOOGLE_PERSONAL_PROFILE;
+          const { limited, record } = statusRecord(await rpc("google_connection_status", { p_owner: owner.principal }));
           if (profile === GOOGLE_CONNECTION_PROFILE) {
             if (limited) throw new CloudAuthorityError(403, "not_eligible");
-            return cloudReply(status(current));
+            return cloudReply(record);
           }
-          const parsed = limited ? GoogleLimitedStatusRecordSchema.safeParse(current) : null;
-          if (parsed && !parsed.success) throw new CloudAuthorityError(503, "unavailable");
-          const record = parsed?.data ?? status(current);
-          return cloudReply({ ...record, profile, readOnlyConnectEnabled: readOnlyConnectEnabled() });
+          const mode = profileMode(env());
+          if (!limited && mode === "legacy_compat") return cloudReply(record);
+          return cloudReply({ ...record, profile, readOnlyConnectEnabled: mode === "personal_enabled" });
         }
-        const cfg = config();
+        const currentEnv = env();
+        const cfg = config(currentEnv);
         if (request.method !== "POST") throw new CloudAuthorityError(400, "invalid");
         const action = resource === "google-connect" ? "connect" : resource === "google-disconnect" ? "disconnect"
           : typeof resource === "object" && resource.action === "google-token" ? "token"
@@ -823,7 +840,7 @@ export function googleConnectionAuthority(rpc: Rpc, deps: GoogleDeps = {}) {
         if (requestedProfile !== null && requestedProfile !== input.profile) throw new CloudAuthorityError(400, "invalid");
         if (action === "connect") {
           const selected = input.requestedScopes as string[] | undefined;
-          if (selected && env().ATUM_MATRIX_GOOGLE_PERSONAL_ENABLED !== "true")
+          if (selected && profileMode(currentEnv) !== "personal_enabled")
             throw new CloudAuthorityError(403, "not_eligible");
           const operationId = randomUUID().toLowerCase();
           const state = random(32).toString("base64url");
@@ -856,8 +873,14 @@ export function googleConnectionAuthority(rpc: Rpc, deps: GoogleDeps = {}) {
             operationId: stored.operationId, authorizeUrl: authorize.toString(), expiresAt: stored.expiresAt });
         }
         if (action === "disconnect") {
+          let disconnectInput = input;
+          if (input.profile === GOOGLE_PERSONAL_PROFILE) {
+            const { limited, record } = statusRecord(await rpc("google_connection_status", { p_owner: owner.principal }));
+            if (record.state === "disconnected") throw new CloudAuthorityError(403, "not_connected");
+            if (!limited) disconnectInput = { ...input, profile: GOOGLE_CONNECTION_PROFILE };
+          }
           const preparedDisconnect = await rpc("google_connection_disconnect_begin", {
-            p_owner: owner.principal, p_input: input,
+            p_owner: owner.principal, p_input: disconnectInput,
           });
           evictOwnerCache(tokenCache, owner.principal, undefined, inFlightRefreshes);
           if (!object(preparedDisconnect) || !uuid(preparedDisconnect.operationId)

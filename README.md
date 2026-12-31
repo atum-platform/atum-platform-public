@@ -74,7 +74,7 @@ database with `bash scripts/run-model-policy-pgtap.sh <suite.sql> psql -XqAt -v 
 The harness unwinds 0686, 0685 and 0683 in that order inside each affected transaction so
 0675 keeps its dependency check. Never remove registered devices or receipts to run tests.
 For the native test runner on a source checkout, set
-`ATUM_NATIVE_PGTAP_MIGRATION_MAX=0687` and pass explicit suite filenames
+`ATUM_NATIVE_PGTAP_MIGRATION_MAX=0688` and pass explicit suite filenames
 to `bash scripts/test-generic-pgtap-native.sh`.
 Before pushing a migration, run `python3 .github/verify-public-ci.py` with
 PyYAML installed. Its reviewed migration limit must match the latest
@@ -87,6 +87,10 @@ before enabling the route.
 
 ### Personal Google connections
 
+[Migration 0688](docs/operations/google-consent-upgrade.md#keep-a-replacement-connection-intact)
+protects a new Google connection if an earlier disconnect finishes late.
+It can run independently of personal consent.
+
 Migration 0684 supports a separate read-only grant for a selected subset of
 Gmail, Drive and Calendar. The offer defaults to off. Only a client that
 requests `atum.google-connection/3` and sees both a matching status profile
@@ -94,6 +98,20 @@ and `readOnlyConnectEnabled: true` can offer the new flow. Keep
 `ATUM_MATRIX_GOOGLE_PERSONAL_ENABLED` unset until all readers are ready.
 Do not retry a failed request with broader permissions. Existing full
 connections use the original profile. Disconnect them before switching.
+
+During a legacy `/1` deployment where personal offers stay off, set
+`ATUM_MATRIX_GOOGLE_LEGACY_COMPAT=true` (with a valid enabled core Google
+configuration and `ATUM_MATRIX_GOOGLE_PERSONAL_ENABLED` unset or literal
+`false`) so `/3` status probes on valid `/1` custody receive the exact `/1`
+status without `readOnlyConnectEnabled`. A malformed flag, conflicting flags or a
+disabled or invalid core configuration returns `/3` status with
+`readOnlyConnectEnabled: false`. For a `/3` connect request, an unavailable
+core returns `503`. With a valid core, conflicting or malformed flags
+return `403`. Remove
+`ATUM_MATRIX_GOOGLE_LEGACY_COMPAT` before activating personal offers and leave
+it unset on subsequent personal shutdown. A `/3` disconnect reads owner custody
+once first and sends `/1` internally when disconnecting full `/1` custody (or
+`/3` for limited custody), echoing the original `/3` wire profile on success.
 
 Run `pnpm --filter @atum/protocol exec vitest run test/google-personal.test.ts`.
 For the end-to-end check, apply through 0684 to an empty disposable PostgreSQL

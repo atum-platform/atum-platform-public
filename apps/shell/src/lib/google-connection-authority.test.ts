@@ -277,6 +277,45 @@ test("disconnect confirms a credential Google reports as already expired or revo
   assert.equal(await outcome(503, JSON.stringify({ error: "invalid_token" })), "unknown");
 });
 
+test("stale disconnect_finish PT409 request_conflict returns HTTP 409 without repeating or touching a replacement", async () => {
+  const refreshCiphertext = sealGoogleCredential("synthetic-refresh-token", key, "refresh", owner.principal, undefined, fixedRandom);
+  for (const [label, revokeStatus, revokeBody, expectedOutcome] of [
+    ["confirmed (200)", 200, "{}", "confirmed"],
+    ["confirmed (400 invalid_token)", 400, JSON.stringify({ error: "invalid_token" }), "confirmed"],
+    ["unknown (503)", 503, "provider unavailable", "unknown"],
+  ] as const) {
+    const calls: Array<{ name: string; args: Record<string, unknown> }> = [];
+    let revokes = 0;
+    const authority = googleConnectionAuthority(async (name, args) => {
+      calls.push({ name, args });
+      if (name === "google_connection_disconnect_begin") return { operationId: operation, revision: 4,
+        refreshCiphertext, keyVersion: 1 };
+      if (name === "google_connection_disconnect_finish") {
+        throw domainRpcError(name, { code: "PT409", message: "matrix_conflict", details: "request_conflict" });
+      }
+      throw new Error(`unexpected ${name}`);
+    }, { env: () => env, fetchImpl: async () => { revokes += 1; return new Response(revokeBody, { status: revokeStatus }); } });
+    const response = await authority.owner(owner, request("/api/matrix/v1/google/disconnect", "POST", {
+      profile: GOOGLE_CONNECTION_PROFILE, requestId, expectedRevision: 3,
+    }), "google-disconnect");
+    const body = await response.json();
+    assert.equal(response.status, 409, label);
+    assert.match(response.headers.get("cache-control") ?? "", /no-store/u, label);
+    assert.deepEqual(body, { error: "matrix_409", details: { reason: "request_conflict" } }, label);
+    assert.doesNotMatch(JSON.stringify(body), /revoking|refresh|ciphertext/iu, label);
+    assert.equal(revokes, 1, label);
+    assert.deepEqual(calls.map(call => call.name), [
+      "google_connection_disconnect_begin",
+      "google_connection_disconnect_finish",
+    ], label);
+    assert.deepEqual(calls[1]?.args, {
+      p_owner: owner.principal,
+      p_operation: operation,
+      p_outcome: expectedOutcome,
+    }, label);
+  }
+});
+
 test("owner Google requests are closed against identity and credential fields", async () => {
   let calls = 0;
   const authority = googleConnectionAuthority(async () => { calls += 1; return null; }, { env: () => env });
@@ -1333,4 +1372,259 @@ test("a limited agent mint cannot reuse a full cached bearer, cross owners or mi
   assert.equal(refreshed, 1);
   confirms = false;
   await assert.rejects(authority.mcpToken(owner.principal, agent, "search_mail"), { status: 403 });
+});
+
+test("explicit legacy compatibility serves /1 status only for valid /1 custody under healthy core and fails closed on conflicts or bad flags", async () => {
+  const get = (profile?: string) => new Request("https://api.atum.test/google/status",
+    profile !== undefined ? { headers: { "X-Atum-Google-Profile": profile } } : {});
+  const base = { revision: 7, approvedAgents: ["main"], latchState: "none", modelPolicy: "google_protected_only",
+    googleEmail: "owner@example.test" };
+  const legacyRecords = [
+    { state: "disconnected", profile: GOOGLE_CONNECTION_PROFILE, revision: 0, scopes: [],
+      approvedAgents: ["main"], latchState: "none", modelPolicy: "none" },
+    { state: "disconnected", profile: GOOGLE_CONNECTION_PROFILE, revision: 4, scopes: [],
+      approvedAgents: ["main"], latchState: "latched", modelPolicy: "google_protected_only" },
+    { ...base, profile: GOOGLE_CONNECTION_PROFILE, state: "ready", scopes: [...GOOGLE_SCOPES], connectedAt: 300,
+      refusal: "google_account_mismatch" },
+    { ...base, profile: GOOGLE_CONNECTION_PROFILE, state: "attention", scopes: [...GOOGLE_SCOPES],
+      reason: "provider_unavailable" },
+    { ...base, profile: GOOGLE_CONNECTION_PROFILE, state: "attention", scopes: [...GOOGLE_SCOPES],
+      reason: "revocation_unknown" },
+  ] as const;
+  const limitedRecords = [
+    { ...base, profile: personal, state: "ready", scopes: [...mail], connectedAt: 300 },
+    { ...base, profile: personal, state: "attention", scopes: [...mail], reason: "provider_unavailable" },
+    { ...base, profile: personal, state: "attention", scopes: [...mail], reason: "revocation_unknown" },
+  ] as const;
+
+  const envMatrix: ReadonlyArray<[string, Record<string, string | undefined>, "legacy" | "enabled" | "disabled"]> = [
+    ["default off", env, "disabled"],
+    ["compat absent + personal empty", { ...env, ATUM_MATRIX_GOOGLE_PERSONAL_ENABLED: "" }, "disabled"],
+    ["compat absent + personal malformed", { ...env, ATUM_MATRIX_GOOGLE_PERSONAL_ENABLED: "yes" }, "disabled"],
+    ["compat false + personal absent", { ...env, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "false" }, "disabled"],
+    ["compat false + personal false", { ...env, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "false", ATUM_MATRIX_GOOGLE_PERSONAL_ENABLED: "false" }, "disabled"],
+    ["compat false + personal empty", { ...env, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "false", ATUM_MATRIX_GOOGLE_PERSONAL_ENABLED: "" }, "disabled"],
+    ["compat false + personal malformed", { ...env, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "false", ATUM_MATRIX_GOOGLE_PERSONAL_ENABLED: "yes" }, "disabled"],
+    ["compat true + personal absent", { ...env, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "true" }, "legacy"],
+    ["compat true + personal false", { ...env, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "true", ATUM_MATRIX_GOOGLE_PERSONAL_ENABLED: "false" }, "legacy"],
+    ["compat true + personal empty", { ...env, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "true", ATUM_MATRIX_GOOGLE_PERSONAL_ENABLED: "" }, "disabled"],
+    ["compat true + personal malformed", { ...env, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "true", ATUM_MATRIX_GOOGLE_PERSONAL_ENABLED: "yes" }, "disabled"],
+    ["compat true + personal true (conflict)", { ...personalEnv, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "true" }, "disabled"],
+    ["compat empty + personal absent", { ...env, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "" }, "disabled"],
+    ["compat malformed + personal false", { ...env, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "1", ATUM_MATRIX_GOOGLE_PERSONAL_ENABLED: "false" }, "disabled"],
+    ["compat empty + personal true", { ...personalEnv, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "" }, "disabled"],
+    ["compat malformed + personal true", { ...personalEnv, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "1" }, "disabled"],
+    ["compat false + personal true", { ...personalEnv, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "false" }, "enabled"],
+    ["compat absent + personal true", personalEnv, "enabled"],
+    ["compat true + core off", { ...env, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "true", ATUM_MATRIX_GOOGLE_ENABLED: "false" }, "disabled"],
+    ["compat true + missing core secret", { ...env, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "true", ATUM_GOOGLE_WEB_CLIENT_SECRET: "" }, "disabled"],
+    ["compat true + bad core key", { ...env, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "true", GOOGLE_GRANT_SEALING_KEY: "invalid" }, "disabled"],
+  ];
+
+  for (const [label, settings, expectedMode] of envMatrix) {
+    for (const record of [...legacyRecords, ...limitedRecords]) {
+      let envReads = 0;
+      let rpcCalls = 0;
+      const authority = googleConnectionAuthority(async () => { rpcCalls += 1; return record; }, {
+        env: () => { envReads += 1; return settings; },
+      });
+      const res = await authority.owner(owner, get(personal), "google-status");
+      assert.equal(res.status, 200, `${label} / ${record.profile} / ${record.state}`);
+      assert.equal(envReads, 1, `${label}: single settings snapshot`);
+      assert.equal(rpcCalls, 1);
+      const body = await res.json();
+      if (record.profile === GOOGLE_CONNECTION_PROFILE && expectedMode === "legacy") {
+        assert.deepEqual(body, record, `${label}: exact /1 record without offer key`);
+        assert.equal("readOnlyConnectEnabled" in body, false);
+      } else {
+        assert.deepEqual(body, { ...record, profile: personal, readOnlyConnectEnabled: expectedMode === "enabled" }, label);
+      }
+    }
+  }
+
+  // Malformed or spoofed RPC records fail 503 on BOTH /1 and /3 headers; unknown header fails 400 with 0 RPCs;
+  // RPC errors propagate directly.
+  for (const badRecord of [
+    { ...legacyRecords[0], profile: personal },
+    { ...legacyRecords[2], readOnlyConnectEnabled: true },
+    { ...limitedRecords[0], readOnlyConnectEnabled: true },
+    { ...limitedRecords[0], scopes: [...GOOGLE_SCOPES] },
+  ]) {
+    for (const hdr of [undefined, GOOGLE_CONNECTION_PROFILE, personal]) {
+      const authority = googleConnectionAuthority(async () => badRecord, {
+        env: () => ({ ...env, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "true" }),
+      });
+      assert.equal((await authority.owner(owner, get(hdr), "google-status")).status, 503);
+    }
+  }
+  let badHeaderRpcs = 0;
+  const badHeaderAuth = googleConnectionAuthority(async () => { badHeaderRpcs += 1; return legacyRecords[0]; }, { env: () => env });
+  for (const badHdr of ["", "atum.google-connection/2", "unknown"]) {
+    assert.equal((await badHeaderAuth.owner(owner, get(badHdr), "google-status")).status, 400);
+  }
+  assert.equal(badHeaderRpcs, 0);
+  for (const [statusCode, reason] of [[403, "not_eligible"], [503, "unavailable"]] as const) {
+    const errAuth = googleConnectionAuthority(async () => { throw new CloudAuthorityError(statusCode, reason); }, {
+      env: () => ({ ...env, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "true" }),
+    });
+    const res = await errAuth.owner(owner, get(personal), "google-status");
+    assert.equal(res.status, statusCode);
+    assert.deepEqual(await res.json(), { error: `matrix_${statusCode}`, details: { reason } });
+  }
+});
+
+test("/3 connect uses the single settings snapshot predicate while /1 connect remains independent", async () => {
+  const v3ConnectBody = { profile: personal, requestId, returnTo: "desktop", expectedRevision: 0, services: ["gmail"] };
+  const v1ConnectBody = { profile: GOOGLE_CONNECTION_PROFILE, requestId, returnTo: "mobile" };
+  const cases: ReadonlyArray<[string, Record<string, string | undefined>, number]> = [
+    ["default off", env, 403],
+    ["legacy compat true", { ...env, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "true" }, 403],
+    ["conflict compat+personal true", { ...personalEnv, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "true" }, 403],
+    ["malformed compat + personal true", { ...personalEnv, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "invalid" }, 403],
+    ["empty compat + personal true", { ...personalEnv, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "" }, 403],
+    ["bad core + personal true", { ...personalEnv, GOOGLE_GRANT_SEALING_KEY: "invalid" }, 503],
+    ["core off + personal true", { ...personalEnv, ATUM_MATRIX_GOOGLE_ENABLED: "false" }, 503],
+  ];
+  for (const [label, settings, expectedStatus] of cases) {
+    let envReads = 0;
+    let rpcs = 0;
+    const auth = googleConnectionAuthority(async () => { rpcs += 1; return null; }, {
+      env: () => { envReads += 1; return settings; },
+    });
+    const res = await auth.owner(owner, request("/google/connect", "POST", v3ConnectBody), "google-connect");
+    assert.equal(res.status, expectedStatus, label);
+    assert.equal(envReads, 1, `${label}: single settings snapshot`);
+    assert.equal(rpcs, 0, `${label}: refused before begin`);
+  }
+
+  // Explicit /1 connect (including headerless mobile) stays allowed when /3 is disabled or compat is set.
+  for (const settings of [env, { ...env, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "true" },
+    { ...personalEnv, ATUM_MATRIX_GOOGLE_LEGACY_COMPAT: "true" }]) {
+    const auth = googleConnectionAuthority(async (_name, args) => {
+      const input = args.p_input as Record<string, unknown>;
+      return { operationId: input.operationId, state: "pending", expiresAt: 1_791_101_400_000,
+        returnTo: input.returnTo, stateHash: input.stateHash,
+        verifierCiphertext: input.verifierCiphertext, keyVersion: input.keyVersion };
+    }, { env: () => settings, now: () => 1_791_100_800_000, randomBytes: fixedRandom, randomUUID: () => operation });
+    const res = await auth.owner(owner, request("/google/connect", "POST", v1ConnectBody), "google-connect");
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).profile, GOOGLE_CONNECTION_PROFILE);
+  }
+});
+
+test("/3 disconnect validates custody once, sends /1 internally for full custody, preserves /3 for limited, and rejects disconnected/malformed without retry", async () => {
+  const refreshCiphertext = sealGoogleCredential("synthetic-refresh-token", key, "refresh", owner.principal, undefined, fixedRandom);
+  const fullReady = { profile: GOOGLE_CONNECTION_PROFILE, revision: 7, state: "ready", scopes: [...GOOGLE_SCOPES],
+    approvedAgents: ["main"], latchState: "latched", modelPolicy: "google_protected_only", connectedAt: 300 };
+  const fullAttention = { profile: GOOGLE_CONNECTION_PROFILE, revision: 8, state: "attention", scopes: [...GOOGLE_SCOPES],
+    approvedAgents: ["main"], latchState: "latched", modelPolicy: "google_protected_only", reason: "revocation_unknown" };
+  const limitedReady = { profile: personal, revision: 3, state: "ready", scopes: [...mail],
+    approvedAgents: ["main"], latchState: "none", modelPolicy: "google_protected_only", connectedAt: 300,
+    googleEmail: "owner@example.test" };
+  const limitedAttention = { profile: personal, revision: 4, state: "attention", scopes: [...mail],
+    approvedAgents: ["main"], latchState: "none", modelPolicy: "google_protected_only", reason: "revocation_unknown",
+    googleEmail: "owner@example.test" };
+
+  // 1) /3 disconnect against full /1 custody sends /1 internally; against limited /3 custody sends /3 internally;
+  //    both preserve owner/requestId/expectedRevision, echo the wire /3 profile, and confirm 400 invalid_token.
+  for (const [label, statusRow, expectedInternalProfile, expectedRevision, revokeStatus, revokeBody] of [
+    ["full ready -> internal /1", fullReady, GOOGLE_CONNECTION_PROFILE, 7, 200, "{}"],
+    ["full attention (same-request replay rev preserved) -> internal /1", fullAttention, GOOGLE_CONNECTION_PROFILE, 7, 400, JSON.stringify({ error: "invalid_token" })],
+    ["limited ready (offers off) -> internal /3", limitedReady, personal, 3, 200, "{}"],
+    ["limited attention (already revoked, offers off) -> internal /3", limitedAttention, personal, 4, 400, JSON.stringify({ error: "invalid_token" })],
+  ] as const) {
+    const calls: Array<{ name: string; args: Record<string, unknown> }> = [];
+    const auth = googleConnectionAuthority(async (name, args) => {
+      calls.push({ name, args });
+      if (name === "google_connection_status") return statusRow;
+      if (name === "google_connection_disconnect_begin") {
+        return { operationId: operation, revision: statusRow.revision + 1, refreshCiphertext, keyVersion: 1 };
+      }
+      if (name === "google_connection_disconnect_finish") return null;
+      throw new Error(`unexpected ${name}`);
+    }, { env: () => env, fetchImpl: async () => new Response(revokeBody, { status: revokeStatus }) });
+    const req = request("/google/disconnect", "POST", { profile: personal, requestId, expectedRevision });
+    req.headers.set("X-Atum-Google-Profile", personal);
+    const res = await auth.owner(owner, req, "google-disconnect");
+    assert.equal(res.status, 200, label);
+    assert.deepEqual(await res.json(), {
+      profile: personal, state: "revoking", operationId: operation, revision: statusRow.revision + 1,
+    });
+    assert.deepEqual(calls.map(c => c.name), [
+      "google_connection_status", "google_connection_disconnect_begin", "google_connection_disconnect_finish",
+    ]);
+    assert.deepEqual(calls[1]!.args, {
+      p_owner: owner.principal,
+      p_input: { profile: expectedInternalProfile, requestId, expectedRevision },
+    }, label);
+    assert.equal(calls[2]!.args.p_outcome, "confirmed", label);
+  }
+
+  // 2) Disconnected, malformed/spoofed status, and status read errors fail closed with 0 begin calls.
+  for (const [label, statusHandler, expectedCode] of [
+    ["disconnected (none)", async () => ({ profile: GOOGLE_CONNECTION_PROFILE, revision: 0, state: "disconnected", scopes: [],
+      approvedAgents: ["main"], latchState: "none", modelPolicy: "none" }), 403],
+    ["disconnected (latched)", async () => ({ profile: GOOGLE_CONNECTION_PROFILE, revision: 5, state: "disconnected", scopes: [],
+      approvedAgents: ["main"], latchState: "latched", modelPolicy: "google_protected_only" }), 403],
+    ["malformed /3 disconnected", async () => ({ profile: personal, revision: 1, state: "disconnected", scopes: [],
+      approvedAgents: ["main"], latchState: "none", modelPolicy: "none" }), 503],
+    ["spoofed offer field", async () => ({ ...fullReady, readOnlyConnectEnabled: true }), 503],
+    ["denied status read", async () => { throw new CloudAuthorityError(403, "not_eligible"); }, 403],
+    ["unavailable status read", async () => { throw new CloudAuthorityError(503, "unavailable"); }, 503],
+  ] as const) {
+    let calls = 0;
+    const auth = googleConnectionAuthority(async (name) => {
+      calls += 1;
+      assert.equal(name, "google_connection_status");
+      return statusHandler();
+    }, { env: () => env });
+    const res = await auth.owner(owner, request("/google/disconnect", "POST", {
+      profile: personal, requestId, expectedRevision: 1,
+    }), "google-disconnect");
+    assert.equal(res.status, expectedCode, label);
+    assert.equal(calls, 1, label);
+  }
+
+  // 3) Begin failure (409 stale_revision, 403 not_eligible, 503 unavailable) propagates with zero retry.
+  for (const [code, reason] of [[409, "stale_revision"], [403, "not_eligible"], [503, "unavailable"]] as const) {
+    const names: string[] = [];
+    const auth = googleConnectionAuthority(async (name) => {
+      names.push(name);
+      if (name === "google_connection_status") return fullReady;
+      throw new CloudAuthorityError(code, reason);
+    }, { env: () => env });
+    const res = await auth.owner(owner, request("/google/disconnect", "POST", {
+      profile: personal, requestId, expectedRevision: 6,
+    }), "google-disconnect");
+    assert.equal(res.status, code);
+    assert.deepEqual(await res.json(), { error: `matrix_${code}`, details: { reason } });
+    assert.deepEqual(names, ["google_connection_status", "google_connection_disconnect_begin"]);
+  }
+
+  // 4) Mismatched/unknown header on disconnect fails 400 with 0 RPCs; /1 disconnect does NOT read status or translate to /3.
+  const v1Calls: string[] = [];
+  const v1Auth = googleConnectionAuthority(async (name, args) => {
+    v1Calls.push(name);
+    if (name === "google_connection_disconnect_begin") {
+      assert.equal((args.p_input as Record<string, unknown>).profile, GOOGLE_CONNECTION_PROFILE);
+      return { operationId: operation, revision: 8, refreshCiphertext, keyVersion: 1 };
+    }
+    if (name === "google_connection_disconnect_finish") return null;
+    throw new Error(`unexpected ${name}`);
+  }, { env: () => env, fetchImpl: async () => new Response("{}", { status: 200 }) });
+  for (const [bodyProfile, hdr] of [
+    [GOOGLE_CONNECTION_PROFILE, personal],
+    [personal, GOOGLE_CONNECTION_PROFILE],
+    [personal, "unknown"],
+  ] as const) {
+    const bad = request("/google/disconnect", "POST", { profile: bodyProfile, requestId, expectedRevision: 7 });
+    bad.headers.set("X-Atum-Google-Profile", hdr);
+    assert.equal((await v1Auth.owner(owner, bad, "google-disconnect")).status, 400);
+  }
+  assert.deepEqual(v1Calls, []);
+  const v1Res = await v1Auth.owner(owner, request("/google/disconnect", "POST", {
+    profile: GOOGLE_CONNECTION_PROFILE, requestId, expectedRevision: 7,
+  }), "google-disconnect");
+  assert.equal(v1Res.status, 200);
+  assert.deepEqual(v1Calls, ["google_connection_disconnect_begin", "google_connection_disconnect_finish"]);
 });
