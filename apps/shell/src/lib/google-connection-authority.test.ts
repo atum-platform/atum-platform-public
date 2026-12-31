@@ -277,6 +277,45 @@ test("disconnect confirms a credential Google reports as already expired or revo
   assert.equal(await outcome(503, JSON.stringify({ error: "invalid_token" })), "unknown");
 });
 
+test("stale disconnect_finish PT409 request_conflict returns HTTP 409 without repeating or touching a replacement", async () => {
+  const refreshCiphertext = sealGoogleCredential("synthetic-refresh-token", key, "refresh", owner.principal, undefined, fixedRandom);
+  for (const [label, revokeStatus, revokeBody, expectedOutcome] of [
+    ["confirmed (200)", 200, "{}", "confirmed"],
+    ["confirmed (400 invalid_token)", 400, JSON.stringify({ error: "invalid_token" }), "confirmed"],
+    ["unknown (503)", 503, "provider unavailable", "unknown"],
+  ] as const) {
+    const calls: Array<{ name: string; args: Record<string, unknown> }> = [];
+    let revokes = 0;
+    const authority = googleConnectionAuthority(async (name, args) => {
+      calls.push({ name, args });
+      if (name === "google_connection_disconnect_begin") return { operationId: operation, revision: 4,
+        refreshCiphertext, keyVersion: 1 };
+      if (name === "google_connection_disconnect_finish") {
+        throw domainRpcError(name, { code: "PT409", message: "matrix_conflict", details: "request_conflict" });
+      }
+      throw new Error(`unexpected ${name}`);
+    }, { env: () => env, fetchImpl: async () => { revokes += 1; return new Response(revokeBody, { status: revokeStatus }); } });
+    const response = await authority.owner(owner, request("/api/matrix/v1/google/disconnect", "POST", {
+      profile: GOOGLE_CONNECTION_PROFILE, requestId, expectedRevision: 3,
+    }), "google-disconnect");
+    const body = await response.json();
+    assert.equal(response.status, 409, label);
+    assert.match(response.headers.get("cache-control") ?? "", /no-store/u, label);
+    assert.deepEqual(body, { error: "matrix_409", details: { reason: "request_conflict" } }, label);
+    assert.doesNotMatch(JSON.stringify(body), /revoking|refresh|ciphertext/iu, label);
+    assert.equal(revokes, 1, label);
+    assert.deepEqual(calls.map(call => call.name), [
+      "google_connection_disconnect_begin",
+      "google_connection_disconnect_finish",
+    ], label);
+    assert.deepEqual(calls[1]?.args, {
+      p_owner: owner.principal,
+      p_operation: operation,
+      p_outcome: expectedOutcome,
+    }, label);
+  }
+});
+
 test("owner Google requests are closed against identity and credential fields", async () => {
   let calls = 0;
   const authority = googleConnectionAuthority(async () => { calls += 1; return null; }, { env: () => env });
