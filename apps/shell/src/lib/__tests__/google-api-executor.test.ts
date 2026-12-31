@@ -960,3 +960,39 @@ it('does not turn a secondary reauthorization failure or malformed primary into 
       .rejects.toThrow(malformed ? 'response_invalid' : 'binding_changed')
   }
 })
+
+describe('personal Google read permissions', () => {
+  const identity = ['openid', 'https://www.googleapis.com/auth/userinfo.email']
+  const read = (service: string) => [...identity, 'https://www.googleapis.com/auth/' + service + '.readonly']
+  it('Drive-only status and search never probe Gmail or Calendar', async () => {
+    const fetchImpl = vi.fn(async () => response({ files: [] }))
+    const executor = new GoogleApiExecutor({ fetchImpl })
+    expect(await executor.execute(withScopes({ action: 'status' }, read('drive')))).toMatchObject({
+      accounts: [{ gmail: false, send: false, calendar: false, drive: true, sources: [{ kind: 'drive' }] }]
+    })
+    expect(fetchImpl).not.toHaveBeenCalled()
+    await executor.execute(withScopes({ action: 'search_drive', query: 'budget' }, read('drive')))
+    expect(fetchImpl).toHaveBeenCalledOnce()
+  })
+  it('Calendar read lists the agenda and suppresses write access even on owner calendars', async () => {
+    const fetchImpl = vi.fn(async (url: string | URL | Request) => response({
+      items: String(url).includes('calendarList') ? [{ id: 'primary', accessRole: 'owner' }] : []
+    }))
+    const executor = new GoogleApiExecutor({ fetchImpl })
+    expect(await executor.execute(withScopes({ action: 'status' }, read('calendar')))).toMatchObject({
+      accounts: [{ gmail: false, calendar: true, drive: false, sources: [{ kind: 'calendar', writable: false }] }]
+    })
+    await executor.execute(withScopes({ action: 'agenda', when: 'today' }, read('calendar')))
+    expect(fetchImpl.mock.calls.every(([url]) => String(url).includes('/calendar/v3/'))).toBe(true)
+  })
+  it('Gmail-only cannot read Drive, see an agenda or prepare any changes', async () => {
+    const fetchImpl = vi.fn()
+    const executor = new GoogleApiExecutor({ fetchImpl })
+    for (const action of ['search_drive', 'read_file', 'agenda', 'mailbox', 'send_email',
+      'create_label', 'create_event', 'update_event', 'create_draft', 'update_draft']) {
+      await expect(executor.execute(withScopes({ action } as MatrixGoogleToolRequest, read('gmail'))))
+        .rejects.toThrow('scope_missing')
+    }
+    expect(fetchImpl).not.toHaveBeenCalled()
+  })
+})

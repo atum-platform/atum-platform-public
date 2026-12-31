@@ -196,3 +196,62 @@ export const GoogleTurnCredentialVectorsSchema = z.object({
   credentials: z.array(GoogleTurnCredentialSchema).length(2),
 }).strict();
 export const GoogleWireNegativeVectorsSchema = z.object({ vectors: z.array(GoogleWireNegativeSchema).length(4) }).strict();
+
+// /2 identifies the custody document. /3 is an explicit wire opt-in on the
+// existing routes. Only the server maps service choices to OAuth scopes.
+export const GOOGLE_PERSONAL_PROFILE = "atum.google-connection/3" as const;
+export const GOOGLE_PROFILE_HEADER = "X-Atum-Google-Profile" as const;
+export const GOOGLE_PERSONAL_READ = {
+  gmail: "https://www.googleapis.com/auth/gmail.readonly",
+  drive: "https://www.googleapis.com/auth/drive.readonly",
+  calendar: "https://www.googleapis.com/auth/calendar.readonly",
+} as const;
+export const GOOGLE_PERSONAL_SERVICES = ["gmail", "drive", "calendar"] as const;
+export const GOOGLE_PERSONAL_SCOPES = [
+  GOOGLE_ACCESS_SCOPES[0], GOOGLE_ACCESS_SCOPES[1],
+  GOOGLE_PERSONAL_READ.gmail, GOOGLE_PERSONAL_READ.drive, GOOGLE_PERSONAL_READ.calendar,
+] as const;
+const personalProfile = z.literal(GOOGLE_PERSONAL_PROFILE);
+export const GooglePersonalScopesSchema = z.array(z.enum(GOOGLE_PERSONAL_SCOPES))
+  .min(3).max(5).refine(unique)
+  .refine(values => values.includes("openid") && values.includes(GOOGLE_ACCESS_SCOPES[1]));
+export const GooglePersonalConnectRequestSchema = GoogleConnectRequestSchema.extend({
+  profile: personalProfile, expectedRevision: timestamp,
+  services: z.array(z.enum(GOOGLE_PERSONAL_SERVICES)).min(1).max(3).refine(unique),
+});
+export const GooglePersonalConnectResponseSchema = GoogleConnectResponseSchema.extend({ profile: personalProfile });
+export const GooglePersonalDisconnectRequestSchema = GoogleDisconnectRequestSchema.extend({ profile: personalProfile });
+export const GooglePersonalDisconnectResponseSchema = GoogleDisconnectResponseSchema.extend({ profile: personalProfile });
+export const GooglePersonalCallbackResultSchema = z.union([
+  GoogleCallbackResultSchema.options[0].extend({ profile: personalProfile }),
+  GoogleCallbackResultSchema.options[1].extend({
+    profile: personalProfile,
+    reason: GoogleCallbackResultSchema.options[1].shape.reason.or(z.literal("google_account_mismatch")),
+  }),
+]);
+// The database only emits /3 for limited custody. Offer availability is a
+// server configuration decision and must never come from the stored record.
+const limitedGrant = {
+  profile: personalProfile,
+  scopes: GooglePersonalScopesSchema,
+  googleEmail: z.string().min(3).max(320),
+  refusal: z.literal("google_account_mismatch").optional(),
+};
+export const GoogleLimitedStatusRecordSchema = z.union([
+  GoogleStatusResponseSchema.options[2].extend(limitedGrant),
+  GoogleStatusResponseSchema.options[3].extend(limitedGrant),
+]);
+const personalStatus = { profile: personalProfile, readOnlyConnectEnabled: z.boolean() };
+const connectedPersonal = {
+  ...personalStatus,
+  scopes: z.union([GooglePersonalScopesSchema, GoogleScopeSetSchema]),
+  googleEmail: limitedGrant.googleEmail.optional(),
+  refusal: limitedGrant.refusal,
+};
+export const GooglePersonalStatusResponseSchema = z.union([
+  GoogleStatusResponseSchema.options[0].extend(personalStatus),
+  GoogleStatusResponseSchema.options[1].extend(personalStatus),
+  GoogleStatusResponseSchema.options[2].extend(connectedPersonal),
+  GoogleStatusResponseSchema.options[3].extend(connectedPersonal),
+]).refine(value => value.state === "disconnected" || value.scopes.length === GOOGLE_ACCESS_SCOPES.length
+  || Boolean(value.googleEmail));

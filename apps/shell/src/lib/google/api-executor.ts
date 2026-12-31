@@ -1,4 +1,5 @@
-import { canonicalJson } from '@atum/protocol';
+import { allowsPersonalRead } from './personal-access'
+import { canonicalJson, GOOGLE_PERSONAL_READ, GooglePersonalScopesSchema } from '@atum/protocol';
 import { HttpBodyTooLargeError, readBoundedBytes } from '../http-body.ts';
 // Ported from atum-platform/atum-app@c7f21c3c268f75f4fd62bb80c12cce530594c9f5 packages/cloud-controller/src/google/api-executor.ts
 // Source SHA-256 77e5982cf1d053b2e788a0d99c820b25d6c8261ce1c3c78c59cdf355331aeca8
@@ -251,7 +252,13 @@ export class GoogleApiExecutor implements GoogleToolExecutor {
     this.onUnauthorized = options.onUnauthorized
   }
 
+  private checkPersonal(input: GoogleToolExecution) {
+    if (GooglePersonalScopesSchema.safeParse(input.access.scopes).success &&
+        !allowsPersonalRead(input.access.scopes, input.request.action)) throw new Error('scope_missing')
+  }
+
   async execute(input: GoogleToolExecution): Promise<unknown> {
+    this.checkPersonal(input)
     switch (input.request.action) {
       case 'status': return this.status(input)
       case 'agenda': return this.agenda(input, input.request)
@@ -357,6 +364,8 @@ export class GoogleApiExecutor implements GoogleToolExecutor {
         return null
       }
       if (refreshed && typeof refreshed.accessToken === 'string' && refreshed.accessToken) {
+        if (current.scopes.length !== refreshed.scopes.length ||
+            !current.scopes.every(scope => refreshed.scopes.includes(scope))) throw new Error('scope_missing')
         this.activeAccess.set(input, refreshed)
         return refreshed
       }
@@ -492,25 +501,28 @@ export class GoogleApiExecutor implements GoogleToolExecutor {
   }
 
   private async status(input: GoogleToolExecution): Promise<unknown> {
-    const [profile, calendars] = await Promise.all([this.profile(input), this.calendars(input)])
+    const gmail = this.hasScope(input, GMAIL_READ, GMAIL_MODIFY)
+    const drive = this.hasScope(input, DRIVE_READ, DRIVE_FULL)
+    const calendarWrite = this.hasScope(input, CALENDAR_EVENTS, CALENDAR_FULL)
+    const calendar = this.hasScope(input, GOOGLE_PERSONAL_READ.calendar) ||
+      (this.hasScope(input, CALENDAR_READ, CALENDAR_FULL) && calendarWrite)
+    const [profile, calendars] = await Promise.all([
+      gmail ? this.profile(input) : undefined, calendar ? this.calendars(input) : []
+    ])
     return {
       accounts: [{
-        account: profile.email,
-        gmail: this.hasScope(input, GMAIL_READ, GMAIL_MODIFY),
+        ...(profile && { account: profile.email }),
+        gmail, calendar, drive,
         send: this.hasScope(input, GMAIL_SEND, GMAIL_MODIFY),
-        calendar: this.hasScope(input, CALENDAR_READ, CALENDAR_FULL) &&
-          this.hasScope(input, CALENDAR_EVENTS, CALENDAR_FULL),
-        drive: this.hasScope(input, DRIVE_READ, DRIVE_FULL),
-        // Labels, archive, read/star, trash and drafts need gmail.modify; without it the mailbox actions answer scope_missing.
         manage: matrixGoogleCanManageMail(input.access.scopes),
         sources: [
-          { sourceId: GOOGLE_GMAIL_SOURCE, kind: 'email', label: profile.email, enabled: true,
-            writable: this.hasScope(input, GMAIL_SEND, GMAIL_MODIFY) },
-          ...calendars.map(calendar => ({
-            sourceId: calendarSource(calendar.id), kind: 'calendar', label: calendar.summary,
-            enabled: true, writable: calendar.writable
+          ...(profile ? [{ sourceId: GOOGLE_GMAIL_SOURCE, kind: 'email', label: profile.email, enabled: true,
+            writable: this.hasScope(input, GMAIL_SEND, GMAIL_MODIFY) }] : []),
+          ...calendars.map(item => ({
+            sourceId: calendarSource(item.id), kind: 'calendar', label: item.summary,
+            enabled: true, writable: calendarWrite && item.writable
           })),
-          { sourceId: GOOGLE_DRIVE_SOURCE, kind: 'drive', label: profile.email, enabled: true }
+          ...(drive ? [{ sourceId: GOOGLE_DRIVE_SOURCE, kind: 'drive', ...(profile && { label: profile.email }), enabled: true }] : [])
         ]
       }]
     }
@@ -717,6 +729,7 @@ export class GoogleApiExecutor implements GoogleToolExecutor {
    * names), for the owner's confirmation. Reads the original; sends and changes nothing.
    */
   async preview(input: GoogleToolExecution): Promise<Record<string, unknown>> {
+    this.checkPersonal(input)
     const request = input.request
     if (request.action !== 'send_email' && request.action !== 'create_draft' && request.action !== 'update_draft')
       throw new Error('invalid_input')
@@ -736,6 +749,7 @@ export class GoogleApiExecutor implements GoogleToolExecutor {
   /** Resolve once with bytes, compare the confirmed draft, then dispatch those exact bytes. */
   async executeConfirmed(input: GoogleToolExecution, expected: Record<string, unknown>,
     beforeWrite?: () => Promise<void>): Promise<unknown> {
+    this.checkPersonal(input)
     const request = input.request;
     if (request.action !== 'send_email' && request.action !== 'create_draft' && request.action !== 'update_draft')
       throw new Error('invalid_input');

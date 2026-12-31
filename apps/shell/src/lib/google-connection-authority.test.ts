@@ -253,6 +253,30 @@ test("disconnect confirms only a successful Google revocation and never clears t
   assert.doesNotMatch(JSON.stringify(body), /refresh|ciphertext/iu);
 });
 
+test("disconnect confirms a credential Google reports as already expired or revoked", async () => {
+  const refreshCiphertext = sealGoogleCredential("synthetic-refresh-token", key, "refresh", owner.principal, undefined, fixedRandom);
+  const outcome = async (status: number, body: string) => {
+    const calls: Array<Record<string, unknown>> = [];
+    const authority = googleConnectionAuthority(async (name, args) => {
+      if (name === "google_connection_disconnect_begin") return { operationId: operation, revision: 4,
+        refreshCiphertext, keyVersion: 1 };
+      if (name === "google_connection_disconnect_finish") { calls.push(args); return null; }
+      throw new Error(`unexpected ${name}`);
+    }, { env: () => env, fetchImpl: async () => new Response(body, { status }) });
+    const response = await authority.owner(owner, request("/api/matrix/v1/google/disconnect", "POST", {
+      profile: GOOGLE_CONNECTION_PROFILE, requestId, expectedRevision: 3,
+    }), "google-disconnect");
+    assert.equal(response.status, 200);
+    return calls.at(-1)?.p_outcome;
+  };
+  assert.equal(await outcome(400, JSON.stringify({ error: "invalid_token", error_description: "Token expired or revoked" })), "confirmed");
+  // Any other refusal, or the same code on another status, proves nothing about the credential.
+  assert.equal(await outcome(400, JSON.stringify({ error: "invalid_request" })), "unknown");
+  assert.equal(await outcome(400, "not json"), "unknown");
+  assert.equal(await outcome(401, JSON.stringify({ error: "invalid_token" })), "unknown");
+  assert.equal(await outcome(503, JSON.stringify({ error: "invalid_token" })), "unknown");
+});
+
 test("owner Google requests are closed against identity and credential fields", async () => {
   let calls = 0;
   const authority = googleConnectionAuthority(async () => { calls += 1; return null; }, { env: () => env });
@@ -1123,4 +1147,190 @@ test("P0-GG2: late joiners share an outstanding confirm, denied callers stay iso
   await assert.rejects(pending, { status: 503, message: "provider_unavailable" });
   assert.equal(cache.size, 0);
   assert.equal(flights.size, 0);
+});
+
+const personal = "atum.google-connection/3";
+const personalEnv = { ...env, ATUM_MATRIX_GOOGLE_PERSONAL_ENABLED: "true" };
+const mail = GOOGLE_SCOPES.slice(0, 3);
+const drive = GOOGLE_SCOPES[6]!;
+const calendar = "https://www.googleapis.com/auth/calendar.readonly";
+
+test("only negotiated /3 status carries live server offer availability, independently of custody", async () => {
+  const get = (profile?: string) => new Request("https://api.atum.test/google/status",
+    profile ? { headers: { "X-Atum-Google-Profile": profile } } : {});
+  const base = { revision: 7, approvedAgents: ["main"], latchState: "none", modelPolicy: "google_protected_only",
+    googleEmail: "owner@example.test" };
+  const ready = { ...base, state: "ready", connectedAt: 300 };
+  const attention = { ...base, state: "attention", reason: "revocation_unknown" };
+  const disconnected = { state: "disconnected", profile: GOOGLE_CONNECTION_PROFILE, revision: 0,
+    scopes: [], approvedAgents: ["main"], latchState: "none", modelPolicy: "none" };
+  for (const value of [
+    disconnected,
+    { ...ready, profile: GOOGLE_CONNECTION_PROFILE, scopes: GOOGLE_SCOPES },
+    { ...attention, profile: GOOGLE_CONNECTION_PROFILE, scopes: GOOGLE_SCOPES },
+    { ...ready, profile: personal, scopes: mail },
+    { ...attention, profile: personal, scopes: mail },
+  ]) {
+    let settings: Record<string, string> = env;
+    const authority = googleConnectionAuthority(async () => value, { env: () => settings });
+    const status = (profile?: string) => authority.owner(owner, get(profile), "google-status");
+    assert.equal((await status("unknown")).status, 400);
+    for (const version of [undefined, GOOGLE_CONNECTION_PROFILE]) {
+      const response = await status(version);
+      if (value.profile === personal) assert.equal(response.status, 403);
+      else assert.deepEqual(await response.json(), value);
+    }
+    for (const [config, readOnlyConnectEnabled] of [
+      [env, false],
+      [{ ...personalEnv, ATUM_MATRIX_GOOGLE_PERSONAL_ENABLED: "false" }, false],
+      [{ ...personalEnv, ATUM_MATRIX_GOOGLE_ENABLED: "false" }, false],
+      [{ ...personalEnv, ATUM_GOOGLE_WEB_CLIENT_SECRET: "" }, false],
+      [{ ...personalEnv, GOOGLE_GRANT_SEALING_KEY: "invalid" }, false],
+      [personalEnv, true],
+    ] as const) {
+      settings = config;
+      assert.deepEqual(await (await status(personal)).json(), { ...value, profile: personal, readOnlyConnectEnabled });
+    }
+    const spoofed = googleConnectionAuthority(async () => ({ ...value, readOnlyConnectEnabled: true }), { env: () => env });
+    assert.equal((await spoofed.owner(owner, get(personal), "google-status")).status, 503);
+  }
+  for (const value of [
+    { ...disconnected, profile: personal },
+    { ...ready, profile: personal, scopes: GOOGLE_SCOPES },
+    { ...ready, profile: GOOGLE_CONNECTION_PROFILE, scopes: mail },
+  ]) {
+    const authority = googleConnectionAuthority(async () => value, { env: () => personalEnv });
+    assert.equal((await authority.owner(owner, get(personal), "google-status")).status, 503);
+  }
+});
+
+test("new offers require explicit activation, valid services and an exact revision", async () => {
+  let calls = 0;
+  const input = { profile: personal, requestId, returnTo: "desktop", expectedRevision: 0, services: ["drive"] };
+  const offer = (body: unknown, enabled = true) => googleConnectionAuthority(async () => { calls++; },
+    { env: () => enabled ? personalEnv : env }).owner(owner, request("/google/connect", "POST", body), "google-connect");
+  assert.equal((await offer(input, false)).status, 403);
+  const unconfigured = googleConnectionAuthority(async () => { calls++; },
+    { env: () => ({ ...personalEnv, GOOGLE_GRANT_SEALING_KEY: "invalid" }) });
+  const disconnect = request("/google/disconnect", "POST", { profile: personal, requestId, expectedRevision: 2 });
+  assert.equal((await unconfigured.owner(owner, disconnect, "google-disconnect")).status, 503);
+  for (const [profile, body] of [[personal, { profile: GOOGLE_CONNECTION_PROFILE, requestId, returnTo: "desktop" }],
+    [GOOGLE_CONNECTION_PROFILE, input]] as const) {
+    const mixed = request("/google/connect", "POST", body);
+    mixed.headers.set("X-Atum-Google-Profile", profile);
+    const authority = googleConnectionAuthority(async () => { calls++; }, { env: () => personalEnv });
+    assert.equal((await authority.owner(owner, mixed, "google-connect")).status, 400);
+  }
+  for (const fields of [{ services: [] }, { services: ["drive", "drive"] }, { services: ["mail"] },
+    { services: ["gmail.send"] }, { expectedRevision: undefined }, { expectedRevision: -1 },
+    { scopes: mail }, { readOnlyConnectEnabled: true }, { profile: GOOGLE_CONNECTION_PROFILE }, { owner: agent }]) {
+    assert.equal((await offer({ ...input, ...fields })).status, 400);
+  }
+  assert.equal(calls, 0);
+});
+
+test("personal callback binds to the server selection and accepts only verified partial read grants", async () => {
+  const state = Buffer.alloc(32, 2).toString("base64url");
+  const verifier = Buffer.alloc(32, 3).toString("base64url");
+  const verifierCiphertext = sealGoogleCredential(JSON.stringify({ state, verifier }), key, "pkce", owner.principal, operation);
+  // With new offers closed, an already issued operation may still finish.
+  const selected = [...mail, calendar];
+  for (const [scope, identity, accepted] of [
+    [[calendar, ...mail.slice(0, 2)].join(" "), idToken(), true],
+    [mail.join(" "), idToken(), true],
+    [selected.join(" "), idToken(), true],
+    [mail.join(" "), undefined, false],
+    [mail.join(" "), idToken({ email_verified: false }), false],
+    [undefined, idToken(), false],
+    [mail.slice(0, 2).join(" "), idToken(), false],
+    [mail.slice(1).join(" "), idToken(), false],
+    [[...mail, drive].join(" "), idToken(), false],
+    [[...mail, "unknown"].join(" "), idToken(), false],
+    [GOOGLE_SCOPES.join(" "), idToken(), false],
+  ] as const) {
+    const authority = googleConnectionAuthority(async (name, args) => {
+      if (name === "google_connection_callback_take") return { state: "exchange", operationId: operation,
+        ownerPrincipal: owner.principal, returnTo: "desktop", profile: personal, requestedScopes: selected,
+        verifierCiphertext, keyVersion: 1 };
+      assert.equal(name, "google_connection_callback_finish");
+      const input = args.p_input as Record<string, unknown>;
+      assert.equal(input.profile, personal);
+      if (accepted) assert.deepEqual(input.scopes, selected.filter(s => scope?.split(" ").includes(s)));
+      else assert.equal(input.refreshCiphertext, undefined);
+      return { profile: personal, operationId: operation, state: input.state,
+        ...(input.reason ? { reason: input.reason } : {}) };
+    }, { env: () => env, fetchImpl: async () => Response.json({
+      scope, refresh_token: "synthetic-refresh", id_token: identity,
+    }) });
+    const res = await authority.callback(request("/callback?state=" + state + "&code=test&scope=untrusted", "GET"));
+    const outcome = await res.clone().json();
+    assert.equal(outcome.profile, personal);
+    assert.equal(outcome.state, accepted ? "connected" : "refused");
+    assert.equal("readOnlyConnectEnabled" in outcome, false);
+    const html = await (await googleCallbackPage(res)).text();
+    assert.match(html, accepted ? /Google services you allowed/ : /No Google services were connected/);
+    assert.doesNotMatch(html, /every permission box|Gmail, Calendar and Drive/);
+  }
+});
+
+test("callback completion rejects a switched profile or injected status flag even with offers disabled", async () => {
+  const state = Buffer.alloc(32, 2).toString("base64url");
+  const verifierCiphertext = sealGoogleCredential("test", key, "pkce", owner.principal, operation);
+  for (const result of [{ profile: GOOGLE_CONNECTION_PROFILE }, { profile: personal, readOnlyConnectEnabled: true }]) {
+    const authority = googleConnectionAuthority(async name => name === "google_connection_callback_take"
+      ? { state: "exchange", operationId: operation, ownerPrincipal: owner.principal, profile: personal,
+        requestedScopes: mail, verifierCiphertext, keyVersion: 1 }
+      : { ...result, operationId: operation, state: "refused", reason: "provider_refused" }, { env: () => env });
+    const response = await authority.callback(request("/callback?state=" + state + "&error=access_denied", "GET"));
+    assert.equal(response.status, 503);
+  }
+});
+
+test("personal refresh rejects scope loss, expansion, missing proof and account changes before rotation or release", async () => {
+  const refreshCiphertext = sealGoogleCredential("test-refresh-google", key, "refresh", owner.principal, undefined);
+  for (const fields of [{}, { scope: mail.slice(0, 2).join(" ") }, { scope: GOOGLE_SCOPES.join(" ") },
+    { scope: [...mail, drive].join(" ") }, { scope: mail.join(" "), id_token: idToken({ sub: "2002" }) }]) {
+    const calls: string[] = [];
+    const authority = googleConnectionAuthority(async (name, args) => {
+      calls.push(name);
+      if (name === "google_mcp_human_prepare") return { ownerPrincipal: owner.principal, googleSub: "1001",
+        revision: 2, scopes: mail, keyVersion: 1, refreshCiphertext };
+      assert.equal(args.p_expected_refresh_ciphertext, refreshCiphertext);
+      return true;
+    }, { env: () => personalEnv, fetchImpl: async () => Response.json({ ...fields, access_token: "ya29.synthetic-rotating-token",
+      expires_in: 3600, token_type: "Bearer", refresh_token: "synthetic-rotation" }) });
+    await assert.rejects(authority.mcpOwnerToken(owner.principal, "waiting"), { status: 403 });
+    assert.deepEqual(calls, ["google_mcp_human_prepare", "google_connection_token_failed_if_current"]);
+  }
+});
+
+test("a limited agent mint cannot reuse a full cached bearer, cross owners or mint after disconnect", async () => {
+  const refreshCiphertext = sealGoogleCredential("synthetic-mail-refresh", key, "refresh", owner.principal, undefined);
+  const grant = { ownerPrincipal: owner.principal, agentPrincipal: agent, googleSub: "1001", revision: 1, latchedAt: 0,
+    scopes: mail, keyVersion: 1, refreshCiphertext };
+  let confirms = true;
+  let refreshed = 0;
+  const authority = googleConnectionAuthority(async name => {
+    if (name === "google_mcp_prepare" || name === "agent_runtime_google_prepare") return grant;
+    if (name === "google_mcp_confirm") return confirms;
+    throw new Error(name);
+  }, { env: () => personalEnv, tokenCache: new Map([[owner.principal + "\0" + "1", {
+    accessToken: "ya29.stale-full-access-token", expiresAt: Date.now() + 3600000, reusableUntil: Date.now() + 1800000,
+    clientId: env.ATUM_GOOGLE_WEB_CLIENT_ID, keyVersion: 1, scopes: GOOGLE_SCOPES,
+  }]]), fetchImpl: async () => {
+    refreshed++;
+    return Response.json({ scope: mail.join(" "), access_token: "ya29.synthetic-mail-read-token",
+      token_type: "Bearer", expires_in: 3600 });
+  } });
+  await assert.rejects(authority.mcpToken(agent, agent, "waiting"), { status: 403 });
+  await assert.rejects(authority.mcpToken(owner.principal, agent, "send_email"), { status: 403 });
+  await assert.rejects(authority.hostToken("synthetic"), { status: 403 });
+  await assert.rejects(authority.hostDriveIndexToken("synthetic"), { status: 403 });
+  assert.equal(refreshed, 0);
+  const token = await authority.mcpToken(owner.principal, agent, "search_mail");
+  assert.equal(token.accessToken, "ya29.synthetic-mail-read-token");
+  assert.deepEqual(token.scopes, mail);
+  assert.equal(refreshed, 1);
+  confirms = false;
+  await assert.rejects(authority.mcpToken(owner.principal, agent, "search_mail"), { status: 403 });
 });
