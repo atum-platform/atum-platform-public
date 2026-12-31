@@ -106,8 +106,8 @@ Migration 0682 reserves Moon dark with a zero digest that cannot be activated.
 Supply a reviewed metadata digest and version before using that registration.
 The loopback listener selects both PostgreSQL stores when ATUM_ID_DATABASE_URL
 is set. It checks the configured clients against SQL before listening and
-does not fall back on connection failure. The hosted issuer still rejects
-active clients. ATUM_ID_DATABASE_SSL_CA_FILE supplies an optional CA bundle
+does not fall back on connection failure. The hosted issuer requires a PostgresAuthority and explicit
+`ATUM_ID_ALLOW_PRODUCTION_ISSUER=true` for active clients. ATUM_ID_DATABASE_SSL_CA_FILE supplies an optional CA bundle
 and ATUM_ID_ADAPTER_ENCRYPTION_KEY_FILE can supply the owner-only storage key.
 Use `new PostgresVault(url, key, ca)` with the same role and a separate
 32-byte key. Adapter cleanup runs every minute. Call close on both stores
@@ -187,9 +187,9 @@ the server timer. The PostgreSQL adapter uses a separate transaction-lock pool f
 optional `ATUM_ID_PORT`. Mount owner-only files. The private JSON has the
 AtumIdOptions issuer, clients, signingKeys, cookieKeys and mas data plus
 storageKey (32 random bytes encoded as base64url). Do not enable DEBUG or
-request-body logging. The listener refuses active registrations under the real
-issuer and requires a loopback MAS for synthetic issuance. No environment flag
-enables production issuance.
+request-body logging. The listener requires a loopback MAS for synthetic issuance.
+The listener and exported handler default to disabled unless explicitly enabled.
+`ATUM_ID_ENABLED=false` overrides the configuration. See the [operations runbook](../../docs/operations/atum-id.md) for the mounted secret files, production gates and shutdown drill.
 
 **Client assertions.** Use `PrivateKeyJwt` from openid-client 6.8.8 with
 `modifyAssertion` setting `payload.aud` to the pinned token endpoint. Its

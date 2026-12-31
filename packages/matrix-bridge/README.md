@@ -133,6 +133,13 @@ Each request has one result slot. A document and a text reply cannot both commit
    media upload or authorizes a second send. Missing evidence stays pending.
    Never infer delivery from a file listing or substitute a text reply.
 
+Run the separate [receiver exercise](../../README.md#personal-mac-admission)
+to check signed Work identity, Stop, and outbox lease changes against a
+disposable database. Neither an Atum ID login nor a running bridge authorizes
+delivery. Provision and verify a distinct publisher device before enrollment.
+A lost upload response or expired lookup can require reconciliation. An
+unconfirmed result must stay pending.
+
 New bindings preserve an origin digest or explicit absence inside the sealed
 record. Older bound rows lack this evidence and remain ineligible for document
 delivery. Keep this journal with a compatible reader during rollback.

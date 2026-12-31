@@ -97,7 +97,8 @@ if (process.argv[2] === "consumer") {
     await proof(url,ca,sql);
     assert.throws(() => psql("-f",down),/0682 rollback refused: durable Atum ID facts/);
     assert.equal(sql("select count(*) from atum_id.receipts"),"1");
-    console.log("TLS login, role denial, reconnect, vault races, all RPCs, provisioning and durable rollback guard passed");
+    await proofPurgeCli(url,ca,dir,sql);
+    console.log("TLS login, role denial, reconnect, vault races, all RPCs, provisioning, purge CLI and durable rollback guard passed");
   } finally {
     if (started) run(pg("pg_ctl"),["-D",data,"-m","immediate","-w","stop"]);
     rmSync(dir,{recursive:true,force:true});
@@ -146,7 +147,8 @@ async function proof(url,ca,sql) {
     assert.equal((await Promise.all([v.take("Screen","once"),v.take("Screen","once")])).filter(Boolean).length,1);
     sql("update atum_id.vault set exp=0");
     assert.equal(await v.get("AuthorizationCode",code),undefined);
-    await v.purge();
+    const purged = await v.purge();
+    assert.ok(purged.deletedVaultRows >= 1);
     assert.equal(sql("select count(*) from atum_id.vault"),"0");
     const client = "moon-web", interaction = random(), verified_sub = "TEST_ONLY_ID_PG";
     const args = {client,interaction,verified_issuer:MAS_ISSUER,verified_sub,ip_bucket:sha256("loopback")};
@@ -191,5 +193,61 @@ async function proof(url,ca,sql) {
       assert.equal(sql(`select count(*) from ${table} where ${column} in (select principal from atum_id.grants)`),"0",table);
   } finally {
     await Promise.all([v.close(),a.close(),db.end({ timeout: 1 }),login.end({ timeout: 1 })]);
+  }
+}
+
+async function proofPurgeCli(url, ca, dir, sql) {
+  const key = randomBytes(32);
+  const storageKey = key.toString("base64url");
+  const caPath = join(dir, "db", "server.crt");
+  const configPath = join(dir, "purge-config.json");
+  writeFileSync(configPath, JSON.stringify({ storageKey }), { mode: 0o600 });
+  chmodSync(configPath, 0o600);
+  const v = new PostgresVault(url, key, ca);
+  try {
+    await v.put("Screen", "expired-item", { ok: true }, now() + 60);
+    await v.put("Screen", "live-item", { ok: true }, now() + 600);
+    sql("update atum_id.vault set exp = 0 where lookup = '" + sha256(JSON.stringify(["Screen", "expired-item"])) + "'");
+    sql("insert into atum_id.ingress(bucket, window_start, hits) values ('" + sha256("old-ip") + "', clock_timestamp() - interval '10 minutes', 5) on conflict(bucket) do update set window_start = excluded.window_start");
+    sql("insert into atum_id.ingress(bucket, window_start, hits) values ('" + sha256("fresh-ip") + "', date_trunc('minute', clock_timestamp()), 1) on conflict(bucket) do update set window_start = excluded.window_start");
+
+    const env = {
+      ...process.env,
+      ATUM_ID_DATABASE_URL: url,
+      ATUM_ID_DATABASE_ROLE: "atum_id_provider",
+      ATUM_ID_DATABASE_SSL_CA_FILE: caPath,
+    };
+    const purgeJs = join(root, "apps/atum-id/dist/purge.js");
+
+    const dryRaw = run(process.execPath, [purgeJs, "--config", configPath, "--dry-run"], { env });
+    assert.equal(dryRaw.includes(storageKey), false, "purge dry-run leaked storageKey");
+    assert.equal(dryRaw.includes(url), false, "purge dry-run leaked database URL");
+    const dry = JSON.parse(dryRaw);
+    assert.equal(dry.ok, true);
+    assert.equal(dry.dryRun, true);
+    assert.ok(dry.expiredVaultRows >= 1);
+    assert.ok(dry.expiredIngressRows >= 1);
+    assert.equal(dry.deletedVaultRows, 0);
+    assert.equal(dry.deletedIngressRows, 0);
+
+    // postgres.js prints notices by default. A server message must never reach CLI output.
+    sql(`create function public.purge_notice() returns trigger language plpgsql as $$
+      begin raise notice 'SYNTHETIC_PRIVATE_NOTICE'; return null; end $$;
+      create trigger purge_notice after delete on atum_id.vault for each statement
+      execute function public.purge_notice()`);
+    const liveRaw = run(process.execPath, [purgeJs, "--config", configPath], { env });
+    assert.equal(liveRaw.includes("SYNTHETIC_PRIVATE_NOTICE"), false);
+    assert.equal(liveRaw.includes(storageKey), false, "purge live leaked storageKey");
+    assert.equal(liveRaw.includes(url), false, "purge live leaked database URL");
+    const live = JSON.parse(liveRaw);
+    assert.equal(live.ok, true);
+    assert.equal(live.dryRun, false);
+    assert.equal(live.deletedVaultRows, dry.expiredVaultRows);
+    assert.equal(live.deletedIngressRows, dry.expiredIngressRows);
+
+    assert.equal((await v.get("Screen", "live-item")).ok, true, "unexpired vault row must survive purge");
+    assert.equal(await v.get("Screen", "expired-item"), undefined);
+  } finally {
+    await v.close();
   }
 }

@@ -1,8 +1,14 @@
 # Copy to $ATUM_ID_RUNTIME/cloudflared.yaml (mode 0600) with the dedicated tunnel UUID.
-# Routes ONLY id.atumplatform.com to the isolated atum-id service; all other hosts get 404.
+# Routes ONLY id.atumplatform.com over verified TLS (pinned local origin CA) to atum-id:8443;
+# all other hosts receive 404.
 tunnel: <tunnel-uuid>
 credentials-file: /etc/cloudflared/tunnel.json
 ingress:
   - hostname: id.atumplatform.com
-    service: http://atum-id:3010
+    service: https://atum-id:8443
+    originRequest:
+      caPool: /etc/cloudflared/origin-ca.pem
+      originServerName: id.atumplatform.com
+      httpHostHeader: id.atumplatform.com
+      noTLSVerify: false
   - service: http_status:404

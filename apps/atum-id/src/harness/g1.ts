@@ -111,6 +111,7 @@ const mas: MasConfig = {
   },
 };
 const opts: AtumIdOptions = {
+  enabled: true,
   issuer,
   clients,
   signingKeys: [one.priv],

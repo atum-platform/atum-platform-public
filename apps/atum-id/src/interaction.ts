@@ -88,7 +88,14 @@ export function interactions(c: Runtime, op: Provider, mas: UpstreamMas) {
     check(await v.put("Mas", tx.state, { uid, client, tx, interaction, locale }, exp, { unique: true }));
     redirect(res, url);
   }
-  return async (req: IncomingMessage, res: ServerResponse, url: URL, jar: Map<string, string>, setLocale: (locale: Locale) => void) => {
+  return async (
+    req: IncomingMessage,
+    res: ServerResponse,
+    url: URL,
+    jar: Map<string, string>,
+    setLocale: (locale: Locale) => void,
+    clientIp: string,
+  ) => {
     if (url.pathname === "/upstream/callback") {
       navigation(req);
       const p = parameters(url.searchParams, [
@@ -116,7 +123,7 @@ export function interactions(c: Runtime, op: Provider, mas: UpstreamMas) {
           interaction,
           client,
           ...verified,
-          ip_bucket: sha256(req.socket.remoteAddress ?? ""),
+          ip_bucket: sha256(clientIp),
         });
         check(
           subject.principal &&
