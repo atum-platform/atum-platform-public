@@ -108,3 +108,17 @@ flag as proof of completion. The server keeps page tokens private.
 
 Run `pnpm --filter shell exec vitest run src/lib/__tests__/google-api-executor.test.ts src/lib/__tests__/google-mcp.test.ts`
 with synthetic responses. These tests need no Google account.
+
+## Verifying exports and scheduled work
+
+Run `pnpm --filter @atum-platform/app-protocol build` before
+`pnpm --filter @atum-platform/app-protocol exec vitest run test/export-allowlist.test.ts`.
+The name check follows TypeScript module exports without loading ambient libraries.
+The package typecheck still uses its normal settings. The tests also check both
+compiled formats, the declaration graph and the package entry points.
+
+The integration suite runs `supabase/tests/0328_agent_sweep_warmup.test.sql`.
+Synthetic occurrences must have distinct due times at millisecond precision.
+The on-time exercise advances simulated slots. The late exercise uses one
+26-hour-old anchor and lets settlement advance all four nudges. Both verify
+increasing due times as well as the claim, dispatch and settlement order.
