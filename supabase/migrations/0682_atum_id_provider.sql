@@ -109,8 +109,8 @@ create table if not exists atum_id.clients (
   metadata_sha256 text not null check(metadata_sha256 ~ '^[a-f0-9]{64}$'),
   terms integer not null default 1 check(terms between 1 and 999999),
   connection integer not null default 1 check(connection between 1 and 999999),
-  copy_vi text not null default '091565a3cf7f0b43ffd0492c226e0188cc7aed6108b40cc71ec62003156fe479',
-  copy_en text not null default '455ded2272da44df8b9a340cf9ec3dd20ff6d7d609d6b0239a1d71c1156d40fd',
+  copy_vi text not null default 'f860867cf6a932a4421a05d0711724ae202ed63f19f1e6ce346cbfcaba06eba7',
+  copy_en text not null default 'f17c36abc7ca0afa82da103b8cca0ac7903e982347d290bf57aed8f57a7f83d7',
   check(status in ('disabled','dark') or (app_version_id is not null and metadata_sha256<>repeat('0',64)))
 );
 -- Reserved digest is deliberately impossible to activate. No RP keys shipped.

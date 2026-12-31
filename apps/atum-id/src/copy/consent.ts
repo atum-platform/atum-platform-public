@@ -144,7 +144,7 @@ export const ATUM_ID_CONSENT_COPY: Record<Locale, AtumIdConsentCopy> = {
       badgeOptional: "Chi tiết",
       controllerDisclosure: "{appName} do {appController} vận hành",
       whatIsSharedHeading: "Chỉ chia sẻ",
-      whatIsSharedBullets: ["Mã ẩn danh riêng cho {appName} để đăng nhập."],
+      whatIsSharedBullets: ["Mã ẩn danh riêng cho {appName} và trạng thái kết nối, để đăng nhập."],
       whatIsNotSharedHeading: "Không chia sẻ",
       whatIsNotSharedBullets: [
         "Email, SĐT, tài khoản Google/Apple hay tên Atum.",
@@ -230,7 +230,7 @@ export const ATUM_ID_CONSENT_COPY: Record<Locale, AtumIdConsentCopy> = {
       badgeOptional: "Details",
       controllerDisclosure: "{appName} is operated by {appController}",
       whatIsSharedHeading: "Shared",
-      whatIsSharedBullets: ["An anonymous ID unique to {appName} for sign-in."],
+      whatIsSharedBullets: ["An anonymous ID unique to {appName} and your connection status, for sign-in."],
       whatIsNotSharedHeading: "Not shared",
       whatIsNotSharedBullets: [
         "Email, phone, Google/Apple details, or your Atum handle.",
