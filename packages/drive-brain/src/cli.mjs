@@ -275,6 +275,7 @@ export async function runDriveBrainService(config, {
   logError = line => console.error(line),
   pinPath = undefined,
   readyTimeoutMs = 30_000,
+  onHealthListening,
 } = {}) {
   const brain = new DriveBrain({ ...config, ...(pinPath ? { pinPath } : {}) });
   const defaultPollMs = brain.mode === 'postgres' ? 60_000 : 300_000;
@@ -556,6 +557,7 @@ export async function runDriveBrainService(config, {
           };
         },
       });
+      onHealthListening?.(health.server.address());
     }
 
     if (brain.mode === 'postgres') {

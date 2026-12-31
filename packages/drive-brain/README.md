@@ -75,6 +75,11 @@ JSON error codes to stderr. An initial failed import refuses service; subsequent
 the old index and its old timestamp. `index-status.json` advances only after a successful native
 import, separately from Drive replication health.
 
+For a disposable listener, set `healthPort` to zero. The optional
+`onHealthListening` callback receives the bound loopback address and port.
+Tests can then query the live socket without guessing which port is free.
+Keep checking `/healthz` for readiness after the listener starts.
+
 Owner policy **1C** deliberately retains deleted notes. Removing a projection
 file does not purge its GBrain page. This also means renames or exclusions added
 after ingestion may leave old pages. Do not claim withdrawal/revocation support;
