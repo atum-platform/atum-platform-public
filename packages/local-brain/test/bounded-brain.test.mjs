@@ -3,12 +3,13 @@
 // with diagnostics in seconds, leaving no service or engine process behind.
 
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import childProcess, { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { after, before, describe, test } from 'node:test';
+import { after, before, describe, mock, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { startLocalBrain } from '../src/client.mjs';
@@ -148,6 +149,55 @@ exit 0`);
         return true;
       },
     );
+  });
+
+  test('a slow guard descendant scan after a natural exit 2 refusal still passes through untouched', async () => {
+    const preload = join(dir, 'slow-guard-ps.mjs');
+    writeFileSync(preload, `import childProcess from 'node:child_process';
+import { syncBuiltinESMExports } from 'node:module';
+const rawSpawnSync = childProcess.spawnSync;
+let delayed = false;
+childProcess.spawnSync = function spawnSync(command, ...rest) {
+  if (!delayed && command === '/bin/ps') {
+    delayed = true;
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5_600);
+  }
+  return rawSpawnSync.call(this, command, ...rest);
+};
+syncBuiltinESMExports();
+`);
+    const node = script('clean-refusal', `echo '{"jsonrpc":"2.0","method":"brain.failed","params":{"code":"owner_lock_held","message":"another local brain process owns this root"}}'
+exit 2`);
+    const rawFork = childProcess.fork;
+    const stub = mock.method(childProcess, 'fork', (modulePath, args, opts) => rawFork.call(childProcess, modulePath, args, {
+      ...opts, execArgv: ['--import', preload],
+    }));
+    const began = Date.now();
+    let pending;
+    try {
+      syncBuiltinESMExports();
+      pending = startBrain({ root: root(), node }, BOUNDS);
+    } finally {
+      stub.mock.restore();
+      syncBuiltinESMExports();
+    }
+    await assert.rejects(pending, (error) => {
+      assert.match(error.message, /another local brain process|owner_lock_held/);
+      assert.equal(error.code, 'owner_lock_held');
+      assert.doesNotMatch(error.message, /bounded-brain/);
+      return true;
+    });
+    assert.ok(Date.now() - began >= 5_500, 'the guard scan exceeded client.mjs failure grace');
+  });
+
+  test('a coded refusal exiting 2 cannot leave a running descendant or pass as a refusal', async () => {
+    const pidFile = join(dir, 'refusal-orphan.pid');
+    const node = script('refusal-orphan', `echo '{"jsonrpc":"2.0","method":"brain.failed","params":{"code":"owner_lock_held","message":"another local brain process owns this root"}}'
+sleep 30 </dev/null >/dev/null 2>&1 &
+echo $! > ${quote(pidFile)}
+exit 2`);
+    await assert.rejects(startBrain({ root: root(), node }, BOUNDS), /guard failed during start/);
+    assert.deepEqual(running([Number(readFileSync(pidFile, 'utf8'))]), []);
   });
 
   test('a failed start cannot kill a pending sibling on the identical root', async () => {

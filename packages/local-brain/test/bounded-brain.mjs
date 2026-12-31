@@ -17,16 +17,27 @@ function launch(options) {
   let child;
   let clientKilled = false;
   let killSnapshot = '';
+  let starting = true;
+  let serviceRefusalExited = false;
   // Only the synchronous spawn in startLocalBrain is replaced. No mock spans
   // an await, even when two starts on the same root are pending together.
   const stub = mock.method(childProcess, 'spawn', (node, args, opts) => {
     child = fork(guard, [node, ...args], {
       ...opts, detached: true, execArgv: [], stdio: [...opts.stdio, 'ipc'],
     });
+    child.on('message', (message) => {
+      if (message?.type === 'service-refusal-exit') serviceRefusalExited = true;
+    });
     // Translating SIGKILL to guard disconnect reaps the whole POSIX process group
     // instead of killing the guard leader alone and orphaning service/gbrain.
     const rawKill = child.kill.bind(child);
     child.kill = (signal) => {
+      // After a natural exit 2 of the real service during start, only the guard's
+      // post-exit descendant scan remains; let strayGraceMs bound it instead of
+      // letting client.mjs's 3 s service grace taint or kill the guard.
+      if (starting && serviceRefusalExited && (signal === 'SIGTERM' || signal === 'SIGKILL')) {
+        return true;
+      }
       clientKilled = true;
       if (!killSnapshot && child.pid) {
         try {
@@ -47,7 +58,13 @@ function launch(options) {
   try {
     syncBuiltinESMExports();
     const ready = startLocalBrain(options);
-    return { child, ready, killedByClient: () => clientKilled, priorSnapshot: () => killSnapshot };
+    return {
+      child,
+      ready,
+      markStarted: () => { starting = false; },
+      killedByClient: () => clientKilled,
+      priorSnapshot: () => killSnapshot,
+    };
   } finally {
     stub.mock.restore();
     syncBuiltinESMExports();
@@ -96,7 +113,7 @@ export async function startBrain(options, overrides = {}) {
   // A timed-out body may resume after teardown (e.g. after a file read).
   activeTest.getStore()?.throwIfAborted();
   const { stopMs, reapMs, strayGraceMs } = { ...DEFAULT_BOUNDS, ...overrides };
-  const { child, ready, killedByClient, priorSnapshot } = launch(options);
+  const { child, ready, markStarted, killedByClient, priorSnapshot } = launch(options);
   if (!child) return ready; // synchronous argument or spawn failure
   const exited = new Promise((resolve) => child.once('exit', (code, signal) => resolve({ code, signal })));
   let brain;
@@ -117,6 +134,7 @@ export async function startBrain(options, overrides = {}) {
     if (exit && !killedByClient()) throw new Error(`[bounded-brain] guard failed during start: ${status}`, { cause: error });
     throw new Error(`[bounded-brain] start failed, killed its process tree: ${status}`, { cause: error });
   }
+  markStarted();
   const stop = brain.stop.bind(brain);
   let stopping;
   brain.stop = () => stopping ??= (async () => {

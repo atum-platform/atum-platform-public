@@ -18,6 +18,11 @@ service.once('error', (error) => {
 });
 service.once('exit', async (code, signal) => {
   try {
+    if (!signal && code === 2 && process.connected) {
+      await new Promise((resolve) => {
+        try { process.send({ type: 'service-refusal-exit' }, () => resolve()); } catch { resolve(); }
+      });
+    }
     const remaining = () => runningPids(process.pid).filter((pid) => pid !== process.pid);
     const deadline = performance.now() + 2_000;
     let left = remaining();
