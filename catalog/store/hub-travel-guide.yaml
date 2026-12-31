@@ -1,0 +1,41 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/travel/travel-guide
+kind: skill
+title:
+  vi: Cẩm nang du lịch riêng
+  en: Personal travel guide
+  ja: パーソナル旅行ガイド
+  zh: 个性化旅行指南
+  zh-TW: 個人化旅行指南
+summary:
+  vi: Lập hành trình theo ngày, ngân sách, nhịp đi và sở thích, có nguồn cho thông tin hiện tại
+  en: Plan an itinerary around dates, budget, pace, and preferences, with sources for current facts
+  ja: 日程、予算、ペース、好みに合わせ、最新情報に出典を付けた旅程を作成
+  zh: 按日期、预算、节奏和偏好规划行程，并为当前信息提供来源
+  zh-TW: 依日期、預算、步調與偏好規劃行程，並為即時資訊提供來源
+description:
+  vi: Hỏi những điều thật sự ảnh hưởng đến chuyến đi, kiểm tra giờ mở cửa, giao thông và giá từ nguồn hiện tại, rồi tạo hành
+    trình có phương án dự phòng mà không đặt chỗ thay bạn.
+  en: Ask only what changes the trip, verify hours, transport, and prices from current sources, and build an itinerary with
+    fallbacks without booking anything.
+  ja: 旅程に影響する点だけを確認し、営業時間、交通、料金を最新情報で検証し、予約せず代替案付きの行程を作ります。
+  zh: 只询问真正影响行程的信息，从最新来源核对营业时间、交通和价格，并在不代订的前提下给出带备选方案的行程。
+  zh-TW: 只詢問真正影響行程的資訊，從最新來源核對營業時間、交通與價格，並在不代訂的前提下提供含備案的行程。
+try_prompt:
+  vi: Lập cẩm nang 4 ngày ở Đà Nẵng cho hai người lớn, đi chậm, thích đồ ăn địa phương và ngân sách 12 triệu.
+  en: Plan a four-day Da Nang guide for two adults who prefer a slow pace, local food, and a 12 million VND budget.
+  ja: ゆっくり過ごし、地元料理を楽しみたい大人2人向けに、予算1,200万VNDでダナン4日間のガイドを作ってください。
+  zh: 为两位成年人规划四天岘港行程，节奏慢、喜欢当地美食，预算1200万越南盾。
+  zh-TW: 為兩位成年人規劃四天峴港行程，步調慢、喜歡在地美食，預算1,200萬越南盾。
+needs:
+- internet
+glyph: 🧭
+accent: '#3f7894'
+featured: true
+sort_order: 37
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/travel/travel-guide
+offer: null

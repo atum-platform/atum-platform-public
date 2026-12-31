@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/productivity/weekly-review
+kind: skill
+title:
+  vi: Rà soát tuần
+  en: Weekly review
+  ja: 週次レビュー
+  zh: 每周回顾
+  zh-TW: 每週檢視
+summary:
+  vi: Dọn hộp việc, kiểm tra cam kết và chọn 3–5 kết quả quan trọng cho tuần tới
+  en: Clear inboxes, audit commitments, and choose three to five outcomes for next week
+  ja: 受信箱を空にし、約束を点検し、来週の3〜5件の成果を選ぶ
+  zh: 清空收件箱、检查承诺，并选出下周三到五个重点成果
+  zh-TW: 清空收件匣、檢查承諾，並選出下週三到五個重點成果
+description:
+  vi: 'Chạy một buổi rà soát có giới hạn thời gian: xử lý mọi đầu vào, kiểm tra dự án đang mở, nhìn lịch sắp tới và chốt ưu
+    tiên có thể hoàn thành.'
+  en: Run a time-boxed reset that processes every inbox, checks open projects and upcoming calendar items, and selects realistic
+    outcomes for the next week.
+  ja: 時間を区切って受信箱を処理し、進行中のプロジェクトと予定を確認し、次週の現実的な成果を選びます。
+  zh: 进行限时重置：处理所有入口，检查进行中的项目和近期日程，并选定下周可实现的成果。
+  zh-TW: 進行限時重整：處理所有收件匣，檢查進行中的專案與近期行程，並選定下週可完成的成果。
+try_prompt:
+  vi: Dẫn mình qua buổi rà soát tuần 30 phút và giúp chọn 4 ưu tiên cho tuần sau.
+  en: Guide me through a 30-minute weekly review and help choose four priorities for next week.
+  ja: 30分の週次レビューを進め、来週の優先事項を4つ選ぶのを手伝ってください。
+  zh: 带我完成三十分钟的每周回顾，并选出下周四个优先事项。
+  zh-TW: 帶我完成三十分鐘的每週檢視，並選出下週四個優先事項。
+needs: []
+glyph: 🔄
+accent: '#6c67a0'
+featured: false
+sort_order: 34
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/productivity/weekly-review
+offer: null

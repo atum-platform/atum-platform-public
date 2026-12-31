@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/writing/manuscript-reviser
+kind: skill
+title:
+  vi: Biên tập bản thảo
+  en: Manuscript reviser
+  ja: 原稿リバイザー
+  zh: 小说稿件修订
+  zh-TW: 小說稿件修訂
+summary:
+  vi: Rà soát truyện đã viết để sửa nhịp, điểm nhìn, mạch liên tục và câu chữ thừa
+  en: Review existing fiction for pace, point of view, continuity, and unnecessary prose
+  ja: 既存の物語をテンポ、視点、整合性、冗長さの面から見直す
+  zh: 从节奏、视角、连贯性和冗余文字审阅已有小说
+  zh-TW: 從節奏、視角、連貫性與冗餘文字審閱既有小說
+description:
+  vi: 'Làm một vòng sửa bản thảo đã có: xác định cảnh bị chậm, lỗi điểm nhìn hoặc chi tiết mâu thuẫn, rồi đề xuất thay đổi
+    nhưng giữ quyền quyết định của tác giả.'
+  en: Run a structured revision pass on existing fiction, finding slow scenes, point-of-view drift, and continuity breaks
+    while keeping the author's final judgment intact.
+  ja: 既存の物語を構造的に見直し、遅い場面、視点のぶれ、整合性の崩れを見つけ、最終判断は作者に委ねます。
+  zh: 对已有小说进行结构化修订，找出拖沓场景、视角漂移和连贯性问题，同时保留作者的最终决定权。
+  zh-TW: 對既有小說進行結構化修訂，找出拖沓場景、視角漂移與連貫性問題，同時保留作者的最終決定權。
+try_prompt:
+  vi: Đọc chương truyện này, tìm chỗ bị chậm và lỗi mạch nhân vật rồi đề xuất cách sửa.
+  en: Review this chapter for slow passages and character-continuity problems, then suggest revisions.
+  ja: この章のテンポが遅い箇所と人物の連続性の問題を見つけ、修正案を出してください。
+  zh: 审阅这一章，找出节奏拖慢和人物连贯性问题，并提出修改建议。
+  zh-TW: 審閱這一章，找出節奏拖慢與人物連貫性問題，並提出修改建議。
+needs: []
+glyph: 📖
+accent: '#a06472'
+featured: false
+sort_order: 16
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/writing/manuscript-reviser
+offer: null

@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/finance/big-purchase-decision
+kind: skill
+title:
+  vi: Cân nhắc khoản mua lớn
+  en: Big purchase decision
+  ja: 大きな買い物の判断
+  zh: 大额购买决策
+  zh-TW: 大額購買決策
+summary:
+  vi: So sánh tổng chi phí sở hữu, khả năng chi trả và phương án mua, chờ hoặc bỏ
+  en: Compare total ownership cost, affordability, and a buy, wait, or walk-away choice
+  ja: 総保有コストと支払能力を比べ、買う・待つ・見送るを判断
+  zh: 比较总持有成本和负担能力，给出购买、等待或放弃建议
+  zh-TW: 比較總持有成本與負擔能力，給出購買、等待或放棄建議
+description:
+  vi: Tính cả giá mua, lãi vay, bảo trì, bảo hiểm và chi phí cơ hội, đặt ngưỡng an toàn rồi đưa ra bảng đánh giá để bạn tự
+    quyết định.
+  en: Include price, financing, maintenance, insurance, and opportunity cost, apply affordability red lines, and return a
+    scored decision for the person to make.
+  ja: 価格、融資、維持費、保険、機会費用を含め、支払能力の基準を適用し、本人が決めるための採点結果を示します。
+  zh: 计入价格、融资、维护、保险和机会成本，应用负担能力红线，并给出供本人决定的评分结果。
+  zh-TW: 計入價格、融資、維護、保險與機會成本，套用負擔能力紅線，並給出供本人決定的評分結果。
+try_prompt:
+  vi: Giúp mình đánh giá nên mua, chờ hay bỏ chiếc xe máy điện 45 triệu này.
+  en: Help me decide whether to buy, wait, or walk away from this 45 million VND electric scooter.
+  ja: 4,500万VNDの電動スクーターを買う、待つ、見送るのどれがよいか評価してください。
+  zh: 帮我评估这辆4500万越南盾的电动摩托车该买、等还是放弃。
+  zh-TW: 幫我評估這輛4,500萬越南盾的電動機車該買、等，還是放棄。
+needs: []
+glyph: 🛒
+accent: '#9b7546'
+featured: false
+sort_order: 25
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/finance/big-purchase-decision
+offer: null

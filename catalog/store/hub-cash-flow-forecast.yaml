@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/finance/cash-flow-forecast
+kind: skill
+title:
+  vi: Dự báo dòng tiền
+  en: Cash-flow forecast
+  ja: キャッシュフロー予測
+  zh: 现金流预测
+  zh-TW: 現金流預測
+summary:
+  vi: Lập dự báo 13 tuần và 12 tháng để nhìn sớm thiếu hụt tiền mặt
+  en: Build 13-week and 12-month forecasts to see cash shortfalls early
+  ja: 13週間と12か月の予測で資金不足を早めに把握
+  zh: 通过十三周和十二个月预测提前发现现金缺口
+  zh-TW: 透過十三週與十二個月預測提早發現現金缺口
+description:
+  vi: Sắp xếp tiền vào, tiền ra và thời điểm thanh toán thành dự báo có kịch bản cơ sở, xấu và tốt, kèm số tuần doanh nghiệp
+    còn đủ tiền hoạt động.
+  en: Turn inflows, outflows, and payment timing into base, downside, and upside forecasts, with a clear view of how long
+    the business can keep operating.
+  ja: 入出金と支払時期を基準・下振れ・上振れの予測に整理し、事業が何週間運営できるかを明確にします。
+  zh: 把流入、流出和付款时间整理成基准、下行情景和上行情景，并清楚显示企业还能运营多久。
+  zh-TW: 把流入、流出與付款時間整理成基準、下行情境與上行情境，並清楚顯示企業還能營運多久。
+try_prompt:
+  vi: Lập khung dự báo dòng tiền 13 tuần cho cửa hàng có doanh thu và tiền thuê theo tháng.
+  en: Build a 13-week cash-flow forecast structure for a shop with monthly sales and rent.
+  ja: 月次売上と家賃がある店舗向けに13週間のキャッシュフロー予測を作ってください。
+  zh: 为一家按月产生销售收入和房租支出的店铺建立十三周现金流预测。
+  zh-TW: 為一家按月產生銷售收入與房租支出的店舖建立十三週現金流預測。
+needs: []
+glyph: 💵
+accent: '#39796c'
+featured: false
+sort_order: 18
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/finance/cash-flow-forecast
+offer: null

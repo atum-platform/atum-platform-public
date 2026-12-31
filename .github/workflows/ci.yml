@@ -94,7 +94,7 @@ jobs:
           fi
 
           if has_changes \
-            services/marketplace packages/store-contract packages/protocol packages/app-protocol pnpm-lock.yaml \
+            services/marketplace catalog/store packages/store-contract packages/protocol packages/app-protocol pnpm-lock.yaml \
             scripts/prove-matrix-proton-checkout.sh scripts/prove-matrix-store-binding.sh \
             scripts/test-matrix-store-pets-native.sh scripts/fixtures \
             supabase/migrations supabase/rollbacks supabase/tests \

@@ -1,0 +1,41 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/travel/geo-places
+kind: skill
+title:
+  vi: Địa điểm và tọa độ
+  en: Places and coordinates
+  ja: 場所と座標
+  zh: 地点与坐标
+  zh-TW: 地點與座標
+summary:
+  vi: Tra địa chỉ, tọa độ, mã bưu chính và thông tin quốc gia bằng nguồn mở
+  en: Look up addresses, coordinates, postal codes, and country facts with open data
+  ja: オープンデータで住所、座標、郵便番号、国情報を検索
+  zh: 用开放数据查询地址、坐标、邮编和国家信息
+  zh-TW: 用開放資料查詢地址、座標、郵遞區號與國家資訊
+description:
+  vi: Chọn dịch vụ miễn phí phù hợp cho từng loại tra cứu, tuân thủ giới hạn tốc độ và trả về kết quả có đường dẫn nguồn cùng
+    phần giải thích khi địa danh mơ hồ.
+  en: Choose the right keyless source for each lookup, respect public-service rate limits, and return the exact source URL
+    while explaining ambiguous matches.
+  ja: 検索内容に合うキー不要の情報源を選び、公開サービスの速度制限を守り、曖昧な一致を説明してURLを返します。
+  zh: 为每种查询选择合适的免密钥数据源，遵守公共服务限速，并返回确切来源链接、说明歧义匹配。
+  zh-TW: 為每種查詢選擇合適的免金鑰資料源，遵守公共服務限速，並回傳確切來源連結、說明歧義比對。
+try_prompt:
+  vi: Tìm tọa độ và mã bưu chính của Chợ Bến Thành, kèm nguồn.
+  en: Find the coordinates and postal code for Ben Thanh Market, with the source URL.
+  ja: ベンタイン市場の座標と郵便番号を情報源URL付きで調べてください。
+  zh: 查询滨城市场的坐标和邮编，并附来源链接。
+  zh-TW: 查詢濱城市場的座標與郵遞區號，並附來源連結。
+needs:
+- internet
+glyph: 📍
+accent: '#3f8090'
+featured: false
+sort_order: 26
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/travel/geo-places
+offer: null

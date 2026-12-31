@@ -1,0 +1,15 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/creative/creative-ideation
+kind: skill
+title: { vi: "Kho phương pháp sáng tạo", en: "Creative methods" }
+summary: { vi: "Lên ý tưởng bằng các phương pháp sáng tạo có tên tuổi, không chỉ liệt kê", en: "Develop ideas with named creative methods, not just make a list" }
+description: { vi: "Đi xa hơn một danh sách ý tưởng thông thường bằng những phương pháp sáng tạo đã được kiểm chứng. Trợ lý cũng nói rõ cách đã dùng để bạn dễ chọn và phát triển hướng tốt nhất.", en: "Move beyond a plain brainstorm with proven creative frameworks. Your assistant explains which methods it used so you can understand and develop the strongest directions." }
+try_prompt: { vi: "Cho mình 10 ý tưởng tên quán cà phê, dùng 3 phương pháp sáng tạo khác nhau.", en: "Give me 10 names for a coffee shop using three different creative methods." }
+needs: []
+glyph: "💡"
+accent: "#9a7638"
+featured: false
+sort_order: 4
+requires: [skills.hub.1]
+install: { source: hermes_hub, id: official/creative/creative-ideation }
+offer: null

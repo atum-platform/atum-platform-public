@@ -1,0 +1,41 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/research/fact-checker
+kind: skill
+title:
+  vi: Kiểm chứng thông tin
+  en: Fact checker
+  ja: ファクトチェック
+  zh: 事实核查
+  zh-TW: 事實查核
+summary:
+  vi: Kiểm tra một khẳng định qua nhiều nguồn và trả kết luận có mức tin cậy
+  en: Check a claim across multiple sources and return a confidence-calibrated verdict
+  ja: 複数の情報源で主張を確認し、信頼度付きの判定を返す
+  zh: 通过多个来源核查主张，并给出带置信度的结论
+  zh-TW: 透過多個來源查核主張，並給出含信賴程度的結論
+description:
+  vi: Tách khẳng định cần kiểm tra, tìm nguồn độc lập và nguồn gốc, rồi phân loại là đã xác minh, có khả năng đúng, có khả
+    năng sai, sai hoặc chưa thể biết.
+  en: Isolate the claim, check independent and primary sources, and return a verdict of verified, likely true, likely false,
+    false, or unverifiable.
+  ja: 検証する主張を切り分け、独立情報源と一次情報を確認し、確認済み、真らしい、偽らしい、偽、検証不能で判定します。
+  zh: 拆分待核查主张，检查独立来源和一手资料，并给出已验证、可能为真、可能为假、错误或无法验证的结论。
+  zh-TW: 拆分待查核主張，檢查獨立來源與第一手資料，並給出已驗證、可能為真、可能為假、錯誤或無法驗證的結論。
+try_prompt:
+  vi: Kiểm chứng câu 'Việt Nam là nước xuất khẩu cà phê lớn thứ hai thế giới' bằng nguồn mới nhất.
+  en: Fact-check the claim that Vietnam is the world's second-largest coffee exporter using current sources.
+  ja: ベトナムは世界第2位のコーヒー輸出国だという主張を最新の情報源で検証してください。
+  zh: 用最新来源核查“越南是世界第二大咖啡出口国”这一说法。
+  zh-TW: 用最新來源查核「越南是全球第二大咖啡出口國」這項說法。
+needs:
+- internet
+glyph: 🔍
+accent: '#527c85'
+featured: false
+sort_order: 28
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/research/fact-checker
+offer: null

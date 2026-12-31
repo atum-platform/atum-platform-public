@@ -1,0 +1,15 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/finance/stocks
+kind: skill
+title: { vi: "Giá cổ phiếu", en: "Stock prices" }
+summary: { vi: "Tra giá, lịch sử và so sánh cổ phiếu, tiền mã hoá", en: "Look up prices, history, and comparisons for stocks and cryptocurrencies" }
+description: { vi: "Hỏi giá thị trường hiện tại hoặc so sánh biến động trong một khoảng thời gian. Trợ lý sẽ gom các con số thành phần giải thích ngắn gọn, dễ hiểu.", en: "Ask for current market prices or compare performance over time. Your assistant can turn the figures into a concise, understandable summary." }
+try_prompt: { vi: "So sánh giá cổ phiếu VNM.VN và VCB.VN trong 6 tháng qua.", en: "Compare VNM.VN and VCB.VN stock prices over the past six months." }
+needs: [internet]
+glyph: "📈"
+accent: "#397d72"
+featured: false
+sort_order: 5
+requires: [skills.hub.1]
+install: { source: hermes_hub, id: official/finance/stocks }
+offer: null

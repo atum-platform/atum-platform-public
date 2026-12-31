@@ -1,0 +1,15 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/creative/pixel-art
+kind: skill
+title: { vi: "Pixel art", en: "Pixel art" }
+summary: { vi: "Vẽ pixel art theo bảng màu NES, Game Boy, PICO-8", en: "Draw pixel art with NES, Game Boy, and PICO-8 palettes" }
+description: { vi: "Tạo những bức pixel art gợi nhớ các máy chơi game cổ điển. Chỉ cần mô tả cảnh bạn muốn, trợ lý sẽ chọn bảng màu và dựng hình thật gọn gàng.", en: "Create charming pixel illustrations in classic game-console palettes. Your assistant can work from a simple scene or transform the feel of an existing image." }
+try_prompt: { vi: "Vẽ pixel art một chú mèo theo phong cách Game Boy.", en: "Draw pixel art of a cat in Game Boy style." }
+needs: []
+glyph: "👾"
+accent: "#657d55"
+featured: false
+sort_order: 3
+requires: [skills.hub.1]
+install: { source: hermes_hub, id: official/creative/pixel-art }
+offer: null

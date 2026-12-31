@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/productivity/meeting-notes-to-actions
+kind: skill
+title:
+  vi: Biên bản thành việc cần làm
+  en: Meeting notes to actions
+  ja: 議事録からアクションへ
+  zh: 会议记录转行动
+  zh-TW: 會議紀錄轉行動
+summary:
+  vi: Rút quyết định, người phụ trách, hạn và câu hỏi mở từ ghi chú cuộc họp
+  en: Extract decisions, owners, due dates, and open questions from meeting notes
+  ja: 議事録から決定、担当、期限、未解決事項を抽出
+  zh: 从会议记录中提取决策、负责人、期限和待解问题
+  zh-TW: 從會議紀錄中提取決策、負責人、期限與待解問題
+description:
+  vi: Biến ghi chú hoặc bản chép lời thành bản tóm tắt, danh sách quyết định và bảng việc cần làm; không tự bịa người phụ
+    trách hay thời hạn còn thiếu.
+  en: Convert notes or transcripts into a concise summary, actual decisions, and an action table without inventing missing
+    owners, dates, or tasks.
+  ja: メモや文字起こしを要約、決定事項、アクション表に変換し、不明な担当者や期限を勝手に補いません。
+  zh: 把笔记或转录整理成摘要、实际决策和行动表，不擅自补写缺失的负责人、日期或任务。
+  zh-TW: 把筆記或逐字稿整理成摘要、實際決策與行動表，不擅自補寫缺少的負責人、日期或任務。
+try_prompt:
+  vi: Từ biên bản này, liệt kê quyết định, việc cần làm, người phụ trách và hạn chót.
+  en: Turn these notes into decisions and an action table with owners and deadlines.
+  ja: この議事録から決定事項と、担当者・期限付きのアクション表を作ってください。
+  zh: 把这些会议记录整理成决策清单和带负责人、截止日期的行动表。
+  zh-TW: 把這些會議紀錄整理成決策清單，以及含負責人與截止日期的行動表。
+needs: []
+glyph: ✅
+accent: '#4f8862'
+featured: true
+sort_order: 13
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/productivity/meeting-notes-to-actions
+offer: null

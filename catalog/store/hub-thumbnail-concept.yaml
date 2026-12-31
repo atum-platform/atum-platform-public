@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/creative/thumbnail-concept
+kind: skill
+title:
+  vi: Ý tưởng thumbnail
+  en: Thumbnail concepts
+  ja: サムネイル案
+  zh: 缩略图创意
+  zh-TW: 縮圖創意
+summary:
+  vi: Tạo ba hướng thumbnail khác nhau, dễ đọc và đúng với nội dung video
+  en: Create three distinct, legible thumbnail directions that honestly match the video
+  ja: 動画内容に正直で読みやすい3つの異なるサムネイル案を作成
+  zh: 创建三个不同、易读且真实匹配视频内容的缩略图方向
+  zh-TW: 建立三個不同、易讀且真實符合影片內容的縮圖方向
+description:
+  vi: Ghép tiêu đề và hình ảnh thành lời hứa trung thực, xác định điểm nhìn đầu tiên, chữ trên ảnh, màu sắc và rủi ro khi
+    thu nhỏ trên điện thoại.
+  en: Pair title and image into an honest promise, then specify focal point, overlay text, color direction, and small-screen
+    legibility risks.
+  ja: タイトルと画像を誠実な約束として組み合わせ、焦点、文字、配色、小画面での可読性リスクを定義します。
+  zh: 把标题和图像组合成真实承诺，并明确焦点、叠加文字、色彩方向和小屏可读性风险。
+  zh-TW: 把標題與圖像組合成真實承諾，並明確焦點、疊加文字、色彩方向與小螢幕可讀性風險。
+try_prompt:
+  vi: Đề xuất 3 thumbnail cho video hướng dẫn mở quán cà phê với 100 triệu đồng.
+  en: Propose three thumbnail concepts for a video about opening a café with 100 million VND.
+  ja: 1億VNDでカフェを開く動画のサムネイル案を3つ提案してください。
+  zh: 为“用一亿越南盾开咖啡店”的视频提出三个缩略图方案。
+  zh-TW: 為「用一億越南盾開咖啡店」的影片提出三個縮圖方案。
+needs: []
+glyph: 🖼️
+accent: '#b05f55'
+featured: false
+sort_order: 30
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/creative/thumbnail-concept
+offer: null

@@ -1,0 +1,15 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/health/fitness-nutrition
+kind: skill
+title: { vi: "Tập luyện và dinh dưỡng", en: "Fitness and nutrition" }
+summary: { vi: "Lập lịch tập, tra bài tập theo nhóm cơ, tính BMI, TDEE và macro", en: "Plan workouts, find exercises by muscle group, and calculate BMI, TDEE, and macros" }
+description: { vi: "Lập kế hoạch tập luyện vừa sức theo kinh nghiệm và mục tiêu của bạn. Trợ lý cũng có thể tra bài tập phù hợp và giúp ước tính các chỉ số dinh dưỡng hằng ngày.", en: "Build a practical workout plan around your experience and goals. Your assistant can also look up exercises and help estimate everyday nutrition targets." }
+try_prompt: { vi: "Lập lịch tập gym 3 buổi một tuần cho người mới, tập trung ngực và lưng.", en: "Make a three-day-a-week beginner gym plan focused on chest and back." }
+needs: [internet]
+glyph: "🏋️"
+accent: "#9a6048"
+featured: false
+sort_order: 6
+requires: [skills.hub.1]
+install: { source: hermes_hub, id: official/health/fitness-nutrition }
+offer: null

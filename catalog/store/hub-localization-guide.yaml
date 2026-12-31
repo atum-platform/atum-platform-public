@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/writing/localization-guide
+kind: skill
+title:
+  vi: Dịch và bản địa hoá
+  en: Translation and localization
+  ja: 翻訳とローカライズ
+  zh: 翻译与本地化
+  zh-TW: 翻譯與在地化
+summary:
+  vi: Chuyển nội dung sang ngôn ngữ và vùng đích với giọng điệu, đơn vị và tham chiếu phù hợp
+  en: Adapt content to a target language and region with the right tone, units, and references
+  ja: 対象言語と地域に合わせて語調、単位、文化的参照を調整
+  zh: 按目标语言和地区调整语气、单位和文化参照
+  zh-TW: 依目標語言與地區調整語氣、單位與文化參照
+description:
+  vi: Giữ nguyên ý chính nhưng thay thành ngữ, mức trang trọng, ngày tháng, tiền tệ và ví dụ văn hoá cho tự nhiên; đánh dấu
+    phần cần người bản ngữ kiểm tra.
+  en: Preserve meaning while adapting idioms, formality, dates, units, currency, and cultural references, with explicit flags
+    for native review.
+  ja: 意味を保ちながら慣用句、敬意、日付、単位、通貨、文化的参照を調整し、母語話者の確認が必要な箇所を示します。
+  zh: 在保持原意的同时调整习语、正式程度、日期、单位、货币和文化参照，并标出需要母语者复核的部分。
+  zh-TW: 在保持原意的同時調整慣用語、正式程度、日期、單位、貨幣與文化參照，並標出需要母語者複核的部分。
+try_prompt:
+  vi: Bản địa hoá trang giới thiệu sản phẩm này từ tiếng Anh sang tiếng Việt, giữ giọng thân thiện nhưng chuyên nghiệp.
+  en: Localize this product page from English to Vietnamese in a friendly, professional tone.
+  ja: この製品ページを英語からベトナム語へ、親しみやすくプロらしい調子でローカライズしてください。
+  zh: 把这个产品页面从英语本地化为越南语，保持友好而专业的语气。
+  zh-TW: 把這個產品頁面從英文在地化為越南文，保持友善而專業的語氣。
+needs: []
+glyph: 🌐
+accent: '#4d8191'
+featured: true
+sort_order: 32
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/writing/localization-guide
+offer: null

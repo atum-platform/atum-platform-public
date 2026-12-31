@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/finance/budget-builder
+kind: skill
+title:
+  vi: Lập ngân sách cá nhân
+  en: Personal budget builder
+  ja: 家計予算づくり
+  zh: 个人预算规划
+  zh-TW: 個人預算規劃
+summary:
+  vi: Phân bổ thu nhập, chi phí, quỹ dự phòng và khoản chi không đều theo từng tháng
+  en: Allocate income, expenses, savings, and irregular costs month by month
+  ja: 収入、支出、貯蓄、不定期費用を月ごとに配分
+  zh: 按月分配收入、支出、储蓄和不定期费用
+  zh-TW: 按月分配收入、支出、儲蓄與不定期費用
+description:
+  vi: Lập ngân sách từ thu nhập thực nhận, điều chỉnh khung 50/30/20 theo hoàn cảnh và dành quỹ cho những khoản lớn nhưng
+    không phát sinh hằng tháng.
+  en: Build a budget from take-home income, adapt the 50/30/20 framework to real constraints, and create sinking funds for
+    large irregular expenses.
+  ja: 手取り収入から予算を作り、50/30/20の枠組みを事情に合わせ、不定期の大きな支出に備える積立を設けます。
+  zh: 根据到手收入制定预算，按实际情况调整50/30/20框架，并为不定期的大额支出建立专项储备。
+  zh-TW: 依實領收入制定預算，按實際情況調整50/30/20架構，並為不定期的大額支出建立專項準備。
+try_prompt:
+  vi: Giúp mình lập ngân sách tháng với thu nhập 25 triệu và tiền thuê nhà 8 triệu.
+  en: Help me build a monthly budget with 25 million VND income and 8 million VND rent.
+  ja: 月収2,500万VND、家賃800万VNDで月間予算を作ってください。
+  zh: 按月收入2500万越南盾、房租800万越南盾帮我制定预算。
+  zh-TW: 依月收入2,500萬越南盾、房租800萬越南盾幫我制定預算。
+needs: []
+glyph: 🧾
+accent: '#4c8266'
+featured: true
+sort_order: 17
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/finance/budget-builder
+offer: null

@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/documents/slide-deck-builder
+kind: skill
+title:
+  vi: Bộ slide thuyết phục
+  en: Persuasive slide decks
+  ja: 説得力のあるスライド
+  zh: 有说服力的幻灯片
+  zh-TW: 具說服力的簡報
+summary:
+  vi: Xây câu chuyện trình bày, mỗi slide một ý và tiêu đề nêu kết luận
+  en: Build a presentation story with one idea per slide and takeaway headlines
+  ja: 1枚1メッセージと結論型見出しでプレゼンの物語を構成
+  zh: 用一页一观点和结论式标题构建演示叙事
+  zh-TW: 用一頁一觀點與結論式標題建立簡報敘事
+description:
+  vi: Đi từ quyết định cần thuyết phục đến mạch kể, chọn bằng chứng cho từng slide và viết tiêu đề nói rõ điều người xem cần
+    nhớ.
+  en: Start from the decision the deck must support, shape a narrative, choose evidence for each slide, and write headlines
+    that state what the audience should remember.
+  ja: 支えるべき意思決定から逆算して物語を組み、各スライドの根拠を選び、聴衆が覚えるべき結論を見出しにします。
+  zh: 从演示要支持的决策出发，组织叙事，为每页选择证据，并用标题直接写出观众应记住的结论。
+  zh-TW: 從簡報要支持的決策出發，組織敘事，為每頁選擇證據，並用標題直接寫出觀眾應記住的結論。
+try_prompt:
+  vi: Lập dàn ý 10 slide để thuyết phục đối tác thử sản phẩm của công ty mình.
+  en: Outline a ten-slide deck that persuades a partner to pilot our product.
+  ja: パートナーに製品の試験導入を提案する10枚のスライド構成を作ってください。
+  zh: 规划一份十页简报，说服合作伙伴试用我们的产品。
+  zh-TW: 規劃一份十頁簡報，說服合作夥伴試用我們的產品。
+needs: []
+glyph: 🖥️
+accent: '#9a6848'
+featured: false
+sort_order: 11
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/documents/slide-deck-builder
+offer: null

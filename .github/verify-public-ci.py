@@ -78,6 +78,8 @@ for path in (
     checks = {"test"} if path.endswith("-brain") else {"test", "build", "typecheck"}
     require(checks <= scripts.keys(), f"{path} scripts")
 require(len(list(Path("supabase/tests").glob("*.sql"))) >= 576, "incomplete database test suite")
+require(len(list(Path("catalog/store").glob("hub-*.yaml"))) >= 37, "incomplete free Hub catalogue")
+require("catalog/store" in jobs["changes"]["steps"][-1]["run"], "catalogue changes must run commerce")
 
 # Advance alongside the reviewed migration ceiling in the release controls.
 versions = [p.name[:4] for p in Path("supabase/migrations").glob("[0-9][0-9][0-9][0-9]_*.sql")]

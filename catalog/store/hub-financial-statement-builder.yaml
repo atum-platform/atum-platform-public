@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/finance/financial-statement-builder
+kind: skill
+title:
+  vi: Báo cáo tài chính liên kết
+  en: Linked financial statements
+  ja: 連動財務諸表
+  zh: 联动财务报表
+  zh-TW: 連動財務報表
+summary:
+  vi: Nối báo cáo kết quả, bảng cân đối và dòng tiền thành một hệ thống có thể kiểm tra
+  en: Link the income statement, balance sheet, and cash flow into one checkable system
+  ja: 損益計算書、貸借対照表、キャッシュフローを検証可能な一つの仕組みに連結
+  zh: 把利润表、资产负债表和现金流量表连接成可校验的系统
+  zh-TW: 把損益表、資產負債表與現金流量表連結成可檢查的系統
+description:
+  vi: Hướng dẫn thứ tự dựng ba báo cáo, cách các chỉ tiêu liên kết với nhau và những phép kiểm tra giúp phát hiện số liệu
+    không khớp.
+  en: Follow the right construction order, connect the three statements mechanically, and apply review checks that reveal
+    broken links or imbalances.
+  ja: 正しい作成順序で3表を機械的に連動させ、リンク切れや不一致を見つける検証を行います。
+  zh: 按正确顺序构建三张报表，机械地连接各项，并用复核检查发现断链或不平衡。
+  zh-TW: 依正確順序建立三張報表，機械式連結各項，並用複核檢查找出斷鏈或不平衡。
+try_prompt:
+  vi: Giải thích cách nối báo cáo kết quả kinh doanh, bảng cân đối và dòng tiền của công ty nhỏ.
+  en: Show me how to link the income statement, balance sheet, and cash-flow statement for a small company.
+  ja: 小規模企業の損益計算書、貸借対照表、キャッシュフロー計算書をどう連動させるか説明してください。
+  zh: 说明小公司如何联动利润表、资产负债表和现金流量表。
+  zh-TW: 說明小公司如何連動損益表、資產負債表與現金流量表。
+needs: []
+glyph: 📑
+accent: '#4d7560'
+featured: false
+sort_order: 19
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/finance/financial-statement-builder
+offer: null

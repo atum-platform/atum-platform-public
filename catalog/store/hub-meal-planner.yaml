@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/health/meal-planner
+kind: skill
+title:
+  vi: Thực đơn tuần
+  en: Weekly meal planner
+  ja: 週間献立プラン
+  zh: 每周膳食计划
+  zh-TW: 每週餐食計畫
+summary:
+  vi: Lên món thực tế theo số người, ngân sách, thời gian nấu và nguyên liệu sẵn có
+  en: Plan practical meals around household size, budget, cooking time, and available ingredients
+  ja: 人数、予算、調理時間、手元の食材に合わせて現実的な献立を作成
+  zh: 按人数、预算、烹饪时间和现有食材规划实际可做的餐食
+  zh-TW: 依人數、預算、烹調時間與現有食材規劃實際可做的餐食
+description:
+  vi: Chọn món theo nền đạm, tận dụng nấu theo mẻ, sắp lịch chuẩn bị và gom danh sách mua sắm theo khu vực trong cửa hàng
+    để giảm lãng phí.
+  en: Anchor the week around practical proteins, reuse batch cooking, schedule prep, and produce a deduplicated grocery list
+    grouped by store section.
+  ja: 実用的なたんぱく源を軸に作り置きを活用し、下ごしらえ日程と売り場別の重複しない買い物リストを作ります。
+  zh: 以实用蛋白质为核心安排一周，利用批量烹饪，规划备餐，并生成按商店区域分组的不重复购物清单。
+  zh-TW: 以實用蛋白質為核心安排一週，利用批次烹調，規劃備餐，並產生依商店區域分組的不重複採買清單。
+try_prompt:
+  vi: Lên thực đơn 5 bữa tối cho gia đình 4 người, dưới 700.000 đồng và nấu không quá 30 phút.
+  en: Plan five dinners for a family of four under 700,000 VND, each taking no more than 30 minutes.
+  ja: 4人家族向けに、合計70万VND以内、各30分以内で作れる夕食を5回分計画してください。
+  zh: 为四口之家规划五顿晚餐，总预算不超过70万越南盾，每顿不超过三十分钟。
+  zh-TW: 為四口之家規劃五頓晚餐，總預算不超過70萬越南盾，每頓不超過三十分鐘。
+needs: []
+glyph: 🍲
+accent: '#b06f43'
+featured: true
+sort_order: 20
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/health/meal-planner
+offer: null

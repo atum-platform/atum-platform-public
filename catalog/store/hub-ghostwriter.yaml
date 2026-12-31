@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/writing/ghostwriter
+kind: skill
+title:
+  vi: Viết đúng giọng của bạn
+  en: Write in your voice
+  ja: あなたの文体で書く
+  zh: 用你的语气写作
+  zh-TW: 用你的語氣寫作
+summary:
+  vi: Phân tích mẫu bạn cung cấp rồi viết bản nháp mới giữ đúng nhịp, từ vựng và sắc thái
+  en: Analyze samples you provide, then draft new text with the same rhythm, vocabulary, and tone
+  ja: 提供された文章を分析し、リズム、語彙、トーンを保った新しい下書きを作成
+  zh: 分析你提供的样文，再用相同节奏、词汇和语气起草新内容
+  zh-TW: 分析你提供的樣文，再用相同節奏、詞彙與語氣起草新內容
+description:
+  vi: Tạo hồ sơ giọng viết từ chính mẫu của bạn, chỉ ra đặc điểm nổi bật rồi soạn nội dung mới để bạn duyệt và chỉnh trước
+    khi sử dụng.
+  en: Build a voice profile from writing samples you own, explain its defining traits, and produce a new draft for your review
+    before it is used anywhere.
+  ja: 本人が提供した文章から文体プロファイルを作り、特徴を説明し、使用前に確認できる新しい下書きを作成します。
+  zh: 根据你拥有的样文建立文风档案，说明主要特征，并生成供你审核后再使用的新稿。
+  zh-TW: 根據你擁有的樣文建立文風檔案，說明主要特徵，並產生供你審閱後再使用的新稿。
+try_prompt:
+  vi: Dựa trên ba bài mình đã viết, soạn bản nháp thư giới thiệu sản phẩm mới cùng giọng văn.
+  en: Using these three samples, draft a product announcement in my voice.
+  ja: この3つの文章を参考に、私の文体で新製品のお知らせを下書きしてください。
+  zh: 参考这三篇样文，用我的语气起草一份新品公告。
+  zh-TW: 參考這三篇樣文，用我的語氣起草一份新品公告。
+needs: []
+glyph: ✒️
+accent: '#715c8f'
+featured: false
+sort_order: 15
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/writing/ghostwriter
+offer: null

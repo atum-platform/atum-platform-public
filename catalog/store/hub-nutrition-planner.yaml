@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/health/nutrition-planner
+kind: skill
+title:
+  vi: Mục tiêu dinh dưỡng
+  en: Nutrition targets
+  ja: 栄養目標
+  zh: 营养目标
+  zh-TW: 營養目標
+summary:
+  vi: Ước tính đạm, năng lượng, chất xơ và nước theo mục tiêu thường ngày
+  en: Estimate protein, energy, fiber, and hydration targets for everyday goals
+  ja: 日常の目標に合わせてたんぱく質、エネルギー、食物繊維、水分を推定
+  zh: 按日常目标估算蛋白质、能量、纤维和饮水量
+  zh-TW: 依日常目標估算蛋白質、能量、纖維與飲水量
+description:
+  vi: Tạo khung ăn uống có thể duy trì, ghi rõ giả định và cách theo dõi để điều chỉnh. Nội dung chỉ mang tính giáo dục, không
+    thay thế chuyên gia y tế.
+  en: Create a sustainable nutrition framework with explicit assumptions and a review loop for adjustment. It is general education,
+    not medical advice.
+  ja: 前提と見直し手順を明示した持続可能な栄養の枠組みを作ります。一般的な学習情報であり、医療助言ではありません。
+  zh: 建立可持续的营养框架，说明假设和调整复盘流程。内容仅供一般教育，不构成医疗建议。
+  zh-TW: 建立可持續的營養架構，說明假設與調整檢視流程。內容僅供一般教育，不構成醫療建議。
+try_prompt:
+  vi: Giúp mình ước tính mục tiêu đạm và chất xơ hằng ngày cho người tập nhẹ ba buổi một tuần.
+  en: Estimate daily protein and fiber targets for someone who trains lightly three times a week.
+  ja: 週3回軽く運動する人の1日のたんぱく質と食物繊維の目標を見積もってください。
+  zh: 估算每周轻度训练三次的人每日蛋白质和纤维目标。
+  zh-TW: 估算每週輕度訓練三次的人每日蛋白質與纖維目標。
+needs: []
+glyph: 🥗
+accent: '#6f8c4f'
+featured: false
+sort_order: 21
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/health/nutrition-planner
+offer: null

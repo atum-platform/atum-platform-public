@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/small-business/product-description-writer
+kind: skill
+title:
+  vi: Mô tả sản phẩm
+  en: Product descriptions
+  ja: 商品説明
+  zh: 产品描述
+  zh-TW: 產品描述
+summary:
+  vi: Biến thông số thật thành trang sản phẩm dễ đọc, nêu lợi ích mà không bịa tuyên bố
+  en: Turn real specifications into a scannable product page without invented claims
+  ja: 実際の仕様を、誇張のない読みやすい商品ページに変換
+  zh: 把真实规格写成易读的产品页，不编造卖点
+  zh-TW: 把真實規格寫成易讀的產品頁，不捏造賣點
+description:
+  vi: Chuyển danh sách tính năng thành tiêu đề, đoạn mở, lợi ích, thông số và lời kêu gọi hành động theo giọng thương hiệu;
+    đánh dấu mọi dữ kiện còn thiếu.
+  en: Turn a feature list into a headline, opening, benefits, specifications, and call to action in the brand voice, while
+    marking every missing fact.
+  ja: 機能一覧をブランドの声で見出し、導入、利点、仕様、行動喚起に変え、不足情報を明示します。
+  zh: 把功能清单按品牌语气写成标题、开场、利益点、规格和行动号召，并标记所有缺失事实。
+  zh-TW: 把功能清單依品牌語氣寫成標題、開場、利益點、規格與行動呼籲，並標記所有缺失事實。
+try_prompt:
+  vi: Viết mô tả trang sản phẩm cho bình giữ nhiệt inox 500ml từ bảng thông số này.
+  en: Write a product-page description for a 500 ml stainless-steel bottle using this spec sheet.
+  ja: この仕様表から500mlステンレスボトルの商品説明を書いてください。
+  zh: 根据这份规格表为500毫升不锈钢保温瓶写产品页描述。
+  zh-TW: 依這份規格表為500毫升不鏽鋼保溫瓶撰寫產品頁描述。
+needs: []
+glyph: 🛍️
+accent: '#b07845'
+featured: false
+sort_order: 36
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/small-business/product-description-writer
+offer: null

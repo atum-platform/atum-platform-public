@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/health/fitness-program
+kind: skill
+title:
+  vi: Chương trình HIIT
+  en: Interval fitness program
+  ja: インターバル運動プログラム
+  zh: 间歇体能计划
+  zh-TW: 間歇體能計畫
+summary:
+  vi: Xây bài tập HIIT có tỷ lệ tập-nghỉ, lịch tuần và mức tăng tiến rõ ràng
+  en: Build HIIT sessions with clear work-rest ratios, weekly structure, and progression
+  ja: 運動・休息比、週間構成、段階的な進め方が明確なHIITを設計
+  zh: 制定训练休息比、周结构和进阶都明确的HIIT计划
+  zh-TW: 制定訓練休息比、週結構與進階都明確的HIIT計畫
+description:
+  vi: Chọn định dạng phù hợp với kinh nghiệm và thiết bị, lên mức khởi đầu vừa sức rồi tăng dần. Không dùng cho chấn thương
+    hoặc tình trạng y khoa.
+  en: Choose a format that fits experience and equipment, start conservatively, and progress week by week. It is not for injuries
+    or medical conditions.
+  ja: 経験と器具に合う形式を選び、控えめに始めて週ごとに進めます。けがや病状への対応には使いません。
+  zh: 按经验和器材选择形式，从保守强度开始并逐周进阶。不用于处理伤病或医疗状况。
+  zh-TW: 依經驗與器材選擇形式，從保守強度開始並逐週進階。不用於處理傷病或醫療狀況。
+try_prompt:
+  vi: Lập chương trình HIIT 4 tuần tại nhà cho người mới, mỗi buổi 20 phút.
+  en: Build a four-week at-home HIIT plan for a beginner, with 20-minute sessions.
+  ja: 初心者向けに、1回20分の自宅HIITを4週間分作ってください。
+  zh: 为新手制定四周居家HIIT计划，每次二十分钟。
+  zh-TW: 為新手制定四週居家HIIT計畫，每次二十分鐘。
+needs: []
+glyph: 🏃
+accent: '#a8594f'
+featured: false
+sort_order: 22
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/health/fitness-program
+offer: null

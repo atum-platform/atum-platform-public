@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/productivity/meeting-agenda
+kind: skill
+title:
+  vi: Chương trình họp
+  en: Meeting agendas
+  ja: 会議アジェンダ
+  zh: 会议议程
+  zh-TW: 會議議程
+summary:
+  vi: Lập cuộc họp có mục tiêu, chủ trì, thời lượng và kết quả rõ ràng
+  en: Plan meetings with clear goals, owners, timeboxes, and outcomes
+  ja: 目的、担当、時間配分、成果が明確な会議を設計
+  zh: 规划目标、负责人、时间和结果都明确的会议
+  zh-TW: 規劃目標、負責人、時間與結果都明確的會議
+description:
+  vi: Chuyển chủ đề họp thành chương trình có thời lượng và kết quả mong đợi cho từng mục; đẩy phần cập nhật một chiều sang
+    hình thức đọc trước.
+  en: Turn meeting topics into a time-boxed agenda with an owner and expected outcome for every item, while moving one-way
+    updates into pre-read material.
+  ja: 各項目に担当者、時間枠、期待成果を設定し、一方向の報告は事前資料に移して会議を設計します。
+  zh: 把会议主题整理成限时议程，为每项明确负责人和预期结果，并把单向汇报移到会前阅读材料。
+  zh-TW: 把會議主題整理成限時議程，為每項明確負責人與預期結果，並把單向報告移到會前閱讀資料。
+try_prompt:
+  vi: Lập chương trình họp 45 phút để chốt kế hoạch khai trương cửa hàng mới.
+  en: Build a 45-minute agenda to finalize our new-store opening plan.
+  ja: 新店舗の開店計画を確定する45分の会議アジェンダを作ってください。
+  zh: 制定一个四十五分钟的会议议程，用来敲定新店开业计划。
+  zh-TW: 制定一個四十五分鐘的會議議程，用來敲定新店開幕計畫。
+needs: []
+glyph: 🗓️
+accent: '#477f9d'
+featured: false
+sort_order: 12
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/productivity/meeting-agenda
+offer: null
