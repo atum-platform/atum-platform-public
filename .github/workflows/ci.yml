@@ -390,6 +390,7 @@ jobs:
       - name: Verify personal Work binding and Stop
         run: |
           node --experimental-strip-types --test --test-concurrency=1 \
+            apps/shell/src/lib/personal-mac-enrollment.test.ts \
             apps/shell/src/lib/personal-mac-stop.test.ts \
             apps/shell/src/lib/personal-work-host.test.ts
 

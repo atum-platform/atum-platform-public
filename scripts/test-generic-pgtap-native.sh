@@ -36,8 +36,12 @@ if "$pg_bin/pg_isready" -h 127.0.0.1 -p "$port" >/dev/null 2>&1; then echo "refu
 "$pg_bin/pg_ctl" -D "$data" -o "-h 127.0.0.1 -p $port -k . -c timezone=UTC" -w start >"$data/start.log" 2>&1
 psql=("$pg_bin/psql" -X -q -h 127.0.0.1 -p "$port" -U postgres -d postgres -v ON_ERROR_STOP=1)
 "${psql[@]}" -f "$root/scripts/cloud-native-bootstrap.sql" >"$data/bootstrap.log" 2>&1
-migration_max="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["components"]["atum"]["migration_max"])' "$root/releases/i1a-andy-canary-assembly.lock.json")"
-migration_max="${ATUM_NATIVE_PGTAP_MIGRATION_MAX:-$migration_max}"
+# A focused public-source replay can use an explicit cutoff without a release lock.
+migration_max="${ATUM_NATIVE_PGTAP_MIGRATION_MAX:-}"
+if [[ -z "$migration_max" || "${ATUM_S2_ASSEMBLY_CERTIFY:-0}" == 1 ]]; then
+  migration_max="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["components"]["atum"]["migration_max"])' "$root/releases/i1a-andy-canary-assembly.lock.json")"
+fi
+[[ "$migration_max" =~ ^[0-9]{4}$ ]] || { echo "Expected a four-digit migration cutoff" >&2; exit 2; }
 for file in "$root"/supabase/migrations/[0-9][0-9][0-9][0-9]_*.sql; do
  name=$(basename "$file"); [[ ${name:0:4} > "$migration_max" ]] && continue
  if [[ "${ATUM_NATIVE_PGTAP_HISTORY:-full}" == held ]]; then

@@ -60,9 +60,13 @@ unwind_company_base_mac_if_installed() {
   fi
 }
 # 0683 calls work_multimac_company_host. Keep 0675's dependent check intact and
-# remove only an unused 0683 in the historical suite's own transaction.
+# unwind unused enrollment, publication and admission in the historical suite's own transaction.
 unwind_personal_mac_if_installed() {
   local installed
+  installed="$("$@" -Atc "select to_regclass('atum_private.personal_mac_registrations') is not null")"
+  if [[ "$installed" == t ]]; then
+    strip_transaction "$repo_root/supabase/rollbacks/0686_personal_mac_enrollment.down.sql"
+  fi
   installed="$("$@" -Atc "select to_regprocedure('atum_private.personal_mac_start_send(uuid,uuid,jsonb,text)') is not null")"
   if [[ "$installed" == t ]]; then
     strip_transaction "$repo_root/supabase/rollbacks/0685_personal_mac_send.down.sql"

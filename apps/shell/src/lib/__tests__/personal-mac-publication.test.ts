@@ -13,6 +13,13 @@ import { personalLaunchFingerprint, probePersonalWork, type PersonalWorkConnecti
 
 // The reused worker is server-only, as in agent-home-publication-worker.test.ts.
 vi.mock("server-only", () => ({}));
+// The offline section replaces only the admission decision, which has its own tests.
+const offline = vi.hoisted(() => ({ admit: undefined as undefined | ((wireDigest?: string) => unknown) }));
+vi.mock("../personal-mac-admission.ts", async original => {
+  const real = await original<typeof import("../personal-mac-admission.ts")>();
+  return { ...real, personalMacAdmission: (async (receiver, raw, wireDigest) => offline.admit
+    ? offline.admit(wireDigest) : real.personalMacAdmission(receiver, raw, wireDigest)) as typeof real.personalMacAdmission };
+});
 type Gate = Parameters<typeof personalMacPublication>[0];
 
 const socket = process.env.ATUM_PERSONAL_TEST_SOCKET;
@@ -73,6 +80,262 @@ it("refuses a disabled gate, the general sweep and anything but megolm before an
   assert.equal(await reason(input(valid, { payloadSha256: hash("other") })), "invalid_request");
   assert.equal(await reason(input(valid, { fence: { ...fence, operation: { kind: "invocation", id: uuid() } } })), "invalid_request");
   assert.equal(await reason(input(valid, { fence: { ...fence, leaseId: uuid() } })), "invalid_request");
+});
+
+describe("the registered publisher and this call's session are pinned before the mint, at the lease and before the PUT", () => {
+  afterAll(() => { offline.admit = undefined; });
+  const issuer = "https://auth.authority.test/", masUser = "01JDRVCMPNXQ7R8S9T0V2W3X4Z", agentUserId = "@agent:authority.test";
+  const scope = (device: string) => `urn:matrix:org.matrix.msc2967.client:api:* urn:matrix:org.matrix.msc2967.client:device:${device}`;
+
+  // In-memory stand-ins for the private SQL calls, the outbox RPCs, MAS and Synapse. No database or network.
+  function world() {
+    const owner = uuid(), agent = uuid(), requestId = uuid(), service = uuid(), outboxId = uuid(), transactionId = uuid();
+    const roomId = "!dm:authority.test", now = Date.now(), payload = megolm(), wire = hash(payload);
+    const publisher = { id: uuid(), device: "ATUM_HOME_PUBLISHER_" + randomBytes(16).toString("hex").toUpperCase() };
+    const der = keys.publicKey.export({ type: "spki", format: "der" });
+    const keyId = createHash("sha256").update(der).digest("base64url");
+    const host = { profile, capability: "encrypted_owner_dm_document", environmentId: uuid(), environmentKeySha256: hash("k"), processGeneration: 1 };
+    const approval = { source: "encrypted_owner_dm", ownerUserId: "@owner:authority.test", agentUserId, roomId, eventId: "$approved",
+      senderDevice: "OWNER", audienceRevision: 1, inputDigest: hash("in"), deviceServiceId: service, host, accountEpoch: 1,
+      connectionId: uuid(), provider: "approved_personal_unattended", isolated: true, providerBindingSha256: hash("binding"),
+      selection: { provider: "atum-work", plan: "plan", model: "model" }, workPrincipal: "work", launchFingerprint: hash("launch"),
+      matrixSession: "session", expiresAt: now + 300000 };
+    const work = { principal: "work", fingerprint: hash("launch"), threadId: "thread", runId: "run", documentSha256: hash("doc") };
+    const file = { documentId: uuid(), documentSha256: hash("doc"), outboxId, payloadSha256: hash("doc"), matrixSession: "session", transactionId };
+    const fence = { ownerUserId: approval.ownerUserId, agentPrincipal: agent, homeId: uuid(), homeEpoch: 1, executorTerm: 1, leaseId: uuid(),
+      leaseExpiresAtPlatform: now + 30000, operation: { kind: "invocation", id: requestId } };
+    const turn = {
+      authority: { placement: { ownerUserId: approval.ownerUserId, agentPrincipal: agent, homeId: fence.homeId, location: { kind: "mac", deviceServiceId: service },
+        homeEpoch: 1, placementRevision: 1, selectedGeneration: 1, rollbackFloorGeneration: 1, activeMove: null, policyRevision: 1 },
+        executorTerm: 1, leaseId: fence.leaseId, leaseExpiresAtPlatform: fence.leaseExpiresAtPlatform, keyId, enrollmentEpoch: 1, matrixSession: "session" },
+      approval, key: { deviceServiceId: service, keyEpoch: 1, keyId, publicKey: der.toString("base64url"), status: "active", activatedAtPlatform: 1, retiredAtPlatform: null },
+      nowPlatform: now, grant: { grantId: uuid(), documentId: file.documentId, workspaceId: uuid(), issuedAt: 1, expiresAt: now + 300000 },
+      launch: "completed", document: "completed", publish: "not_started", work, file, wireSha256: null as string | null, publishedEvent: null,
+    };
+    const meta = () => ({ requestId: uuid(), commandId: uuid(), signer: "mac_executor" as const, signerKeyId: keyId, deviceServiceId: service,
+      sequence: 1, issuedAt: now - 500, expiresAt: now + 15000, nonce: randomBytes(32).toString("base64url"), signature: "" });
+    const request = () => ({
+      envelope: signed("PersonalAdmissionV1", { meta: meta(), fence, host,
+        check: { profile, requestId, inputDigest: approval.inputDigest, phase: "publish", threadId: "thread", runId: "run", documentSha256: hash("doc") } }),
+      publication: signed("MatrixPublicationEnqueue", { meta: meta(), fence, expectedPlacementRevision: 1, moveSerializationRevision: 1,
+        outboxId, roomId, transactionId, payloadSha256: wire }),
+      payloadBase64: Buffer.from(payload).toString("base64"),
+    });
+
+    // Every effect in order. `open` counts SQL transactions, which must be closed before any MAS or Matrix call.
+    const events: string[] = [], calls: Record<string, unknown[]> = {}, committed: string[] = [];
+    const dispositions: string[] = [], records: unknown[][] = [], revoked: string[] = [], sent: (string | null)[] = [];
+    let open = 0;
+    const network = (event: string) => { assert.equal(open, 0, event + " inside a SQL transaction"); events.push(event); };
+    const outbox = { state: undefined as string | undefined, eventId: null as string | null, lease: "", session: null as string | null };
+    const answers = {
+      publisher: true as unknown, current: true as unknown, leaseRefused: false, recorded: true,
+      create: async (): Promise<unknown> => ({ data: { id: "01FRESH", attributes: { access_token: "fresh-token",
+        expires_at: new Date(now + 600000).toISOString() } } }),
+      introspect: async (): Promise<unknown> => ({ active: true, sub: masUser, iss: issuer, token_type: "access_token",
+        exp: Math.floor(now / 1000) + 600, nbf: Math.floor(now / 1000) - 1, scope: scope(publisher.device) }),
+      whoami: { user_id: agentUserId, device_id: publisher.device } as Record<string, unknown>,
+      reply: async (): Promise<Response> => Response.json({ event_id: "$published" }),
+    };
+    const call = (name: string, values: unknown[] | undefined) => { events.push("sql:" + name); calls[name] = values ?? []; };
+    const gate: Gate = {
+      enabled: true, owner, homeserverUrl: homeserver, peer: { current: () => true } as never,
+      resolve: () => ({ owner, requestId, approval, stopped: false, authenticated: true, work, file, receivingSendFence: true }),
+      connect: async () => {
+        let last = "";
+        return { release: () => {}, query: async (text, values) => {
+          if (text === "begin") open++;
+          else if (text === "commit" || text === "rollback") { if (last) { open--; if (text === "commit") committed.push(last); last = ""; } }
+          else if (text.includes("personal_mac_start_send")) { last = "read"; return { rows: [{ result: { ...turn, nowPlatform: Date.now() } }] }; }
+          else if (text.includes("personal_mac_publisher(")) { call(last = "publisher", values); return { rows: [{ result: answers.publisher }] }; }
+          else if (text.includes("personal_mac_publication_current(")) { call(last = "current", values); return { rows: [{ result: answers.current }] }; }
+          else if (text.includes("personal_mac_publication_lease(")) {
+            call(last = "lease", values);
+            // As 0685: a refused admitted row is closed in SQL, a granted one releases the bytes.
+            outbox.state = answers.leaseRefused ? "refused" : "sending";
+            return { rows: [{ result: answers.leaseRefused ? { outcome: "refused", reason: "stale_authority" } : {
+              outcome: "sending", outboxId, ownerPrincipal: owner, agentPrincipal: agent, homeEpoch: 1, placementRevision: 1, roomId,
+              transactionId, payloadSha256: wire, eventType: "m.room.encrypted", payloadBase64: Buffer.from(payload).toString("base64"),
+              publisherId: publisher.id, publisherDeviceId: publisher.device, leaseToken: outbox.lease } }] };
+          }
+          return { rows: [] };
+        } };
+      },
+      rpc: async (name, args) => {
+        const short = name.replace("agent_home_publication_", "");
+        events.push("rpc:" + short);
+        if (short === "enqueue") { outbox.state ??= "queued"; return { outcome: "queued" }; }
+        if (short === "status") return { state: outbox.state, eventId: outbox.eventId };
+        if (short === "claim_one") {
+          if (outbox.state !== "queued" && outbox.state !== "admitted") return { rows: [] };
+          outbox.state = "admitted";
+          return { rows: [{ outboxId, ownerPrincipal: owner, agentPrincipal: agent, homeEpoch: 1, placementRevision: 1, transactionId,
+            leaseToken: outbox.lease = uuid(), publisherId: publisher.id, publisherDeviceId: publisher.device, attempt: 1, state: "admitted" }] };
+        }
+        if (short === "publisher_binding") return { issuer, masUser, agentPrincipal: agent, publisherId: publisher.id,
+          deviceId: publisher.device, sessionId: outbox.session };
+        if (short === "publisher_session") { if (answers.recorded) outbox.session = args.p_session as string; return answers.recorded; }
+        if (short === "publisher_session_clear") return outbox.session === args.p_session && (outbox.session = null) === null;
+        if (short === "fail") { dispositions.push(args.p_disposition as string); if (args.p_disposition === "permanent") outbox.state = "refused"; return {}; }
+        if (short === "complete") { outbox.state = "published"; outbox.eventId = args.p_event_id as string; return {}; }
+        throw Error("unexpected " + name);
+      },
+      mas: {
+        userStatus: async () => "active",
+        introspect: async () => { network("mas:introspect"); return answers.introspect(); },
+        session: async (action: string, input: { sessionId?: string }) => {
+          network("mas:" + action);
+          if (action === "create") return answers.create();
+          revoked.push(input.sessionId!);
+          return null;
+        },
+      } as Gate["mas"],
+      fetch: async (input, init) => {
+        const authorization = new Headers(init?.headers).get("authorization");
+        if (String(input) === homeserver + "/_matrix/client/v3/account/whoami") {
+          network("http:whoami");
+          assert.deepEqual([init?.method, authorization], ["GET", "Bearer fresh-token"]);
+          return Response.json(answers.whoami);
+        }
+        network("http:put");
+        sent.push(authorization);
+        return answers.reply();
+      },
+      record: async (_id, result, evidence) => {
+        records.push([result, evidence]);
+        turn.publish = result;
+      },
+    };
+    offline.admit = wireDigest => {
+      if (turn.publish !== "not_started") return { outcome: "lookup" };
+      Object.assign(turn, { publish: "started", wireSha256: wireDigest });
+      return { outcome: "admit" };
+    };
+    const effects = () => events.filter(event => !/^rpc:(enqueue|status|claim_one|publisher_binding|fail)$/u.test(event));
+    return { now, owner, requestId, outboxId, transactionId, publisher, turn, outbox, answers, calls, committed, dispositions, records, revoked, sent, events, effects,
+      publish: () => personalMacPublication(gate, request()) };
+  }
+
+  it("one verified session: reserve, mint, record, verify, pinned lease, final read, one PUT, revoke", async () => {
+    const w = world();
+    assert.deepEqual(await w.publish(), { outcome: "published", publishedEvent: "$published" });
+    assert.deepEqual(w.effects(), ["sql:publisher", "mas:create", "rpc:publisher_session", "mas:introspect", "http:whoami",
+      "sql:lease", "sql:current", "http:put", "rpc:complete", "mas:revoke", "rpc:publisher_session_clear"]);
+    const worker = w.calls.lease![1] as string, lease = w.calls.lease![2];
+    assert.match(worker, /^personal:[0-9a-f-]{36}$/u);
+    assert.deepEqual(w.calls.publisher, [w.owner, w.requestId, w.publisher.id, w.publisher.device, worker, lease]);
+    assert.deepEqual(w.calls.lease, [w.outboxId, worker, lease, 45, w.publisher.id, w.publisher.device, "01FRESH"]);
+    assert.deepEqual(w.calls.current, [w.outboxId, worker, lease, w.publisher.id, w.publisher.device, "01FRESH"]);
+    assert.deepEqual(w.committed.filter(name => name !== "read"), ["publisher", "lease", "current"]);
+    assert.deepEqual([w.sent, w.revoked, w.outbox.session, w.dispositions], [["Bearer fresh-token"], ["01FRESH"], null, []]);
+    assert.deepEqual(w.records, [["completed", { eventId: "$published", transactionId: w.transactionId }]]);
+    // The generic lease is never used on this path.
+    assert.ok(!w.events.includes("rpc:lease") && !w.events.includes("rpc:claim"));
+  });
+
+  it("an unregistered publisher is refused before any session exists", async () => {
+    const w = world();
+    w.answers.publisher = false;
+    assert.deepEqual(await w.publish(), { outcome: "refused", reason: "stale_authority" });
+    assert.deepEqual([w.effects(), w.dispositions, w.records, w.outbox.state], [["sql:publisher"], ["permanent"], [["refused", null]], "refused"]);
+    // Only an exact SQL true reserves the mint.
+    const loose = world();
+    loose.answers.publisher = "true";
+    assert.deepEqual(await loose.publish(), { outcome: "refused", reason: "stale_authority" });
+    assert.deepEqual(loose.effects(), ["sql:publisher"]);
+  });
+
+  it("a retained session this call did not mint is neither revoked nor replaced", async () => {
+    const w = world();
+    w.outbox.session = "01RETAINED";
+    assert.deepEqual(await w.publish(), { outcome: "pending" });
+    assert.deepEqual([w.effects(), w.dispositions, w.records, w.outbox.session, w.outbox.state], [[], ["retry"], [], "01RETAINED", "admitted"]);
+  });
+
+  it("a mint with no usable answer closes the turn and is never repeated", async () => {
+    for (const create of [async () => { throw Error("lost reply"); }, async () => ({ data: {} })]) {
+      const w = world();
+      w.answers.create = create;
+      assert.deepEqual(await w.publish(), { outcome: "refused", reason: "no_effect" });
+      assert.deepEqual(await w.publish(), { outcome: "refused", reason: "no_effect" });
+      assert.deepEqual([w.effects(), w.dispositions, w.records], [["sql:publisher", "mas:create"], ["permanent"], [["refused", null]]]);
+    }
+  });
+
+  it("a session that could not be recorded is revoked and the turn closes", async () => {
+    const w = world();
+    w.answers.recorded = false;
+    assert.deepEqual(await w.publish(), { outcome: "refused", reason: "no_effect" });
+    assert.deepEqual([w.effects(), w.dispositions, w.records, w.revoked],
+      [["sql:publisher", "mas:create", "rpc:publisher_session", "mas:revoke"], ["permanent"], [["refused", null]], ["01FRESH"]]);
+  });
+
+  it("a session that MAS or Synapse does not name exactly is revoked without a lease", async () => {
+    const other = "ATUM_MAC_" + uuid();
+    const token = (change: Record<string, unknown>) => async () => ({ active: true, sub: masUser, iss: issuer, token_type: "access_token",
+      exp: Math.floor(Date.now() / 1000) + 600, nbf: 1, ...change });
+    for (const change of [
+      (w: ReturnType<typeof world>) => { w.answers.introspect = token({ scope: scope(w.publisher.device), active: false }); },
+      (w: ReturnType<typeof world>) => { w.answers.introspect = token({ scope: scope(w.publisher.device), sub: "01OTHERACTOR" }); },
+      (w: ReturnType<typeof world>) => { w.answers.introspect = token({ scope: scope(w.publisher.device), iss: "https://other.test/" }); },
+      (w: ReturnType<typeof world>) => { w.answers.introspect = token({ scope: scope(other) }); },
+      (w: ReturnType<typeof world>) => { w.answers.introspect = token({ scope: scope(w.publisher.device) + " urn:matrix:client:device:" + other }); },
+      (w: ReturnType<typeof world>) => { w.answers.introspect = token({ scope: "urn:matrix:client:device:" + w.publisher.device }); },
+      (w: ReturnType<typeof world>) => { w.answers.introspect = token({ scope: scope(w.publisher.device) + " urn:mas:admin" }); },
+      (w: ReturnType<typeof world>) => { w.answers.introspect = token({ scope: scope(w.publisher.device), exp: Math.floor(Date.now()/1000)+800 }); },
+      (w: ReturnType<typeof world>) => { w.answers.whoami.is_guest = true; },
+      (w: ReturnType<typeof world>) => { w.answers.whoami.user_id = "@owner:authority.test"; },
+      (w: ReturnType<typeof world>) => { w.answers.whoami.device_id = other; },
+      // MAS and Synapse agree with each other, but on a device that is not the registered publisher.
+      (w: ReturnType<typeof world>) => { w.answers.whoami.device_id = other; w.answers.introspect = token({ scope: scope(other) }); },
+    ]) {
+      const w = world();
+      change(w);
+      assert.deepEqual(await w.publish(), { outcome: "refused", reason: "stale_authority" });
+      assert.ok(!w.events.includes("sql:lease") && !w.events.includes("sql:current") && w.sent.length === 0);
+      assert.deepEqual([w.dispositions, w.records, w.revoked, w.outbox.session], [["permanent"], [["refused", null]], ["01FRESH"], null]);
+    }
+  });
+
+  it("an unreachable MAS or Synapse check leaves the row for an ordinary retry with a new session", async () => {
+    const w = world();
+    w.answers.introspect = async () => { throw Error("MAS unavailable"); };
+    assert.deepEqual(await w.publish(), { outcome: "pending" });
+    assert.deepEqual([w.effects(), w.dispositions, w.records, w.outbox.session],
+      [["sql:publisher", "mas:create", "rpc:publisher_session", "mas:introspect", "mas:revoke", "rpc:publisher_session_clear"], [], [], null]);
+  });
+
+  it("a refused pinned lease or final read releases no PUT", async () => {
+    const lease = world();
+    lease.answers.leaseRefused = true;
+    assert.deepEqual(await lease.publish(), { outcome: "refused", reason: "stale_authority" });
+    assert.deepEqual([lease.sent, lease.events.includes("sql:current"), lease.records, lease.revoked], [[], false, [["refused", null]], ["01FRESH"]]);
+    for (const answer of [false, null, "true"]) {
+      const w = world();
+      w.answers.current = answer;
+      assert.deepEqual(await w.publish(), { outcome: "refused", reason: "stale_authority" });
+      assert.deepEqual([w.sent, w.effects().slice(-4), w.dispositions, w.records, w.outbox.session],
+        [[], ["sql:lease", "sql:current", "mas:revoke", "rpc:publisher_session_clear"], ["permanent"], [["refused", null]], null]);
+    }
+  });
+
+  it("only the verified bearer may carry the PUT", async () => {
+    const w = world();
+    let reads = 0;
+    w.answers.create = async () => ({ data: { id: "01FRESH", attributes: { expires_at: new Date(w.now + 600000).toISOString(),
+      get access_token() { return reads++ ? "unverified-token" : "fresh-token"; } } } });
+    assert.deepEqual(await w.publish(), { outcome: "refused", reason: "stale_authority" });
+    // The mismatch is caught before the final read, so no bytes and no further SQL follow the lease.
+    assert.deepEqual([w.sent, w.effects().slice(-3), w.records], [[], ["sql:lease", "mas:revoke", "rpc:publisher_session_clear"], [["refused", null]]]);
+  });
+
+  it("an unanswered PUT stays unknown and is not sent again", async () => {
+    const w = world();
+    w.answers.reply = async () => { throw Error("lost acknowledgement"); };
+    assert.deepEqual(await w.publish(), { outcome: "refused", reason: "uncertain" });
+    assert.deepEqual(await w.publish(), { outcome: "refused", reason: "uncertain" });
+    assert.deepEqual([w.sent.length, w.dispositions, w.records, w.outbox.state], [1, ["uncertain"], [["unknown", null]], "sending"]);
+  });
 });
 
 describe.skipIf(!socket)("one encrypted personal document through the real outbox, worker and 0683 receipts", () => {
@@ -161,7 +424,11 @@ describe.skipIf(!socket)("one encrypted personal document through the real outbo
       check: { profile, requestId, inputDigest, phase,
         ...(phase === "launch" ? {} : { threadId: work.threadId, runId: work.runId, documentSha256: work.documentSha256 }) } });
     const sent: { url: string; body: string; authorization: string | null }[] = [];
-    const mas = { created: 0, revoked: 0, onCreate: async () => {} };
+    const expiry = Math.floor(Date.now() / 1000) + 600;
+    const mas = { created: 0, revoked: 0, onCreate: async () => {}, status: async (): Promise<"active"> => "active" };
+    // What real MAS and Synapse would report for a session minted for the registered publisher.
+    const publisher = async () => one("select p.device_id,a.mas_user from atum_private.agent_home_publication_publishers p " +
+      "join atum.matrix_agents a on a.principal=p.agent_principal where p.agent_principal=$1", [agent]);
     const matrix = { reply: async (): Promise<Response> => Response.json({ event_id: "$" + b64(32).replace(/[+/]/gu, "A") }) };
     const gate: Gate = {
       enabled: true, owner, peer, resolve: () => proof,
@@ -172,16 +439,20 @@ describe.skipIf(!socket)("one encrypted personal document through the real outbo
       },
       rpc, homeserverUrl: homeserver,
       mas: {
-        userStatus: async () => "active",
+        userStatus: () => mas.status(),
+        introspect: async () => ({ active: true, sub: (await publisher()).mas_user, token_type: "access_token",
+          exp: expiry, nbf: 1,
+          scope: "urn:matrix:client:api:* urn:matrix:client:device:" + (await publisher()).device_id }),
         session: async (action: string) => {
           if (action !== "create") { mas.revoked++; return null; }
           mas.created++;
           await mas.onCreate();
           return { data: { id: "01PUBLISHER" + mas.created, attributes: { access_token: "synthetic-publisher",
-            expires_at: new Date(Date.now() + 600000).toISOString() } } };
+            expires_at: new Date(expiry * 1000).toISOString() } } };
         },
       } as unknown as Gate["mas"],
       fetch: async (input, init) => {
+        if (String(input).endsWith("/account/whoami")) return Response.json({ user_id: v.agentUserId, device_id: (await publisher()).device_id });
         sent.push({ url: String(input), body: String(init?.body), authorization: new Headers(init?.headers).get("authorization") });
         return matrix.reply();
       },
@@ -281,13 +552,21 @@ describe.skipIf(!socket)("one encrypted personal document through the real outbo
 
   it("a publisher lost after its lease is declared unknown by a later lookup and never sent", async () => {
     const a = await turn("$lapsed");
-    a.gate.rpc = async (name, args) => {
-      const result = await rpc(name, args);
-      if (name === "agent_home_publication_lease") throw Error("lost acknowledgement");
-      return result;
+    const connect = a.gate.connect;
+    let lost = false;
+    a.gate.connect = async () => {
+      const client = await connect();
+      let lease = false;
+      return { ...client, async query(text, values) {
+        const result = await client.query(text, values);
+        if (text.includes("personal_mac_publication_lease(")) lease = true;
+        if (lease && text === "commit") { lost = true; throw Error("lost acknowledgement"); }
+        return result;
+      } };
     };
     assert.deepEqual(await a.publish(), { outcome: "pending" });
-    a.gate.rpc = rpc;
+    assert.equal(lost, true);
+    a.gate.connect = connect;
     // The first lease is still live, so the row is left alone.
     assert.deepEqual(await a.publish(), { outcome: "pending" });
     assert.deepEqual([(await a.row()).publish, (await a.outbox()).state], ["started", "sending"]);
@@ -317,12 +596,15 @@ describe.skipIf(!socket)("one encrypted personal document through the real outbo
       await wait;
       return Response.json({ event_id: "$success" });
     };
-    a.mas.onCreate = async () => {
-      if (a.mas.created !== 1) return;
+    // The stale worker pauses before it has reserved a mint. Only the
+    // successor may create a session, and its send must not be closed.
+    a.mas.status = async () => {
+      a.mas.status = async () => "active";
       await pool.query("update atum_private.agent_home_publication_outbox set lease_expires_at=clock_timestamp()-interval '1 second' where outbox_id=$1",
         [a.file.outboxId]);
       successor = a.publish();
       await Promise.race([sending, successor]);
+      return "active";
     };
     const stale = await a.publish().finally(release);
     const result = await successor;
@@ -330,7 +612,24 @@ describe.skipIf(!socket)("one encrypted personal document through the real outbo
     assert.deepEqual(result, { outcome: "published", publishedEvent: "$success" });
     assert.deepEqual([(await a.row()).publish, (await a.outbox()).state], ["completed", "published"]);
     assert.deepEqual(await a.publish(), result);
-    assert.equal(a.sent.length, 1);
+    assert.deepEqual([a.sent.length, a.mas.created, a.mas.revoked], [1, 1, 1]);
+  });
+
+  it("an expired lease during session creation leaves the replacement waiting until cleanup", async () => {
+    const a = await turn("$creating");
+    let next: Awaited<ReturnType<typeof a.publish>> | undefined;
+    a.mas.onCreate = async () => {
+      a.mas.onCreate = async () => {};
+      await pool.query("update atum_private.agent_home_publication_outbox set lease_expires_at=clock_timestamp()-interval '1 second' where outbox_id=$1",
+        [a.file.outboxId]);
+      next = await a.publish();
+    };
+    assert.deepEqual(await a.publish(), { outcome: "pending" });
+    assert.deepEqual(next, { outcome: "pending" });
+    assert.deepEqual([a.mas.created, a.mas.revoked, a.sent.length, (await a.row()).publish], [1, 1, 0, "started"]);
+    await pool.query("update atum_private.agent_home_publication_outbox set next_attempt_at=clock_timestamp() where outbox_id=$1", [a.file.outboxId]);
+    assert.equal((await a.publish()).outcome, "published");
+    assert.deepEqual([a.mas.created, a.mas.revoked, a.sent.length], [2, 2, 1]);
   });
 
   it("Stop after the claim and before the send withholds the PUT", async () => {
@@ -364,16 +663,29 @@ describe.skipIf(!socket)("one encrypted personal document through the real outbo
 
   it("a row that never left is sent once by a later lookup", async () => {
     const a = await turn("$retry");
-    a.mas.onCreate = async () => { throw Error("MAS unavailable"); };
+    // Fails before the mint is reserved, so nothing is left to reconcile.
+    a.mas.status = async () => { throw Error("MAS unavailable"); };
     assert.deepEqual(await a.publish(), { outcome: "pending" });
     assert.deepEqual([a.sent.length, (await a.row()).publish, (await a.outbox()).state], [0, "started", "admitted"]);
-    a.mas.onCreate = async () => {};
+    a.mas.status = async () => "active";
     // Still inside the worker's own backoff.
     assert.deepEqual(await a.publish(), { outcome: "pending" });
     await pool.query("update atum_private.agent_home_publication_outbox set next_attempt_at=clock_timestamp() where outbox_id=$1", [a.file.outboxId]);
     const result = await a.publish();
     assert.equal(result.outcome, "published");
     assert.deepEqual([a.sent.length, (await a.row()).publish, (await a.outbox()).state], [1, "completed", "published"]);
+  });
+
+  it("a mint that MAS did not confirm closes the turn and is not repeated", async () => {
+    const a = await turn("$unminted");
+    a.mas.onCreate = async () => { throw Error("lost reply"); };
+    assert.deepEqual(await a.publish(), { outcome: "refused", reason: "no_effect" });
+    a.mas.onCreate = async () => {};
+    assert.deepEqual(await a.publish(), { outcome: "refused", reason: "no_effect" });
+    assert.deepEqual([a.sent.length, a.mas.created, (await a.row()).publish, (await a.outbox()).state], [0, 1, "refused", "refused"]);
+    const other = await turn("$cannot-mint");
+    assert.deepEqual(await other.publish(), { outcome: "pending" });
+    assert.deepEqual([other.mas.created, other.sent.length, (await other.outbox()).state], [0, 0, "admitted"]);
   });
 
   it("never used the general claim or the receipts sweep", () => {

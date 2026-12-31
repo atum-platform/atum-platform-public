@@ -1,3 +1,4 @@
+import { startServiceWithHealth, serviceEvents } from './service-fixture.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
@@ -627,23 +628,19 @@ test('Postgres mode: zero-downtime concurrent re-import while serve --http stays
     const bootstrapToken = 'b'.repeat(64);
     await writeFile(bootstrapFile, bootstrapToken + '\n', { mode: 0o600 });
 
-    const port = await freePort();
-    const healthPort = await freePort();
     const dsn = 'postgresql://gb_acct_test:never-leak-db-pw@127.0.0.1:5432/gbrain_acct_test?sslmode=disable';
     const logs = [];
     const abort = new AbortController();
 
-    const servicePromise = runDriveBrainService({
+    const { healthUrl, servicePromise, assertRunning } = await startServiceWithHealth({
       root: join(root, 'private'),
       brain: folder,
       driveBase: 'https://drive.example/dav/spaces/fixture',
       binary: binaryPath,
       databaseUrl: dsn,
-      port,
       publicUrl: 'https://00000000-0000-4000-8000-000000000001.brain.example',
       bootstrapTokenFile: bootstrapFile,
       pollIntervalMs: 100,
-      healthPort,
     }, {
       signal: abort.signal,
       pinPath: pinFile,
@@ -655,8 +652,9 @@ test('Postgres mode: zero-downtime concurrent re-import while serve --http stays
       // Wait for /healthz to report healthy.
       let healthBody = null;
       for (let i = 0; i < 60; i += 1) {
+        assertRunning();
         try {
-          const res = await fetch(`http://127.0.0.1:${healthPort}/healthz`, { signal: AbortSignal.timeout(500) });
+          const res = await fetch(healthUrl('/healthz'), { signal: AbortSignal.timeout(500) });
           if (res.status === 200) {
             healthBody = await res.json();
             break;
@@ -666,8 +664,9 @@ test('Postgres mode: zero-downtime concurrent re-import while serve --http stays
         }
         await new Promise(r => setTimeout(r, 100));
       }
+      assertRunning();
       assert.deepEqual(healthBody, { ok: true, mode: 'postgres', ready: true, indexed: true });
-      const notFound = await fetch(`http://127.0.0.1:${healthPort}/other`);
+      const notFound = await fetch(healthUrl('/other'));
       assert.equal(notFound.status, 404);
 
       // Config file on disk must NEVER retain database_url or AI keys.
@@ -818,28 +817,25 @@ test('PGLite -> Postgres cutover reusing the same service root with unchanged Dr
     assert.equal(await probePg.changed(snap), true, 'unchanged Drive digest must still force Postgres import after cutover');
 
     // Run the full service against Postgres on the same root; /healthz must stay 503 until Postgres import finishes, then 200.
-    const port = await freePort();
-    const healthPort = await freePort();
     const abort = new AbortController();
-    const servicePromise = runDriveBrainService({
+    const { healthUrl, servicePromise, assertRunning } = await startServiceWithHealth({
       root: serviceRoot,
       brain: folder,
       driveBase: 'https://drive.example/dav/spaces/fixture',
       binary: binaryPath,
       databaseUrl: pgDsn1,
-      port,
       publicUrl: 'https://00000000-0000-4000-8000-000000000001.brain.example',
       bootstrapTokenFile: bootstrapFile,
       pollIntervalMs: 100,
-      healthPort,
     }, { signal: abort.signal, pinPath: pinFile, logError: () => {} });
 
     let cutoverServiceFailed = false;
     try {
       let healthBody = null;
       for (let i = 0; i < 60; i += 1) {
+        assertRunning();
         try {
-          const res = await fetch(`http://127.0.0.1:${healthPort}/healthz`, { signal: AbortSignal.timeout(500) });
+          const res = await fetch(healthUrl('/healthz'), { signal: AbortSignal.timeout(500) });
           if (res.status === 200) {
             healthBody = await res.json();
             break;
@@ -849,6 +845,7 @@ test('PGLite -> Postgres cutover reusing the same service root with unchanged Dr
         }
         await new Promise(r => setTimeout(r, 100));
       }
+      assertRunning();
       assert.deepEqual(healthBody, { ok: true, mode: 'postgres', ready: true, indexed: true });
     } catch (error) {
       cutoverServiceFailed = true;
@@ -908,20 +905,16 @@ test('wrapper /healthz probes child native DB-aware /health and returns 503 duri
     const bootstrapFile = join(root, 'bootstrap.token');
     await writeFile(bootstrapFile, 'f'.repeat(64) + '\n', { mode: 0o600 });
 
-    const port = await freePort();
-    const healthPort = await freePort();
     const abort = new AbortController();
-    const servicePromise = runDriveBrainService({
+    const { healthUrl, servicePromise, assertRunning, port } = await startServiceWithHealth({
       root: join(root, 'private'),
       brain: folder,
       driveBase: 'https://drive.example/dav/spaces/fixture',
       binary: binaryPath,
       databaseUrl: 'postgresql://gb_user:pw@127.0.0.1:5432/gbrain_health_test',
-      port,
       publicUrl: 'https://00000000-0000-4000-8000-000000000001.brain.example',
       bootstrapTokenFile: bootstrapFile,
       pollIntervalMs: 200,
-      healthPort,
     }, { signal: abort.signal, pinPath: pinFile, logError: () => {} });
 
     let healthTestFailed = false;
@@ -929,8 +922,9 @@ test('wrapper /healthz probes child native DB-aware /health and returns 503 duri
       // Wait for initial healthy 200.
       let healthy = false;
       for (let i = 0; i < 60; i += 1) {
+        assertRunning();
         try {
-          const res = await fetch(`http://127.0.0.1:${healthPort}/healthz`, { signal: AbortSignal.timeout(500) });
+          const res = await fetch(healthUrl('/healthz'), { signal: AbortSignal.timeout(500) });
           if (res.status === 200) {
             healthy = true;
             break;
@@ -940,6 +934,7 @@ test('wrapper /healthz probes child native DB-aware /health and returns 503 duri
         }
         await new Promise(r => setTimeout(r, 100));
       }
+      assertRunning();
       assert.equal(healthy, true, 'wrapper /healthz must report 200 once child /health is 200 and indexed');
 
       // Simulate Postgres outage: child /health returns 503 while OAuth discovery still returns 200.
@@ -949,7 +944,7 @@ test('wrapper /healthz probes child native DB-aware /health and returns 503 duri
       const childHealthRes = await fetch(`http://127.0.0.1:${port}/health`);
       assert.equal(childHealthRes.status, 503, 'child /health returns 503 during DB outage');
 
-      const wrapperRes = await fetch(`http://127.0.0.1:${healthPort}/healthz`);
+      const wrapperRes = await fetch(healthUrl('/healthz'));
       assert.equal(wrapperRes.status, 503, 'wrapper /healthz MUST return 503 when child /health fails');
       const wrapperBody = await wrapperRes.json();
       assert.equal(wrapperBody.ok, false);
@@ -957,7 +952,7 @@ test('wrapper /healthz probes child native DB-aware /health and returns 503 duri
 
       // Recover child /health -> wrapper /healthz recovers to 200.
       await writeFile(healthStatusFile, '200\n');
-      const recovered = await fetch(`http://127.0.0.1:${healthPort}/healthz`);
+      const recovered = await fetch(healthUrl('/healthz'));
       assert.equal(recovered.status, 200);
     } catch (error) {
       healthTestFailed = true;
@@ -1079,48 +1074,47 @@ test('Postgres DB wiped/rebuilt at the exact same host:port/dbname with unchange
     const dsn = 'postgresql://gb_user:pw-same@127.0.0.1:5432/gbrain_same_addr?sslmode=disable';
     const storeKey = createHash('sha256').update(dsn).digest('hex').slice(0, 12);
     const fakeSourcesFile = join(serviceRoot, 'gbrain/.gbrain', `sources-${storeKey}.json`);
-    const readEvents = async () => (await readFile(stateFile, 'utf8')).trim().split('\n').map(line => JSON.parse(line));
+    const readEvents = () => serviceEvents(stateFile);
 
-    const waitForHealthz = async (healthPort, expectedStatus) => {
+    const waitForHealthz = async ({ healthUrl, assertRunning }, expectedStatus) => {
       for (let i = 0; i < 80; i += 1) {
+        assertRunning();
         try {
-          const res = await fetch(`http://127.0.0.1:${healthPort}/healthz`, { signal: AbortSignal.timeout(500) });
+          const res = await fetch(healthUrl('/healthz'), { signal: AbortSignal.timeout(500) });
           if (res.status === expectedStatus) return await res.json();
         } catch {
           // booting
         }
         await new Promise(r => setTimeout(r, 50));
       }
+      assertRunning();
       assert.fail(`timed out waiting for /healthz ${expectedStatus}`);
     };
 
-    const baseConfig = async () => ({
+    const baseConfig = {
       root: serviceRoot,
       brain: folder,
       driveBase: 'https://drive.example/dav/spaces/fixture',
       binary: binaryPath,
       databaseUrl: dsn,
-      port: await freePort(),
       publicUrl: 'https://00000000-0000-4000-8000-000000000001.brain.example',
       bootstrapTokenFile: bootstrapFile,
       pollIntervalMs: 100,
-      healthPort: await freePort(),
-    });
+    };
 
     // 1. Initial service run: registers drive-brain, imports, writes index-status.json, reports /healthz 200.
-    const cfg1 = await baseConfig();
     const abort1 = new AbortController();
-    const svc1 = runDriveBrainService(cfg1, { signal: abort1.signal, pinPath: pinFile, logError: () => {} });
+    const svc1 = await startServiceWithHealth(baseConfig, { signal: abort1.signal, pinPath: pinFile, logError: () => {} });
     let svc1Failed = false;
     try {
-      assert.deepEqual(await waitForHealthz(cfg1.healthPort, 200), { ok: true, mode: 'postgres', ready: true, indexed: true });
+      assert.deepEqual(await waitForHealthz(svc1, 200), { ok: true, mode: 'postgres', ready: true, indexed: true });
     } catch (error) {
       svc1Failed = true;
       throw error;
     } finally {
       abort1.abort();
-      if (svc1Failed) await svc1.catch(() => {});
-      else await svc1;
+      if (svc1Failed) await svc1.servicePromise.catch(() => {});
+      else await svc1.servicePromise;
     }
 
     const originalReceipt = JSON.parse(await readFile(join(serviceRoot, 'index-status.json'), 'utf8'));
@@ -1128,20 +1122,19 @@ test('Postgres DB wiped/rebuilt at the exact same host:port/dbname with unchange
     assert.equal((await readEvents()).filter(e => e.action === 'import').length, 1);
 
     // 2. Restart on INTACT DB with unchanged files: verifies live datastore and skips redundant import.
-    const cfg2 = await baseConfig();
     const abort2 = new AbortController();
-    const svc2 = runDriveBrainService(cfg2, { signal: abort2.signal, pinPath: pinFile, logError: () => {} });
+    const svc2 = await startServiceWithHealth(baseConfig, { signal: abort2.signal, pinPath: pinFile, logError: () => {} });
     let svc2Failed = false;
     try {
-      assert.deepEqual(await waitForHealthz(cfg2.healthPort, 200), { ok: true, mode: 'postgres', ready: true, indexed: true });
+      assert.deepEqual(await waitForHealthz(svc2, 200), { ok: true, mode: 'postgres', ready: true, indexed: true });
       await new Promise(r => setTimeout(r, 250));
     } catch (error) {
       svc2Failed = true;
       throw error;
     } finally {
       abort2.abort();
-      if (svc2Failed) await svc2.catch(() => {});
-      else await svc2;
+      if (svc2Failed) await svc2.servicePromise.catch(() => {});
+      else await svc2.servicePromise;
     }
     const initCalls = (await readEvents()).filter(e => e.action === 'init');
     assert.deepEqual(initCalls.map(e => e.args), [
@@ -1153,24 +1146,25 @@ test('Postgres DB wiped/rebuilt at the exact same host:port/dbname with unchange
     // 3. Wipe/rebuild Postgres DB at the EXACT SAME host:port/dbname while index-status.json and Drive files remain unchanged.
     await rm(fakeSourcesFile, { force: true });
     await writeFile(importDelayFile, '450\n');
-    const cfg3 = await baseConfig();
     const abort3 = new AbortController();
-    const svc3 = runDriveBrainService(cfg3, { signal: abort3.signal, pinPath: pinFile, logError: () => {} });
+    const svc3 = await startServiceWithHealth(baseConfig, { signal: abort3.signal, pinPath: pinFile, logError: () => {} });
     let svc3Failed = false;
     try {
       // While re-import is in flight, /healthz MUST NOT return 200 prematurely despite pre-existing index-status.json.
       for (let i = 0; i < 60; i += 1) {
+        svc3.assertRunning();
         if ((await readEvents()).filter(e => e.action === 'import_started').length >= 2) break;
         await new Promise(r => setTimeout(r, 25));
       }
-      const midRebuildRes = await fetch(`http://127.0.0.1:${cfg3.healthPort}/healthz`, { signal: AbortSignal.timeout(500) });
+      svc3.assertRunning();
+      const midRebuildRes = await fetch(svc3.healthUrl('/healthz'), { signal: AbortSignal.timeout(500) });
       assert.equal(midRebuildRes.status, 503, '/healthz must NOT return 200 before wiped DB finishes re-import');
       const midRebuildBody = await midRebuildRes.json();
       assert.equal(midRebuildBody.ok, false);
       assert.equal(midRebuildBody.indexed, false);
 
       // Once re-registration + re-import finish, /healthz becomes 200.
-      assert.deepEqual(await waitForHealthz(cfg3.healthPort, 200), { ok: true, mode: 'postgres', ready: true, indexed: true });
+      assert.deepEqual(await waitForHealthz(svc3, 200), { ok: true, mode: 'postgres', ready: true, indexed: true });
       const eventsAfterRestartRebuild = await readEvents();
       assert.equal(eventsAfterRestartRebuild.filter(e => e.action === 'sources_add' && e.source === 'drive-brain').length, 2, 'drive-brain must be re-registered on wiped DB');
       assert.equal(eventsAfterRestartRebuild.filter(e => e.action === 'sources_add' && e.source === 'notes').length, 2, 'notes must be re-provisioned on wiped DB restart');
@@ -1178,7 +1172,7 @@ test('Postgres DB wiped/rebuilt at the exact same host:port/dbname with unchange
 
       // 4. Runtime outage recovery (wasUnhealthy -> healthy) where DB was rebuilt with 0 indexed pages at the exact same address.
       await writeFile(healthStatusFile, '503\n');
-      const outageRes = await fetch(`http://127.0.0.1:${cfg3.healthPort}/healthz`, { signal: AbortSignal.timeout(500) });
+      const outageRes = await fetch(svc3.healthUrl('/healthz'), { signal: AbortSignal.timeout(500) });
       assert.equal(outageRes.status, 503);
 
       // Simulate DB rebuilt at same address with drive-brain source present but 0 indexed pages while Drive has 1 file.
@@ -1190,37 +1184,37 @@ test('Postgres DB wiped/rebuilt at the exact same host:port/dbname with unchange
       await writeFile(healthStatusFile, '200\n');
 
       // First /healthz after outage recovery MUST detect 0 pages and stay 503 (never 200 prematurely!).
-      const postOutageRes = await fetch(`http://127.0.0.1:${cfg3.healthPort}/healthz`, { signal: AbortSignal.timeout(1_500) });
+      const postOutageRes = await fetch(svc3.healthUrl('/healthz'), { signal: AbortSignal.timeout(1_500) });
       assert.equal(postOutageRes.status, 503, 'outage recovery onto empty DB must NOT return 200 prematurely');
       const postOutageBody = await postOutageRes.json();
       assert.equal(postOutageBody.ok, false);
       assert.equal(postOutageBody.indexed, false);
 
       // Woken poll loop re-imports and only then /healthz returns 200.
-      assert.deepEqual(await waitForHealthz(cfg3.healthPort, 200), { ok: true, mode: 'postgres', ready: true, indexed: true });
+      assert.deepEqual(await waitForHealthz(svc3, 200), { ok: true, mode: 'postgres', ready: true, indexed: true });
       assert.equal((await readEvents()).filter(e => e.action === 'import').length, 3, 'outage recovery onto 0-page DB must force re-import');
 
       // 5. Silent same-address DB replacement between probes (child /health stays 200 the whole time!).
       await rm(fakeSourcesFile, { force: true });
       await writeFile(importDelayFile, '400\n');
-      const silentSwapRes = await fetch(`http://127.0.0.1:${cfg3.healthPort}/healthz`, { signal: AbortSignal.timeout(1_500) });
+      const silentSwapRes = await fetch(svc3.healthUrl('/healthz'), { signal: AbortSignal.timeout(1_500) });
       assert.equal(silentSwapRes.status, 503, 'silent same-address DB swap must return 503 even when child /health stays 200');
       const silentSwapBody = await silentSwapRes.json();
       assert.equal(silentSwapBody.ok, false);
       assert.equal(silentSwapBody.indexed, false);
 
       // Woken poll loop re-registers drive-brain, re-imports, and only then /healthz returns 200.
-      assert.deepEqual(await waitForHealthz(cfg3.healthPort, 200), { ok: true, mode: 'postgres', ready: true, indexed: true });
+      assert.deepEqual(await waitForHealthz(svc3, 200), { ok: true, mode: 'postgres', ready: true, indexed: true });
     } catch (error) {
       svc3Failed = true;
       throw error;
     } finally {
       abort3.abort();
-      if (svc3Failed) await svc3.catch(() => {});
-      else await svc3;
+      if (svc3Failed) await svc3.servicePromise.catch(() => {});
+      else await svc3.servicePromise;
     }
 
-    const finalEvents = await readEvents();
+    const finalEvents = await serviceEvents(stateFile, { finished: true });
     assert.equal(finalEvents.filter(e => e.action === 'sources_add' && e.source === 'drive-brain').length, 3, 'silent swap must re-register drive-brain');
     assert.equal(finalEvents.filter(e => e.action === 'import').length, 4, 'silent swap without health outage must force re-import');
   } finally {
@@ -2471,22 +2465,18 @@ test('G1-A Sol-R2-P1#3: missing legacy single-root brain directory does NOT thro
     const bootstrapFile = join(root, 'bootstrap.token');
     await writeFile(bootstrapFile, 'z'.repeat(64) + '\n', { mode: 0o600 });
 
-    const port = await freePort();
-    const healthPort = await freePort();
     const abort = new AbortController();
     const logs = [];
 
-    const servicePromise = runDriveBrainService({
+    const { healthUrl, servicePromise, assertRunning } = await startServiceWithHealth({
       root: serviceRoot,
       brain: folder,
       driveBase: 'https://drive.example/dav/spaces/fixture',
       binary: binaryPath,
       databaseUrl: 'postgresql://gb_user:pw@127.0.0.1:5432/gbrain_r2_p1_legacy_enoent',
-      port,
       publicUrl: 'https://00000000-0000-4000-8000-000000000001.brain.example',
       bootstrapTokenFile: bootstrapFile,
       pollIntervalMs: 80,
-      healthPort,
     }, { signal: abort.signal, pinPath: pinFile, logError: line => logs.push(line) });
 
     let legacyServiceFailed = false;
@@ -2494,8 +2484,9 @@ test('G1-A Sol-R2-P1#3: missing legacy single-root brain directory does NOT thro
       // Wait for initial healthy 200.
       let healthy = false;
       for (let i = 0; i < 60; i += 1) {
+        assertRunning();
         try {
-          const res = await fetch(`http://127.0.0.1:${healthPort}/healthz`, { signal: AbortSignal.timeout(500) });
+          const res = await fetch(healthUrl('/healthz'), { signal: AbortSignal.timeout(500) });
           if (res.status === 200) {
             healthy = true;
             break;
@@ -2505,6 +2496,7 @@ test('G1-A Sol-R2-P1#3: missing legacy single-root brain directory does NOT thro
         }
         await new Promise(r => setTimeout(r, 80));
       }
+      assertRunning();
       assert.equal(healthy, true);
       assert.equal(existsSync(join(serviceRoot, 'import/Brain/keep.md')), true);
 
@@ -2514,6 +2506,7 @@ test('G1-A Sol-R2-P1#3: missing legacy single-root brain directory does NOT thro
       // Wait through multiple polls: service MUST stay alive (no ENOENT crash!) and MUST NOT prune staged files.
       let sawMissingRootReceipt = false;
       for (let i = 0; i < 40; i += 1) {
+        assertRunning();
         await new Promise(r => setTimeout(r, 80));
         const status = JSON.parse(await readFile(join(serviceRoot, 'index-status.json'), 'utf8'));
         if (status.complete === false && status.truncatedReason === 'missing_root') {
@@ -2531,8 +2524,9 @@ test('G1-A Sol-R2-P1#3: missing legacy single-root brain directory does NOT thro
 
       let recovered = false;
       for (let i = 0; i < 60; i += 1) {
+        assertRunning();
         await new Promise(r => setTimeout(r, 80));
-        const res = await fetch(`http://127.0.0.1:${healthPort}/healthz`, { signal: AbortSignal.timeout(500) });
+        const res = await fetch(healthUrl('/healthz'), { signal: AbortSignal.timeout(500) });
         const status = JSON.parse(await readFile(join(serviceRoot, 'index-status.json'), 'utf8'));
         if (res.status === 200 && status.complete === true && status.files === 2) {
           recovered = true;

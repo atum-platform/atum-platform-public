@@ -1,25 +1,62 @@
--- Synthetic native setup in an empty disposable cluster only. Key material
--- is generated in memory by the test and only the public bytes enter SQL.
+-- Disposable prerequisites. The node test verifies both signatures before
+-- supplying test.enrollment. SQL-only consumers use the 0180 public test keys.
 do $$
 declare
-  -- The joined proof uses the actual disposable MAS session and Matrix identities.
   source jsonb:=current_setting('test.matrix_source',true)::jsonb;
   human text:=coalesce(source->>'ownerUserId','@owner:authority.test');
-  o uuid:= (atum.matrix_resolve_principal('https://authority.test/','01JDRVCMPNXQ7R8S9T0V2W3X4Y')->>'principal')::uuid;
+  subject text:=coalesce(source->>'ownerSubject','01JDRVCMPNXQ7R8S9T0V2W3X4Y');
+  o uuid:= (atum.matrix_resolve_principal('https://authority.test/',subject)->>'principal')::uuid;
   a uuid:=atum.matrix_assign_agent(o,'https://authority.test/',coalesce(source->>'masUser','01JDRVCMPNXQ7R8S9T0V2W3X4Z'),
     coalesce(source->>'agentUserId','@home-agent:authority.test'));
-  x uuid:=coalesce((source->>'executorId')::uuid,gen_random_uuid()); d uuid:=gen_random_uuid(); b jsonb;
-  k bytea:=decode(current_setting('test.identity'),'hex'); ak bytea:=extensions.gen_random_bytes(91);
+  controller uuid:=gen_random_uuid();
+  k bytea:=decode('MCowBQYDK2VwAyEAnrQg2n17oVay5fm66qtS9evHUu664MYQ6tZNNndIgIY=','base64');
+  body jsonb:=current_setting('test.enrollment',true)::jsonb;
+begin
+  perform atum.matrix_human_user_record(o,'https://authority.test/',subject,human);
+  if not exists(select from atum_private.cloud_controller_signing_keys where key_id=atum_private.key_id(k)) then
+    insert into atum_private.cloud_controllers(id) values(controller);
+    insert into atum_private.cloud_controller_signing_keys(controller,key_id,public_key,state)
+      values(controller,atum_private.key_id(k),k,'active');
+  end if;
+  if body is null then
+    body:=jsonb_build_object('deviceServiceId',gen_random_uuid(),'displayName','Mac A','platform','macos','osVersion','15.3',
+      'identityKey',atum_private.b64u(decode(current_setting('test.identity'),'hex')),
+      'approvalKey',coalesce(current_setting('test.approval',true),'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEzQA1jzcQW-YCPTcj-Z8_Jl0nUInMgICzWUqAudHJQ70kwSRyJu8CrB760jBeO10g_h2M4NNBV3kr-Km2RkhBtQ'),
+      'matrix',jsonb_build_object('userId',human,'deviceId',coalesce(source->>'hostDevice','MAC-A'),'fingerprint',repeat('C',43)),
+      'enrollmentEpoch',1,'scopes',array['files','send_file'],'controllerKeys',array[atum_private.key_id(k)],
+      'issuedAt',floor(extract(epoch from clock_timestamp())*1000));
+  end if;
+  if atum.device_service_enroll(o,body,false)->>'outcome' is distinct from 'enrolled'
+    then raise exception 'service missing'; end if;
+  perform set_config('test.owner',o::text,true);
+  perform set_config('test.agent',a::text,true);
+  perform set_config('test.service',body->>'deviceServiceId',true);
+end $$;
+
+-- Synthetic MAS only. The operator commits enrollment before contacting MAS.
+do $$
+declare
+  source jsonb:=current_setting('test.matrix_source',true)::jsonb;
+  o uuid:=current_setting('test.owner')::uuid; a uuid:=current_setting('test.agent')::uuid;
+  d uuid:=current_setting('test.service')::uuid; x uuid:=coalesce((source->>'executorId')::uuid,gen_random_uuid());
+  r text:=coalesce(source->>'roomId','!dm:authority.test'); b jsonb;
+begin
+  b:=atum_private.personal_mac_enroll(o,a,d,x,r);
+  if b->>'deviceId' is distinct from 'ATUM_MAC_'||x::text or b->>'action' is distinct from 'create'
+    then raise exception 'unexpected binding'; end if;
+  if atum_private.personal_mac_finish(o,x,(b->>'operationId')::uuid,coalesce(source->>'sessionId','PersonalMac'),
+      clock_timestamp()+interval '30 minutes') is not true then raise exception 'finish refused'; end if;
+  perform atum_private.personal_mac_initialize(o,a,d,x,r);
+  perform set_config('test.executor',x::text,true);
+end $$;
+
+-- Post-registration lease, home and synthetic Work facts.
+do $$
+declare
+  o uuid:=current_setting('test.owner')::uuid; a uuid:=current_setting('test.agent')::uuid;
+  d uuid:=current_setting('test.service')::uuid; x uuid:=current_setting('test.executor')::uuid;
   ms bigint:=floor(extract(epoch from clock_timestamp())*1000);
 begin
-  perform atum.matrix_human_user_record(o,'https://authority.test/','01JDRVCMPNXQ7R8S9T0V2W3X4Y',human);
-  b:=atum.matrix_local_executor_begin(o,x,'enroll',a,'MAC-A');
-  perform atum.matrix_executor_finish(o,x,(b->>'operationId')::uuid,coalesce(source->>'sessionId','PersonalMac'),clock_timestamp()+interval '30 minutes');
-  insert into atum_private.device_services(device_service_id,owner_principal,display_name,os_version,
-    identity_key_spki,identity_key_id,approval_key_spki,approval_key_id,matrix_user_id,matrix_device_id,
-    matrix_fingerprint,enrollment_epoch,scopes,pinned_controller_keys,state)
-  values(d,o,'Mac A','15.3',k,atum_private.key_id(k),ak,atum_private.key_id(ak),human,
-    'MAC-A',repeat('C',43),1,array['files','send_file'],array['test-controller'],'active');
   if atum.matrix_executor_lease(o,jsonb_build_object('operation','acquire','executorId',x,'protocol',2))->>'held'
     is distinct from 'true' then raise exception 'lease missing'; end if;
   perform atum.matrix_agent_home_read(o,a);
@@ -41,6 +78,4 @@ begin
     'expectedRevision',coalesce((select revision from atum_private.matrix_model_choices where agent=a),0),
     'selection',jsonb_build_object('provider','atum-work','plan','codex',
       'model',coalesce(current_setting('test.work_model',true),'fixture'),'deviceServiceId',d)));
-  perform set_config('test.owner',o::text,true);
-  perform set_config('test.agent',a::text,true);
 end $$;
