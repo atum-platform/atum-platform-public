@@ -11,7 +11,7 @@ import { MATRIX_GOOGLE_CHANGE_ACTIONS } from './matrix-google-tools';
 
 export interface GoogleOwnerCustody {
   ownerCheck(owner: string, revision: number): Promise<void>;
-  ownerToken(owner: string): Promise<Record<string, unknown>>;
+  ownerToken(owner: string, action?: GoogleToolExecution['request']['action']): Promise<Record<string, unknown>>;
 }
 
 const digest = (value: unknown) => createHash('sha256').update(canonicalJson(value)).digest('hex');

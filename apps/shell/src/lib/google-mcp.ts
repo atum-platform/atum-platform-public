@@ -1,4 +1,5 @@
-import { canonicalJson } from '@atum/protocol';
+import { canonicalJson, GoogleScopeSetSchema } from '@atum/protocol';
+import { allowsPersonalRead } from './google/personal-access';
 import { ownerChatsMcpFailure } from './owner-chats-mcp';
 import { mcpAuthorizer, sameMcpBinding } from './owner-mcp-binding';
 import { describeOutgoing } from './google/gmail-compose';
@@ -24,7 +25,7 @@ export interface GoogleMcpDeps extends GoogleOwnerCustody {
   rpc: Rpc;
   boundary(room: string): Promise<number>;
   check(owner: string, agent: string, revision: number): Promise<void>;
-  token(owner: string, agent: string): Promise<Record<string, unknown>>;
+  token(owner: string, agent: string, action: GoogleToolExecution['request']['action']): Promise<Record<string, unknown>>;
 }
 const MAX_REQUEST = 4_000_000;
 const READ_ONLY_GMAIL_SOURCE_ACTIONS = new Set(['read_thread', 'read_message', 'list_labels', 'list_drafts']);
@@ -141,6 +142,8 @@ export function googleMcp(deps: GoogleMcpDeps) {
             return bytes.toString('base64');
           };
           const executorFor = (access: Record<string, unknown>, mint: () => Promise<Record<string, unknown>>) => {
+            if (!GoogleScopeSetSchema.safeParse(access.scopes).success &&
+              (!Array.isArray(access.scopes) || !allowsPersonalRead(access.scopes, call.action))) throw new Error('scope_missing');
             usedTokens.add(String(access.accessToken ?? ''));
             return new GoogleApiExecutor({
               onUnauthorized: async () => {
@@ -175,9 +178,9 @@ export function googleMcp(deps: GoogleMcpDeps) {
                 message: 'Google writes from Work require approval on the confirmation card in Atum.',
               }) }],
             };
-            const access = await deps.ownerToken(before.owner);
+            const access = await deps.ownerToken(before.owner, call.action);
             await reauthorize();
-            const executor = executorFor(access, () => deps.ownerToken(before.owner));
+            const executor = executorFor(access, () => deps.ownerToken(before.owner, call.action));
             const input = googleExecutionInput(access, call, before.owner);
             if (MATRIX_GOOGLE_CHANGE_ACTIONS.has(call.action)) {
               const result = await proposeGoogleWorkWrite(deps.rpc, before.owner, Number(access.connectionRevision),
@@ -230,9 +233,9 @@ export function googleMcp(deps: GoogleMcpDeps) {
           if (needsOwner && !journal && !stopAfter) throw new Error('owner_turn_required');
           const turn = needsOwner && !journal && !awaiting ? await googleOwnerTurn(deps.mas as MasAuthority, deps.rpc, before, evidence, stopAfter, {proposalEvent,cardApproved}).catch(() => { throw new Error('owner_turn_required'); }) : null;
           if (operation && !cardApproved && turn && !turn.confirms) awaiting = pendingResponse;
-          const access = await deps.token(before.owner, before.agent);
+          const access = await deps.token(before.owner, before.agent, call.action);
           await reauthorize();
-          const executor = executorFor(access, () => deps.token(before.owner, before.agent!));
+          const executor = executorFor(access, () => deps.token(before.owner, before.agent!, call.action));
           const input = googleExecutionInput(access, call, before.agent);
           let result: unknown;
           if (awaiting) result = awaiting;

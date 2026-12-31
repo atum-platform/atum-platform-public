@@ -1478,7 +1478,7 @@ export const handleGoogleMcp = (request: Request): Promise<Response> =>
       ]);
       return googleMcp({
         issuer: config.issuer, mas, rpc: domainRpc,
-        token: (owner, agent) => google.mcpToken(owner, agent),
+        token: google.mcpToken,
         check: (owner, agent, revision) => google.mcpCheck(owner, agent, revision),
         ownerToken: google.mcpOwnerToken, ownerCheck: google.mcpOwnerCheck,
         boundary: synapseBoundaryOf(mas),
