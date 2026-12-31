@@ -103,10 +103,11 @@ During a legacy `/1` deployment where personal offers stay off, set
 `ATUM_MATRIX_GOOGLE_LEGACY_COMPAT=true` (with a valid enabled core Google
 configuration and `ATUM_MATRIX_GOOGLE_PERSONAL_ENABLED` unset or literal
 `false`) so `/3` status probes on valid `/1` custody receive the exact `/1`
-status without `readOnlyConnectEnabled`. Any malformed flag value, conflicting
-`ATUM_MATRIX_GOOGLE_PERSONAL_ENABLED=true`, or invalid/disabled core
-configuration fails closed to `/3` with `readOnlyConnectEnabled: false` and
-refuses `/3` connect requests with `403`. Remove
+status without `readOnlyConnectEnabled`. A malformed flag, conflicting flags or a
+disabled or invalid core configuration returns `/3` status with
+`readOnlyConnectEnabled: false`. For a `/3` connect request, an unavailable
+core returns `503`. With a valid core, conflicting or malformed flags
+return `403`. Remove
 `ATUM_MATRIX_GOOGLE_LEGACY_COMPAT` before activating personal offers and leave
 it unset on subsequent personal shutdown. A `/3` disconnect reads owner custody
 once first and sends `/1` internally when disconnecting full `/1` custody (or
