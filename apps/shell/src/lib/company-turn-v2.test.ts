@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import test from "node:test";
@@ -17,6 +17,7 @@ import {
 } from "./company-turn-v2.ts";
 import { parseCompanyMatrixSessionProjection } from "./hermes-signup.ts";
 import { MatrixAuthorityError } from "./matrix-authority.ts";
+import { providerCustody, sealProviderKey } from "./provider-connection-custody.ts";
 import { hostBinding, otherId } from "../../../../spec/company-host/fixtures.ts";
 
 const SPEC_ROOT = resolve(import.meta.dirname, "../../../../spec/company-turn/v2");
@@ -330,6 +331,7 @@ function channelHarness(options: {
   readersDenied?: boolean;
   mode?: "turn" | "relay";
   runtime?: boolean;
+  replyCheck?: (call: number) => unknown;
 } = {}) {
   const nowMs = options.nowMs ?? 1_700_000_000_000;
   const sqlCalls: Array<{ name: string; args: Record<string, unknown> }> = [];
@@ -359,6 +361,9 @@ function channelHarness(options: {
         };
       }
       if (name === "scoped_work_route") return { route: "wallet" };
+      if (name === "scoped_work_stop_route") return { unavailable: true };
+      if (name === "scoped_work_reply_check" && options.replyCheck)
+        return options.replyCheck(sqlCalls.filter(c => c.name === name).length);
       if (name === "company_turn" || name === "scoped_work_reserve") {
         if (name === "scoped_work_reserve") {
           assert.equal(Object.hasOwn(args, "p_phase"), false);
@@ -431,6 +436,157 @@ test("the existing host and room authorize Work with the same turn capability", 
     if (previous === undefined) delete process.env.ATUM_COMPANY_BASE_MAC_ENABLED;
     else process.env.ATUM_COMPANY_BASE_MAC_ENABLED = previous;
   }
+});
+
+test("a stop keeps the host and binding checks, skips only the live room proof, and reports an undeliverable stop", async t => {
+  const previous = process.env;
+  process.env = { ...previous, ATUM_COMPANY_BASE_MAC_ENABLED: "true" };
+  t.after(() => { process.env = previous; });
+  const stop = { room: DEFAULT_ROOM, event: EVENT_ID, capabilityDigest: CAP_DIGEST, grantId: randomUUID(), phase: "interrupt" };
+  // The room can no longer be proved. A stop only withholds, so it must still reach the SQL fence.
+  const h = channelHarness({ mode: "relay", readersDenied: true, roomState: null });
+  const res = await h.route(makeRequest("relay", stop));
+  // SQL fenced the run but named no deliverable target: unavailable, never {interrupted:true}.
+  assert.equal(res.status, 503);
+  assert.equal(Object.hasOwn(await res.json(), "receipt"), false);
+  assert.deepEqual(h.sqlCalls.map(c => c.name),
+    ["company_host_binding", "company_host_binding", "scoped_work_stop_route"]);
+  assert.deepEqual(h.sqlCalls.at(-1)?.args, {
+    p_credential: "runtime-secret", p_room: DEFAULT_ROOM, p_event: EVENT_ID,
+    p_capability_digest: CAP_DIGEST, p_grant: stop.grantId,
+  });
+  // Another computer's attestation, or a body naming a target, never reaches SQL.
+  for (const [body, headers, status] of [
+    [stop, { "X-Atum-Computer": otherId }, 403], [{ ...stop, threadId: "thread:x", runId: "run:x" }, {}, 400],
+  ] as const) {
+    const refused = channelHarness({ mode: "relay" });
+    assert.equal((await refused.route(makeRequest("relay", body, headers))).status, status);
+    assert.equal(refused.sqlCalls.some(c => c.name === "scoped_work_stop_route"), false);
+  }
+});
+
+test("an enabled company reply check asks SQL whether the reply is scoped, and releases a scoped one only after the original run and SQL both still agree", async t => {
+  const previous = process.env;
+  process.env = {
+    ...previous, ATUM_COMPANY_BASE_MAC_ENABLED: "true",
+    ATUM_PROVIDER_CONNECTION_SEALING_KEY: Buffer.alloc(32, 15).toString("base64url"),
+    ATUM_COMPANY_BASE_MAC_ENDPOINT_SUFFIXES: ".relay.example",
+  };
+  t.after(() => { process.env = previous; });
+  const reply = { room: DEFAULT_ROOM, event: EVENT_ID, phase: "check", request: {
+    capabilityDigest: CAP_DIGEST, kind: "reply", chunkIndex: 0, chunkCount: 3, payloadDigest: REPLY_DIGEST_0,
+  } };
+  const checked = { state: "checked", thread: THREAD_ROOT };
+  const owner = randomUUID(), deviceServiceId = randomUUID(), turnId = randomUUID();
+  const url = "https://linked-mac.relay.example/mcp", expiresAt = Date.now() + 420_000;
+  const original = { threadId: "thread:private", runId: "run:private" };
+  const scoped = { kind: "scoped", receipt: checked, route: {
+    route: "work", companyId: hostBinding.companyId, agentId: randomUUID(), turnId, roomIncarnation: randomUUID(),
+    processGeneration: 1, epoch: 1, environmentId: randomUUID(), environmentKeySha256: "d".repeat(64), owner, plan: "claude",
+    server: { deviceServiceId, url, expiresAt, keyVersion: 1, sealedCredential: sealProviderKey("opaque-bearer",
+      providerCustody()!, "work_t3_mcp", JSON.stringify([owner, deviceServiceId, url, expiresAt])) },
+    grantId: randomUUID(), ...original,
+  } };
+  // A bound Work server: only initialization and teardown are ever acceptable here.
+  const work = { answer: "verified" as string | null | 403, steps: [] as string[], probes: [] as (string | null)[] };
+  t.mock.method(globalThis, "fetch", async (input: string, init: RequestInit) => {
+    assert.equal(input, url);
+    const headers = new Headers(init.headers);
+    assert.equal(headers.get("authorization"), "Bearer opaque-bearer");
+    work.probes.push(headers.get("x-atum-work-original"));
+    if (init.method === "DELETE") { work.steps.push("DELETE"); return new Response(null, { status: 204 }); }
+    const { method, id, params } = JSON.parse(String(init.body));
+    work.steps.push(method);
+    if (method === "notifications/initialized") return new Response(null, { status: 202 });
+    assert.equal(method, "initialize");
+    if (work.answer === 403) return new Response(null, { status: 403 });
+    return Response.json({ jsonrpc: "2.0", id, result: {
+      protocolVersion: params.protocolVersion, serverInfo: { name: "Work", version: "1" }, capabilities: { tools: {} },
+    } }, { headers: { "x-atum-work-binding": "accepted", "mcp-session-id": "bound", ...(work.answer ? { "x-atum-work-original": work.answer } : {}) } });
+  });
+  const run = async (options: Parameters<typeof channelHarness>[0], body: unknown = reply) => {
+    work.steps = [];
+    work.probes = [];
+    const h = channelHarness(options);
+    const res = await h.route(makeRequest("turn", body));
+    return { status: res.status, body: await res.json(), checks: h.sqlCalls.filter(c => c.name === "scoped_work_reply_check"),
+      plain: h.sqlCalls.filter(c => c.name === "company_turn").length };
+  };
+
+  // Ordinary turn: the wrapper's receipt is the 0672 receipt, with no Work traffic at all.
+  const ordinary = await run({ replyCheck: () => ({ kind: "ordinary", receipt: checked }) });
+  assert.equal(ordinary.status, 200);
+  assert.deepEqual(ordinary.body.receipt, checked);
+  assert.equal(ordinary.plain, 0);
+  assert.equal(ordinary.checks.length, 1);
+  assert.deepEqual(Object.keys(ordinary.checks[0]!.args).sort(), ["p_credential", "p_event", "p_request", "p_room", "p_source"]);
+  assert.deepEqual(ordinary.checks[0]!.args.p_request, reply.request);
+  assert.equal((ordinary.checks[0]!.args.p_source as { readersProved?: boolean }).readersProved, true);
+  assert.deepEqual(work.steps, []);
+
+  // A notice stays on the plain check and never costs a Work request.
+  const notice = await run({}, { ...reply, request: { ...reply.request, kind: "notice", chunkCount: 1, payloadDigest: BUSY_VI_DIGEST } });
+  assert.deepEqual([notice.status, notice.plain, notice.checks.length, work.steps.length], [200, 1, 0, 0]);
+
+  // Scoped: one content-free question to the original run, then the same SQL check again.
+  const released = await run({ replyCheck: () => scoped });
+  assert.equal(released.status, 200);
+  assert.deepEqual(released.body.receipt, checked);
+  assert.equal(JSON.stringify(released.body).includes(original.runId), false);
+  assert.equal(released.checks.length, 2);
+  assert.deepEqual(released.checks[1]!.args, released.checks[0]!.args);
+  assert.deepEqual(work.steps, ["initialize", "notifications/initialized", "DELETE"]);
+  assert.deepEqual(JSON.parse(Buffer.from(work.probes[0]!, "base64url").toString()), [turnId, original.threadId, original.runId]);
+  assert.deepEqual(work.probes.slice(1), [null, null]);
+
+  // An unbound HTTP refusal proves nothing about the run. Withhold the reply
+  // both then and when a bound server answers without verifying the original.
+  for (const answer of ["v1", null, "accepted", 403] as const) {
+    work.answer = answer;
+    const withheld = await run({ replyCheck: () => scoped });
+    assert.equal(withheld.status, answer === 403 ? 503 : 403);
+    assert.equal(Object.hasOwn(withheld.body, "receipt"), false);
+    assert.equal(withheld.checks.length, 1);
+    assert.deepEqual(work.steps, answer === 403 ? ["initialize"] : ["initialize", "notifications/initialized", "DELETE"]);
+  }
+  work.answer = "verified";
+
+  // A cloud withdrawal, replacement or a different answer between the two SQL checks withholds the reply.
+  for (const second of [
+    { kind: "blocked", receipt: { state: "closed" } }, { kind: "ordinary", receipt: checked },
+    { ...scoped, route: { ...scoped.route, epoch: 2 } }, { ...scoped, receipt: { state: "checked", thread: "$other" } },
+  ]) {
+    const raced = await run({ replyCheck: call => call === 1 ? scoped : second });
+    assert.equal(raced.status, 403, JSON.stringify(second));
+    assert.equal(Object.hasOwn(raced.body, "receipt"), false);
+  }
+
+  // Blocked never releases. A refusal SQL already recorded passes through unchanged.
+  const blocked = await run({ replyCheck: () => ({ kind: "blocked", receipt: checked }) });
+  assert.deepEqual([blocked.status, Object.hasOwn(blocked.body, "receipt"), work.steps.length], [403, false, 0]);
+  const closed = await run({ replyCheck: () => ({ kind: "blocked", receipt: { state: "closed" } }) });
+  assert.deepEqual([closed.status, closed.body.receipt], [200, { state: "closed" }]);
+
+  // Anything the contract does not describe is the platform's fault, and no Work server hears of it.
+  for (const malformed of [
+    checked, { kind: "ordinary", receipt: checked, route: scoped.route }, { kind: "scoped", receipt: checked },
+    { kind: "scoped", receipt: { state: "closed" }, route: scoped.route }, { kind: "other", receipt: checked },
+    { kind: "scoped", receipt: checked, route: { ...scoped.route, runId: null } }, { kind: "ordinary" }, null,
+  ]) {
+    const refused = await run({ replyCheck: () => malformed });
+    assert.equal(refused.status, 503, JSON.stringify(malformed));
+    assert.equal(Object.hasOwn(refused.body, "receipt"), false);
+    assert.deepEqual(work.steps, []);
+  }
+
+  // A lost live proof still records the cancellation through the same wrapper, without Work.
+  const lost = await run({ readersDenied: true, replyCheck: () => ({ kind: "ordinary", receipt: { state: "closed" } }) });
+  assert.deepEqual([lost.status, lost.body.receipt, lost.checks[0]!.args.p_source], [200, { state: "closed" }, { readersProved: false }]);
+
+  // Flag off: exactly the plain 0672 check as before.
+  delete process.env.ATUM_COMPANY_BASE_MAC_ENABLED;
+  const off = await run({});
+  assert.deepEqual([off.status, off.body.receipt, off.plain, off.checks.length, work.steps.length], [200, checked, 1, 0, 0]);
 });
 
 test("default channel reserve accepts managed room with active manager joined and rejects every R3-3 / U1-2 reader violation", async () => {

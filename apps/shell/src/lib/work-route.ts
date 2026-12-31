@@ -40,7 +40,7 @@ import {
 } from "@atum/protocol";
 import { CloudAuthorityError } from "./cloud-execution-authority.ts";
 import { CompanyWorkOperationError, isCompanyWorkRefusalCode } from "./company-work-errors.ts";
-import { companyWorkRolloutEnabled, companyWorkTargetAudience, isCompanyWorkCallerEntitled } from "./company-work-config.ts";
+import { companyBaseMacEnabled, companyWorkRolloutEnabled, companyWorkTargetAudience, isCompanyWorkCallerEntitled } from "./company-work-config.ts";
 import { openProviderKey, sealProviderKey, validT3McpCredential, type ProviderCustody } from "./provider-connection-custody.ts";
 import { MatrixAuthorityError, type Rpc } from "./matrix-authority.ts";
 import { deviceIdentityRow, provenDeviceIdentity, signedBodyMatches, type DeviceIdentity } from "./device-identity-proof.ts";
@@ -193,6 +193,14 @@ function readConsentRecord(value: unknown, provider: string, supportsOpenCodeGo:
   const record = (supportsOpenCodeGo ? WorkRelayConsentRecord16Schema : WorkRelayConsentRecordSchema).safeParse(value);
   if (!record.success || record.data.provider !== provider) throw new CloudAuthorityError(503);
   return record.data;
+}
+
+// The withdrawal is already committed. Stop the runs SQL selected for this exact
+// revision; a failed delivery never changes the owner's reply. Off by default: no call.
+async function stopWithdrawnWork(rpc: Rpc, owner: string, plan: string | null, record: { state: string; revision: number }): Promise<void> {
+  if (record.state !== "off" || !companyBaseMacEnabled()) return;
+  await import("./scoped-work-relay.ts").then(relay => relay.stopWithdrawnScopedWork(rpc, "scoped_work_withdrawn_targets",
+    { p_owner: owner, p_plan: plan, p_revision: record.revision }), () => undefined);
 }
 
 /** The sealing context binds a grant to its account, Mac and agent: a copy lifted onto another row never opens. */
@@ -548,7 +556,9 @@ export async function workOperation(rpc: Rpc, owner: string, input: Record<strin
     }
     case "work_consent_revoke": {
       const body = parsed(supportsOpenCodeGo ? WorkRelayConsentRevoke16Schema : WorkRelayConsentRevokeSchema, rest);
-      return readConsentRecord(await rpc("device_service_work_consent_revoke", { p_owner: owner, p_input: { operation, ...body } }), body.provider, supportsOpenCodeGo);
+      const record = readConsentRecord(await rpc("device_service_work_consent_revoke", { p_owner: owner, p_input: { operation, ...body } }), body.provider, supportsOpenCodeGo);
+      await stopWithdrawnWork(rpc, owner, body.provider, record);
+      return record;
     }
     case "work_account_consent_read": {
       const body = parsed(WorkAccountConsentReadSchema, rest);
@@ -575,6 +585,7 @@ export async function workOperation(rpc: Rpc, owner: string, input: Record<strin
         await rpc("device_service_work_account_consent_revoke", { p_owner: owner, p_input: { operation } }),
       );
       if (!record.success) throw new CloudAuthorityError(503);
+      await stopWithdrawnWork(rpc, owner, null, record.data);
       return record.data;
     }
     case "work_subscription_read": {

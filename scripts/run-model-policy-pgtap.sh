@@ -22,6 +22,9 @@ strip_transaction() { sed '/^begin;$/d; /^commit;$/d' "$1"; }
 unwind_scoped_work_if_installed() {
   local installed
   installed="$("$@" -Atc "select to_regprocedure('atum.scoped_work_route(text,text,text,text,uuid,text,text)') is not null")"
+  if [[ "$("$@" -Atc "select to_regprocedure('atum.scoped_work_stop_route(text,text,text,text,uuid)') is not null")" == t ]]; then
+    strip_transaction "$repo_root/supabase/rollbacks/0687_scoped_work_withdrawal.down.sql"
+  fi
   if [[ "$installed" == t ]]; then
     strip_transaction "$repo_root/supabase/rollbacks/0681_scoped_work_relay.down.sql"
   fi

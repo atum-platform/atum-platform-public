@@ -733,6 +733,66 @@ test("consent: the owner's app sets and revokes it; the account is the session's
   await rejects(workOperation(fake(null).rpc, owner, { ...revoke, provider: "unknown" }, custody), 400);
 });
 
+test("withdrawal: once the off record is committed, an enabled Shell asks SQL for the runs that exact revision withdrew and never changes the reply", async t => {
+  const previous = process.env.ATUM_COMPANY_BASE_MAC_ENABLED;
+  t.after(() => {
+    if (previous === undefined) delete process.env.ATUM_COMPANY_BASE_MAC_ENABLED;
+    else process.env.ATUM_COMPANY_BASE_MAC_ENABLED = previous;
+  });
+  t.mock.method(console, "info", () => undefined);
+  t.mock.method(console, "warn", () => undefined);
+  const fetched = t.mock.method(globalThis, "fetch", async () => { throw new Error("no Work request is expected"); });
+  const planOff = consentRecord({ state: "off", agents: [], devices: [], revision: 2, revokedAt: 1790000000900 });
+  const accountOff = { state: "off", alsoWhenScheduled: false, revision: 4, grantedAt: 1790000000000, revokedAt: 1790000005000, pausedPlans: [] };
+  const planRevoke = { operation: "work_consent_revoke", provider: "codex" };
+  const accountRevoke = { operation: "work_account_consent_revoke" };
+  const selection = (targets: unknown) => (record: unknown) => (name: string) => name === "scoped_work_withdrawn_targets"
+    ? typeof targets === "function" ? targets() : targets : record;
+  const nothing = selection({ targets: [], unavailable: 0 });
+
+  process.env.ATUM_COMPANY_BASE_MAC_ENABLED = "true";
+  // The plan and the revision come from the validated server record, the owner from the session.
+  const plan = fake(nothing(planOff));
+  assert.deepEqual(await workOperation(plan.rpc, owner, planRevoke, custody), planOff);
+  assert.deepEqual(plan.calls, [
+    { name: "device_service_work_consent_revoke", args: { p_owner: owner, p_input: planRevoke } },
+    { name: "scoped_work_withdrawn_targets", args: { p_owner: owner, p_plan: "codex", p_revision: 2 } },
+  ]);
+  const account = fake(nothing(accountOff));
+  assert.deepEqual(await workOperation(account.rpc, owner, accountRevoke, custody), accountOff);
+  assert.deepEqual(account.calls.at(-1), { name: "scoped_work_withdrawn_targets", args: { p_owner: owner, p_plan: null, p_revision: 4 } });
+  assert.equal(account.calls.length, 2);
+
+  // A failed, malformed or undeliverable selection leaves the committed reply exactly as it was.
+  for (const targets of [
+    () => { throw new Error("database down"); }, null, { targets: [{ threadId: "thread:x", runId: "run:x" }], unavailable: 0 },
+    { targets: [], unavailable: 3 },
+  ]) {
+    assert.deepEqual(await workOperation(fake(selection(targets)(planOff)).rpc, owner, planRevoke, custody), planOff);
+    assert.deepEqual(await workOperation(fake(selection(targets)(accountOff)).rpc, owner, accountRevoke, custody), accountOff);
+  }
+
+  // No off record, no selection: a refused or invalid revoke, a record still on, a grant or a resume.
+  const stillOn = fake(nothing(consentRecord()));
+  await workOperation(stillOn.rpc, owner, planRevoke, custody);
+  const set = fake(nothing(consentRecord()));
+  await workOperation(set.rpc, owner, { operation: "work_consent_set", provider: "codex", agents: [agent], devices: [device], alsoWhenScheduled: false }, custody);
+  const resume = fake(nothing({ state: "on", alsoWhenScheduled: true, revision: 3, grantedAt: 1790000000000, pausedPlans: [] }));
+  await workOperation(resume.rpc, owner, { operation: "work_account_consent_set", alsoWhenScheduled: true, resumePlan: "claude" }, custody);
+  const invalid = fake(nothing({ ...accountOff, pausedPlans: ["claude"] }));
+  await rejects(workOperation(invalid.rpc, owner, accountRevoke, custody), 503);
+  for (const quiet of [stillOn, set, resume, invalid]) assert.equal(quiet.calls.length, 1);
+
+  // Flag off: the revoke is the single call it always was.
+  process.env.ATUM_COMPANY_BASE_MAC_ENABLED = "false";
+  for (const [record, revoke] of [[planOff, planRevoke], [accountOff, accountRevoke]] as const) {
+    const off = fake(nothing(record));
+    assert.deepEqual(await workOperation(off.rpc, owner, revoke, custody), record);
+    assert.equal(off.calls.length, 1);
+  }
+  assert.equal(fetched.mock.callCount(), 0);
+});
+
 test("subscription read: the record and the plan fact of each Mac, validated", async () => {
   const state = { issuedAt: 1790000000000, consent: offRecord, facts: [{ deviceServiceId: device, provider: "codex", status: "stale", observedAt: 1789000000000, displayName: "Studio Mac" }] };
   const r = fake(state);

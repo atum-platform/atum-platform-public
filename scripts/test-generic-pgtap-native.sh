@@ -67,7 +67,8 @@ for file in "$root"/supabase/migrations/[0-9][0-9][0-9][0-9]_*.sql; do
   admin_v2_before="$("${psql[@]}" -Atc "select md5(pg_get_functiondef('atum.admin_mc_counts()'::regprocedure))")"
  fi
  if [[ "$name" == 0672_* && "${ATUM_NATIVE_S1_ROOMS:-0}" == 1 ]] ||
-    [[ "$name" == 0681_scoped_work_relay.sql && "${ATUM_NATIVE_SCOPED_WORK_ROLLBACK:-0}" == 1 ]]; then
+    [[ "${ATUM_NATIVE_SCOPED_WORK_ROLLBACK:-0}" == 1 &&
+       ( "$name" == 0681_scoped_work_relay.sql || "$name" == 0687_scoped_work_withdrawal.sql ) ]]; then
   # Rehearse the paired down file, then let the normal migration loop reapply it.
   room_catalog() {
     "${psql[@]}" -Atc "select p.oid::regprocedure,md5(pg_get_functiondef(p.oid)),p.proacl from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('atum','atum_private') and p.prokind='f' order by p.oid::regprocedure::text;
@@ -168,6 +169,11 @@ if (( sql_errors != 0 || plans != ${#files[@]} || failed != 0 || zero_plans != 0
   exit 1
 fi
 echo NATIVE_GENERIC_PGTAP_OK
+
+if [[ "${ATUM_NATIVE_SCOPED_WORK_ROLLBACK:-0}" == 1 && "$migration_max" > 0686 ]]; then
+  PGHOST="$data" PGPORT="$port" PGUSER=postgres PGDATABASE=postgres PSQL="$pg_bin/psql" \
+    python3 "$root/scripts/scoped-work-withdrawal-race-check.py"
+fi
 
 if [[ "${ATUM_NATIVE_S1_ROOMS:-0}" == 1 ]]; then
   grep '^S1_WIRE ' "$work/tap/0672_company_agent_rooms_s1.test.sql.log" | cut -c9- > "$work/wire.json"
