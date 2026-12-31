@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { generateKeyPairSync, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { personalMacEnrollment } from "../../src/lib/personal-mac-enrollment.ts";
 // @ts-ignore -- repository integration dependency has no installed declarations
 import { Pool } from "pg";
 
@@ -17,13 +18,12 @@ test("personal reservation serializes native create, initialization, renewal and
   t.after(async () => { first.release(true); second.release(true); await pool.end(); });
   const query = async (sql: string, args: unknown[] = []) => (await first.query(sql, args)).rows[0];
   assert.equal((await query("select current_setting('atum.cloud_native_test',true) safe")).safe, "true");
-  const setup = async () => {
-    const name = randomUUID().replaceAll("-", "");
+  const setup = async (name = randomUUID().replaceAll("-", ""), hostDevice = "MAC-A") => {
     const key = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
     await first.query("begin");
     await query("select set_config('test.identity',$1,true),set_config('test.matrix_source',$2,true),set_config('test.approval',$3,true)", [
       key.publicKey.export({ type: "spki", format: "der" }).toString("hex"),
-      { ownerSubject: name, ownerUserId: "@owner-" + name + ":authority.test",
+      { hostDevice, ownerSubject: name, ownerUserId: "@owner-" + name + ":authority.test",
         masUser: "agent" + name, agentUserId: "@agent-" + name + ":authority.test" },
       generateKeyPairSync("ec", { namedCurve: "prime256v1" }).publicKey.export({ type: "spki", format: "der" }).toString("base64url"),
     ]);
@@ -32,6 +32,62 @@ test("personal reservation serializes native create, initialization, renewal and
     await first.query("commit");
     return [o,a,d,randomUUID(),room] as [string,string,string,string,string];
   };
+  await t.test("coordinator crosses the database boundary on create, rotate and revoke", async () => {
+    const subject = randomUUID().replaceAll("-", ""), hostDevice = "MACOWNER00001";
+    const [principal, agent, deviceServiceId, executorId] = await setup(subject, hostDevice);
+    const issuer = "https://authority.test/", actor = "agent" + subject, agentUserId = "@agent-" + subject + ":authority.test";
+    const deviceId = "ATUM_MAC_" + executorId, sessionId = "IssuedSession";
+    const actions: string[] = [], initializers: boolean[] = [];
+    let expires = Math.floor(Date.now() / 1000) + 1800;
+    const scope = (id: string) => "urn:matrix:client:api:* urn:matrix:client:device:" + id;
+    let active = false;
+    const host = personalMacEnrollment({ owner: { principal, issuer, subject }, agent, deviceServiceId, executorId,
+      roomId: room, hostDevice, agentUserId }, {
+      enabled: true, config: { issuer, nativeClientId: "native", macCombinedClientId: "combined" },
+      pg: first,
+      rpc: async (name, args) => {
+        if (name === "matrix_executor_mas_binding") return (await query(
+          "select atum.matrix_executor_mas_binding(p_owner=>$1,p_executor=>$2,p_agent=>$3,p_enroll=>$4) v",
+          [args.p_owner,args.p_executor,args.p_agent,args.p_enroll])).v;
+        assert.equal(name,"matrix_executor_revoked");
+        return (await query("select atum.matrix_executor_revoked($1,$2,$3) v", [args.p_owner,args.p_executor,args.p_session])).v;
+      },
+      // Only identity, transport and signer responses are synthetic in this test.
+      async verifyHost() { return { request: new Request(issuer, { headers: { authorization: "Bearer host" } }), current: () => true }; },
+      mas: {
+        userStatus: async () => "active",
+        synapseJoinedRooms: async () => [room],
+        personalActorSessions: async () => active ? [{ id: sessionId, humanName: "test", scope: scope(deviceId) }] : [],
+        personalSessionStatus: async () => active ? "active" : "revoked",
+        introspect: async token => ({ active: true, token_type: "access_token", nbf: 1, exp: expires,
+          ...(token === "host" ? { sub: subject, client_id: "combined", scope: "openid urn:atum:account " + scope(hostDevice) }
+            : { sub: actor, scope: scope(deviceId) }) }),
+        async session(kind) {
+          actions.push(kind);
+          active = kind !== "revoke";
+          if (kind === "rotate") expires += 600;
+          return { data: { id: sessionId, attributes: { access_token: "issued", expires_at: new Date(expires * 1000).toISOString() } } };
+        },
+      },
+      whoami: async () => ({ user_id: agentUserId, device_id: deviceId }),
+      adopt(credential, init) {
+        assert.equal(credential.deviceId,deviceId);
+        initializers.push(!!init);
+        return true;
+      },
+      close() { actions.push("close"); },
+    });
+    await host.enroll();
+    assert.equal((await query("select atum.matrix_executor_lease($1,jsonb_build_object('operation','acquire','executorId',$2::uuid,'protocol',2)) b",
+      [principal, executorId])).b.held, true);
+    await query("select atum.matrix_agent_home_read($1,$2)",[principal,agent]);
+    await host.renew();
+    await host.withdraw();
+    assert.deepEqual(actions, ["create","rotate","close","revoke"]);
+    assert.deepEqual(initializers, [true,false]);
+    assert.equal((await query("select state from atum.matrix_executors where id=$1", [executorId])).state, "revoked");
+  });
+
   const enroll = "select atum_private.personal_mac_enroll($1,$2,$3,$4,$5) b";
   const initialize = "select atum_private.personal_mac_initialize($1,$2,$3,$4,$5) b";
   const renew = "select atum_private.personal_mac_renew($1,$2,$3,$4,$5) b";

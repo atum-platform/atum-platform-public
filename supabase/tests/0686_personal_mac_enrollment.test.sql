@@ -25,7 +25,7 @@ from unnest(array['public','anon','authenticated','service_role','atum_drive_ing
     ('personal_mac_authority(uuid,uuid,text)',false),
     ('agent_home_publication_lease_pre_0686(uuid,text,uuid,integer)',false),
     ('personal_mac_publication_valid(uuid,uuid,uuid,text,boolean,uuid,text,uuid,text)',false),
-    ('personal_mac_publisher(uuid,uuid,uuid,text)',true),
+    ('personal_mac_publisher(uuid,uuid,uuid,text,text,uuid)',true),
     ('personal_mac_publication_current(uuid,text,uuid,uuid,text,text)',true),
     ('personal_mac_publication_lease(uuid,text,uuid,integer,uuid,text,text)',true)
   ) fns(f,worker);

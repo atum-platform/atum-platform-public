@@ -1,8 +1,8 @@
 # Matrix bridge
 
 One headless, independently enrolled Matrix device for an assistant. The application
-owns the lifetime of its Node child. The only application export is
-`startOwnerBridge(options)`. See [the options](src/api.ts) and [the admission
+owns the lifetime of its Node child. Use `initializeOwnerBridge(options)` for
+first boot and `startOwnerBridge(options)` to reopen a verified device. See [the options](src/api.ts) and [the admission
 port](src/turn.ts). There is no listener, provider, operator login or ambient credential
 source. Keep the module and its store inside the trusted service.
 
@@ -39,7 +39,16 @@ Keep the WASM package resolved by the SDK identical to the direct dependency.
 
 ## Integration contract
 
-* Supply a dedicated, unsynced private store, its separately held 32-byte key,
+* For first boot, use a fresh, empty private directory, a new 32-byte key stored
+  separately, the verified owner device and fingerprint, and a cancellation
+  signal tied to the live assignment. Consume the one-time initializer from
+  operator enrollment in `claimInitializer`. Keep it single-use and bound to the
+  same online executor. Never reissue it on a retry. The owner must independently
+  read the agent device fingerprint in `readAgentFingerprint`. Success requires
+  a clean child exit and a durable completion record. An interrupted, missing
+  or unverified store on an enrolled device requires recovery. This step does
+  not join a room, escrow keys or enroll a second Mac.
+* To reopen, supply the dedicated unsynced store, its separately held 32-byte key,
   the canonical HTTPS origin and the enrolled agent fingerprint. The store must
   already contain both Rust databases. Keep one assignment per store and one
   writer. Device enrollment, key verification, recovery, revocation and erasure

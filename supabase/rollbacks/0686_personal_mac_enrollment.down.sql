@@ -18,7 +18,7 @@ drop function atum_private.personal_mac_executor_guard(),atum_private.personal_m
   atum_private.personal_mac_renew(uuid,uuid,uuid,uuid,text),atum_private.personal_mac_finish(uuid,uuid,uuid,text,timestamptz),
   atum_private.personal_mac_withdraw(uuid,uuid,uuid),atum_private.personal_mac_authority(uuid,uuid,text),
   atum_private.personal_mac_publication_valid(uuid,uuid,uuid,text,boolean,uuid,text,uuid,text),
-  atum_private.personal_mac_publisher(uuid,uuid,uuid,text),
+  atum_private.personal_mac_publisher(uuid,uuid,uuid,text,text,uuid),
   atum_private.personal_mac_publication_current(uuid,text,uuid,uuid,text,text),
   atum_private.personal_mac_publication_lease(uuid,text,uuid,integer,uuid,text,text),
   atum.agent_home_publication_lease(uuid,text,uuid,integer);

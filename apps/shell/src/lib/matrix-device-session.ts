@@ -26,6 +26,22 @@ export function currentMatrixDevice(result: any, issuer: string, subject: string
   return deviceId!;
 }
 
+/** The pinned MAS introspection connection authenticates the issuer. MAS
+ * personal sessions omit iss and report integer seconds. Check any returned
+ * issuer, accept only the one-second rounding boundary and take the earlier
+ * deadline. These two dedicated devices must have no non-Matrix scopes. */
+export function personalSessionExpiry(
+  result: unknown, issuer: string, subject: string, device: string, issuedExpiry: number,
+): number {
+  if (currentMatrixDevice(result, issuer, subject) !== device) throw new MatrixAuthorityError(401);
+  const { exp, scope } = result as { exp: number; scope: string };
+  const allowed = new Set([...apiScopes, ...devicePrefixes.map(prefix => prefix + device)]);
+  if (!Number.isSafeInteger(exp) || !Number.isFinite(issuedExpiry) || issuedExpiry <= Date.now()
+    || Math.abs(exp * 1000 - issuedExpiry) > 1000 || scope.split(" ").some(value => !allowed.has(value)))
+    throw new MatrixAuthorityError(401);
+  return Math.min(issuedExpiry, exp * 1000);
+}
+
 export function matrixBindingProof(result: unknown, { issuer, subject }: { issuer: string; subject: string }, clientId: string, combined = false, now = Date.now()) {
   if (result === null || typeof result !== "object" || Array.isArray(result)) throw new MatrixAuthorityError(401);
   const { client_id, exp, nbf, scope } = result as Record<string, unknown>;

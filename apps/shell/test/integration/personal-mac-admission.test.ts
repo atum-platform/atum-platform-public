@@ -270,13 +270,18 @@ test("personal Mac receiver and native SQL races", { skip: !socket }, async t =>
       [...args, ...pair]);
     const current = (pair = pins) => result("select atum_private.personal_mac_publication_current($1,'sender',$2,$3,$4,$5) result",
       [...args,...pair]);
-    const mint = (pair = publisher) => result("select atum_private.personal_mac_publisher($1,$2,$3,$4) result",
-      [owner,requestId,...pair]);
+    const mint = (pair = publisher, worker = "sender", token = args[1]) =>
+      result("select atum_private.personal_mac_publisher($1,$2,$3,$4,$5,$6) result",
+        [owner,requestId,...pair,worker,token]);
+    assert.equal(await mint(publisher, "wrong"), false);
+    assert.equal(await mint(publisher, "sender", uuid()), false);
     assert.equal((await result("select atum.agent_home_publication_lease($1,'sender',$2,45) result", args)).outcome, "refused");
     assert.equal(await mint([uuid(), publisherDeviceId]), false);
     assert.equal(await mint([publisherId, "ATUM_HOME_PUBLISHER_" + "A".repeat(32)]), false);
     assert.equal(await mint(), true);
-    assert.equal(await mint(), false, "unknown create cannot be retried without inventory");
+    await db.query("savepoint reserved");
+    await assert.rejects(mint(), /personal_mint_pending/, "unknown create cannot be retried without inventory");
+    await db.query("rollback to reserved");
     assert.equal(await current(), false);
     await db.query("savepoint missing");
     await assert.rejects(lease(), /personal_stale/);

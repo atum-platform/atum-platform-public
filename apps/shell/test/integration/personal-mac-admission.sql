@@ -22,7 +22,7 @@ begin
     body:=jsonb_build_object('deviceServiceId',gen_random_uuid(),'displayName','Mac A','platform','macos','osVersion','15.3',
       'identityKey',atum_private.b64u(decode(current_setting('test.identity'),'hex')),
       'approvalKey',coalesce(current_setting('test.approval',true),'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEzQA1jzcQW-YCPTcj-Z8_Jl0nUInMgICzWUqAudHJQ70kwSRyJu8CrB760jBeO10g_h2M4NNBV3kr-Km2RkhBtQ'),
-      'matrix',jsonb_build_object('userId',human,'deviceId','MAC-A','fingerprint',repeat('C',43)),
+      'matrix',jsonb_build_object('userId',human,'deviceId',coalesce(source->>'hostDevice','MAC-A'),'fingerprint',repeat('C',43)),
       'enrollmentEpoch',1,'scopes',array['files','send_file'],'controllerKeys',array[atum_private.key_id(k)],
       'issuedAt',floor(extract(epoch from clock_timestamp())*1000));
   end if;

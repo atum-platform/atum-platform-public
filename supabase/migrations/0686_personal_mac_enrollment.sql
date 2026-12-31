@@ -278,21 +278,25 @@ begin
       join atum_private.personal_mac_registrations reg on reg.agent=p.agent_principal
       where p.agent_principal=t.agent and p.owner_principal=o and p.publisher_id=pub and p.device_id=device
         and case when sending then p.session_id=session and reg.pending_request=id
-          else p.session_id is null and reg.pending_request is null end)
-    and case when sending then q.state='sending' and q.outbox_id=box and q.lease_owner=worker
-      and q.lease_token=token else q.state='admitted' end,false);
+          else p.session_id is null end)
+    and q.lease_owner=worker and q.lease_token=token
+    and case when sending then q.state='sending' and q.outbox_id=box else q.state='admitted' end,false);
 exception when no_data_found or raise_exception or insufficient_privilege then return false;
 end $$;
 
 -- Commit true before contacting the issuer. A lost response parks the actor.
-create function atum_private.personal_mac_publisher(o uuid,request_id uuid,publisher_id uuid,publisher_device text)
+create function atum_private.personal_mac_publisher(o uuid,request_id uuid,publisher_id uuid,publisher_device text,
+  worker text,lease_token uuid)
 returns boolean language plpgsql security definer set search_path=pg_catalog,pg_temp as $$
 begin
-  if atum_private.personal_mac_publication_valid($1,$2,$3,$4,false,null,null,null,null) is not true
+  if atum_private.personal_mac_publication_valid($1,$2,$3,$4,false,null,$5,$6,null) is not true
     then return false; end if;
   update atum_private.personal_mac_registrations set pending_request=$2
     where owner_id=o and publisher=$3 and pending_request is null;
-  return found;
+  -- Another create may be waiting for MAS. Allow the existing backoff to
+  -- run while the first worker records and revokes, never a second mint.
+  if not found then raise exception 'personal_mint_pending' using errcode='PT409'; end if;
+  return true;
 end $$;
 
 create function atum_private.personal_mac_publisher_cleared() returns trigger
@@ -341,13 +345,13 @@ revoke all on function atum_private.personal_mac_executor_guard(),atum_private.p
   atum_private.personal_mac_withdraw(uuid,uuid,uuid),atum_private.personal_mac_authority_pre_0686(uuid,uuid,text),
   atum_private.personal_mac_authority(uuid,uuid,text),atum_private.agent_home_publication_lease_pre_0686(uuid,text,uuid,integer),
   atum_private.personal_mac_publication_valid(uuid,uuid,uuid,text,boolean,uuid,text,uuid,text),
-  atum_private.personal_mac_publisher(uuid,uuid,uuid,text),
+  atum_private.personal_mac_publisher(uuid,uuid,uuid,text,text,uuid),
   atum_private.personal_mac_publication_current(uuid,text,uuid,uuid,text,text),
   atum_private.personal_mac_publication_lease(uuid,text,uuid,integer,uuid,text,text),
   atum.agent_home_publication_lease(uuid,text,uuid,integer)
   from public,anon,authenticated,service_role,ledger_service,atum_drive_ingress;
 grant execute on function atum.agent_home_publication_lease(uuid,text,uuid,integer),
-  atum_private.personal_mac_publisher(uuid,uuid,uuid,text),
+  atum_private.personal_mac_publisher(uuid,uuid,uuid,text,text,uuid),
   atum_private.personal_mac_publication_current(uuid,text,uuid,uuid,text,text),
   atum_private.personal_mac_publication_lease(uuid,text,uuid,integer,uuid,text,text) to service_role;
 commit;
