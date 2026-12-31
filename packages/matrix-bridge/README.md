@@ -21,21 +21,39 @@ node assemble.mjs "$DESKTOP_REPO"
 
 The first two checks are independent of Desktop. Assembly reads the public
 `atum-platform/atum-desktop` Git object at
-`65c9881e2cb3718374103ad8df6a710c1d5b6781` from a local repository, ignoring
+`9214d3dbaf500fc5cf0a7f1fd8ade55a76fafae7` from a local repository, ignoring
 working files. It typechecks the combined sources and bundles the SDK host queue,
 error codec and SDK server through esbuild. The temporary source selection is
 removed on exit. No network fetch or private overlay is part of assembly.
 
 Public CI checks out only the selected SDK files at that commit. It compares both
 production entry points byte for byte with the proof build, then confirms the
-privileged host is absent. Run one assembly at a time per checkout. After an
+two privileged entries are absent. Run one assembly at a time per checkout. After an
 interrupted build, inspect the ignored `.sdk-input` directory before removing it.
 
 Ship only `dist/bridge.mjs` and its sibling `dist/engine-child.mjs`, with the
 locked production dependency tree, WASM and notices. The optional proof build
-adds a privileged engine host for isolated testing. Never distribute that entry.
-The production assembly removes it. Fail the build on undeclared runtime imports.
+adds an engine host and a recovery check for isolated testing. Never distribute
+either entry. Production assembly removes both. Reject undeclared runtime imports.
 Keep the WASM package resolved by the SDK identical to the direct dependency.
+
+## Recovery test
+
+Only the proof build has `owner-proof.mjs`. On an isolated server, call
+`runOwnerRecoveryProof(options, owner, exercise)` after first boot. Supply
+the usual attach inputs without turn admission, a required abort signal
+and a current, independently observed owner user ID, device ID and fingerprint.
+The sealed pin must already be complete. A mismatch stops before session
+issuance. The child checks the two device keys again before the exercise.
+
+Use the existing Desktop trust helper in the trusted test host. It owns
+the signed-in owner, the encrypted recovery slot and the initializer check.
+The callback gets only the assigned agent identity and scoped commands.
+Verification responses require the last observed incoming request from
+that exact owner device. The host must hold the same online lease and
+withdraw its signal on loss of authority. The port closes with the callback
+and the host waits for child exit. After any failed stop, confirm that
+the process exited before reopening the store. This test cannot admit a turn.
 
 ## Integration contract
 

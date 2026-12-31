@@ -57,7 +57,7 @@ for name, job in jobs.items():
                     and set(options) == {"repository", "ref", "path", "persist-credentials",
                                          "sparse-checkout-cone-mode", "sparse-checkout"}
                     and options["repository"] == "atum-platform/atum-desktop"
-                    and options["ref"] == "65c9881e2cb3718374103ad8df6a710c1d5b6781"
+                    and options["ref"] == "9214d3dbaf500fc5cf0a7f1fd8ade55a76fafae7"
                     and options["path"] == ".matrix-sdk" and options["persist-credentials"] == "false"
                     and options["sparse-checkout-cone-mode"] == "false"
                     and options["sparse-checkout"].splitlines() == [
@@ -79,6 +79,7 @@ require(len(sdk_steps) == 1 and "if" not in sdk_steps[0], "missing pinned Deskto
 require(any(step.get("working-directory") == "packages/matrix-bridge" and "if" not in step
             and "node --test test/assembly.test.mjs" in step.get("run", "")
             and "test ! -e dist/engine-host.mjs" in step.get("run", "")
+            and "test ! -e dist/owner-proof.mjs" in step.get("run", "")
             for step in jobs["quality"]["steps"]), "missing Matrix assembly checks")
 for job, check in (("quality", "portable"), ("integration", "integration")):
     require(jobs[job]["name"] == "${{ github.event_name == 'pull_request' && !github.event.pull_request.draft && "
