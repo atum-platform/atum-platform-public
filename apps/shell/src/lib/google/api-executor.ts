@@ -64,32 +64,18 @@ const EXPORT_TYPES: Record<string, string> = {
 
 const MODIFIED_AFTER = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2}))?$/
 const CALENDAR_DATE = /^(\d{4})-(\d{2})-(\d{2})(?:T|$)/
-/** Opaque provider values must survive a round trip through the request grammar. */
+/** Opaque provider values must be non-empty printable strings within their caller's bound. */
 function opaqueValue(value: unknown, max: number): value is string {
-  return typeof value === 'string' && value.length >= 1 && value.length <= max &&
-    [...value].every(character => {
-      const code = character.codePointAt(0)!
-      return code >= 0x20 && code !== 0x7f
-    })
-}
-
-function pageToken(value: unknown): value is string {
-  return opaqueValue(value, 512)
-}
-
-/**
- * Drive `nextPageToken` is an opaque server-to-server cursor already bounded by
- * MAX_GOOGLE_RESPONSE_BYTES and encoded via URLSearchParams, so do not impose
- * Gmail's 512-char request-grammar limit. Reject empty, non-string, or ASCII
- * control characters without copying the token into an array.
- */
-function drivePageToken(value: unknown): value is string {
-  if (typeof value !== 'string' || value.length === 0) return false
+  if (typeof value !== 'string' || value.length === 0 || value.length > max) return false
   for (let i = 0; i < value.length; i += 1) {
     const code = value.charCodeAt(i)
     if (code < 0x20 || code === 0x7f) return false
   }
   return true
+}
+
+function pageToken(value: unknown): value is string {
+  return opaqueValue(value, 512)
 }
 
 /** A real calendar day: Date.parse would otherwise normalize 2026-02-31 into March. */
@@ -859,7 +845,8 @@ export class GoogleApiExecutor implements GoogleToolExecutor {
         throw new GoogleApiError('response_invalid')
       }
       const next = value.nextPageToken
-      if (next !== undefined && (!drivePageToken(next) || (!oldest && seenTokens.has(next)))) {
+      // Drive cursors stay server-to-server within MAX_GOOGLE_RESPONSE_BYTES, unlike Gmail's 512-char request grammar.
+      if (next !== undefined && (!opaqueValue(next, MAX_GOOGLE_RESPONSE_BYTES) || (!oldest && seenTokens.has(next)))) {
         throw new GoogleApiError('response_invalid')
       }
       const rows = value.files.map(file => {
