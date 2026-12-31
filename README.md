@@ -74,6 +74,9 @@ The harness unwinds 0686, 0685 and 0683 in that order inside each affected trans
 For the native test runner on a source checkout, set
 `ATUM_NATIVE_PGTAP_MIGRATION_MAX=0686` and pass explicit suite filenames
 to `bash scripts/test-generic-pgtap-native.sh`.
+Before pushing a migration, run `python3 .github/verify-public-ci.py` with
+PyYAML installed. Its reviewed migration limit must match the latest
+migration included in the database checks.
 
 ### Personal Google connections
 
