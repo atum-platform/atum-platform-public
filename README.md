@@ -79,3 +79,16 @@ the present. This test needs no account, account data or network access.
 See [the build and verification guide](packages/matrix-bridge/README.md) for the
 owner device. The build uses the pinned public Desktop SDK. The bridge adds
 no service, delivery permission or tenant enrollment.
+
+### Incremental Drive reads
+
+A Drive search with only `modifiedAfter` can read up to five pages of 20
+files. An incomplete or unconfirmed search returns `truncated: true`. For
+a busy interval older than an hour, the last request can return an
+oldest-first prefix in `oldestFiles`. The main `files` list stays newest
+first. Readers can process the prefix with overlap while keeping the
+interval partial. Never advance past a tie or treat a missing coverage
+flag as proof of completion. The server keeps page tokens private.
+
+Run `pnpm --filter shell exec vitest run src/lib/__tests__/google-api-executor.test.ts src/lib/__tests__/google-mcp.test.ts`
+with synthetic responses. These tests need no Google account.

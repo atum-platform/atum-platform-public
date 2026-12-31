@@ -629,6 +629,42 @@ describe('read-only sourceId defaults and invalid_arguments boundaries', () => {
   expect(f.execute).not.toHaveBeenCalled();
  });
 
+ it('frames Drive names while preserving truncated:false and surfacing 403 denied through MCP', async () => {
+  const f = fixture();
+  f.execute.mockRestore();
+  vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({
+   incompleteSearch: false,
+   files: [{ id: 'file-1', name: 'Q4 Plan', mimeType: 'text/plain', modifiedTime: '2026-12-31T04:00:00.000Z' }],
+  }));
+  const ok = await f.handle(request('tools/call', { action: 'search_drive', modifiedAfter: '2026-12-31T03:00:00.000Z' }));
+  expect(ok.status).toBe(200);
+  const body = await domain(ok) as any;
+  expect(body.truncated).toBe(false);
+  expect(body).not.toHaveProperty('nextPageToken');
+  expect(body.files[0]).toMatchObject({ sourceId: 'google:drive', fileId: 'file-1' });
+  expect(body.files[0].name).toContain('quoted Google data');
+
+  vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({ error: 'forbidden' }, { status: 403 }));
+  const denied = await f.handle(request('tools/call', { action: 'search_drive', modifiedAfter: '2026-12-31T03:00:00.000Z' }));
+  expect(await domain(denied)).toEqual({ error: 'denied' });
+ });
+
+ it('quotes the separate oldest page without releasing its provider token', async () => {
+  const f = fixture();
+  f.execute.mockRestore();
+  let calls = 0;
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+   calls++;
+   return Response.json({ files: [{ id: String(calls), name: 'Plan', modifiedTime: '2025-01-01T04:00:00Z' }],
+    incompleteSearch: false, nextPageToken: 'private-page-' + calls });
+  });
+  const result = await domain(await f.handle(request('tools/call', { action: 'search_drive', modifiedAfter: '2025-01-01T03:00:00Z' }))) as any;
+  expect(calls).toBe(5);
+  expect(result.truncated).toBe(true);
+  expect(result.oldestFiles[0].name).toContain('quoted Google data');
+  expect(JSON.stringify(result)).not.toContain('private-page-');
+ });
+
  it.each(['ownerTurn', 'stopAfter'])('rejects %s before minting even for a defaulted read', async key => {
   const f = fixture();
   const body = await (await f.handle(request('tools/call', { action: 'read_thread', threadId: 't1', [key]: 'unexpected' }))).json();
