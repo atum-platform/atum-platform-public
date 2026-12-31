@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/creative/color-palette-builder
+kind: skill
+title:
+  vi: Bảng màu thương hiệu
+  en: Brand color palettes
+  ja: ブランドカラーパレット
+  zh: 品牌色彩方案
+  zh-TW: 品牌色彩配置
+summary:
+  vi: Tạo màu chủ đạo, thang sắc độ, vai trò sử dụng và quy tắc tương phản
+  en: Create an anchor color, tonal scales, usage roles, and contrast rules
+  ja: 基準色、色調スケール、用途、コントラスト規則を設計
+  zh: 创建主色、色阶、使用角色和对比规则
+  zh-TW: 建立主色、色階、使用角色與對比規則
+description:
+  vi: Đi từ một màu chủ đạo đến hệ thống màu có vai trò rõ ràng cho nền, chữ, hành động và trạng thái; kiểm tra khả năng đọc
+    thay vì chỉ chọn màu đẹp.
+  en: Turn one anchor color into a role-based system for surfaces, text, actions, and states, with readability checks instead
+    of relying on taste alone.
+  ja: 基準色から背景、文字、操作、状態の役割別システムを作り、好みだけでなく可読性も確認します。
+  zh: 从一个主色扩展为用于背景、文字、操作和状态的角色化系统，并检查可读性，而不是只凭审美。
+  zh-TW: 從一個主色擴展為用於背景、文字、操作與狀態的角色化系統，並檢查可讀性，而非只憑審美。
+try_prompt:
+  vi: 'Tạo bảng màu dễ đọc cho thương hiệu trà Việt, bắt đầu từ màu xanh lá #356B4A.'
+  en: 'Build an accessible palette for a Vietnamese tea brand starting from #356B4A.'
+  ja: '#356B4Aを基準に、ベトナム茶ブランド向けの読みやすい配色を作ってください。'
+  zh: 以#356B4A为主色，为越南茶品牌建立易读的配色。
+  zh-TW: 以#356B4A為主色，為越南茶品牌建立易讀的配色。
+needs: []
+glyph: 🎨
+accent: '#8b62a3'
+featured: false
+sort_order: 29
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/creative/color-palette-builder
+offer: null

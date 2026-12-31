@@ -1,0 +1,15 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/creative/concept-diagrams
+kind: skill
+title: { vi: "Sơ đồ giải thích", en: "Concept diagrams" }
+summary: { vi: "Vẽ sơ đồ minh hoạ phẳng, rõ ràng cho bất kỳ khái niệm nào, mở ngay trong Atum", en: "Draw clear, flat explanatory diagrams for any concept and open them right in Atum" }
+description: { vi: "Biến một ý tưởng khó hình dung thành sơ đồ sáng rõ, dễ theo dõi. Trợ lý sẽ sắp xếp câu chuyện và tạo tệp bạn có thể mở ngay trong Atum.", en: "Turn an idea into a clean visual explanation. Your assistant structures the story and creates a diagram you can open directly in Atum." }
+try_prompt: { vi: "Vẽ sơ đồ giải thích vòng tuần hoàn của nước cho học sinh lớp 5.", en: "Draw a diagram explaining the water cycle for a fifth-grade student." }
+needs: []
+glyph: "🔷"
+accent: "#527aa3"
+featured: true
+sort_order: 1
+requires: [skills.hub.1]
+install: { source: hermes_hub, id: official/creative/concept-diagrams }
+offer: null

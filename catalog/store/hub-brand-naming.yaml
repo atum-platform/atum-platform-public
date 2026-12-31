@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/creative/brand-naming
+kind: skill
+title:
+  vi: Đặt tên thương hiệu
+  en: Brand naming
+  ja: ブランドネーミング
+  zh: 品牌命名
+  zh-TW: 品牌命名
+summary:
+  vi: Tạo nhiều hướng tên, chấm theo tiêu chí và kiểm tra rủi ro ngôn ngữ, ghi nhớ
+  en: Generate naming directions, score them, and check linguistic and memorability risks
+  ja: 複数の命名方向を出し、評価し、言語・記憶上のリスクを確認
+  zh: 生成多种命名方向、评分并检查语言和记忆风险
+  zh-TW: 產生多種命名方向、評分並檢查語言與記憶風險
+description:
+  vi: Tạo ít nhất 20 tên theo nhiều kiểu, chấm từng tên theo chiến lược và độ dễ nhớ, rồi sàng lọc nghĩa xấu; không thay thế
+    bước tra cứu nhãn hiệu chuyên nghiệp.
+  en: Generate at least twenty names across several archetypes, score strategic fit and memorability, and screen linguistic
+    risks without pretending to provide trademark clearance.
+  ja: 複数の型から20案以上を出し、戦略適合性と記憶性を評価し、言語上のリスクを確認します。商標調査の代わりではありません。
+  zh: 按多种命名类型生成至少二十个名称，评估战略契合度和记忆度，并筛查语言风险；不冒充专业商标检索。
+  zh-TW: 依多種命名類型產生至少二十個名稱，評估策略契合度與記憶度，並篩查語言風險；不冒充專業商標檢索。
+try_prompt:
+  vi: Đặt tên cho thương hiệu đồ ăn vặt Việt ít đường, bán cho dân văn phòng.
+  en: Name a low-sugar Vietnamese snack brand for office workers.
+  ja: オフィスワーカー向けの低糖質ベトナムスナックブランドの名前を考えてください。
+  zh: 为面向上班族的低糖越南零食品牌命名。
+  zh-TW: 為面向上班族的低糖越南零食品牌命名。
+needs: []
+glyph: 🏷️
+accent: '#a66e48'
+featured: false
+sort_order: 35
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/creative/brand-naming
+offer: null

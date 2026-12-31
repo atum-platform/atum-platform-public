@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/learning/lesson-plan-builder
+kind: skill
+title:
+  vi: Giáo án trọn buổi
+  en: Complete lesson plans
+  ja: 授業計画
+  zh: 完整教案
+  zh-TW: 完整教案
+summary:
+  vi: Soạn mục tiêu, tiến trình theo phút, hoạt động, kiểm tra nhanh và phương án dạy lại
+  en: Create objectives, a timed lesson arc, activities, checks, and a reteach rule
+  ja: 目標、時間配分、活動、理解確認、再指導ルールを含む授業を設計
+  zh: 制定目标、分时流程、活动、检查和重新教学规则
+  zh-TW: 制定目標、分時流程、活動、檢查與重新教學規則
+description:
+  vi: Tạo một buổi học có mục tiêu đo được, phần mở bài, hướng dẫn, luyện tập và kết thúc, kèm dấu hiệu để quyết định tiếp
+    tục hay dạy lại.
+  en: Build one lesson with a measurable objective, hook, instruction, guided practice, closure, and a formative check that
+    decides whether to proceed or reteach.
+  ja: 測定可能な目標、導入、説明、練習、まとめ、そして進行か再指導かを決める形成的評価を備えた授業を作ります。
+  zh: 设计一节包含可衡量目标、导入、讲解、指导练习、收尾和形成性检查的课程，以决定继续还是重教。
+  zh-TW: 設計一節包含可衡量目標、導入、講解、引導練習、收尾與形成性檢查的課程，以決定繼續或重教。
+try_prompt:
+  vi: Soạn giáo án 45 phút về phân số cho học sinh lớp 5, có bài kiểm tra nhanh cuối giờ.
+  en: Create a 45-minute lesson on fractions for fifth graders, with an exit check.
+  ja: 小学5年生向けに、最後の理解確認を含む45分の分数授業を作ってください。
+  zh: 为五年级学生设计一节四十五分钟的分数课，并安排课末检查。
+  zh-TW: 為五年級學生設計一節四十五分鐘的分數課，並安排課末檢查。
+needs: []
+glyph: 🧑‍🏫
+accent: '#a07045'
+featured: false
+sort_order: 24
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/learning/lesson-plan-builder
+offer: null

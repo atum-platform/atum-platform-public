@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/creative/video-storyboard
+kind: skill
+title:
+  vi: Kịch bản phân cảnh video
+  en: Video storyboards
+  ja: 動画ストーリーボード
+  zh: 视频分镜
+  zh-TW: 影片分鏡
+summary:
+  vi: Chia video thành nhịp kể, cảnh quay, thời lượng và bằng chứng trước khi sản xuất
+  en: Break a video into story beats, shots, timing, and proof before production
+  ja: 制作前に動画を物語の節目、ショット、尺、根拠へ分解
+  zh: 制作前把视频拆成叙事节拍、镜头、时长和证据
+  zh-TW: 製作前把影片拆成敘事節拍、鏡頭、時長與證據
+description:
+  vi: Lập hook, vấn đề, phần hé lộ, bằng chứng và lời kêu gọi hành động; sau đó chuyển thành danh sách cảnh có mục tiêu, thời
+    lượng và tài sản cần chuẩn bị.
+  en: Plan the hook, problem, reveal, proof, and call to action, then turn them into a shot list with purpose, duration, and
+    required assets.
+  ja: フック、課題、提示、証拠、行動喚起を設計し、目的、尺、必要素材を含むショットリストにします。
+  zh: 规划开场、问题、揭示、证据和行动号召，再转换为包含目的、时长和所需素材的镜头清单。
+  zh-TW: 規劃開場、問題、揭示、證據與行動呼籲，再轉成包含目的、時長與所需素材的鏡頭清單。
+try_prompt:
+  vi: Lập storyboard 45 giây giới thiệu ứng dụng đặt lịch cho tiệm tóc.
+  en: Storyboard a 45-second launch video for a salon appointment app.
+  ja: 美容室予約アプリの45秒ローンチ動画を絵コンテにしてください。
+  zh: 为美发店预约应用制作四十五秒发布视频分镜。
+  zh-TW: 為美髮店預約應用程式製作四十五秒發布影片分鏡。
+needs: []
+glyph: 🎬
+accent: '#9d5f7b'
+featured: true
+sort_order: 31
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/creative/video-storyboard
+offer: null

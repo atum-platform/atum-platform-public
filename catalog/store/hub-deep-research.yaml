@@ -1,0 +1,41 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/research/deep-research
+kind: skill
+title:
+  vi: Nghiên cứu chuyên sâu
+  en: Deep research
+  ja: 詳細調査
+  zh: 深度研究
+  zh-TW: 深度研究
+summary:
+  vi: Chia câu hỏi lớn, tìm nhiều nguồn độc lập, đối chiếu rồi viết bản tổng hợp có dẫn nguồn
+  en: Break down a broad question, cross-check independent sources, and write a cited synthesis
+  ja: 広い問いを分解し、独立した情報源を照合して引用付きで統合
+  zh: 拆解宽泛问题，交叉核对独立来源，并写成带引用的综合报告
+  zh-TW: 拆解廣泛問題，交叉核對獨立來源，並寫成附引用的綜合報告
+description:
+  vi: Lập câu hỏi phụ, ưu tiên nguồn gốc, ghi lại điểm đồng thuận và mâu thuẫn, rồi nêu mức độ tin cậy cùng phần còn chưa
+    biết.
+  en: Decompose the question, prioritize primary sources, record agreement and conflict, and report confidence levels alongside
+    what remains unknown.
+  ja: 問いを分解し、一次情報を優先し、合意と対立を記録して、信頼度と未解明点を示します。
+  zh: 拆解问题，优先一手来源，记录共识与冲突，并说明置信度和仍未知的部分。
+  zh-TW: 拆解問題，優先第一手來源，記錄共識與衝突，並說明信賴程度與仍未知的部分。
+try_prompt:
+  vi: Nghiên cứu tác động của du lịch đêm đến doanh thu hộ kinh doanh ở các thành phố Đông Nam Á.
+  en: Research how nighttime tourism affects small-business revenue in Southeast Asian cities.
+  ja: 夜間観光が東南アジアの都市の小規模事業者の売上に与える影響を調べてください。
+  zh: 研究夜间旅游如何影响东南亚城市小企业的收入。
+  zh-TW: 研究夜間旅遊如何影響東南亞城市小型企業的營收。
+needs:
+- internet
+glyph: 🔎
+accent: '#4c70a0'
+featured: true
+sort_order: 27
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/research/deep-research
+offer: null

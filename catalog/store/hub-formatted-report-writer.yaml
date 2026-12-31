@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/documents/formatted-report-writer
+kind: skill
+title:
+  vi: Báo cáo chuyên nghiệp
+  en: Professional reports
+  ja: プロフェッショナルレポート
+  zh: 专业报告
+  zh-TW: 專業報告
+summary:
+  vi: Biến phân tích dài thành báo cáo rõ ý, dễ quét và sẵn sàng gửi
+  en: Turn long analysis into a clear, skimmable, delivery-ready report
+  ja: 長い分析を明快で読みやすい提出用レポートに整理
+  zh: 把长篇分析整理成清晰、易读、可交付的报告
+  zh-TW: 把長篇分析整理成清楚、易讀、可交付的報告
+description:
+  vi: Sắp xếp nội dung thành tóm tắt điều hành, hệ thống tiêu đề và phần kết luận có bằng chứng để người bận rộn nắm được
+    điểm chính nhanh chóng.
+  en: Structure analysis with an executive summary, a clear heading hierarchy, and evidence-backed conclusions so busy readers
+    can find the point quickly.
+  ja: エグゼクティブサマリー、明確な見出し階層、根拠ある結論で分析を整理し、忙しい読者が要点をすぐつかめるようにします。
+  zh: 用执行摘要、清晰的标题层级和有依据的结论组织分析，让忙碌的读者迅速抓住重点。
+  zh-TW: 用執行摘要、清楚的標題層級與有依據的結論組織分析，讓忙碌的讀者迅速掌握重點。
+try_prompt:
+  vi: Biến phần phân tích thị trường này thành báo cáo 5 trang cho ban điều hành.
+  en: Turn this market analysis into a five-page report for the leadership team.
+  ja: この市場分析を経営陣向けの5ページのレポートにまとめてください。
+  zh: 把这份市场分析整理成一份给管理层看的五页报告。
+  zh-TW: 把這份市場分析整理成一份供管理層閱讀的五頁報告。
+needs: []
+glyph: 📝
+accent: '#6a71a7'
+featured: false
+sort_order: 9
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/documents/formatted-report-writer
+offer: null

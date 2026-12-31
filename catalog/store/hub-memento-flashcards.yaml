@@ -1,0 +1,15 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/productivity/memento-flashcards
+kind: skill
+title: { vi: "Thẻ ghi nhớ", en: "Flashcards" }
+summary: { vi: "Tạo thẻ ghi nhớ từ tài liệu và kiểm tra bạn theo lịch lặp lại ngắt quãng", en: "Make flashcards from documents and quiz you with spaced repetition" }
+description: { vi: "Biến nội dung đang học thành những thẻ hỏi đáp ngắn gọn. Trợ lý lưu bộ thẻ và kiểm tra lại vào những thời điểm phù hợp để bạn nhớ lâu hơn.", en: "Turn material you are learning into focused question-and-answer cards. Your assistant keeps the deck and quizzes you again at useful intervals." }
+try_prompt: { vi: "Tạo 10 thẻ ghi nhớ về các thì trong tiếng Anh rồi kiểm tra mình.", en: "Make 10 flashcards about English verb tenses, then quiz me." }
+needs: [runs-scripts]
+glyph: "🗂️"
+accent: "#735ca0"
+featured: false
+sort_order: 7
+requires: [skills.hub.1]
+install: { source: hermes_hub, id: official/productivity/memento-flashcards }
+offer: null

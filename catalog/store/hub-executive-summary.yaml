@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/writing/executive-summary
+kind: skill
+title:
+  vi: Tóm tắt điều hành
+  en: Executive summaries
+  ja: エグゼクティブサマリー
+  zh: 执行摘要
+  zh-TW: 執行摘要
+summary:
+  vi: Nén báo cáo dài thành một trang có kết luận, bằng chứng, rủi ro và đề xuất
+  en: Compress long reports into one page with findings, evidence, risks, and a recommendation
+  ja: 長い報告書を結論、根拠、リスク、提案を含む1ページに圧縮
+  zh: 把长报告压缩成含结论、证据、风险和建议的一页摘要
+  zh-TW: 把長報告濃縮成含結論、證據、風險與建議的一頁摘要
+description:
+  vi: Đưa kết luận lên đầu, chọn 3–5 phát hiện có bằng chứng, nêu rủi ro và kết thúc bằng quyết định hoặc nguồn lực cụ thể
+    cần được phê duyệt.
+  en: Lead with the bottom line, select three to five evidence-backed findings, name risks, and end with the exact decision
+    or resource being requested.
+  ja: 結論を先に示し、根拠ある3〜5件の発見、リスク、必要な意思決定や資源を1ページにまとめます。
+  zh: 先给出结论，挑选三到五条有证据的发现，说明风险，并明确请求的决策或资源。
+  zh-TW: 先給出結論，挑選三到五項有證據的發現，說明風險，並明確提出所需決策或資源。
+try_prompt:
+  vi: Tóm tắt báo cáo này thành một trang để giám đốc quyết định có mở chi nhánh hay không.
+  en: Summarize this report on one page so the director can decide whether to open a branch.
+  ja: 支店を開くか判断できるよう、この報告書を1ページに要約してください。
+  zh: 把这份报告总结成一页，供负责人决定是否开设分店。
+  zh-TW: 把這份報告摘要成一頁，供負責人決定是否開設分店。
+needs: []
+glyph: 📌
+accent: '#8a6b50'
+featured: false
+sort_order: 14
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/writing/executive-summary
+offer: null

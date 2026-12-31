@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/productivity/gtd-system
+kind: skill
+title:
+  vi: Hệ thống GTD
+  en: GTD task system
+  ja: GTDタスク管理
+  zh: GTD任务系统
+  zh-TW: GTD任務系統
+summary:
+  vi: Thu thập, làm rõ, sắp xếp, rà soát và chọn việc tiếp theo trong một hệ thống đáng tin
+  en: Capture, clarify, organize, review, and choose next actions in one trusted system
+  ja: 収集、明確化、整理、見直し、次の行動を一つの信頼できる仕組みに統合
+  zh: 在一个可信系统中收集、澄清、整理、回顾并选择下一步行动
+  zh-TW: 在一個可信系統中收集、釐清、整理、檢視並選擇下一步行動
+description:
+  vi: Dọn toàn bộ việc đang vướng trong đầu vào hộp thu thập, biến từng mục thành việc kế tiếp hoặc dự án, rồi duy trì bằng
+    buổi rà soát hằng tuần.
+  en: Move every open loop into an inbox, clarify each item into a next action or project, organize by context, and maintain
+    trust through a weekly review.
+  ja: 頭の中の未完了事項を受信箱に集め、次の行動かプロジェクトに明確化し、文脈別に整理して週次レビューで維持します。
+  zh: 把所有未完成事项放进入口，澄清为下一步行动或项目，按情境整理，并通过每周回顾保持可信。
+  zh-TW: 把所有未完成事項放進收件匣，釐清為下一步行動或專案，依情境整理，並透過每週檢視保持可信。
+try_prompt:
+  vi: Giúp mình làm một buổi brain dump rồi sắp toàn bộ việc thành hệ thống GTD đơn giản.
+  en: Guide me through a brain dump and organize everything into a simple GTD system.
+  ja: 頭の中のことを全部書き出し、シンプルなGTDシステムに整理してください。
+  zh: 带我做一次思维清空，并把所有事情整理成简单的GTD系统。
+  zh-TW: 帶我做一次腦內清空，並把所有事情整理成簡單的GTD系統。
+needs: []
+glyph: 📥
+accent: '#5e72a0'
+featured: false
+sort_order: 33
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/productivity/gtd-system
+offer: null

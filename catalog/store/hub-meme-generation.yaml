@@ -1,0 +1,15 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/creative/meme-generation
+kind: skill
+title: { vi: "Tạo meme", en: "Meme maker" }
+summary: { vi: "Làm ảnh meme từ hơn 100 mẫu quen thuộc, có chữ sẵn", en: "Make captioned memes from more than 100 familiar templates" }
+description: { vi: "Kể cho trợ lý một tình huống vui, trợ lý sẽ chọn mẫu meme quen thuộc phù hợp. Câu chữ được đặt sẵn lên ảnh để bạn xem và chia sẻ ngay.", en: "Give your assistant a joke or situation and it will choose a familiar meme format. It adds the captions and returns a ready-to-share image." }
+try_prompt: { vi: "Làm một meme về việc sáng thứ Hai đi làm.", en: "Make a meme about going to work on Monday morning." }
+needs: [internet]
+glyph: "😂"
+accent: "#a35f78"
+featured: true
+sort_order: 2
+requires: [skills.hub.1]
+install: { source: hermes_hub, id: official/creative/meme-generation }
+offer: null

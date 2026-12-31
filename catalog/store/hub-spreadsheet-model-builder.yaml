@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/documents/spreadsheet-model-builder
+kind: skill
+title:
+  vi: Mô hình bảng tính
+  en: Spreadsheet model builder
+  ja: 表計算モデル設計
+  zh: 电子表格模型
+  zh-TW: 試算表模型
+summary:
+  vi: Thiết kế bảng tính có đầu vào, công thức, kết quả và kiểm tra rõ ràng
+  en: Design spreadsheets with clear inputs, formulas, outputs, and checks
+  ja: 入力、計算、出力、検証が明確な表計算モデルを設計
+  zh: 设计输入、公式、输出和校验都清晰的电子表格
+  zh-TW: 設計輸入、公式、輸出與檢查都清楚的試算表
+description:
+  vi: 'Tổ chức mô hình để người khác có thể kiểm tra: tách đầu vào, phần tính và đầu ra, giữ công thức nhất quán và thêm các
+    phép kiểm tra lỗi.'
+  en: 'Organize a model so another person can audit it: separate inputs, calculations, and outputs, keep formulas consistent,
+    and add explicit error checks.'
+  ja: 他の人が監査できるよう、入力・計算・出力を分け、数式を一貫させ、明示的なエラーチェックを加えます。
+  zh: 把模型组织成可审计的结构：分离输入、计算和输出，保持公式一致，并加入明确的错误检查。
+  zh-TW: 把模型整理成可稽核的結構：分離輸入、計算與輸出，保持公式一致，並加入明確的錯誤檢查。
+try_prompt:
+  vi: Giúp mình thiết kế bảng tính dự báo doanh thu 12 tháng mà kế toán có thể kiểm tra.
+  en: Design a 12-month revenue forecast spreadsheet that an accountant can audit.
+  ja: 会計担当者が監査できる12か月の売上予測スプレッドシートを設計してください。
+  zh: 设计一个会计可以审计的十二个月收入预测表。
+  zh-TW: 設計一個會計可以稽核的十二個月營收預測表。
+needs: []
+glyph: 📊
+accent: '#3f8a70'
+featured: true
+sort_order: 10
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/documents/spreadsheet-model-builder
+offer: null

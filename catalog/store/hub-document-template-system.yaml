@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/documents/document-template-system
+kind: skill
+title:
+  vi: Mẫu tài liệu dùng chung
+  en: Team document templates
+  ja: チーム文書テンプレート
+  zh: 团队文档模板
+  zh-TW: 團隊文件範本
+summary:
+  vi: Tạo bộ mẫu nhất quán cho báo cáo, đề xuất và tài liệu lặp lại
+  en: Build consistent templates for reports, proposals, and recurring documents
+  ja: レポート、提案書、定型文書の一貫したテンプレートを整備
+  zh: 为报告、提案和常用文档建立统一模板
+  zh-TW: 為報告、提案與常用文件建立一致範本
+description:
+  vi: Xác định những tài liệu nên chuẩn hoá, thiết kế cấu trúc dễ điền và lập quy tắc đặt tên, kiểu chữ cùng lịch rà soát
+    để cả nhóm dùng lâu dài.
+  en: Choose which recurring documents deserve a template, define an easy-to-fill structure, and set naming, style, and maintenance
+    rules the whole team can follow.
+  ja: 定型化すべき文書を選び、入力しやすい構成と命名・書式・更新ルールを整えて、チームで長く使えるようにします。
+  zh: 筛选值得模板化的常用文档，设计易填写的结构，并建立命名、样式和维护规则，方便团队长期使用。
+  zh-TW: 挑選值得範本化的常用文件，設計易填寫的結構，並建立命名、樣式與維護規則，方便團隊長期使用。
+try_prompt:
+  vi: Tạo bộ mẫu báo cáo tuần và đề xuất dự án cho nhóm 8 người của mình.
+  en: Create reusable weekly-report and project-proposal templates for my eight-person team.
+  ja: 8人チーム向けに週次報告書とプロジェクト提案書の再利用可能なテンプレートを作ってください。
+  zh: 为我的八人团队创建可复用的周报和项目提案模板。
+  zh-TW: 為我的八人團隊建立可重複使用的週報與專案提案範本。
+needs: []
+glyph: 📄
+accent: '#5479a8'
+featured: true
+sort_order: 8
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/documents/document-template-system
+offer: null

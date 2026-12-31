@@ -1,0 +1,40 @@
+schema: atum-store-catalog-item/v1
+item_id: skill/official/learning/study-system
+kind: skill
+title:
+  vi: Hệ thống học tập
+  en: Study system
+  ja: 学習システム
+  zh: 学习系统
+  zh-TW: 學習系統
+summary:
+  vi: Biến giáo trình thành lịch học có nhớ lại chủ động, lặp lại ngắt quãng và kiểm tra
+  en: Turn a syllabus into active recall, spaced repetition, and practice testing
+  ja: シラバスを想起練習、間隔反復、模擬テストの計画に変換
+  zh: 把教学大纲转成主动回忆、间隔复习和练习测试计划
+  zh-TW: 把課綱轉成主動回憶、間隔複習與練習測驗計畫
+description:
+  vi: Chia nội dung thành đơn vị có thể kiểm tra, sắp lịch ôn theo khoảng cách tăng dần và giữ sổ lỗi để tập trung vào chỗ
+    chưa vững.
+  en: Break material into testable units, schedule expanding review intervals, interleave practice, and keep an error log
+    that directs the next session.
+  ja: 内容をテスト可能な単位に分け、間隔を広げて復習し、交互練習とエラーログで次の学習を決めます。
+  zh: 把内容拆成可测试单元，安排逐步拉长的复习间隔，交错练习，并用错题记录指导下一次学习。
+  zh-TW: 把內容拆成可測驗單元，安排逐步拉長的複習間隔，交錯練習，並用錯題紀錄指引下一次學習。
+try_prompt:
+  vi: Lập hệ thống ôn thi 8 tuần từ đề cương môn kinh tế này, có lịch kiểm tra thử.
+  en: Build an eight-week study system from this economics syllabus, including practice tests.
+  ja: この経済学のシラバスから、模擬試験を含む8週間の学習計画を作ってください。
+  zh: 根据这份经济学教学大纲制定八周学习系统，并安排练习测试。
+  zh-TW: 依這份經濟學課綱制定八週學習系統，並安排練習測驗。
+needs: []
+glyph: 🎓
+accent: '#586fa3'
+featured: true
+sort_order: 23
+requires:
+- skills.hub.1
+install:
+  source: hermes_hub
+  id: official/learning/study-system
+offer: null
