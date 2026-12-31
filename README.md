@@ -47,7 +47,9 @@ supply the signed host and current-connection checks, check other login types
 and retain the executor ID before it starts. Revalidate them after waits. A
 device name cannot establish ownership. Keep the first successful initializer
 in memory for the [bridge](packages/matrix-bridge/README.md#integration-contract).
-Reuse the same session ID on renewal. A document being sent can leave the
+Before renewal, verify the signed-in owner and a fresh signed report from the
+Mac holding the current lease. Rotate the credential for the same session and
+device without requesting a second initializer. A document being sent can leave the
 registered sender's own short session on the agent account. Renewal ignores
 that session and stops on any other device. Stop intake locally before withdrawing.
 
