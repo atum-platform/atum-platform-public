@@ -1,3 +1,4 @@
+import { startServiceWithHealth, serviceEvents } from './service-fixture.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
@@ -48,34 +49,6 @@ async function freePort() {
   const { port } = socket.address();
   await new Promise(resolve => socket.close(resolve));
   return port;
-}
-
-async function startServiceWithHealth(config, options) {
-  // Reserve the fake child's port until the kernel has bound a distinct health listener.
-  const child = createServer();
-  await new Promise((resolve, reject) => child.once('error', reject).listen(0, '127.0.0.1', resolve));
-  const { port } = child.address();
-  const { promise, resolve, reject } = Promise.withResolvers();
-  let failure;
-  const stopped = error => {
-    failure = error;
-    reject(error);
-  };
-  try {
-    const servicePromise = runDriveBrainService(
-      { healthPort: 0, ...config, port },
-      { ...options, onHealthListening: resolve },
-    );
-    servicePromise.then(() => stopped(Error('service_exited_unexpectedly')), stopped);
-    const { address, port: healthPort } = await promise;
-    return {
-      port, servicePromise,
-      healthUrl: path => `http://${address}:${healthPort}${path}`,
-      assertRunning() { if (failure) throw failure; },
-    };
-  } finally {
-    child.close();
-  }
 }
 
 async function createFakeGbrain(dir, stateFile, {
@@ -1101,7 +1074,7 @@ test('Postgres DB wiped/rebuilt at the exact same host:port/dbname with unchange
     const dsn = 'postgresql://gb_user:pw-same@127.0.0.1:5432/gbrain_same_addr?sslmode=disable';
     const storeKey = createHash('sha256').update(dsn).digest('hex').slice(0, 12);
     const fakeSourcesFile = join(serviceRoot, 'gbrain/.gbrain', `sources-${storeKey}.json`);
-    const readEvents = async () => (await readFile(stateFile, 'utf8')).trim().split('\n').map(line => JSON.parse(line));
+    const readEvents = () => serviceEvents(stateFile);
 
     const waitForHealthz = async ({ healthUrl, assertRunning }, expectedStatus) => {
       for (let i = 0; i < 80; i += 1) {
@@ -1241,7 +1214,7 @@ test('Postgres DB wiped/rebuilt at the exact same host:port/dbname with unchange
       else await svc3.servicePromise;
     }
 
-    const finalEvents = await readEvents();
+    const finalEvents = await serviceEvents(stateFile, { finished: true });
     assert.equal(finalEvents.filter(e => e.action === 'sources_add' && e.source === 'drive-brain').length, 3, 'silent swap must re-register drive-brain');
     assert.equal(finalEvents.filter(e => e.action === 'import').length, 4, 'silent swap without health outage must force re-import');
   } finally {

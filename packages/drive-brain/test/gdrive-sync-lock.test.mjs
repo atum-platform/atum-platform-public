@@ -1,3 +1,4 @@
+import { startServiceWithHealth, serviceEvents } from './service-fixture.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { spawn } from 'node:child_process';
@@ -16,11 +17,10 @@ import {
   RESERVED_NATIVE_SOURCE_IDS,
   SOURCE_PROVENANCE_FILE,
   acquireFileLock,
-  findFreeLoopbackPort,
   probeFileLock,
   readDriveBrainPin,
 } from '../src/index.mjs';
-import { runDriveBrainService, runGdriveCliCommand, safeErrorCode } from '../src/cli.mjs';
+import { runGdriveCliCommand, safeErrorCode } from '../src/cli.mjs';
 import { platformKey } from '../../local-brain/src/pin.mjs';
 import {
   expectedOwnerServiceUser,
@@ -298,19 +298,15 @@ test('PG17 concurrent gdrive-sync & gdrive-purge succeed while resident daemon h
 
   const { binaryPath, pinPath, logPath } = await createFakeGbrain(work);
   const driveServer = await makeDriveMock();
-  const port = await findFreeLoopbackPort();
-  const healthPort = await findFreeLoopbackPort();
   const abort = new AbortController();
 
-  const sharedConfig = {
+  const settings = {
     root: serviceRoot,
     brain: nativeBrainDir,
     driveRoot,
     driveBase: 'https://drive.atum.test/dav/spaces/owner',
     binary: binaryPath,
     databaseUrl: dbUrl,
-    port,
-    healthPort,
     pollIntervalMs: 100,
     publicUrl: 'https://owner.atum.test',
     bootstrapTokenFile: bootstrapFile,
@@ -340,7 +336,7 @@ test('PG17 concurrent gdrive-sync & gdrive-purge succeed while resident daemon h
   };
 
   const serviceLogs = [];
-  const svcPromise = runDriveBrainService(sharedConfig, {
+  const { config: sharedConfig, healthPort, servicePromise: svcPromise } = await startServiceWithHealth(settings, {
     signal: abort.signal,
     pinPath,
     logError: line => serviceLogs.push(line),
@@ -368,7 +364,7 @@ test('PG17 concurrent gdrive-sync & gdrive-purge succeed while resident daemon h
     assert.equal((await probeFileLock(join(serviceRoot, GDRIVE_LOCK_FILE))).held, false, 'gdrive.lock must be released after sync');
 
     // Verify zero redundant gbrain init calls from gdrive-sync and zero provenance/status corruption.
-    const events = (await readFile(logPath, 'utf8')).trim().split('\n').map(l => JSON.parse(l));
+    const events = await serviceEvents(logPath);
     assert.equal(events.filter(e => e.action === 'init').length, 1, 'gdrive-sync must skip re-running gbrain init when PG17 is already provisioned');
     const gbrainCfg = JSON.parse(await readFile(join(serviceRoot, 'gbrain/.gbrain/config.json'), 'utf8'));
     assert.equal(gbrainCfg.embedding_disabled, true);
@@ -691,16 +687,12 @@ test('Sol R1 P1 #3 + P2 #1: Google-only primary daemon never polls or writes sou
       { id: 'doc-2', name: 'b.md', mimeType: 'text/markdown', size: '12', modifiedTime: '2026-12-13T00:00:00Z', parents: [] },
     ],
   });
-  const port = await findFreeLoopbackPort();
-  const healthPort = await findFreeLoopbackPort();
   const abort = new AbortController();
 
-  const googleOnlyConfig = {
+  const settings = {
     root: serviceRoot,
     binary: binaryPath,
     databaseUrl: dbUrl,
-    port,
-    healthPort,
     pollIntervalMs: 100,
     publicUrl: 'https://owner.atum.test',
     bootstrapTokenFile: bootstrapFile,
@@ -722,7 +714,7 @@ test('Sol R1 P1 #3 + P2 #1: Google-only primary daemon never polls or writes sou
   };
 
   const serviceLogs = [];
-  const svcPromise = runDriveBrainService(googleOnlyConfig, {
+  const { config: googleOnlyConfig, healthPort, servicePromise: svcPromise } = await startServiceWithHealth(settings, {
     signal: abort.signal,
     pinPath,
     logError: line => serviceLogs.push(line),

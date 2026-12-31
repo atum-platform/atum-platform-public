@@ -78,6 +78,9 @@ import, separately from Drive replication health.
 For a disposable listener, set `healthPort` to zero. The optional
 `onHealthListening` callback receives the bound loopback address and port.
 Tests can then query the live socket without guessing which port is free.
+The test child ends each event with a newline. While the child is writing,
+polls ignore an unfinished line and reject malformed complete records.
+The stalled-source test also rejects a truncated final line after shutdown.
 Keep checking `/healthz` for readiness after the listener starts.
 
 Owner policy **1C** deliberately retains deleted notes. Removing a projection

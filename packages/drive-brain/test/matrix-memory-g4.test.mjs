@@ -1,3 +1,4 @@
+import { startServiceWithHealth } from './service-fixture.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
@@ -19,11 +20,10 @@ import {
   PIN_PATH,
   PostgresMemoryControl,
   assertMatrixStageIsolation,
-  findFreeLoopbackPort,
   readDriveBrainPin,
   syncDirectoryStrict,
 } from '../src/index.mjs';
-import { parseCliArgs, runDriveBrainService, runMatrixCliCommand } from '../src/cli.mjs';
+import { parseCliArgs, runMatrixCliCommand } from '../src/cli.mjs';
 import { platformKey } from '../../local-brain/src/pin.mjs';
 
 const OWNER_A = '51000000-0000-4000-8000-000000000001';
@@ -2194,21 +2194,17 @@ test('Wave 1A: CLI matrix-ingest and matrix-purge run concurrently via flock (ma
   await writeFile(tokenFile, TEST_BOOTSTRAP_TOKEN, { mode: 0o600 });
 
   const { binaryPath, pinPath } = await createFakeGbrainWithVersions(work);
-  const servicePort = await findFreeLoopbackPort();
-  const healthPort = await findFreeLoopbackPort();
 
   assert.equal(parseCliArgs(['matrix-ingest', '--batch-file', '/tmp/b.json', '/etc/cfg.json']).command, 'matrix-ingest');
   assert.equal(parseCliArgs(['matrix-purge', '/etc/cfg.json']).command, 'matrix-purge');
 
-  const config = {
+  const settings = {
     root: serviceRoot,
     brain: nativeBrainDir,
     driveRoot,
     driveBase: 'https://drive.atum.test/files',
     binary: binaryPath,
     databaseUrl: dbUrl,
-    port: servicePort,
-    healthPort,
     publicUrl: 'https://brain.atum.test',
     bootstrapTokenFile: tokenFile,
     pollIntervalMs: 60_000,
@@ -2221,7 +2217,7 @@ test('Wave 1A: CLI matrix-ingest and matrix-purge run concurrently via flock (ma
   };
 
   const svcAbort = new AbortController();
-  const svcPromise = runDriveBrainService(config, {
+  const { port: servicePort, config, healthPort, servicePromise: svcPromise } = await startServiceWithHealth(settings, {
     signal: svcAbort.signal,
     pinPath,
     logError: () => {},
