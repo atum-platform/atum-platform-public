@@ -1,12 +1,15 @@
 #!/usr/bin/env node
-// ES256 (P-256) JWKS generation, zero-downtime rotation, retirement, and verification helper
-// for Atum ID (Master Plan §4 Phase 0 G3 & §3.3 N-K1/N-K2).
+// ES256 (P-256) JWKS generation, zero-downtime rotation, retirement, verification,
+// and frozen atum.id/1 client_metadata_digest helper for Atum ID
+// (Master Plan §4 Phase 0 G3, §3.3 N-K1/N-K2, and RES-10).
 //
 // Usage:
-//   node deploy/atum-id/generate-keys.mjs init   --dir /abs/path/to/keys
-//   node deploy/atum-id/generate-keys.mjs rotate --dir /abs/path/to/keys
-//   node deploy/atum-id/generate-keys.mjs retire --dir /abs/path/to/keys --kid <kid>
-//   node deploy/atum-id/generate-keys.mjs verify --dir /abs/path/to/keys
+//   node deploy/atum-id/generate-keys.mjs init            --dir /abs/path/to/keys
+//   node deploy/atum-id/generate-keys.mjs rotate          --dir /abs/path/to/keys
+//   node deploy/atum-id/generate-keys.mjs retire          --dir /abs/path/to/keys --kid <kid>
+//   node deploy/atum-id/generate-keys.mjs verify          --dir /abs/path/to/keys
+//   node deploy/atum-id/generate-keys.mjs metadata-digest --file <client-json>
+//   node deploy/atum-id/generate-keys.mjs metadata-digest --stdin
 //
 // Security invariants:
 // - Enforces 0700 directory mode and 0600 file mode on jwks.private.json and jwks.public.json.
@@ -14,7 +17,7 @@
 // - Never prints private key material (`d` or private JWK JSON) to stdout or stderr.
 // - Writes atomically via temporary file + fsync + chmod 0600 + rename.
 
-import { generateKeyPairSync, randomBytes } from 'node:crypto'
+import { createHash, generateKeyPairSync, randomBytes } from 'node:crypto'
 import {
   chmodSync,
   closeSync,
@@ -28,11 +31,38 @@ import {
   unlinkSync,
   writeSync,
 } from 'node:fs'
-import { isAbsolute, join } from 'node:path'
+import { isAbsolute, join, resolve } from 'node:path'
 
 const PRIVATE_NAME = 'jwks.private.json'
 const PUBLIC_NAME = 'jwks.public.json'
 const KID_RE = /^[A-Za-z0-9_-]{8,64}$/
+const CONTRACT_KID_RE = /^[A-Za-z0-9._-]{1,64}$/
+const CLIENT_ID_RE = /^[a-z][a-z0-9-]{2,62}$/
+const B64U43_RE = /^[A-Za-z0-9_-]{43}$/
+const REDIRECT_URI_RE = /^https:\/\/[a-z0-9.-]{1,253}(?:\/[A-Za-z0-9._~/-]{0,200})?$/
+const PUBLIC_JWK_KEYS = new Set(['alg', 'crv', 'kid', 'kty', 'use', 'x', 'y'])
+const METADATA_KEYS = new Set([
+  'application_type',
+  'client_id',
+  'grant_types',
+  'id_token_signed_response_alg',
+  'jwks',
+  'redirect_uris',
+  'response_types',
+  'scope',
+  'subject_type',
+  'token_endpoint_auth_method',
+  'token_endpoint_auth_signing_alg',
+])
+const REGISTRATION_KEYS = new Set([
+  'app_id',
+  'client_id',
+  'jwks',
+  'metadata_sha256',
+  'redirect_uri',
+  'status',
+  'version',
+])
 
 function fail(message) {
   process.stderr.write(`ATUM_ID_KEYS_ERROR ${message}\n`)
@@ -41,8 +71,27 @@ function fail(message) {
 
 function parseArgs(argv) {
   const [command, ...rest] = argv
-  if (!['init', 'rotate', 'retire', 'verify'].includes(command)) {
-    fail('usage: generate-keys.mjs <init|rotate|retire|verify> --dir <abs-dir> [--kid <kid>]')
+  if (!['init', 'rotate', 'retire', 'verify', 'metadata-digest'].includes(command)) {
+    fail(
+      'usage: generate-keys.mjs <init|rotate|retire|verify> --dir <abs-dir> [--kid <kid>] | metadata-digest <--file <path>|--stdin>',
+    )
+  }
+  if (command === 'metadata-digest') {
+    let file = null
+    let stdin = false
+    for (let i = 0; i < rest.length; i++) {
+      if (rest[i] === '--file' && i + 1 < rest.length) {
+        file = rest[++i]
+      } else if (rest[i] === '--stdin') {
+        stdin = true
+      } else {
+        fail(`unknown or incomplete argument: ${rest[i]}`)
+      }
+    }
+    if ((file && stdin) || (!file && !stdin)) {
+      fail('metadata-digest requires exactly one of --file <path> or --stdin')
+    }
+    return { command, file, stdin }
   }
   let dir = null
   let kid = null
@@ -62,6 +111,173 @@ function parseArgs(argv) {
     fail('retire requires a valid --kid')
   }
   return { command, dir, kid }
+}
+
+function isPlainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+function canonicalJson(value) {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`
+  if (isPlainObject(value)) {
+    return `{${Object.keys(value)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`)
+      .join(',')}}`
+  }
+  return JSON.stringify(value)
+}
+
+function validateRedirectUri(uri) {
+  if (typeof uri !== 'string' || !REDIRECT_URI_RE.test(uri)) {
+    fail('redirect_uri must match frozen atum.id/1 HTTPS URL rules')
+  }
+  let parsed
+  try {
+    parsed = new URL(uri)
+  } catch {
+    fail('redirect_uri is not a valid URL')
+  }
+  if (
+    parsed.protocol !== 'https:' ||
+    parsed.href !== uri ||
+    parsed.port !== '' ||
+    parsed.username !== '' ||
+    parsed.password !== '' ||
+    /[?#%*\\]/.test(uri) ||
+    /(?:^|\/)\.\.?(?:\/|$)/.test(parsed.pathname) ||
+    /^(?:localhost|127\.|\[)/.test(parsed.hostname)
+  ) {
+    fail('redirect_uri violates frozen atum.id/1 redirect URI rules')
+  }
+}
+
+function normalizeAndValidateClientMetadata(raw) {
+  if (!isPlainObject(raw)) {
+    fail('client metadata JSON must be an object')
+  }
+  let metadata
+  if ('redirect_uri' in raw && !('redirect_uris' in raw)) {
+    for (const key of Object.keys(raw)) {
+      if (!REGISTRATION_KEYS.has(key)) {
+        fail(`unknown registration field: ${key}`)
+      }
+    }
+    metadata = {
+      client_id: raw.client_id,
+      application_type: 'web',
+      redirect_uris: [raw.redirect_uri],
+      response_types: ['code'],
+      grant_types: ['authorization_code'],
+      scope: 'openid',
+      subject_type: 'pairwise',
+      token_endpoint_auth_method: 'private_key_jwt',
+      token_endpoint_auth_signing_alg: 'ES256',
+      id_token_signed_response_alg: 'ES256',
+      jwks: raw.jwks,
+    }
+  } else {
+    for (const key of Object.keys(raw)) {
+      if (!METADATA_KEYS.has(key)) {
+        fail(`unknown client metadata field: ${key}`)
+      }
+    }
+    for (const key of METADATA_KEYS) {
+      if (!(key in raw)) {
+        fail(`missing required client metadata field: ${key}`)
+      }
+    }
+    metadata = raw
+  }
+
+  if (typeof metadata.client_id !== 'string' || !CLIENT_ID_RE.test(metadata.client_id)) {
+    fail('invalid client_id')
+  }
+  if (metadata.application_type !== 'web') fail('application_type must be "web"')
+  if (!Array.isArray(metadata.redirect_uris) || metadata.redirect_uris.length !== 1) {
+    fail('redirect_uris must contain exactly one URI')
+  }
+  validateRedirectUri(metadata.redirect_uris[0])
+  if (
+    !Array.isArray(metadata.response_types) ||
+    metadata.response_types.length !== 1 ||
+    metadata.response_types[0] !== 'code'
+  ) {
+    fail('response_types must be ["code"]')
+  }
+  if (
+    !Array.isArray(metadata.grant_types) ||
+    metadata.grant_types.length !== 1 ||
+    metadata.grant_types[0] !== 'authorization_code'
+  ) {
+    fail('grant_types must be ["authorization_code"]')
+  }
+  if (metadata.scope !== 'openid') fail('scope must be "openid"')
+  if (metadata.subject_type !== 'pairwise') fail('subject_type must be "pairwise"')
+  if (metadata.token_endpoint_auth_method !== 'private_key_jwt') {
+    fail('token_endpoint_auth_method must be "private_key_jwt"')
+  }
+  if (metadata.token_endpoint_auth_signing_alg !== 'ES256') {
+    fail('token_endpoint_auth_signing_alg must be "ES256"')
+  }
+  if (metadata.id_token_signed_response_alg !== 'ES256') {
+    fail('id_token_signed_response_alg must be "ES256"')
+  }
+  if (
+    !isPlainObject(metadata.jwks) ||
+    Object.keys(metadata.jwks).length !== 1 ||
+    !Array.isArray(metadata.jwks.keys) ||
+    metadata.jwks.keys.length < 1 ||
+    metadata.jwks.keys.length > 2
+  ) {
+    fail('jwks must be { keys: [...] } with 1 to 2 public ES256 keys')
+  }
+
+  const kids = new Set()
+  const xs = new Set()
+  for (let i = 0; i < metadata.jwks.keys.length; i++) {
+    const key = metadata.jwks.keys[i]
+    if (!isPlainObject(key)) fail(`jwks.keys[${i}] must be an object`)
+    if ('d' in key) fail(`jwks.keys[${i}] must never carry a private scalar (d)`)
+    for (const field of Object.keys(key)) {
+      if (!PUBLIC_JWK_KEYS.has(field)) fail(`jwks.keys[${i}] has disallowed field: ${field}`)
+    }
+    if (key.kty !== 'EC' || key.crv !== 'P-256' || key.alg !== 'ES256' || key.use !== 'sig') {
+      fail(`jwks.keys[${i}] must be EC P-256 ES256 sig`)
+    }
+    if (typeof key.kid !== 'string' || !CONTRACT_KID_RE.test(key.kid)) {
+      fail(`jwks.keys[${i}] has invalid kid`)
+    }
+    if (
+      typeof key.x !== 'string' ||
+      !B64U43_RE.test(key.x) ||
+      typeof key.y !== 'string' ||
+      !B64U43_RE.test(key.y)
+    ) {
+      fail(`jwks.keys[${i}] has invalid P-256 public coordinates`)
+    }
+    if (kids.has(key.kid)) fail(`duplicate kid: ${key.kid}`)
+    if (xs.has(key.x)) fail(`duplicate key coordinate x in jwks.keys[${i}]`)
+    kids.add(key.kid)
+    xs.add(key.x)
+  }
+
+  const sortedKeys = [...metadata.jwks.keys].sort((a, b) =>
+    a.kid < b.kid ? -1 : a.kid > b.kid ? 1 : 0,
+  )
+  const canonicalMetadata = {
+    ...metadata,
+    jwks: { keys: sortedKeys },
+  }
+  const canonical_json = canonicalJson(canonicalMetadata)
+  const metadata_sha256 = createHash('sha256').update(canonical_json, 'utf8').digest('hex')
+  return {
+    client_id: metadata.client_id,
+    metadata_sha256,
+    keyCount: sortedKeys.length,
+    kids: sortedKeys.map((k) => k.kid),
+    canonical_json,
+  }
 }
 
 function ensurePrivateDir(dir, { create = false } = {}) {
@@ -201,9 +417,29 @@ function emitSummary(action, dir, kids) {
   )
 }
 
-const { command, dir, kid } = parseArgs(process.argv.slice(2))
+const args = parseArgs(process.argv.slice(2))
 
-if (command === 'init') {
+if (args.command === 'metadata-digest') {
+  let rawText
+  if (args.stdin) {
+    rawText = readFileSync(0, 'utf8')
+  } else {
+    const filePath = resolve(args.file)
+    if (!existsSync(filePath)) fail('client metadata file does not exist')
+    const st = lstatSync(filePath)
+    if (st.isSymbolicLink() || !st.isFile()) fail('client metadata file must be a regular non-symlink file')
+    rawText = readFileSync(filePath, 'utf8')
+  }
+  let parsed
+  try {
+    parsed = JSON.parse(rawText)
+  } catch {
+    fail('client metadata input is not valid JSON')
+  }
+  const digest = normalizeAndValidateClientMetadata(parsed)
+  process.stdout.write(`${JSON.stringify({ action: 'metadata-digest', ...digest })}\n`)
+} else if (args.command === 'init') {
+  const { dir } = args
   ensurePrivateDir(dir, { create: true })
   const privPath = join(dir, PRIVATE_NAME)
   const pubPath = join(dir, PUBLIC_NAME)
@@ -217,7 +453,8 @@ if (command === 'init') {
   writePrivateAtomic(privPath, JSON.stringify(privDoc, null, 2) + '\n')
   writePrivateAtomic(pubPath, JSON.stringify(pubDoc, null, 2) + '\n')
   emitSummary('init', dir, kids)
-} else if (command === 'rotate') {
+} else if (args.command === 'rotate') {
+  const { dir } = args
   const { privPath, pubPath, privDoc, pubDoc } = loadExisting(dir)
   const generated = generateEs256Pair()
   // New active signing key is prepended; prior keys remain for overlap verification.
@@ -227,7 +464,8 @@ if (command === 'init') {
   writePrivateAtomic(privPath, JSON.stringify(nextPriv, null, 2) + '\n')
   writePrivateAtomic(pubPath, JSON.stringify(nextPub, null, 2) + '\n')
   emitSummary('rotate', dir, kids)
-} else if (command === 'retire') {
+} else if (args.command === 'retire') {
+  const { dir, kid } = args
   const { privPath, pubPath, privDoc, pubDoc } = loadExisting(dir)
   if (!privDoc.keys.some(k => k.kid === kid)) {
     fail(`kid ${kid} not found in JWKS`)
@@ -241,7 +479,8 @@ if (command === 'init') {
   writePrivateAtomic(privPath, JSON.stringify(nextPriv, null, 2) + '\n')
   writePrivateAtomic(pubPath, JSON.stringify(nextPub, null, 2) + '\n')
   emitSummary('retire', dir, kids)
-} else if (command === 'verify') {
+} else if (args.command === 'verify') {
+  const { dir } = args
   const { privDoc, pubDoc } = loadExisting(dir)
   const kids = validateJwksSet(privDoc, pubDoc)
   emitSummary('verify', dir, kids)

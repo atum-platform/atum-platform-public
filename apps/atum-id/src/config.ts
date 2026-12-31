@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
+import { isIP } from "node:net";
 import type { JWK } from "jose";
 import type { AuthorityStore } from "./authority.js";
 import type { Vault } from "./adapter.js";
@@ -39,8 +40,15 @@ export interface Registration {
   jwks: { keys: JWK[] };
 }
 export type StaticClient = Registration & ClientState;
+export interface TrustedProxyConfig {
+  enabled: boolean;
+  header: "cf-connecting-ip";
+  trustedPeerIps: string[];
+}
 export interface AtumIdOptions {
   issuer?: string;
+  enabled?: boolean;
+  trustedProxy?: TrustedProxyConfig;
   clients: StaticClient[];
   signingKeys: JWK[];
   cookieKeys: string[];
@@ -49,7 +57,39 @@ export interface AtumIdOptions {
   mas: MasConfig;
   views?: ViewRenderer;
 }
-export type Runtime = AtumIdOptions & { issuer: string; views: ViewRenderer };
+export type Runtime = AtumIdOptions & { issuer: string; views: ViewRenderer; enabled: boolean };
+
+export function resolveAtumIdEnabled(
+  configEnabled: boolean | undefined,
+  envValue: string | undefined,
+): boolean {
+  if (envValue !== undefined && envValue !== "") {
+    if (envValue === "false") return false;
+    if (envValue === "true") return configEnabled !== false;
+    return false;
+  }
+  return configEnabled === true;
+}
+
+export function verifyStartupClientParity(clients: StaticClient[], states: ClientState[]) {
+  const configuredIds = new Set<string>();
+  for (const client of clients) {
+    check(metadataDigest(client) === client.metadata_sha256);
+    const matching = states.filter((s) => s.client_id === client.client_id);
+    check(
+      matching.length === 1 &&
+        matching[0]!.app_id === client.app_id &&
+        matching[0]!.status === client.status &&
+        matching[0]!.metadata_sha256 === client.metadata_sha256,
+    );
+    configuredIds.add(client.client_id);
+  }
+  for (const state of states) {
+    if (state.status === "cohort" || state.status === "live") {
+      check(configuredIds.has(state.client_id));
+    }
+  }
+}
 
 export function clientMetadata(c: Registration) {
   return {
@@ -83,6 +123,22 @@ export function metadataDigest(c: Registration) {
 export function validateConfig(c: Runtime) {
   const local = c.issuer !== ISSUER;
   if (local) check(/^https:\/\/(localhost|127\.0\.0\.1):\d+\/$/.test(c.issuer));
+  check(typeof c.enabled === "boolean");
+  if (c.trustedProxy !== undefined) {
+    check(
+      typeof c.trustedProxy === "object" &&
+        c.trustedProxy !== null &&
+        typeof c.trustedProxy.enabled === "boolean" &&
+        c.trustedProxy.header === "cf-connecting-ip" &&
+        Array.isArray(c.trustedProxy.trustedPeerIps) &&
+        c.trustedProxy.trustedPeerIps.every(
+          (ip) => typeof ip === "string" && !ip.includes("%") && isIP(ip.trim()) !== 0,
+        ),
+    );
+    if (c.trustedProxy.enabled) {
+      check(c.trustedProxy.trustedPeerIps.length > 0);
+    }
+  }
   check(c.cookieKeys.length && c.cookieKeys.every((k) => k.length >= 32));
   const clients = new Set<string>(),
     apps = new Set<string>(),

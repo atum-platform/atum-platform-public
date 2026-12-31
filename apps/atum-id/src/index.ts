@@ -16,7 +16,7 @@ import {
 import { atumIdViews, renderErrorPage } from "./views/index.js";
 import { ATUM_ID_COPY, pickAtumIdLocale } from "./copy/index.js";
 import { interactions, normalizeCookies, selectCookies } from "./interaction.js";
-import { json, navigation, authorizationError } from "./http.js";
+import { json, navigation, authorizationError, resolveClientIp } from "./http.js";
 import { handleLink } from "./link-complete.js";
 import { createProvider } from "./provider.js";
 import { UpstreamMas } from "./upstream-mas.js";
@@ -27,6 +27,7 @@ export * from "./adapter.js";
 export * from "./ui-contracts.js";
 export * from "./upstream-mas.js";
 export { ASSERTION_TYPE, completionDigest, statusDigest } from "./link-complete.js";
+export { normalizeIp, resolveClientIp } from "./http.js";
 
 const assets = new Map([
   ["/atum-id.css", { mime: "text/css; charset=utf-8", body: readFileSync(new URL("../public/atum-id.css", import.meta.url)) }],
@@ -38,6 +39,7 @@ export function createAtumIdApp(options: AtumIdOptions): RequestListener {
     ...options,
     issuer: options.issuer ?? ISSUER,
     views: options.views ?? atumIdViews,
+    enabled: options.enabled ?? true,
   };
   validateConfig(c);
   const origin = new URL(c.issuer);
@@ -68,8 +70,9 @@ export function createAtumIdApp(options: AtumIdOptions): RequestListener {
       check((req.socket as TLSSocket).encrypted && req.headers.host === origin.host);
       for (const k of ["host", "origin", "authorization", "content-type"])
         check((req.headersDistinct[k]?.length ?? 0) <= 1);
+      const clientIp = resolveClientIp(req, c.trustedProxy);
       for (const k of Object.keys(req.headers))
-        if (k === "forwarded" || k.startsWith("x-forwarded-")) delete req.headers[k];
+        if (k === "forwarded" || k.startsWith("x-forwarded-") || k === "cf-connecting-ip") delete req.headers[k];
       check(req.url && /^\/(?!\/)/.test(req.url) && !req.url.includes("#"));
       const url = new URL(req.url, origin);
       check(url.origin === origin.origin && url.pathname + url.search === req.url);
@@ -80,6 +83,31 @@ export function createAtumIdApp(options: AtumIdOptions): RequestListener {
         res.setHeader("cross-origin-resource-policy", "same-origin");
         res.setHeader("content-type", asset.mime);
         return res.end(asset.body);
+      }
+      if (path === "/healthz" && req.method === "GET" && !url.search) {
+        return json(res, { ok: true, enabled: c.enabled });
+      }
+      if (!c.enabled) {
+        if (
+          req.method === "GET" &&
+          !url.search &&
+          (path === "/jwks" || path === "/.well-known/openid-configuration")
+        ) {
+          delete req.headers.cookie;
+          return await dispatch(req, res);
+        }
+        if (
+          path === "/authorize" ||
+          /^\/authorize\/[\w-]{43}$/.test(path) ||
+          path === "/token" ||
+          path.startsWith("/interaction/") ||
+          path === "/upstream/callback" ||
+          path === "/link/complete" ||
+          path === "/link/status"
+        ) {
+          throw new Refusal(503, "temporarily_unavailable");
+        }
+        throw new Refusal(404, "invalid_request");
       }
       const jar = new Map<string, string>();
       for (const part of req.headers.cookie?.split(";") ?? []) {
@@ -95,7 +123,7 @@ export function createAtumIdApp(options: AtumIdOptions): RequestListener {
       }
       // Never accept a previous OP session as authentication.
       if (path === "/token") {
-        const address = sha256(req.socket.remoteAddress ?? "");
+        const address = sha256(clientIp);
         const time = now();
         const bucket = failures.get(address);
         if (bucket && bucket.until > time && bucket.count >= 30) {
@@ -119,9 +147,8 @@ export function createAtumIdApp(options: AtumIdOptions): RequestListener {
         );
       }
       delete req.headers.cookie;
-      if (path === "/healthz" && req.method === "GET") return json(res, { ok: true });
       if (path.startsWith("/interaction/") || path === "/upstream/callback")
-        return await interact(req, res, url, jar, (lang) => { locale = lang; });
+        return await interact(req, res, url, jar, (lang) => { locale = lang; }, clientIp);
       if (path === "/authorize") {
         check(req.method === "GET", 405);
         navigation(req);

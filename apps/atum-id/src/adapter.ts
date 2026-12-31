@@ -9,6 +9,17 @@ interface Index {
   grantId?: string;
   unique?: boolean;
 }
+export interface PurgeResult {
+  deletedVaultRows: number;
+  deletedIngressRows: number;
+}
+export interface ExpiredCounts {
+  expiredVaultRows: number;
+  expiredIngressRows: number;
+}
+export interface PurgeLoopHandle {
+  stop(): void;
+}
 export interface Vault {
   acquireCode(digest: string): Promise<() => Promise<void>>;
   put(kind: string, id: string, data: object, exp: number, index?: Index): Promise<boolean>;
@@ -17,6 +28,35 @@ export interface Vault {
   byUid(kind: string, uid: string): Promise<AdapterPayload | undefined>;
   consume(kind: string, id: string): Promise<boolean>;
   revoke(grant: string): Promise<void>;
+  purge(): PurgeResult | Promise<PurgeResult>;
+}
+export function startVaultPurgeLoop(
+  vault: Pick<Vault, "purge">,
+  options: { intervalMs?: number; onError?: (err: unknown) => void } = {},
+): PurgeLoopHandle {
+  const intervalMs = options.intervalMs ?? 60_000;
+  check(Number.isInteger(intervalMs) && intervalMs >= 50 && intervalMs <= 3_600_000);
+  let stopped = false;
+  let running = false;
+  const timer = setInterval(async () => {
+    if (stopped || running) return;
+    running = true;
+    try {
+      await vault.purge();
+    } catch (err) {
+      if (!stopped) options.onError?.(err);
+    } finally {
+      running = false;
+    }
+  }, intervalMs);
+  timer.unref();
+  return {
+    stop() {
+      if (stopped) return;
+      stopped = true;
+      clearInterval(timer);
+    },
+  };
 }
 interface Row {
   cipher: Buffer;
@@ -88,10 +128,24 @@ export class PostgresVault extends EncryptedRows implements Vault {
       await held;
     };
   }
-  async purge() {
-    await this.run(async (tx) => {
-      await tx`delete from atum_id.vault where exp <= extract(epoch from clock_timestamp())`;
-      await tx`delete from atum_id.ingress where window_start < clock_timestamp()-interval '2 minutes'`;
+  async purge(): Promise<PurgeResult> {
+    return this.run(async (tx) => {
+      const vaultDeleted = await tx`delete from atum_id.vault where exp <= extract(epoch from clock_timestamp())`;
+      const ingressDeleted = await tx`delete from atum_id.ingress where window_start < clock_timestamp()-interval '2 minutes'`;
+      return {
+        deletedVaultRows: vaultDeleted.count,
+        deletedIngressRows: ingressDeleted.count,
+      };
+    });
+  }
+  async countExpired(): Promise<ExpiredCounts> {
+    return this.run(async (tx) => {
+      const [vaultRow] = await tx<{ count: number }[]>`select count(*)::int as count from atum_id.vault where exp <= extract(epoch from clock_timestamp())`;
+      const [ingressRow] = await tx<{ count: number }[]>`select count(*)::int as count from atum_id.ingress where window_start < clock_timestamp()-interval '2 minutes'`;
+      return {
+        expiredVaultRows: vaultRow?.count ?? 0,
+        expiredIngressRows: ingressRow?.count ?? 0,
+      };
     });
   }
   async put(kind: string, id: string, data: object, exp: number, index: Index = {}) {
@@ -165,8 +219,22 @@ export class MemoryVault extends EncryptedRows implements Vault {
       resolve();
     };
   }
-  purge() {
-    for (const [key, row] of this.rows) if (row.exp <= now()) this.rows.delete(key);
+  purge(): PurgeResult {
+    let deletedVaultRows = 0;
+    for (const [key, row] of this.rows) {
+      if (row.exp <= now()) {
+        this.rows.delete(key);
+        deletedVaultRows++;
+      }
+    }
+    return { deletedVaultRows, deletedIngressRows: 0 };
+  }
+  countExpired(): ExpiredCounts {
+    let expiredVaultRows = 0;
+    for (const row of this.rows.values()) {
+      if (row.exp <= now()) expiredVaultRows++;
+    }
+    return { expiredVaultRows, expiredIngressRows: 0 };
   }
   private read<T>(key: string) {
     return this.open<T>(key, this.rows.get(key));

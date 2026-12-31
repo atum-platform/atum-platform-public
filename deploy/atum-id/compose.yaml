@@ -1,7 +1,7 @@
 # apps/atum-id isolated deployment on atum-prod.
 # Host layout: kit /opt/atum/src/atum-id, private runtime (0700)
-# /srv/atum-media/atum-services/atum-id (atum-id.env 0600, keys/ 0700,
-# secrets/ 0700, cloudflared.yaml 0600, tunnel.json 0600).
+# /srv/atum-media/atum-services/atum-id (atum-id.env 0600, config/ 0700,
+# keys/ 0700, secrets/ 0700, tls/ 0700, cloudflared.yaml 0600, tunnel.json 0600).
 # See deploy/atum-id/README.md and docs/operations/atum-id.md.
 name: atum-id
 
@@ -26,17 +26,19 @@ services:
     tmpfs:
       - /tmp:size=64m,noexec,nosuid,nodev
     volumes:
+      - ${ATUM_ID_RUNTIME}/config:/run/atum-id/config:ro
       - ${ATUM_ID_RUNTIME}/keys:/run/atum-id/keys:ro
       - ${ATUM_ID_RUNTIME}/secrets:/run/atum-id/secrets:ro
+      - ${ATUM_ID_RUNTIME}/tls:/run/atum-id/tls:ro
     # Hard ceiling so a leak restarts this container without starving chat or shell.
     mem_limit: 512m
     memswap_limit: 512m
     cpus: 1.0
     pids_limit: 256
-    ports: ['127.0.0.1:21895:3010']
+    ports: ['127.0.0.1:21895:8443']
     networks: [atum_id]
     healthcheck:
-      test: [CMD, node, -e, "fetch('http://127.0.0.1:3010/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      test: [CMD, node, dist/healthcheck.js]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -52,6 +54,7 @@ services:
     volumes:
       - ${ATUM_ID_RUNTIME}/tunnel.json:/etc/cloudflared/tunnel.json:ro
       - ${ATUM_ID_RUNTIME}/cloudflared.yaml:/etc/cloudflared/config.yml:ro
+      - ${ATUM_ID_RUNTIME}/tls/ca.pem:/etc/cloudflared/origin-ca.pem:ro
     mem_limit: 128m
     memswap_limit: 128m
     pids_limit: 128
