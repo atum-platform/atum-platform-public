@@ -100,13 +100,13 @@ for path in (
     if path == "packages/matrix-bridge":
         checks = {"test", "assemble", "typecheck"}
     require(checks <= scripts.keys(), f"{path} scripts")
-require(len(list(Path("supabase/tests").glob("*.sql"))) >= 576, "incomplete database test suite")
+require(len(list(Path("supabase/tests").glob("*.sql"))) >= 577, "incomplete database test suite")
 require(len(list(Path("catalog/store").glob("hub-*.yaml"))) >= 37, "incomplete free Hub catalogue")
 require("catalog/store" in jobs["changes"]["steps"][-1]["run"], "catalogue changes must run commerce")
 
 # Advance alongside the reviewed migration ceiling in the release controls.
 versions = [p.name[:4] for p in Path("supabase/migrations").glob("[0-9][0-9][0-9][0-9]_*.sql")]
-require(max(versions, default=None) == "0681", "migration ceiling needs review")
+require(max(versions, default=None) == "0683", "migration ceiling needs review")
 
 # The original full-pack pins stay immutable. Check the bytes available here
 # independently, including each pin itself, without regenerating any pack.

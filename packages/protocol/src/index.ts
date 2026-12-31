@@ -151,6 +151,7 @@ export * from "./managed-recall.js";
 export * from "./cloud-computer.js";
 export * from "./agent-home-placement.js";
 export * from "./agent-placement-connection.js";
+export * from "./personal-admission.js";
 export * from "./browser-import.js";
 export * from "./bot-api.js";
 export * from "./look-pack.js";
