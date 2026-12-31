@@ -64,13 +64,14 @@ const EXPORT_TYPES: Record<string, string> = {
 
 const MODIFIED_AFTER = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2}))?$/
 const CALENDAR_DATE = /^(\d{4})-(\d{2})-(\d{2})(?:T|$)/
-/** Opaque provider values must survive a round trip through the request grammar. */
+/** Opaque provider values must be non-empty printable strings within their caller's bound. */
 function opaqueValue(value: unknown, max: number): value is string {
-  return typeof value === 'string' && value.length >= 1 && value.length <= max &&
-    [...value].every(character => {
-      const code = character.codePointAt(0)!
-      return code >= 0x20 && code !== 0x7f
-    })
+  if (typeof value !== 'string' || value.length === 0 || value.length > max) return false
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i)
+    if (code < 0x20 || code === 0x7f) return false
+  }
+  return true
 }
 
 function pageToken(value: unknown): value is string {
@@ -844,7 +845,8 @@ export class GoogleApiExecutor implements GoogleToolExecutor {
         throw new GoogleApiError('response_invalid')
       }
       const next = value.nextPageToken
-      if (next !== undefined && (!pageToken(next) || (!oldest && seenTokens.has(next)))) {
+      // Drive cursors stay server-to-server within MAX_GOOGLE_RESPONSE_BYTES, unlike Gmail's 512-char request grammar.
+      if (next !== undefined && (!opaqueValue(next, MAX_GOOGLE_RESPONSE_BYTES) || (!oldest && seenTokens.has(next)))) {
         throw new GoogleApiError('response_invalid')
       }
       const rows = value.files.map(file => {
@@ -873,11 +875,11 @@ export class GoogleApiExecutor implements GoogleToolExecutor {
         break
       }
       if (!next) break
-      seenTokens.add(next)
       if (page + 1 >= maxPages) {
         truncated = true
         break
       }
+      seenTokens.add(next)
       cursorToken = next
     }
     return { files, truncated }
