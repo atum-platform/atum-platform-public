@@ -81,7 +81,7 @@ create trigger scoped_work_grants_cancelled after update on atum_private.company
 -- agent had only asked to stop is taken over once, so that this withdrawal
 -- lists it and the stop is tried again. Every other reason is kept.
 create function atum_private.scoped_work_consent_off() returns trigger
-language plpgsql security definer set search_path = '' as $$
+language plpgsql security definer set search_path = pg_catalog, pg_temp as $$
 declare
   v_plan text;
   v_reason text;

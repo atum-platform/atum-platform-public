@@ -15,7 +15,9 @@ select is((select count(*)::int from pg_proc p where p.oid in (
 select is((select count(*)::int from pg_proc p where p.pronamespace = 'atum_private'::regnamespace
   and p.proname in ('scoped_work_plan','scoped_work_turn_close','scoped_work_grants_cancelled',
     'scoped_work_consent_off','scoped_work_bound_route','scoped_work_targets')
-  and p.proconfig = array['search_path=""']
+  and p.proconfig = case when p.proname = 'scoped_work_consent_off'
+    then array['search_path=pg_catalog, pg_temp'] else array['search_path=""'] end
+  and (p.proname <> 'scoped_work_consent_off' or p.prosecdef)
   and not has_function_privilege('service_role',p.oid,'EXECUTE')
   and not has_function_privilege('authenticated',p.oid,'EXECUTE')
   and not exists (select 1 from aclexplode(p.proacl) a where a.grantee = 0)),

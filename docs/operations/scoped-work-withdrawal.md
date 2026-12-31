@@ -7,6 +7,11 @@ the same transaction. It preserves prior notices, completed replies and
 recorded chunks. Ordinary Base Mac grants and company wallet turns keep
 their existing paths.
 
+The consent trigger follows the subscription contract. It runs as the
+function owner with the fixed search path `pg_catalog, pg_temp` and names
+the schema for application objects. Only its triggers may invoke it from
+application code. The other five private helpers keep an empty search path.
+
 After commit, Shell asks for stop targets at that revision or cleared epoch.
 The broker rechecks each group after connecting and sends an interrupt only
 for the original launch, thread and run. A later run on the same thread must
@@ -35,13 +40,14 @@ before 0681. Cancelled turns stay closed.
 ## Local verification
 
 On a disposable PostgreSQL 17 cluster with pgTAP, the following command
-checks both rollbacks, runs six suites and races two connections in each
+checks both rollbacks, runs nine suites and races two connections in each
 of 13 orderings. Set `PG_BIN` to the PostgreSQL binary directory if needed.
 
 ```bash
 ATUM_NATIVE_PGTAP_MIGRATION_MAX=0687 ATUM_NATIVE_SCOPED_WORK_ROLLBACK=1 \
   bash scripts/test-generic-pgtap-native.sh \
-    $(cd supabase/tests && printf '%s ' {0605,0616,0655,0672,0676}_*.test.sql)
+    0529_work_subscriptions.test.sql \
+    $(cd supabase/tests && printf '%s ' {0605,0616,0655,0672,0676,0683,0684}_*.test.sql)
 ```
 
 For the broker and route checks, use Node 24 in `apps/shell`. Set
