@@ -15,7 +15,7 @@ Operational reference for Atum ID (`https://id.atumplatform.com/`), its upstream
 | Public ingress | Dedicated `cloudflared` tunnel (`profiles: [connector]`) | Dark by default; routes **only** `id.atumplatform.com` to `https://atum-id:8443` with `noTLSVerify: false` and pinned `/etc/cloudflared/origin-ca.pem`; all other hosts `404` |
 | Activation & parity guards | `ATUM_ID_ENABLED=false`, `ATUM_ID_ALLOW_PRODUCTION_ISSUER=false`, `ATUM_ID_TRUSTED_PROXY_ENABLED=false` | Fail-closed kill switch (`ATUM_ID_ENABLED=false` always overrides `config.enabled: true`), startup `atum_id_client_states()` status + `metadata_sha256` parity check, and active-client guard requiring explicit opt-in plus `PostgresAuthority` |
 | Upstream MAS client | `ATUM_ID_CLIENT_ID = 01MGATVM7D4N2P9Q6R8S3V5W7X` | Static confidential `client_secret_basic`, exact callback `https://id.atumplatform.com/upstream/callback`, `openid` scope only, PKCE `S256` |
-| Database login | Dedicated `atum_id_login` assuming `atum_id_provider` | Direct/session PostgreSQL over verified TLS (`verify-full`), no service key, no superuser DSN |
+| Database login | Dedicated `atum_id_login` assuming `atum_id_provider` | Direct PostgreSQL or Supavisor IPv4 session pooler (`atum_id_login.<project-ref>@*.pooler.supabase.com:5432`, transaction-mode port `6543` refused) over verified TLS (`verify-full`), per-transaction `SET LOCAL ROLE atum_id_provider`, no service key, no superuser DSN |
 
 ---
 

@@ -94,7 +94,8 @@ if (process.argv[2] === "consumer") {
       {stdio:["pipe","pipe","pipe"],input:`alter role atum_id_login password '${pw}';`});
     const ca = read(join(data,"server.crt"));
     const url = `postgres://atum_id_login:${pw}@localhost:${port}/postgres`;
-    await proof(url,ca,sql);
+    const superUrl = `postgres://postgres:${read(join(dir,"pw"))}@localhost:${port}/postgres`;
+    await proof(url,ca,sql,superUrl);
     assert.throws(() => psql("-f",down),/0682 rollback refused: durable Atum ID facts/);
     assert.equal(sql("select count(*) from atum_id.receipts"),"1");
     await proofPurgeCli(url,ca,dir,sql);
@@ -105,17 +106,31 @@ if (process.argv[2] === "consumer") {
   }
 }
 
-async function proof(url,ca,sql) {
+async function proof(url,ca,sql,superUrl) {
   const key = randomBytes(32);
   const v = new PostgresVault(url,key,ca);
   const a = new PostgresAuthority(url,ca);
   const db = providerDatabase(url,ca);
   const login = postgres(url,{ssl:{ca,rejectUnauthorized:true}});
+  const superuser = postgres(superUrl,{ssl:{ca,rejectUnauthorized:true}});
   const denied = { code: "42501" };
   try {
-    await assert.rejects(login.begin(assertProvider),{code:"temporarily_unavailable"});
+    await assert.rejects(superuser.begin(assertProvider),{code:"temporarily_unavailable"});
     await assert.rejects(login`select atum_id.atum_id_client_states()`,denied);
     await assert.rejects(login`set role atum_id_owner`,denied);
+    // Simulate Supavisor stripping startup options: raw atum_id_login assumes atum_id_provider
+    // strictly within the transaction via SET LOCAL ROLE and reverts after COMMIT.
+    await login.begin(async tx => {
+      await assertProvider(tx);
+      const [settings] = await tx`select session_user, current_user, current_setting('statement_timeout') as st, current_setting('lock_timeout') as lt`;
+      assert.equal(settings.session_user, "atum_id_login");
+      assert.equal(settings.current_user, "atum_id_provider");
+      assert.equal(settings.st, "5s");
+      assert.equal(settings.lt, "2s");
+      const [states] = await tx`select atum_id.atum_id_client_states() as result`;
+      assert.equal(states.result.outcome, "ok");
+    });
+    await assert.rejects(login`select atum_id.atum_id_client_states()`,denied);
     await db.begin(assertProvider);
     await assert.rejects(db`set role service_role`,denied);
     await assert.rejects(db`select * from atum.app_subjects`,denied);
@@ -232,7 +247,7 @@ async function proof(url,ca,sql) {
       ["ledger.allowance_identity_bindings","principal"],["atum_private.app_onboarding_first_value_deliveries","principal"]])
       assert.equal(sql(`select count(*) from ${table} where ${column} in (select principal from atum_id.grants)`),"0",table);
   } finally {
-    await Promise.all([v.close(),a.close(),db.end({ timeout: 1 }),login.end({ timeout: 1 })]);
+    await Promise.all([v.close(),a.close(),db.end({ timeout: 1 }),login.end({ timeout: 1 }),superuser.end({ timeout: 1 })]);
   }
 }
 
