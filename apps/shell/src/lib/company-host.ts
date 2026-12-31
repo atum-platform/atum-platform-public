@@ -51,6 +51,11 @@ const waveBinding = z.looseObject({
   incarnation: z.string().regex(uuid),
   audience: z.looseObject({ kind: z.enum(["company", "member", "company_agent", "company_bot"]) }),
 });
+// 'scoped' alone carries the original route, and only a checked reply can be scoped.
+const scopedReplyCheck = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.enum(['ordinary', 'blocked']), receipt: z.unknown() }),
+  z.strictObject({ kind: z.literal('scoped'), receipt: z.looseObject({ state: z.literal('checked') }), route: z.unknown() }),
+]);
 const taskScopeKeys = ['channelId', 'memberPrincipal', 'admissionGeneration', 'channelGeneration', 'threadRootEventId'];
 /** Returns the calling execution's turn capability digest when a cut-over host names one (0655 §3.7). */
 function assertTaskSource(header: string | null, verified: Record<string, unknown>, allowTurnDigest = false):
@@ -329,10 +334,12 @@ export function companyHostRoute(
 
         if (!('request' in turn)) {
           if (processAudience !== 'company') throw new BoundaryError(403);
+          // A stop keeps the host, owner and binding checks. Only it may skip the
+          // live room proof, because it can only withhold and never discloses.
           const authorize = async () => {
             const enrollment = await authenticate();
-            if (!enrollment.owners.includes(current.owner) || !same(current, await binding()) || !await prove())
-              throw new BoundaryError(403);
+            if (!enrollment.owners.includes(current.owner) || !same(current, await binding())
+              || (turn.phase !== 'interrupt' && !await prove())) throw new BoundaryError(403);
           };
           // Keep the Work routes and signer out of legacy capability requests.
           const { scopedWorkRelay } = await import("./scoped-work-relay.ts");
@@ -340,12 +347,16 @@ export function companyHostRoute(
           return reply({ profile: COMPANY_HOST_PROFILE, receipt });
         }
         const allowWork = turn.phase === 'reserve' && processAudience === 'company' && companyBaseMacEnabled();
-        const turnRpc = (pSource: Record<string, unknown> | null) => deps.rpc(allowWork ? 'scoped_work_reserve' : 'company_turn', {
+        // A reply may come from the owner's Work. Its check names the turn's original run when it does.
+        const scopedCheck = turn.phase === 'check' && turn.request.kind === 'reply' && processAudience === 'company'
+          && companyBaseMacEnabled();
+        const turnRpc = (pSource: Record<string, unknown> | null) => deps.rpc(
+          allowWork ? 'scoped_work_reserve' : scopedCheck ? 'scoped_work_reply_check' : 'company_turn', {
           p_credential: credential,
           p_room: turn.room,
           p_event: turn.event,
           p_source: pSource,
-          ...(allowWork ? {} : { p_phase: turn.phase }),
+          ...(allowWork || scopedCheck ? {} : { p_phase: turn.phase }),
           p_request: turn.request,
         });
         if (turn.phase === 'settle') {
@@ -385,8 +396,29 @@ export function companyHostRoute(
         if (!same(current, await binding())) throw new BoundaryError(403);
         // A failed proof sends exactly {"readersProved": false}: 0655/0672 accepts it without inventing a sender,
         // timestamp or admission, and records the terminal cancellation.
-        const rawReceipt = await turnRpc(proved ? proved.pSource : { readersProved: false });
+        const pSource = proved ? proved.pSource : { readersProved: false };
+        let rawReceipt = await turnRpc(pSource);
         if (!same(current, await binding())) throw new BoundaryError(403);
+        if (scopedCheck) {
+          let checked = scopedReplyCheck.safeParse(rawReceipt);
+          if (!checked.success) throw new BoundaryError(503);
+          if (checked.data.kind === 'scoped') {
+            // SQL serializes a cloud withdrawal at the turn. A withdrawal made only on the Mac
+            // is known there alone, so ask the original run, without content, then check again.
+            const first = JSON.stringify(checked.data);
+            const { confirmScopedWorkOriginal } = await import("./scoped-work-relay.ts");
+            await confirmScopedWorkOriginal(checked.data.route, request.signal);
+            checked = scopedReplyCheck.safeParse(await turnRpc(pSource));
+            if (!checked.success) throw new BoundaryError(503);
+            const enrollment = await authenticate();
+            if (JSON.stringify(checked.data) !== first || !enrollment.owners.includes(current.owner)
+              || !same(current, await binding())) throw new BoundaryError(403);
+          }
+          rawReceipt = checked.data.receipt;
+          // Never release a reply SQL could not tie to a live original run.
+          if (checked.data.kind === 'blocked' && (rawReceipt as { state?: unknown } | null)?.state === 'checked')
+            throw new BoundaryError(403);
+        }
         const receiptAudience = proved ? proved.audience : processAudience;
         const receipt = validateCompanyTurnV2Receipt('check', receiptAudience, rawReceipt);
         if (!receipt || (receipt.state === 'checked' && (!proved ||

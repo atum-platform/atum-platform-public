@@ -452,6 +452,53 @@ describe("matrixCompanyBaseMac route handler", () => {
     expect(clearJson.status.epoch).toBe(2);
   });
 
+  it("after a committed clear asks SQL for the runs that epoch retired, and never changes the clear response", async () => {
+    const status = {
+      companyId: COMPANY_ID, state: "cleared", epoch: 2, ready: false, expired: false, heartbeatFresh: false,
+      deviceServiceId: null, enrollmentEpoch: null, enrollmentId: null, environmentId: null, environmentKeySha256: null,
+      endpoint: null, custodianPrincipal: null, expiresAt: null, lastHeartbeatAt: null, clearReason: "manual_clear",
+      updatedBy: ACTOR_ID, updatedAt: "2026-12-23T00:00:00.000000Z",
+    };
+    const summary = { newEpoch: 2, revokedGrants: 1, cancelledInflightGrants: 1, cancelledTurns: 1 };
+    const cleared = { ok: true, alreadyCleared: false, status, revocation: { changed: true, clearedEpoch: 1, ...summary } };
+    const clear = async (answer: unknown, selection: () => unknown) => {
+      const calls: { name: string; args: Record<string, unknown> }[] = [];
+      const rpc: Rpc = async (name, args) => {
+        calls.push({ name, args });
+        if (name === "company_base_mac_admitted") return answer;
+        if (name === "scoped_work_cleared_targets") return selection();
+        throw new Error(`unexpected rpc ${name}`);
+      };
+      const handler = matrixCompanyBaseMac(CONFIG, makeMas(), rpc, { enabled: () => true, custody: () => CUSTODY, nowMs: () => NOW_MS });
+      const response = await handler(makeRequest("DELETE"), COMPANY_ID);
+      return { status: response.status, body: await response.json(), selections: calls.filter(call => call.name === "scoped_work_cleared_targets") };
+    };
+
+    const ok = await clear(cleared, () => ({ targets: [], unavailable: 0 }));
+    expect(ok.status).toBe(200);
+    expect(ok.body).toEqual(cleared);
+    expect(ok.selections).toEqual([{ name: "scoped_work_cleared_targets", args: { p_company: COMPANY_ID, p_cleared_epoch: 1 } }]);
+
+    // A failed, malformed or undeliverable selection cannot undo or relabel the committed clear.
+    for (const selection of [
+      () => { throw new Error("database down"); }, () => null, () => ({ targets: [], unavailable: 2 }),
+      () => ({ targets: [{ threadId: "thread:x", runId: "run:x" }], unavailable: 0 }),
+    ]) {
+      const still = await clear(cleared, selection);
+      expect(still.status).toBe(200);
+      expect(still.body).toEqual(cleared);
+    }
+
+    // Nothing was retired by this request: no selection is read and no earlier clear is replayed.
+    for (const answer of [
+      { ok: true, alreadyCleared: true, status, revocation: { changed: false, clearedEpoch: null, ...summary, revokedGrants: 0, cancelledInflightGrants: 0, cancelledTurns: 0 } },
+      { ok: true, alreadyCleared: true, status },
+      { ok: false, error: "epoch_conflict", currentEpoch: 3 },
+    ]) {
+      expect((await clear(answer, () => { throw new Error("must not be read"); })).selections).toEqual([]);
+    }
+  });
+
   it("mints and redeems one-time broker turn grants opening the sealed credential in memory only", async () => {
     const rawCred = mintCompanyBaseMacCredential();
     const expiresAt = NOW_SEC + 86_400;

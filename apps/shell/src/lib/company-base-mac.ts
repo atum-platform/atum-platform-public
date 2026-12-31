@@ -601,6 +601,13 @@ export function matrixCompanyBaseMac(
         if (!wire.success || wire.data.status.companyId !== companyId) {
           return companyBaseMacErrorResponse("unavailable");
         }
+        const { revocation } = wire.data;
+        if (revocation?.changed && revocation.clearedEpoch !== null) {
+          // The clear is committed. Stop the runs SQL selected for the epoch it
+          // retired; a failed delivery never changes this response.
+          await import("./scoped-work-relay.ts").then(relay => relay.stopWithdrawnScopedWork(rpc,
+            "scoped_work_cleared_targets", { p_company: companyId, p_cleared_epoch: revocation.clearedEpoch }), () => undefined);
+        }
         return Response.json(wire.data, { status: 200, headers: COMPANY_BASE_MAC_RESPONSE_HEADERS });
       }
 

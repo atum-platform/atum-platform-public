@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";
 import { isAllowedCompanyBaseMacEndpoint } from "@atum/protocol";
 import { ScopedWorkResponses, type ScopedWorkRequest } from "@atum/protocol/scoped-work";
 import { z } from "zod";
@@ -25,8 +26,25 @@ const routeSchema = z.strictObject({
   grantId: uuid.nullable(), threadId: id.nullable(), runId: id.nullable(),
 });
 type Route = z.infer<typeof routeSchema>;
+// Cleanup and the late consent check address one launched run. SQL names it; no caller does.
+const boundSchema = routeSchema.extend({ grantId: uuid, threadId: id, runId: id });
+type Bound = z.infer<typeof boundSchema>;
+const stopSchema = z.union([z.strictObject({ unavailable: z.literal(true) }), boundSchema]);
+// One page of a stop selection: at most 100 launches in grant order, reachable
+// or not. "next" is the last grant of a full page and the cursor for the one after.
+const pageSchema = z.strictObject({
+  targets: z.array(boundSchema).max(100), unavailable: z.number().int().min(0).max(100), next: uuid.optional(),
+}).refine(({ targets, unavailable, next }) => {
+  const rows = targets.length + unavailable, last = targets.at(-1)?.grantId ?? "";
+  return targets.every((row, index) => index === 0 || row.grantId > targets[index - 1]!.grantId)
+    && (next === undefined ? rows <= 100 : rows === 100 && next >= last);
+});
 const wallet = { route: "wallet" } as const;
 const bindingHeader = "x-atum-work-binding";
+// Private to the broker and a bound Work server. On the initialize response "v1"
+// advertises the exact-run consent check and "verified" answers one.
+const originalHeader = "x-atum-work-original";
+const stopAccepted = new Set(["interrupt_requested", "completed", "failed", "cancelled", "interrupted", "rolled_back"]);
 const targetSchema = z.object({ threadId: id, runId: id });
 type Target = z.infer<typeof targetSchema>;
 const record = z.record(z.string(), z.unknown());
@@ -35,13 +53,14 @@ const unavailable = () => new BoundaryError(503);
 // Only the trusted broker sees the native Work publication. Bind every POST,
 // including initialization, to this specific installation. A legacy Work server
 // which ignores the binding can never receive the conversation.
-function workPeer(route: Route, signal: AbortSignal) {
+function workPeer(route: Route, signal: AbortSignal, original?: string) {
   const custody = providerCustody();
   const endpoint = route.server.url.slice(0, -4);
   if (!custody || !isAllowedCompanyBaseMacEndpoint(endpoint, companyBaseMacAllowedEndpointSuffixes()))
     throw unavailable();
   const server = openWorkServer(route.server, route.owner, custody);
   const client = new Client({ name: "atum-work", version: "1.0.0" });
+  let answered: string | null = null;
   const transport = new StreamableHTTPClientTransport(new URL(server.url), {
     fetch: async (url, init) => {
       // No background event stream. Close any negotiated session in the caller's finally block.
@@ -52,6 +71,9 @@ function workPeer(route: Route, signal: AbortSignal) {
       const headers = new Headers(init.headers);
       headers.set("authorization", "Bearer " + server.credential);
       headers.set(bindingHeader, route.environmentId + "." + route.environmentKeySha256);
+      let initializing = false;
+      try { initializing = !retiring && isInitializeRequest(JSON.parse(String(init.body))); } catch { /* not JSON */ }
+      if (initializing && original) headers.set(originalHeader, original);
       const response = await fetch(server.url, {
         ...init, headers, redirect: "error", credentials: "omit", cache: "no-store",
         signal: init.signal ? AbortSignal.any([init.signal, signal]) : signal,
@@ -64,6 +86,8 @@ function workPeer(route: Route, signal: AbortSignal) {
         await response.body?.cancel();
         throw unavailable();
       }
+      // Only the accepted reply to the initialize request itself can answer.
+      if (initializing) answered = response.headers.get(originalHeader);
       const bytes = await readBoundedBytes(response, 2 * 1024 * 1024, { checkContentLength: "numeric" });
       return new Response(new Uint8Array(bytes), { headers: response.headers });
     },
@@ -74,7 +98,22 @@ function workPeer(route: Route, signal: AbortSignal) {
     const first = result.content[0];
     return record.parse(result.structuredContent ?? (first?.type === "text" ? JSON.parse(first.text) : null));
   }
-  return { client, transport, call, endpoint };
+  const close = async () => {
+    await transport.terminateSession().catch(() => undefined);
+    await client.close().catch(() => undefined);
+  };
+  const interrupt = async ({ threadId, runId }: Target) => {
+    const ack = await call("t3_thread_interrupt", { threadId, runId, clientRequestId: "relay:" + route.turnId + ":stop" });
+    if (ack.threadId !== threadId || ack.runId !== runId || typeof ack.status !== "string" || !stopAccepted.has(ack.status))
+      throw unavailable();
+  };
+  // Once Work has answered, a disconnect during confirmation must not also
+  // abort the only stop we can send before SQL knows about the run.
+  const cleanup = async (target: Target) => {
+    signal = AbortSignal.timeout(5_000);
+    await interrupt(target).catch(() => undefined);
+  };
+  return { client, transport, call, endpoint, close, interrupt, cleanup, original: () => answered };
 }
 
 async function probe(peer: ReturnType<typeof workPeer>, route: Route, signal: AbortSignal) {
@@ -111,22 +150,101 @@ async function grant(rpc: Rpc, route: Route, endpoint: string, model: string, la
   return receipt.grantId;
 }
 
-function interrupt(peer: ReturnType<typeof workPeer>, target: Target, turnId: string) {
-  return peer.call("t3_thread_interrupt", { ...target, clientRequestId: "relay:" + turnId + ":stop" });
+// All cleanup traffic is initialization, one exact interrupt and teardown. The
+// target leaves only for an installation that accepted the binding, advertises
+// the exact-run check and, read again after that handshake, is still SQL's.
+async function ready(route: Bound, signal: AbortSignal) {
+  signal.throwIfAborted();
+  const peer = workPeer(route, signal);
+  try {
+    await peer.client.connect(peer.transport, { signal });
+    if (peer.original() !== "v1") throw unavailable();
+    return peer;
+  } catch (error) {
+    await peer.close();
+    throw error;
+  }
+}
+async function dispatch(peer: ReturnType<typeof workPeer>, route: Bound, current: () => Promise<unknown>) {
+  try {
+    if (JSON.stringify(await current()) !== JSON.stringify(route)) throw unavailable();
+    await peer.interrupt(route);
+  } finally {
+    await peer.close();
+  }
+}
+
+/**
+ * After a committed withdrawal or manual clear, stop exactly the runs SQL
+ * selected, page by page. One deadline of its own, independent of the caller,
+ * covers every query and delivery. It never throws: whatever was not confirmed
+ * stays unconfirmed, and the committed change is intact.
+ */
+export async function stopWithdrawnScopedWork(
+  rpc: Rpc, operation: "scoped_work_withdrawn_targets" | "scoped_work_cleared_targets", args: Record<string, unknown>,
+) {
+  const outcome = { stopped: 0, unconfirmed: 0, unavailable: 0, complete: false };
+  try {
+    const signal = AbortSignal.timeout(5_000);
+    const expired = new Promise<never>((_, reject) =>
+      signal.addEventListener("abort", () => reject(signal.reason), { once: true }));
+    expired.catch(() => undefined);
+    // Every target lies beyond the cursor that asked for it, and a next cursor moves forward.
+    const read = async (after?: string) => {
+      signal.throwIfAborted();
+      const page = pageSchema.parse(await Promise.race([rpc(operation, after ? { ...args, p_after: after } : args), expired]));
+      if (after && (page.targets[0]?.grantId ?? page.next ?? "~") <= after) throw unavailable();
+      return page;
+    };
+    for (let after: string | undefined, pages = 0; pages < 32; pages++) {
+      const { targets, unavailable: undeliverable, next } = await read(after);
+      outcome.unavailable += undeliverable;
+      outcome.unconfirmed += targets.length;
+      for (let index = 0; index < targets.length; index += 4) {
+        const wave = targets.slice(index, index + 4);
+        const peers = await Promise.all(wave.map(route => ready(route, signal).catch(() => null)));
+        if (!peers.some(Boolean)) continue;
+        // One read of this same page, begun after every handshake of the wave,
+        // must still name each exact route. Other rows on the page may change.
+        const fresh = read(after);
+        await Promise.all(wave.map((route, slot) => peers[slot] && dispatch(peers[slot], route,
+          async () => (await fresh).targets.find(row => row.grantId === route.grantId))
+          .then(() => { outcome.stopped++; outcome.unconfirmed--; }, () => undefined)));
+      }
+      if (!next) { outcome.complete = true; break; }
+      after = next;
+    }
+  } catch {
+    // The deadline, a failed query or an incoherent page ends the traversal.
+  }
+  if (!outcome.complete) console.warn("Scoped Work cleanup incomplete", { operation, ...outcome });
+  else if (outcome.stopped || outcome.unconfirmed || outcome.unavailable) console.info("Scoped Work cleanup", { operation, ...outcome });
+  return outcome;
+}
+
+/**
+ * Ask the original installation whether this exact run still holds its local
+ * consent. A fresh bound initialization and teardown only: no tool, no content.
+ */
+export async function confirmScopedWorkOriginal(raw: unknown, signal: AbortSignal) {
+  const route = boundSchema.parse(raw);
+  const deadline = AbortSignal.any([signal, AbortSignal.timeout(8_000)]);
+  const peer = workPeer(route, deadline,
+    Buffer.from(JSON.stringify([route.turnId, route.threadId, route.runId])).toString("base64url"));
+  try {
+    await peer.client.connect(peer.transport, { signal: deadline });
+    if (peer.original() !== "verified") throw new BoundaryError(403);
+  } finally {
+    await peer.close();
+  }
 }
 
 // Project only the final assistant text for this run. Never return MCP envelopes,
 // model metadata, attachments, user messages, tool results or unrelated runs.
 async function follow(
-  peer: ReturnType<typeof workPeer>, input: Exclude<ScopedWorkRequest, { phase: "start" }>,
-  target: Target, turnId: string,
+  peer: ReturnType<typeof workPeer>, input: Exclude<ScopedWorkRequest, { phase: "start" | "interrupt" }>,
+  target: Target,
 ) {
-  if (input.phase === "interrupt") {
-    const ack = await interrupt(peer, target, turnId);
-    if (ack.threadId !== target.threadId ||
-        (ack.runId !== target.runId && !(ack.runId === null && ack.status === "no_active_run"))) throw unavailable();
-    return { interrupted: true };
-  }
   if (input.phase === "wait") {
     const result = await peer.call("t3_thread_wait", {
       ...target, timeoutMs: input.timeoutMs, untilDelegatedWorkSettled: false, includeFinalMessage: true,
@@ -170,10 +288,22 @@ export async function scopedWorkRelay(
     if (input.phase !== "start") throw unavailable();
     return wallet;
   }
+  const turn = {
+    p_credential: credential, p_room: input.room, p_event: input.event, p_capability_digest: input.capabilityDigest,
+  };
+  if (input.phase === "interrupt") {
+    // The stop route fences disclosure in SQL before it names the target. The
+    // host is checked first. No room proof, probe, follow or content read is involved.
+    await authorize();
+    const read = async () => stopSchema.parse(await rpc("scoped_work_stop_route", { ...turn, p_grant: input.grantId }));
+    const route = await read();
+    if ("unavailable" in route || route.grantId !== input.grantId) throw unavailable();
+    await dispatch(await ready(route, AbortSignal.any([signal, AbortSignal.timeout(13_000)])), route, read);
+    return ScopedWorkResponses.interrupt.parse({ interrupted: true });
+  }
   const resolve = async (grantId: string | null, target?: Target): Promise<Route | null> => {
     const raw = await rpc("scoped_work_route", {
-      p_credential: credential, p_room: input.room, p_event: input.event,
-      p_capability_digest: input.capabilityDigest, p_grant: grantId,
+      ...turn, p_grant: grantId,
       p_thread: target?.threadId ?? null, p_run: target?.runId ?? null,
     });
     if (!grantId && z.strictObject({ route: z.literal("wallet") }).safeParse(raw).success) return null;
@@ -197,7 +327,7 @@ export async function scopedWorkRelay(
       let capabilities;
       try {
         await peer.client.connect(peer.transport, { signal: deadline });
-        capabilities = await probe(peer, route, deadline);
+        capabilities = peer.original() === "v1" ? await probe(peer, route, deadline) : null;
       } catch {
         // Discovery carries no conversation and submits no work. Once a grant
         // exists a lost acknowledgement must never trigger a paid second run.
@@ -205,6 +335,9 @@ export async function scopedWorkRelay(
         await resolve(null);
         return wallet;
       }
+      // A bound server that cannot answer the late consent check receives no
+      // work. It is reachable, so this is no reason to switch the payer either.
+      if (!capabilities) throw unavailable();
       const { modelSelection, inlineWait } = capabilities;
       const launch = {
         clientRequestId: "relay:" + route.turnId, title: "Assistant conversation",
@@ -217,7 +350,7 @@ export async function scopedWorkRelay(
       try {
         await confirm(grantId, target);
       } catch (error) {
-        await interrupt(peer, target, route.turnId).catch(() => undefined);
+        await peer.cleanup(target);
         throw error;
       }
       return ScopedWorkResponses.start.parse({ route: "work", grantId, ...target, inlineWait });
@@ -225,16 +358,18 @@ export async function scopedWorkRelay(
     const target = targetSchema.parse(route);
     await authorize();
     await peer.client.connect(peer.transport, { signal: deadline });
-    const projected = await follow(peer, input, target, route.turnId);
+    // A new connection can reach an older server after a rollback. Only a
+    // capable peer checks the original grant and run before returning content.
+    if (peer.original() !== "v1") throw unavailable();
+    const projected = await follow(peer, input, target);
     try {
       await confirm(input.grantId);
     } catch (error) {
-      if (input.phase !== "interrupt") await interrupt(peer, target, route.turnId).catch(() => undefined);
+      await peer.cleanup(target);
       throw error;
     }
     return ScopedWorkResponses[input.phase].parse(projected);
   } finally {
-    await peer.transport.terminateSession().catch(() => undefined);
-    await peer.client.close().catch(() => undefined);
+    await peer.close();
   }
 }

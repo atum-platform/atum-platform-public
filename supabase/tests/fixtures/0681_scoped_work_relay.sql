@@ -129,6 +129,11 @@ select is(pg_temp.relay(:'scoped_grant','thread-a','run-a')->>'threadId','thread
 select is(pg_temp.relay(:'scoped_grant')->>'runId','run-a','wait and read target the bound run');
 select throws_ok(format('select pg_temp.relay(%L,%L,%L)',:'scoped_grant','thread-b','run-b'),
   'P0001','matrix_denied','cannot rebind a grant');
+-- Withdrawal after launch is covered where 0687 is installed. An older replay skips it.
+select to_regprocedure('atum.scoped_work_stop_route(text,text,text,text,uuid)') is not null as scoped_fence \gset
+\if :scoped_fence
+\ir 0687_scoped_work_withdrawal.sql
+\endif
 update atum_private.work_account_consents set state='off',revoked_at=clock_timestamp() where owner=:'owner_id';
 select throws_ok(format('select pg_temp.relay(%L)',:'scoped_grant'),'P0001','matrix_denied','revocation withholds the reply');
 rollback to scoped_work_fixture;

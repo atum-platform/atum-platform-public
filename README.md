@@ -74,11 +74,16 @@ database with `bash scripts/run-model-policy-pgtap.sh <suite.sql> psql -XqAt -v 
 The harness unwinds 0686, 0685 and 0683 in that order inside each affected transaction so
 0675 keeps its dependency check. Never remove registered devices or receipts to run tests.
 For the native test runner on a source checkout, set
-`ATUM_NATIVE_PGTAP_MIGRATION_MAX=0686` and pass explicit suite filenames
+`ATUM_NATIVE_PGTAP_MIGRATION_MAX=0687` and pass explicit suite filenames
 to `bash scripts/test-generic-pgtap-native.sh`.
 Before pushing a migration, run `python3 .github/verify-public-ci.py` with
 PyYAML installed. Its reviewed migration limit must match the latest
 migration included in the database checks.
+
+Migration 0687 closes paused Teams turns and revokes the matching relay
+grants. The historical tests unwind it before 0681. See the
+[withdrawal checks and rollout order](docs/operations/scoped-work-withdrawal.md)
+before enabling the route.
 
 ### Personal Google connections
 
