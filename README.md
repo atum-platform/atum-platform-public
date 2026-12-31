@@ -95,6 +95,19 @@ and `readOnlyConnectEnabled: true` can offer the new flow. Keep
 Do not retry a failed request with broader permissions. Existing full
 connections use the original profile. Disconnect them before switching.
 
+During a legacy `/1` deployment where personal offers stay off, set
+`ATUM_MATRIX_GOOGLE_LEGACY_COMPAT=true` (with a valid enabled core Google
+configuration and `ATUM_MATRIX_GOOGLE_PERSONAL_ENABLED` unset or literal
+`false`) so `/3` status probes on valid `/1` custody receive the exact `/1`
+status without `readOnlyConnectEnabled`. Any malformed flag value, conflicting
+`ATUM_MATRIX_GOOGLE_PERSONAL_ENABLED=true`, or invalid/disabled core
+configuration fails closed to `/3` with `readOnlyConnectEnabled: false` and
+refuses `/3` connect requests with `403`. Remove
+`ATUM_MATRIX_GOOGLE_LEGACY_COMPAT` before activating personal offers and leave
+it unset on subsequent personal shutdown. A `/3` disconnect reads owner custody
+once first and sends `/1` internally when disconnecting full `/1` custody (or
+`/3` for limited custody), echoing the original `/3` wire profile on success.
+
 Run `pnpm --filter @atum/protocol exec vitest run test/google-personal.test.ts`.
 For the end-to-end check, apply through 0684 to an empty disposable PostgreSQL
 17 cluster with the test roles. Set `PGPORT` and `ATUM_GOOGLE_TEST_SOCKET` to
