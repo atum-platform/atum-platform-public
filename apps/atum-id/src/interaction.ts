@@ -192,7 +192,7 @@ export function interactions(c: Runtime, op: Provider, mas: UpstreamMas) {
         res.getHeader("content-security-policy") + " " + new URL(registration.redirect_uri).origin + " " + new URL(mas.issuer).origin);
       res.setHeader("referrer-policy", "same-origin");
       res.setHeader("content-type", "text/html; charset=utf-8");
-      const { account_label, app_label, needs_ack } = screen.subject;
+      const { account_label, app_label, needs_ack, link_state } = screen.subject;
       return res.end(
         c.views.consent(
           {
@@ -202,6 +202,7 @@ export function interactions(c: Runtime, op: Provider, mas: UpstreamMas) {
             account_label,
             app_label,
             needs_ack,
+            link_state,
           },
           bundle,
         ),

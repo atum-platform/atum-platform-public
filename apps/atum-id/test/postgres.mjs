@@ -161,6 +161,7 @@ async function proof(url,ca,sql) {
     sql("update atum_id.clients set status='live' where client_id='moon-web'");
     const presented = await a.begin(args);
     assert.equal(presented.needs_ack,true);
+    assert.equal(presented.link_state,"never_linked");
     const grant = await a.authorize({client,interaction,decision:"approve",versions:presented.versions,
       locale:"en",copy_digest:hostedCopy.en.digest,acknowledged:true});
     assert.equal(grant.atum_link_state,"never_linked");
@@ -187,6 +188,19 @@ async function proof(url,ca,sql) {
     assert.equal(await v.get("Grant",grant.grant),undefined);
     await assert.rejects(complete(),{code:"invalid_token"});
     assert.equal((await a.claimStatus(q)).status,"committed");
+    // A linked account with current terms confirms without a box. SQL still records the exact copy.
+    const again = random();
+    const returning = await a.begin({...args,interaction:again});
+    assert.equal(returning.link_state,"linked");
+    assert.equal(returning.needs_ack,false);
+    const confirmed = await a.authorize({client,interaction:again,decision:"approve",versions:returning.versions,
+      locale:"vi",copy_digest:hostedCopy.vi.digest,acknowledged:false});
+    assert.equal(confirmed.atum_link_state,"linked");
+    assert.equal(confirmed.atum_link_attempt,undefined);
+    assert.equal(confirmed.sub,grant.sub);
+    assert.equal(sql(`select concat_ws(',',decision,terms,connection,acknowledged,locale,copy_digest) from atum_id.consents
+      where interaction=atum_id.digest('${again}')`),"approve,1,1,f,vi,"+hostedCopy.vi.digest);
+    console.log("Returning link_state, one-click receipt and copy digest passed");
     for (const [table,column] of [["atum.matrix_agents","owner"],["atum.matrix_executors","owner"],
       ["atum_private.cloud_enrollments","owner"],["ledger.principal_accounts","principal"],["ledger.allowance_claims","principal"],
       ["ledger.allowance_identity_bindings","principal"],["atum_private.app_onboarding_first_value_deliveries","principal"]])

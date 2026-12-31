@@ -22,6 +22,8 @@ export interface ConsentView {
   account_label: string;
   app_label: string;
   needs_ack: boolean;
+  /** The pair's state when this screen began. When it is missing, full consent is shown. */
+  link_state?: "never_linked" | "linked" | "unlinked";
 }
 
 export interface ConsentCopy {
@@ -68,7 +70,7 @@ export interface ConsentCopy {
     | "validationRequired",
     string
   > & { whatIsSharedBullets: readonly string[]; whatIsNotSharedBullets: readonly string[] };
-  actions: Record<"continue" | "decline", string>;
+  actions: Record<"continue" | "decline" | "cancel", string>;
   receiptNotice: Record<"recordSummary" | "withdrawalHint" | "versionLabel", string>;
 }
 

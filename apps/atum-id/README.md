@@ -82,6 +82,16 @@ after build. Declarations are emitted with the JS.
   and stores the new copy digest. Consent uses same-origin referrers and a
   form policy limited to self, the registered client origin and configured
   MAS origin. Other responses use no-referrer. Only the CSS and mark cache.
+  `atum_id_begin` returns `link_state`, which selects the screen. A `linked`
+  account with current account terms, on connection notice version 1, gets a
+  one-click confirmation. It has no checkbox and submits
+  `app_connection_version` as a hidden field, so SQL records the same receipt
+  and copy digest. Every other case shows the unticked choices: never linked,
+  unlinked, terms due, a later connection notice, or a missing `link_state`.
+  Secondary notes sit in native `<details>` because the page runs no script.
+  Migration 0682 pins both copy digests. Changing any string in `src/copy` or
+  the legal placeholders needs a matching database change, or approval fails
+  with `consent_stale`.
 * **WS-P1** implements the authority contract in `src/authority.ts`. All methods
   are asynchronous. Failures throw. A missing receipt means unknown, never
   proof that redemption did not occur.
@@ -138,7 +148,7 @@ upstream transaction with prompt=login and requires another explicit decision.
 | Waiting for MAS | No subject or consent until verified callback and revocation |
 | Empty, partial or unavailable authority | No authorization. Reject malformed results and surface failures without account detail |
 | Consent pending | GET `/interaction/{uid}/consent`. POST `/interaction/{uid}/decision` with exact Origin, csrf, locale, copy_digest and decision (approve or deny). POST `/interaction/{uid}/switch` with exact Origin and csrf to restart MAS |
-| Approved | Require the checked app_connection_version and, when needed, account_terms_version. Each checkbox submits its exact version. Spend one screen bound to this principal and versions. Bind OP grant and account reference to this approval |
+| Approved | Require app_connection_version and, when needed, account_terms_version. Each checkbox submits its exact version. The one-click returning screen submits the connection version as a hidden field. Spend one screen bound to this principal and versions. Bind OP grant and account reference to this approval |
 | Declined | OAuth access_denied with original state and issuer. No code |
 | Never linked | Epoch zero, new random attempt, completion only for the matching bound claim |
 | Linked or unlinked | Positive epoch. No attempt or completion capability |
